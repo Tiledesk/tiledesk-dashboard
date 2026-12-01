@@ -1,0 +1,103 @@
+import { Injectable } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../core/auth.service';
+import { AppConfigService } from '../services/app-config.service';
+import {
+  AgentChatHost, HostConfig, OpenPageHandler, ToolHandler, loadAgentChatAdapter
+} from './agent-chat-loader';
+import { readAssistantChatUrl } from './assistant-state';
+
+/** `JWT <token>` is how the dashboard stores it; the chat wants the bare token. */
+export function stripTokenScheme(token: string): string {
+  return token.replace(/^\s*jwt\s+/i, '');
+}
+
+function storedToken(): string | undefined {
+  try {
+    const stored = localStorage.getItem('tiledesk_token');
+    return stored ? stripTokenScheme(stored) : undefined;
+  } catch { return undefined; }
+}
+
+/** The dashboard's absolute base URL: origin + base href. */
+function dashboardBaseUrl(): string {
+  const base = new URL(document.baseURI);
+  return base.origin + base.pathname;
+}
+
+/** Owns the host side of the assistant chat iframe: token, project context and client tools.
+ *  Everything visible is the chat's own UI. */
+@Injectable({ providedIn: 'root' })
+export class AssistantHostService {
+  private host: AgentChatHost | null = null;
+  private subscriptions = new Subscription();
+  private unsubscribeOpenPage: (() => void) | null = null;
+  private tools = new Map<string, ToolHandler>();
+  private openPageCallback: OpenPageHandler | null = null;
+  private attachSeq = 0;
+
+  constructor(private auth: AuthService, private appConfigService: AppConfigService) { }
+
+  /** Queued when the host does not exist yet; registered when it is created. */
+  public registerTool(name: string, handler: ToolHandler): void {
+    this.tools.set(name, handler);
+    this.host?.registerTool(name, handler);
+  }
+
+  /** The chat asked the dashboard to open one of its pages. */
+  public onOpenPage(callback: OpenPageHandler): void {
+    this.openPageCallback = callback;
+  }
+
+  /** Create the host, THEN point the iframe at the chat: the chat sends `ready` the moment it
+   *  loads, and a src set first could beat the listener into existence. */
+  public async attach(iframe: HTMLIFrameElement): Promise<void> {
+    this.detach();
+    const seq = ++this.attachSeq;
+    const chatUrl = readAssistantChatUrl(this.appConfigService.getConfig());
+    if (!chatUrl) { throw new Error('The assistant chat is not configured (assistantChatUrl).'); }
+    const adapter = await loadAgentChatAdapter(chatUrl);
+    if (seq !== this.attachSeq) { return; } // detached or re-attached while loading
+
+    const host = adapter.createAgentChatHost({
+      iframe,
+      chatOrigin: new URL(chatUrl).origin,
+      getConfig: (): HostConfig => ({
+        theme: { mode: 'light' },
+        baseUrl: chatUrl,
+        token: storedToken(),
+        projectId: this.auth.project_bs.value?._id,
+        dashboardUrl: dashboardBaseUrl(),
+        hostFeatures: ['inline-approvals', 'open-page:page'],
+        generateTitle: true
+      })
+    });
+    this.host = host;
+    this.tools.forEach((handler, name) => host.registerTool(name, handler));
+    this.unsubscribeOpenPage = host.onOpenPage?.((page, id, params) => this.openPageCallback?.(page, id, params)) ?? null;
+
+    // The chat gets the token once, at hello; a session that outlives its JWT would start failing.
+    this.subscriptions.add(this.auth.user_bs.subscribe(user => {
+      const token = user?.token ? stripTokenScheme(user.token) : storedToken();
+      if (token) { host.setToken(token); }
+    }));
+    let first = true;
+    this.subscriptions.add(this.auth.project_bs.subscribe(project => {
+      if (first) { first = false; return; } // the hello already carries the current project
+      if (project?._id) { host.setContext({ projectId: project._id }); }
+    }));
+
+    iframe.src = `${chatUrl}/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light`;
+  }
+
+  /** Tear the host down (the panel is gone). Closing the panel does not call this. */
+  public detach(): void {
+    this.attachSeq++;
+    this.subscriptions.unsubscribe();
+    this.subscriptions = new Subscription();
+    this.unsubscribeOpenPage?.();
+    this.unsubscribeOpenPage = null;
+    this.host?.destroy();
+    this.host = null;
+  }
+}

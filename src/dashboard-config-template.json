@@ -8,6 +8,7 @@
   "EXECUTIONS_BASE_URL": "${EXECUTIONS_BASE_URL}",
   "wsUrl": "${WS_URL}",
   "wsUrlRel": "${WS_URL_RELATIVE}",
+  "assistantChatUrl": "${ASSISTANT_CHAT_URL}",
   "brandSrc": "${BRAND_SRC}",
   "globalRemoteJSSrc": "${REMOTE_JS_SRC}",
   "chatEngine": "${CHA21_ENGINE}",

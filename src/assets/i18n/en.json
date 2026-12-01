@@ -4050,6 +4050,7 @@
         "WriteMsgToSendToYourVisitors": "Write a canned response message to send to your visitors",
         "EditProfile": "Edit profile",
         "NAVBAR": {
+            "ASSISTANT": "Assistant",
             "SIMULATE_VISITOR": "Simulate visitor",
             "PROJECT_SETTINGS": "Project settings",
             "VIEW_ALL_PROJECTS": "View all projects",

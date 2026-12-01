@@ -1,3 +1,4 @@
+import { AssistantModule } from './assistant/assistant.module';
 import { NotificationService } from './services/notification.service';
 import { PopupService } from './services/popup.service';
 import { MarkerService } from './services/marker.service';
@@ -767,6 +768,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     // MyDatePickerModule,
     // SlideshowModule,
     NgSelectModule,
+    AssistantModule,
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {

@@ -1,0 +1,3 @@
+<div class="assistant-panel" *ngIf="enabled" [class.open]="open" [attr.aria-hidden]="!open" role="complementary" aria-label="Assistant">
+  <iframe #frame *ngIf="mounted" class="assistant-frame" title="Assistant" allow="clipboard-write"></iframe>
+</div>

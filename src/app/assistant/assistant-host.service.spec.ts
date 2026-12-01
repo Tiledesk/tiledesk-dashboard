@@ -1,0 +1,107 @@
+import { BehaviorSubject } from 'rxjs';
+import { AssistantHostService } from './assistant-host.service';
+import { moduleImporter } from './agent-chat-loader';
+
+describe('AssistantHostService', () => {
+  let user_bs: BehaviorSubject<any>;
+  let project_bs: BehaviorSubject<any>;
+  let host: any;
+  let events: string[];
+  let createOpts: any;
+  let iframe: HTMLIFrameElement;
+  let service: AssistantHostService;
+  let originalLoad: any;
+
+  beforeEach(() => {
+    localStorage.setItem('tiledesk_token', 'JWT abc.def');
+    user_bs = new BehaviorSubject<any>({ token: 'JWT abc.def' });
+    project_bs = new BehaviorSubject<any>({ _id: 'p1' });
+    events = [];
+    iframe = document.createElement('iframe');
+    host = {
+      registerTool: jasmine.createSpy('registerTool'),
+      setContext: jasmine.createSpy('setContext'),
+      setToken: jasmine.createSpy('setToken'),
+      onOpenPage: jasmine.createSpy('onOpenPage').and.returnValue(() => {}),
+      destroy: jasmine.createSpy('destroy')
+    };
+    originalLoad = moduleImporter.load;
+    moduleImporter.load = async () => ({
+      PROTOCOL_VERSION: 1,
+      createAgentChatHost: (opts: any) => {
+        createOpts = opts;
+        events.push('create:' + (iframe.getAttribute('src') || 'no-src'));
+        return host;
+      }
+    });
+    service = new AssistantHostService(
+      { user_bs, project_bs } as any,
+      { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any
+    );
+  });
+
+  afterEach(() => {
+    moduleImporter.load = originalLoad;
+    localStorage.removeItem('tiledesk_token');
+  });
+
+  it('creates the host before setting the iframe src', async () => {
+    await service.attach(iframe);
+    expect(events).toEqual(['create:no-src']);
+    expect(iframe.getAttribute('src')).toBe(
+      `https://chat.example.com/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light`);
+    expect(createOpts.chatOrigin).toBe('https://chat.example.com');
+  });
+
+  it('hands the chat its config: token without the JWT scheme, project, features', async () => {
+    await service.attach(iframe);
+    const cfg = createOpts.getConfig();
+    expect(cfg.token).toBe('abc.def');
+    expect(cfg.projectId).toBe('p1');
+    expect(cfg.baseUrl).toBe('https://chat.example.com');
+    expect(cfg.theme).toEqual({ mode: 'light' });
+    expect(cfg.generateTitle).toBe(true);
+    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page']);
+    expect(cfg.flowId).toBeUndefined();
+    expect(cfg.dashboardUrl).toBe(new URL(document.baseURI).origin + new URL(document.baseURI).pathname);
+  });
+
+  it('pushes a refreshed token', async () => {
+    await service.attach(iframe);
+    user_bs.next({ token: 'JWT new.tok' });
+    expect(host.setToken).toHaveBeenCalledWith('new.tok');
+  });
+
+  it('pushes a project change', async () => {
+    await service.attach(iframe);
+    project_bs.next({ _id: 'p2' });
+    expect(host.setContext).toHaveBeenCalledWith({ projectId: 'p2' });
+  });
+
+  it('registers tools queued before the host existed, and later ones directly', async () => {
+    const early = async () => 1;
+    service.registerTool('early', early);
+    await service.attach(iframe);
+    expect(host.registerTool).toHaveBeenCalledWith('early', early);
+    const late = async () => 2;
+    service.registerTool('late', late);
+    expect(host.registerTool).toHaveBeenCalledWith('late', late);
+  });
+
+  it('forwards open-page requests to the registered callback', async () => {
+    const cb = jasmine.createSpy('cb');
+    service.onOpenPage(cb);
+    await service.attach(iframe);
+    const handler = host.onOpenPage.calls.mostRecent().args[0];
+    handler('page', 'route1', { a: 'b' });
+    expect(cb).toHaveBeenCalledWith('page', 'route1', { a: 'b' });
+  });
+
+  it('detach destroys the host', async () => {
+    await service.attach(iframe);
+    service.detach();
+    expect(host.destroy).toHaveBeenCalled();
+    project_bs.next({ _id: 'p3' });
+    expect(host.setContext).not.toHaveBeenCalledWith({ projectId: 'p3' });
+  });
+});
