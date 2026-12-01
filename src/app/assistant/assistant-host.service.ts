@@ -4,7 +4,7 @@ import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
 import {
-  AgentChatHost, HostConfig, OpenPageHandler, ToolHandler, loadAgentChatAdapter
+  AgentChatHost, HostConfig, OpenPageHandler, PanelHandler, PanelState, ToolHandler, loadAgentChatAdapter
 } from './agent-chat-loader';
 import { readAssistantChatUrl } from './assistant-state';
 import { AssistantTools } from './assistant-tools';
@@ -36,6 +36,9 @@ export class AssistantHostService {
   private unsubscribeOpenPage: (() => void) | null = null;
   private tools = new Map<string, ToolHandler>();
   private openPageCallback: OpenPageHandler | null = null;
+  private unsubscribePanel: (() => void) | null = null;
+  private panelCallback: PanelHandler | null = null;
+  private panelState: PanelState = 'side';
   private attachSeq = 0;
 
   constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools) {
@@ -54,6 +57,17 @@ export class AssistantHostService {
   /** The chat asked the dashboard to open one of its pages. */
   public onOpenPage(callback: OpenPageHandler): void {
     this.openPageCallback = callback;
+  }
+
+  /** The chat's header asked to expand, restore or close the panel. */
+  public onPanel(callback: PanelHandler): void {
+    this.panelCallback = callback;
+  }
+
+  /** Tell the chat how its panel is shown; remembered and sent again to every new host. */
+  public setPanelState(state: PanelState): void {
+    this.panelState = state;
+    if (typeof this.host?.setPanelState === 'function') { this.host.setPanelState(state); }
   }
 
   /** Create the host, THEN point the iframe at the chat: the chat sends `ready` the moment it
@@ -75,13 +89,19 @@ export class AssistantHostService {
         token: storedToken(),
         projectId: this.auth.project_bs.value?._id,
         dashboardUrl: dashboardBaseUrl(),
-        hostFeatures: ['inline-approvals', 'open-page:page'],
+        hostFeatures: ['inline-approvals', 'open-page:page', 'panel-controls'],
         generateTitle: true
       })
     });
     this.host = host;
     this.tools.forEach((handler, name) => host.registerTool(name, handler));
     this.unsubscribeOpenPage = host.onOpenPage?.((page, id, params) => this.openPageCallback?.(page, id, params)) ?? null;
+    // An older chat has no panel controls: the dashboard works the same without them.
+    if (typeof host.onPanel === 'function') {
+      const off = host.onPanel(action => this.panelCallback?.(action));
+      this.unsubscribePanel = typeof off === 'function' ? off : null;
+    }
+    if (typeof host.setPanelState === 'function') { host.setPanelState(this.panelState); }
 
     // The chat gets the token once, at hello; a session that outlives its JWT would start failing.
     this.subscriptions.add(this.auth.user_bs.subscribe(user => {
@@ -106,6 +126,8 @@ export class AssistantHostService {
     this.subscriptions = new Subscription();
     this.unsubscribeOpenPage?.();
     this.unsubscribeOpenPage = null;
+    this.unsubscribePanel?.();
+    this.unsubscribePanel = null;
     this.host?.destroy();
     this.host = null;
   }

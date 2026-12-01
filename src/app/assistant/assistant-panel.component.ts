@@ -20,8 +20,10 @@ export class AssistantPanelComponent implements OnDestroy {
   open = false;
   /** The iframe is mounted on first open, so dashboards that never use the assistant never load the chat. */
   mounted = false;
-  /** Below 1024px the open column takes the whole window and cannot be resized. */
+  /** No room for a side column (under 1024px, or the dashboard would get under 900px). */
   narrow = false;
+  /** The user expanded the column to the whole window from the chat's header. */
+  expanded = false;
   /** The column's width in px, already clamped to the window. */
   width: number;
   resizing = false;
@@ -34,6 +36,10 @@ export class AssistantPanelComponent implements OnDestroy {
   private subscriptions = new Subscription();
   private readonly onDragMove = (event: PointerEvent) => this.dragTo(event.clientX);
   private readonly onDragEnd = () => this.endDrag();
+  private reported: string | null = null;
+
+  /** Full width, the dashboard hidden underneath; no resize handle. */
+  get full(): boolean { return this.narrow || this.expanded; }
 
   @ViewChild('frame') set frameRef(ref: ElementRef<HTMLIFrameElement> | undefined) {
     const el = ref?.nativeElement ?? null;
@@ -57,6 +63,13 @@ export class AssistantPanelComponent implements OnDestroy {
     private zone: NgZone
   ) {
     this.measure();
+    this.host.onPanel(action => this.zone.run(() => this.state.panelAction(action)));
+    this.subscriptions.add(this.state.mode$.subscribe(mode => {
+      this.expanded = mode === 'expanded';
+      if (this.expanded) { this.endDrag(); }
+      this.applyLayout();
+      this.cd.markForCheck();
+    }));
     this.subscriptions.add(this.state.enabled$.subscribe(enabled => {
       this.enabled = enabled;
       this.mounted = enabled && (this.mounted || this.open);
@@ -80,7 +93,7 @@ export class AssistantPanelComponent implements OnDestroy {
   }
 
   onHandlePointerDown(event: PointerEvent): void {
-    if (event.button !== 0 || this.narrow || !this.open) { return; }
+    if (event.button !== 0 || this.full || !this.open) { return; }
     event.preventDefault();
     try { (event.target as HTMLElement).setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     this.resizing = true;
@@ -140,8 +153,15 @@ export class AssistantPanelComponent implements OnDestroy {
 
   private applyLayout(): void {
     applyAssistantLayout({
-      enabled: this.enabled, open: this.open, narrow: this.narrow, width: this.width, viewport: window.innerWidth
+      enabled: this.enabled, open: this.open, full: this.full, width: this.width, viewport: window.innerWidth
     });
+    // The chat's header shows Expand or Restore from this; a window too narrow for a side column is "expanded".
+    const panelState = this.full ? 'expanded' : 'side';
+    const key = `${this.open}:${panelState}`;
+    if (key !== this.reported) {
+      this.reported = key;
+      this.host.setPanelState(panelState);
+    }
   }
 
   ngOnDestroy(): void {

@@ -4,7 +4,7 @@ import { AssistantPanelComponent } from './assistant-panel.component';
 import { AssistantState } from './assistant-state';
 import { AssistantHostService } from './assistant-host.service';
 import {
-  ASSISTANT_WIDTH_KEY, ASSISTANT_OFFSET_VAR, clampAssistantWidth, assistantOffset
+  ASSISTANT_WIDTH_KEY, ASSISTANT_OFFSET_VAR, clampAssistantWidth, assistantOffset, isNarrowViewport
 } from './assistant-layout';
 
 describe('AssistantPanelComponent', () => {
@@ -21,8 +21,14 @@ describe('AssistantPanelComponent', () => {
     viewport = 1440;
     spyOnProperty(window, 'innerWidth', 'get').and.callFake(() => viewport);
     localStorage.removeItem(ASSISTANT_WIDTH_KEY);
-    state = { open$: new BehaviorSubject(false), enabled$: new BehaviorSubject(true) };
-    hostSvc = { attach: jasmine.createSpy('attach').and.returnValue(Promise.resolve()), detach: jasmine.createSpy('detach') };
+    state = {
+      open$: new BehaviorSubject(false), enabled$: new BehaviorSubject(true), mode$: new BehaviorSubject('side'),
+      panelAction: jasmine.createSpy('panelAction')
+    };
+    hostSvc = {
+      attach: jasmine.createSpy('attach').and.returnValue(Promise.resolve()), detach: jasmine.createSpy('detach'),
+      onPanel: jasmine.createSpy('onPanel'), setPanelState: jasmine.createSpy('setPanelState')
+    };
     await TestBed.configureTestingModule({
       declarations: [AssistantPanelComponent],
       providers: [
@@ -154,9 +160,20 @@ describe('AssistantPanelComponent', () => {
       expect(offset()).toBe('100vw');
       expect(root.classList).toContain('td-assistant-full');
       expect(handle()).toBeNull();
-      resizeTo(1300);
+      resizeTo(1440);
       expect(offset()).toBe('420px');
       expect(root.classList).not.toContain('td-assistant-full');
+    });
+
+    it('goes full width when the dashboard beside it would get under 900px', () => {
+      openPanel();
+      resizeTo(1200); // max = min(720, 600, 300) < 360
+      expect(offset()).toBe('100vw');
+      expect(root.classList).toContain('td-assistant-full');
+      expect(handle()).toBeNull();
+      resizeTo(1260); // max = 360
+      expect(offset()).toBe('360px');
+      expect(handle().getAttribute('aria-valuemax')).toBe('360');
     });
 
     it('compacts the navbar only while the dashboard beside the column is under 1000px', () => {
@@ -171,24 +188,29 @@ describe('AssistantPanelComponent', () => {
       expect(root.classList).not.toContain('td-assistant-compact');
     });
 
-    it('clamps the width to [360, min(50vw, 720)]', () => {
+    it('clamps the width to [360, min(720, 50vw, viewport - 900)]', () => {
       expect(clampAssistantWidth(100, 1440)).toBe(360);
-      expect(clampAssistantWidth(2000, 1440)).toBe(720);
-      expect(clampAssistantWidth(700, 1100)).toBe(550);
+      expect(clampAssistantWidth(2000, 1440)).toBe(540);
+      expect(clampAssistantWidth(2000, 1920)).toBe(720);
+      expect(clampAssistantWidth(700, 1300)).toBe(400);
+      expect(isNarrowViewport(1000)).toBe(true);
+      expect(isNarrowViewport(1259)).toBe(true);
+      expect(isNarrowViewport(1260)).toBe(false);
       expect(clampAssistantWidth(NaN, 1440)).toBe(420);
-      expect(assistantOffset({ enabled: true, open: true, narrow: false, width: 500, viewport: 1440 })).toBe('500px');
-      expect(assistantOffset({ enabled: true, open: false, narrow: false, width: 500, viewport: 1440 })).toBeNull();
+      expect(assistantOffset({ enabled: true, open: true, full: false, width: 500, viewport: 1440 })).toBe('500px');
+      expect(assistantOffset({ enabled: true, open: false, full: false, width: 500, viewport: 1440 })).toBeNull();
     });
 
     it('reads the persisted width, clamped, and re-clamps on window resize', () => {
       localStorage.setItem(ASSISTANT_WIDTH_KEY, '700');
+      viewport = 1920;
       recreate();
       openPanel();
       expect(offset()).toBe('700px');
-      resizeTo(1100);
-      expect(offset()).toBe('550px');
-      expect(handle().getAttribute('aria-valuemax')).toBe('550');
       resizeTo(1440);
+      expect(offset()).toBe('540px');
+      expect(handle().getAttribute('aria-valuemax')).toBe('540');
+      resizeTo(1920);
       expect(offset()).toBe('700px');
       localStorage.setItem(ASSISTANT_WIDTH_KEY, '5000');
       recreate();
@@ -203,7 +225,7 @@ describe('AssistantPanelComponent', () => {
       expect(h.getAttribute('aria-orientation')).toBe('vertical');
       expect(h.tabIndex).toBe(0);
       expect(h.getAttribute('aria-valuemin')).toBe('360');
-      expect(h.getAttribute('aria-valuemax')).toBe('720');
+      expect(h.getAttribute('aria-valuemax')).toBe('540');
       expect(keydown('ArrowRight').defaultPrevented).toBe(true);
       expect(offset()).toBe('436px');
       expect(localStorage.getItem(ASSISTANT_WIDTH_KEY)).toBe('436');
@@ -211,12 +233,14 @@ describe('AssistantPanelComponent', () => {
       keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft');
       expect(offset()).toBe('360px');
       keydown('End');
-      expect(offset()).toBe('720px');
-      expect(localStorage.getItem(ASSISTANT_WIDTH_KEY)).toBe('720');
+      expect(offset()).toBe('540px');
+      expect(localStorage.getItem(ASSISTANT_WIDTH_KEY)).toBe('540');
       expect(keydown('a').defaultPrevented).toBe(false);
     });
 
     it('drag: the iframe stops taking the pointer, the width follows it and is persisted', () => {
+      viewport = 1920;
+      recreate();
       openPanel();
       const frame: HTMLIFrameElement = q('iframe');
       expect(getComputedStyle(frame).pointerEvents).toBe('auto');
@@ -244,6 +268,54 @@ describe('AssistantPanelComponent', () => {
       expect(offset()).toBe('');
       expect(root.classList).not.toContain('td-assistant-open');
       expect(root.classList).not.toContain('td-assistant-enabled');
+    });
+
+    it('expanded: full width, no handle; restore brings the side column back', () => {
+      openPanel();
+      state.mode$.next('expanded');
+      fixture.detectChanges();
+      expect(offset()).toBe('100vw');
+      expect(root.classList).toContain('td-assistant-full');
+      expect(q('.assistant-panel').classList).toContain('full');
+      expect(handle()).toBeNull();
+      state.mode$.next('side');
+      fixture.detectChanges();
+      expect(offset()).toBe('420px');
+      expect(handle()).not.toBeNull();
+    });
+
+    it('closing from expanded keeps the iframe and leaves nothing shifted', () => {
+      openPanel();
+      const frame = q('iframe');
+      state.mode$.next('expanded');
+      state.open$.next(false);
+      fixture.detectChanges();
+      expect(offset()).toBe('');
+      expect(root.classList).not.toContain('td-assistant-full');
+      expect(q('iframe')).toBe(frame);
+    });
+
+    it('reports the panel state to the chat whenever open or mode changes', () => {
+      const calls = () => hostSvc.setPanelState.calls.allArgs().map((a: any[]) => a[0]);
+      hostSvc.setPanelState.calls.reset();
+      openPanel();
+      expect(calls()).toEqual(['side']);
+      state.mode$.next('expanded');
+      expect(calls()).toEqual(['side', 'expanded']);
+      state.open$.next(false);
+      expect(calls()).toEqual(['side', 'expanded', 'expanded']);
+      state.open$.next(true);
+      state.mode$.next('side');
+      expect(calls().slice(-1)).toEqual(['side']);
+      resizeTo(900);
+      expect(calls().slice(-1)).toEqual(['expanded']);
+    });
+
+    it('panel actions from the chat header go to the state', () => {
+      const handler = hostSvc.onPanel.calls.mostRecent().args[0];
+      handler('expand');
+      handler('close');
+      expect(state.panelAction.calls.allArgs()).toEqual([['expand'], ['close']]);
     });
 
     it('destroying the panel leaves nothing on <html>', () => {

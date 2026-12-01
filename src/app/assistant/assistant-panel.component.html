@@ -1,9 +1,9 @@
 <ng-container *ngIf="enabled">
-  <div class="assistant-panel" [class.open]="open" [class.full]="narrow" [class.resizing]="resizing"
-    [style.width]="narrow ? '100vw' : width + 'px'" [attr.aria-hidden]="!open" role="complementary" aria-label="Assistant">
+  <div class="assistant-panel" [class.open]="open" [class.full]="full" [class.resizing]="resizing"
+    [style.width]="full ? '100vw' : width + 'px'" [attr.aria-hidden]="!open" role="complementary" aria-label="Assistant">
     <iframe #frame *ngIf="mounted" class="assistant-frame" title="Assistant" allow="clipboard-write"></iframe>
   </div>
-  <div *ngIf="open && !narrow" class="assistant-resize-handle" [class.active]="resizing" [style.left.px]="width"
+  <div *ngIf="open && !full" class="assistant-resize-handle" [class.active]="resizing" [style.left.px]="width"
     role="separator" aria-orientation="vertical" aria-label="Resize assistant" tabindex="0"
     [attr.aria-valuenow]="width" [attr.aria-valuemin]="minWidth" [attr.aria-valuemax]="maxWidth"
     (pointerdown)="onHandlePointerDown($event)" (keydown)="onHandleKeydown($event)"></div>

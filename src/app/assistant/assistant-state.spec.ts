@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { AssistantState, ASSISTANT_OPEN_KEY } from './assistant-state';
+import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY } from './assistant-state';
 
 describe('AssistantState', () => {
   let project_bs: BehaviorSubject<any>;
@@ -20,6 +20,7 @@ describe('AssistantState', () => {
 
   beforeEach(() => {
     localStorage.removeItem(ASSISTANT_OPEN_KEY);
+    localStorage.removeItem(ASSISTANT_MODE_KEY);
     document.body.classList.remove('td-embed-mode');
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
     config = { assistantChatUrl: 'https://chat.example.com' };
@@ -33,6 +34,33 @@ describe('AssistantState', () => {
     expect(localStorage.getItem(ASSISTANT_OPEN_KEY)).toBe('true');
     expect(make().open$.value).toBe(true);
     state.destroy();
+  });
+
+  it('mode defaults to side, and expand/restore set and persist it', () => {
+    const state = make();
+    expect(state.mode$.value).toBe('side');
+    state.panelAction('expand');
+    expect(state.mode$.value).toBe('expanded');
+    expect(localStorage.getItem(ASSISTANT_MODE_KEY)).toBe('expanded');
+    expect(make().mode$.value).toBe('expanded');
+    state.panelAction('restore');
+    expect(state.mode$.value).toBe('side');
+    expect(make().mode$.value).toBe('side');
+  });
+
+  it('close from the chat closes like the toggle and keeps the mode for the next open', () => {
+    const state = make();
+    state.toggle();
+    state.panelAction('expand');
+    state.panelAction('close');
+    expect(state.open$.value).toBe(false);
+    expect(localStorage.getItem(ASSISTANT_OPEN_KEY)).toBe('false');
+    expect(state.mode$.value).toBe('expanded');
+    state.panelAction('close');
+    expect(state.open$.value).toBe(false);
+    state.toggle();
+    expect(state.open$.value).toBe(true);
+    expect(state.mode$.value).toBe('expanded');
   });
 
   it('is enabled with a chat url and a project', () => {

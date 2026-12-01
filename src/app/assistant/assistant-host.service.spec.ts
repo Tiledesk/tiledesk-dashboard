@@ -61,7 +61,7 @@ describe('AssistantHostService', () => {
     expect(cfg.baseUrl).toBe('https://chat.example.com');
     expect(cfg.theme).toEqual({ mode: 'light' });
     expect(cfg.generateTitle).toBe(true);
-    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page']);
+    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls']);
     expect(cfg.flowId).toBeUndefined();
     expect(cfg.dashboardUrl).toBe(new URL(document.baseURI).origin + new URL(document.baseURI).pathname);
   });
@@ -116,6 +116,48 @@ describe('AssistantHostService', () => {
     Object.entries(handlers).forEach(([name, h]) => expect(host.registerTool).toHaveBeenCalledWith(name, h));
     host.onOpenPage.calls.mostRecent().args[0]('page', 'departments', { a: 'b' });
     expect(tools.openPage).toHaveBeenCalledWith('page', 'departments', { a: 'b' });
+  });
+
+  describe('panel controls', () => {
+    let offPanel: jasmine.Spy;
+    beforeEach(() => {
+      offPanel = jasmine.createSpy('offPanel');
+      host.onPanel = jasmine.createSpy('onPanel').and.returnValue(offPanel);
+      host.setPanelState = jasmine.createSpy('setPanelState');
+    });
+
+    it('forwards expand/restore/close from the chat header to the registered callback', async () => {
+      const cb = jasmine.createSpy('cb');
+      service.onPanel(cb);
+      await service.attach(iframe);
+      const handler = host.onPanel.calls.mostRecent().args[0];
+      handler('expand'); handler('restore'); handler('close');
+      expect(cb.calls.allArgs()).toEqual([['expand'], ['restore'], ['close']]);
+    });
+
+    it('sends the panel state set before attach to the new host, then every change', async () => {
+      service.setPanelState('expanded');
+      await service.attach(iframe);
+      expect(host.setPanelState).toHaveBeenCalledWith('expanded');
+      service.setPanelState('side');
+      expect(host.setPanelState.calls.mostRecent().args).toEqual(['side']);
+    });
+
+    it('detach unsubscribes the panel handler', async () => {
+      await service.attach(iframe);
+      service.detach();
+      expect(offPanel).toHaveBeenCalled();
+    });
+
+    it('an older chat without onPanel/setPanelState still attaches', async () => {
+      delete host.onPanel;
+      delete host.setPanelState;
+      service.onPanel(jasmine.createSpy('cb'));
+      await service.attach(iframe);
+      expect(iframe.getAttribute('src')).toContain('hostOrigin=');
+      expect(() => service.setPanelState('expanded')).not.toThrow();
+      expect(() => service.detach()).not.toThrow();
+    });
   });
 
   it('detach destroys the host', async () => {

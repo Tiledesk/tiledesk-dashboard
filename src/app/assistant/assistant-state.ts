@@ -2,8 +2,10 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Subscription } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
+import { PanelAction, PanelState } from './agent-chat-loader';
 
 export const ASSISTANT_OPEN_KEY = 'dashboard.assistant.open';
+export const ASSISTANT_MODE_KEY = 'dashboard.assistant.mode';
 
 /** The chat's address from the config, or null when the feature is off (empty, or an
  *  `${ASSISTANT_CHAT_URL}` the deployment never replaced). Without a trailing slash. */
@@ -22,6 +24,8 @@ export function readAssistantChatUrl(appConfig: any): string | null {
 export class AssistantState implements OnDestroy {
   public readonly open$ = new BehaviorSubject<boolean>(false);
   public readonly enabled$ = new BehaviorSubject<boolean>(false);
+  /** Side column beside the dashboard, or expanded to the whole window. Kept across close/open. */
+  public readonly mode$ = new BehaviorSubject<PanelState>('side');
 
   private hasProject = false;
   private embed = false;
@@ -31,6 +35,7 @@ export class AssistantState implements OnDestroy {
 
   constructor(private auth: AuthService, private appConfigService: AppConfigService) {
     try { this.open$.next(localStorage.getItem(ASSISTANT_OPEN_KEY) === 'true'); } catch { /* storage blocked */ }
+    try { this.mode$.next(localStorage.getItem(ASSISTANT_MODE_KEY) === 'expanded' ? 'expanded' : 'side'); } catch { /* storage blocked */ }
 
     this.readEmbed();
     if (typeof MutationObserver !== 'undefined') {
@@ -48,6 +53,18 @@ export class AssistantState implements OnDestroy {
     const next = !this.open$.value;
     this.open$.next(next);
     try { localStorage.setItem(ASSISTANT_OPEN_KEY, String(next)); } catch { /* storage blocked */ }
+  }
+
+  public setMode(mode: PanelState): void {
+    if (mode !== this.mode$.value) { this.mode$.next(mode); }
+    try { localStorage.setItem(ASSISTANT_MODE_KEY, mode); } catch { /* storage blocked */ }
+  }
+
+  /** A control in the chat's header. Closing is the navbar toggle's close: the mode is kept. */
+  public panelAction(action: PanelAction): void {
+    if (action === 'expand') { this.setMode('expanded'); }
+    else if (action === 'restore') { this.setMode('side'); }
+    else if (action === 'close' && this.open$.value) { this.toggle(); }
   }
 
   /** Ctrl/Cmd+Shift+K. It uses modifiers, so it also works while typing in a field. */

@@ -20,12 +20,20 @@ export interface HostConfig {
 
 export type ToolHandler = (args: Record<string, unknown>) => Promise<unknown>;
 export type OpenPageHandler = (page: string, id?: string, params?: Record<string, string>) => void;
+/** Asked from the chat's own header (host feature `panel-controls`). */
+export type PanelAction = 'expand' | 'restore' | 'close';
+/** What the host tells the chat about its panel, so its header shows the right controls. */
+export type PanelState = 'side' | 'expanded';
+export type PanelHandler = (action: PanelAction) => void;
 
 export interface AgentChatHost {
   registerTool(name: string, handler: ToolHandler): void;
   setContext(ctx: { projectId: string; flowId?: string }): void;
   setToken(token: string): void;
   onOpenPage?(handler: OpenPageHandler): () => void;
+  /** Newer chats only: call them only when present. */
+  onPanel?(handler: PanelHandler): (() => void) | void;
+  setPanelState?(state: PanelState): void;
   destroy(): void;
 }
 
