@@ -5217,13 +5217,13 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .main-cont
 
 /* Dark bar in the sidebar's colour (the avatar slot included) with light text and icons; dropdown menus stay as they are. */
 html.td-assistant-open .wrapper > .main-panel > app-navbar > .navbar {
-  background-color: var(--sidebar-background-color, #1e2129) !important;
+  background-color: var(--sidebar-header-background, #2d323e) !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
 
 html.td-assistant-open .wrapper > .sidebar .logo {
-  background-color: var(--sidebar-background-color, #1e2129) !important;
+  background-color: var(--sidebar-header-background, #2d323e) !important;
   border-bottom: 0;
 }
 
@@ -5319,7 +5319,7 @@ html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn:focus-vi
 }
 
 html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active {
-  background-color: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-background-color, #1e2129));
+  background-color: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-header-background, #2d323e));
 }
 
 html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon,
