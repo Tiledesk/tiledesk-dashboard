@@ -24,7 +24,11 @@ export class AssistantPanelComponent implements OnDestroy {
     if (el === this.frame) { return; }
     this.frame = el;
     if (el) {
-      this.host.attach(el).catch(err => console.error('[ASSISTANT] attach failed', err));
+      this.host.attach(el).catch(err => {
+        console.error('[ASSISTANT] attach failed', err);
+        // Nothing is drawn for the error; unmounting lets the next open try again.
+        if (this.frame === el) { this.mounted = false; this.cd.markForCheck(); }
+      });
     } else {
       this.host.detach();
     }
@@ -33,7 +37,7 @@ export class AssistantPanelComponent implements OnDestroy {
   constructor(private state: AssistantState, private host: AssistantHostService, private cd: ChangeDetectorRef) {
     this.subscriptions.add(this.state.enabled$.subscribe(enabled => {
       this.enabled = enabled;
-      if (!enabled) { this.mounted = false; }
+      this.mounted = enabled && (this.mounted || this.open);
       this.cd.markForCheck();
     }));
     this.subscriptions.add(this.state.open$.subscribe(open => {

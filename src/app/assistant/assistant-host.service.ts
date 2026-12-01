@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
 import {
@@ -81,10 +82,12 @@ export class AssistantHostService {
       const token = user?.token ? stripTokenScheme(user.token) : storedToken();
       if (token) { host.setToken(token); }
     }));
-    let first = true;
-    this.subscriptions.add(this.auth.project_bs.subscribe(project => {
-      if (first) { first = false; return; } // the hello already carries the current project
-      if (project?._id) { host.setContext({ projectId: project._id }); }
+    // The hello already carries the current project: only a different id is news.
+    this.subscriptions.add(this.auth.project_bs.pipe(
+      map(project => project?._id as string | undefined),
+      distinctUntilChanged()
+    ).pipe(skip(1)).subscribe(projectId => {
+      if (projectId) { host.setContext({ projectId }); }
     }));
 
     iframe.src = `${chatUrl}/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light`;

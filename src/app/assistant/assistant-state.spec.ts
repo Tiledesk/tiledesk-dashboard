@@ -5,7 +5,13 @@ describe('AssistantState', () => {
   let project_bs: BehaviorSubject<any>;
   let config: any;
 
-  const make = () => new AssistantState({ project_bs } as any, { getConfig: () => config } as any);
+  let made: AssistantState[] = [];
+  const make = () => {
+    const state = new AssistantState({ project_bs } as any, { getConfig: () => config } as any);
+    made.push(state);
+    return state;
+  };
+  afterEach(() => { made.forEach(s => s.destroy()); made = []; });
   const key = (init: KeyboardEventInit) => {
     const ev = new KeyboardEvent('keydown', { cancelable: true, bubbles: true, ...init });
     document.dispatchEvent(ev);

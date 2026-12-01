@@ -78,6 +78,13 @@ describe('AssistantHostService', () => {
     expect(host.setContext).toHaveBeenCalledWith({ projectId: 'p2' });
   });
 
+  it('ignores repeated emissions of the same project id', async () => {
+    await service.attach(iframe);
+    project_bs.next({ _id: 'p1' });
+    project_bs.next({ _id: 'p1', name: 'full' });
+    expect(host.setContext).not.toHaveBeenCalled();
+  });
+
   it('registers tools queued before the host existed, and later ones directly', async () => {
     const early = async () => 1;
     service.registerTool('early', early);

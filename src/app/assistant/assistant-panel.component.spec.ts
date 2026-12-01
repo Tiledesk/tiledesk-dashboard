@@ -65,4 +65,31 @@ describe('AssistantPanelComponent', () => {
     fixture.detectChanges();
     expect(hostSvc.detach).toHaveBeenCalled();
   });
+
+  it('an open panel gets its iframe back after disabled then enabled', () => {
+    state.open$.next(true);
+    fixture.detectChanges();
+    state.enabled$.next(false);
+    fixture.detectChanges();
+    state.enabled$.next(true);
+    fixture.detectChanges();
+    expect(q('iframe')).not.toBeNull();
+    expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries attach on the next open after a failed attach', async () => {
+    spyOn(console, 'error');
+    hostSvc.attach.and.returnValue(Promise.reject(new Error('unreachable')));
+    state.open$.next(true);
+    fixture.detectChanges();
+    await Promise.resolve(); await Promise.resolve();
+    fixture.detectChanges();
+    expect(q('iframe')).toBeNull();
+    hostSvc.attach.and.returnValue(Promise.resolve());
+    state.open$.next(false);
+    state.open$.next(true);
+    fixture.detectChanges();
+    expect(q('iframe')).not.toBeNull();
+    expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+  });
 });
