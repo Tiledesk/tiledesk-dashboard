@@ -144,6 +144,22 @@ describe('Assistant shell layout', () => {
       expect(rail().bottom).toBe(root.clientHeight - GAP);
     });
 
+    it('open: settings pages keep the tabs row inside the card, under a title that does not overlap it', () => {
+      const main = document.querySelector('.wrapper > .main-panel .main-content') as HTMLElement;
+      main.innerHTML = `
+        <div class="page-title--sidebar-settings page-title--sidebar-settings_opened">Project Settings</div>
+        <div class="container-fluid"><ul class="bottom-nav" style="position:relative;top:-9px;float:left;width:100%;height:50px;margin:0;padding:0">
+          <li>General</li></ul></div>`;
+      state.open$.next(true);
+      render();
+      const card = rect('.wrapper > .main-panel');
+      const tabs = rect('.wrapper .main-content .bottom-nav');
+      const title = rect('.wrapper .main-content .page-title--sidebar-settings');
+      expect(tabs.top).toBeGreaterThanOrEqual(card.top);
+      expect(title.top).toBeGreaterThanOrEqual(card.top);
+      expect(title.bottom).toBeLessThanOrEqual(tabs.top);
+    });
+
     it('the resize grip sits centred in the gap between the card and the rail', () => {
       state.open$.next(true);
       render();

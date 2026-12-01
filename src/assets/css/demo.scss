@@ -5215,6 +5215,17 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .main-cont
   margin-top: 0;
 }
 
+/* Settings-style pages draw their title (absolute, relative to the card) in the strip that used to be the bar,
+   and place the tabs row (.bottom-nav, relative, top -9px) just under it. The bar is above the card now, so the
+   content gives that strip back inside the card: title in it, tabs row below it, nothing above the card's edge. */
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .main-content:has(.page-title--sidebar-settings) {
+  margin-top: 52px;
+}
+
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .page-title--sidebar-settings {
+  top: 14px;
+}
+
 /* Dark bar in the sidebar's colour (the avatar slot included), open or closed with light text and icons; dropdown menus stay as they are. */
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
   background-color: var(--sidebar-header-background, #2d323e) !important;
