@@ -1,6 +1,7 @@
-/** The assistant is a column on the far left of the window; the whole dashboard (sidebar, navbar,
- *  main panel, ...) moves right by its width and shrinks to the rest. The shell's CSS reads one
- *  custom property and a few classes on <html> (see "Dashboard assistant" in assets/css/demo.scss). */
+/** While the assistant exists, the dashboard's navbar is a shared bar across the whole window and,
+ *  under it, [assistant card] [sidebar rail] [main content]. Opening moves only the rail and the
+ *  content right by the column's width; the bar stays. The shell's CSS reads one custom property and a
+ *  few classes on <html> (see "Dashboard assistant" in assets/css/demo.scss). */
 
 export const ASSISTANT_WIDTH_KEY = 'dashboard.assistant.width';
 export const ASSISTANT_DEFAULT_WIDTH = 420;
@@ -8,12 +9,16 @@ export const ASSISTANT_MIN_WIDTH = 360;
 export const ASSISTANT_MAX_WIDTH = 720;
 /** Below this viewport width the open column takes the whole window. */
 export const ASSISTANT_NARROW_BELOW = 1024;
-/** The dashboard beside the column never gets less than this (rail included): the compact navbar's need. */
+/** The dashboard beside the column never gets less than this (rail included). */
 export const DASHBOARD_MIN_BESIDE = 900;
 export const ASSISTANT_KEY_STEP = 16;
+/** The shared bar's height (the navbar's 61px); the assistant column starts under it. */
+export const ASSISTANT_BAR_HEIGHT = 61;
+/** The gap around the cards (window edge, bar, rail); the resize grip sits in the one before the rail. */
+export const ASSISTANT_CARD_GAP = 8;
 
 export const ASSISTANT_OFFSET_VAR = '--td-assistant-offset';
-/** The assistant exists here (only transitions hang off it, never layout). */
+/** The assistant exists here: the navbar is the shared bar across the window, the rail starts under it. */
 export const ASSISTANT_ENABLED_CLASS = 'td-assistant-enabled';
 /** Open: the dashboard is shifted by the offset. */
 export const ASSISTANT_OPEN_CLASS = 'td-assistant-open';
@@ -21,12 +26,6 @@ export const ASSISTANT_OPEN_CLASS = 'td-assistant-open';
 export const ASSISTANT_FULL_CLASS = 'td-assistant-full';
 /** A resize drag is in progress: no transitions. */
 export const ASSISTANT_RESIZING_CLASS = 'td-assistant-resizing';
-/** Open and the dashboard beside it is narrower than its navbar needs: the navbar drops labels. */
-export const ASSISTANT_COMPACT_CLASS = 'td-assistant-compact';
-/** The sidebar rail plus its gutter (.main-panel is calc(100% - 70px)). */
-export const DASHBOARD_RAIL_WIDTH = 70;
-/** Below this main-panel width the full navbar no longer fits on one line. */
-export const DASHBOARD_COMPACT_BELOW = 1000;
 
 /** min(720, 50vw, viewport - 900): may be under the 360 minimum, and then there is no room for a side column. */
 function rawMaxWidth(viewportWidth: number): number {
@@ -83,8 +82,6 @@ export function applyAssistantLayout(layout: AssistantLayout | null, root: HTMLE
   root.classList.toggle(ASSISTANT_ENABLED_CLASS, !!layout?.enabled);
   root.classList.toggle(ASSISTANT_OPEN_CLASS, offset !== null);
   root.classList.toggle(ASSISTANT_FULL_CLASS, offset !== null && !!layout?.full);
-  const beside = offset !== null && layout && !layout.full ? layout.viewport - layout.width - DASHBOARD_RAIL_WIDTH : null;
-  root.classList.toggle(ASSISTANT_COMPACT_CLASS, beside !== null && beside < DASHBOARD_COMPACT_BELOW);
   if (offset === null) {
     root.style.removeProperty(ASSISTANT_OFFSET_VAR);
     root.classList.remove(ASSISTANT_RESIZING_CLASS);

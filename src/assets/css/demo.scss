@@ -5105,23 +5105,116 @@ body.td-embed-mode .main-panel .main-content {
   margin-top: 0 !important;
 }
 
-/* Dashboard assistant (src/app/assistant): a column at the far left of the window. While it is open
-   the whole dashboard moves right by --td-assistant-offset (set on <html>) and shrinks to the rest,
-   so the chat covers nothing. Closed: no class, no variable, the layout is untouched.
-   Embed mode never enables the assistant. */
+/* Dashboard assistant (src/app/assistant). While it exists here (html.td-assistant-enabled: configured,
+   on a project route, not in embed mode) the navbar is a shared bar across the whole window and,
+   under it, [assistant card] [sidebar rail] [main content]. Opening moves only the rail and the content
+   right by --td-assistant-offset (set on <html>); the bar never moves. Open, the area under the bar is
+   neutral grey and the assistant column and the dashboard read as cards on it.
+   Disabled: no class, no variable, the shell is exactly as without the assistant. */
+
+/* Shared bar: the navbar, fixed across the window from x=0. Above the assistant card (1040) so its
+   dropdowns paint over it; below the overlay container and Bootstrap modals (1050+). */
+html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  z-index: 1045;
+}
+
+/* Its left 70px is the avatar slot (the rail's .logo, below); then the assistant toggle and the title. */
+html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar > .container-fluid {
+  padding-left: 74px;
+}
+
+html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar .navbar-assistant-toggle + .navbar-brand {
+  margin-left: 6px;
+}
+
+/* The rail's avatar block moves into the bar's left slot (it stays the rail's element, so its menu and
+   status keep working); the rail itself starts under the bar. */
+html.td-assistant-enabled .wrapper > .sidebar .logo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 70px;
+  height: 61px;
+  min-height: 61px;
+  box-sizing: border-box;
+  background-color: #fff !important;
+  border-bottom: 1px solid #e7e7e7;
+}
+
+html.td-assistant-enabled .wrapper > .sidebar .logo::after {
+  display: none;
+}
+
+html.td-assistant-enabled .wrapper > .sidebar,
+html.td-assistant-enabled .wrapper > .user-details-sidebar {
+  top: 61px;
+}
+
+/* !important: app.component writes the rail's height inline (calc(100vh - 60px)). */
+html.td-assistant-enabled .wrapper > .sidebar .sidebar-wrapper {
+  height: calc(100vh - 61px) !important;
+}
+
+/* Open: the rail and the content move right, the rail and the panel beside it start one gap under the bar. */
 html.td-assistant-open .wrapper > .sidebar,
 html.td-assistant-open .wrapper > .user-details-sidebar {
   left: var(--td-assistant-offset, 0px);
+}
+
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .sidebar,
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .user-details-sidebar {
+  top: 69px;
+}
+
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .sidebar .sidebar-wrapper {
+  height: calc(100vh - 69px) !important;
 }
 
 html.td-assistant-open .wrapper > .main-panel {
   width: calc(100% - 70px - var(--td-assistant-offset, 0px));
 }
 
+/* Cards on a neutral page: grey under the bar, the dashboard (rail + content) a card with a rounded
+   top-left corner, one gap under the bar (the strip over the content's top, which sits under the bar). */
+html.td-assistant-open body {
+  background-color: #eff2f6;
+}
+
+html.td-assistant-open .wrapper > .main-panel {
+  background-color: #fff;
+}
+
+html.td-assistant-open .wrapper > .sidebar {
+  border-top-left-radius: 8px;
+}
+
+html.td-assistant-open .wrapper::before {
+  content: '';
+  position: fixed;
+  top: 61px;
+  left: var(--td-assistant-offset, 0px);
+  right: 0;
+  height: 8px;
+  background-color: #eff2f6;
+  z-index: 1030;
+  pointer-events: none;
+}
+
 /* The closed user-details panel parks to the left of its anchor, off screen; with the dashboard
    shifted that is over the assistant, so nothing left of the anchor is painted. */
 html.td-assistant-open .wrapper > .user-details-sidebar {
   clip-path: inset(0 -100vw 0 0);
+}
+
+/* Dialogs (global overlays: logout confirmation, ...) are centred in the window, which with the
+   dashboard shifted puts them under the rail (1052) and the user-details panel (1051): lift them over. */
+html.td-assistant-open .cdk-overlay-container:has(> .cdk-global-overlay-wrapper) {
+  z-index: 1060 !important;
 }
 
 /* Centred on the dashboard, not on the window. */
@@ -5134,24 +5227,15 @@ html.td-assistant-open:not(.td-assistant-full) #alert-container {
   min-width: 0;
 }
 
-/* Compact navbar while the dashboard beside the column is under 1000px: the page title may
-   ellipsize and "Current usage" keeps only its icon. */
-html.td-assistant-compact .navbar .navbar-brand {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.td-assistant-compact .navbar #usage-stats .quote-modal-btn > span,
-html.td-assistant-compact .navbar #usage-stats .quote-caret-icon {
-  display: none;
-}
-
-/* Narrow window: the column is the whole window; the dashboard stays mounted, hidden underneath. */
+/* Full width (expanded, or a window too narrow for a side column): the card fills the area under the
+   bar; the dashboard stays mounted, hidden underneath, the bar and its avatar slot stay. */
 html.td-assistant-full .wrapper {
   visibility: hidden;
+}
+
+html.td-assistant-full .wrapper > .main-panel > app-navbar > .navbar,
+html.td-assistant-full .wrapper > .sidebar .logo {
+  visibility: visible;
 }
 
 /* Open/close in step with the column (0.2s). */

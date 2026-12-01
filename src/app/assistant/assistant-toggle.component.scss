@@ -1,0 +1,40 @@
+// No box of its own: disabled leaves no flex item in the navbar (its spacing stays as today).
+:host {
+  display: contents;
+}
+
+.assistant-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #647491;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  .material-icons {
+    font-size: 22px;
+  }
+
+  &:hover {
+    background: #eff2f6;
+    color: #1e2129;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #2979ff;
+    outline-offset: 1px;
+  }
+
+  // Open: tinted and outlined, like the console's active assistant icon.
+  &.active {
+    background: #e8f0ff;
+    border-color: #b9cfff;
+    color: #2979ff;
+  }
+}

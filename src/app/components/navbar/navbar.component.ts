@@ -49,7 +49,6 @@ import { browserRefresh } from 'app/app.component';
 import { PERMISSIONS } from 'app/utils/permissions.constants';
 import { RolesService } from 'app/services/roles.service';
 import { NavigationService } from 'app/services/navigation.service';
-import { AssistantState } from '../../assistant/assistant-state';
 import { isRequestVisibleToAgent } from 'app/utils/request-visibility.util';
 import { ExecutionsService } from 'app/services/executions.service';
 import { canViewExecutions } from 'app/bots/executions/executions.models';
@@ -170,8 +169,6 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
   IS_UNSERVEDREQUEST_FOR_PANEL_ROUTE: boolean;
 
   NOTIFICATION_SOUND: string;
-  assistantEnabled = false;
-  assistantOpen = false;
   storedValuePrefix = 'dshbrd----'
   hasPlayed = false
   MT: boolean
@@ -306,8 +303,7 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     public rolesService: RolesService,
     private navSvc: NavigationService,
     private sanitizer: DomSanitizer,
-    private executionsService: ExecutionsService,
-    private assistantState: AssistantState
+    private executionsService: ExecutionsService
   ) {
 
     super(prjctPlanService, notifyService);
@@ -331,8 +327,6 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
 
 
   ngOnInit() {
-    this.assistantState.enabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(enabled => this.assistantEnabled = enabled);
-    this.assistantState.open$.pipe(takeUntil(this.unsubscribe$)).subscribe(open => this.assistantOpen = open);
     this.getCurrentProject();
     this.getProjectUserRole();
     this.getProfileImageStorage();
@@ -800,10 +794,6 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
  
 
 
-
-  toggleAssistant() {
-    this.assistantState.toggle();
-  }
 
   ngOnDestroy() {
     this.logger.log('[NAVBAR] % »»» WebSocketJs WF +++++ ws-requests--- navbar ≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥≥ ngOnDestroy')

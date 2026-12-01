@@ -4,6 +4,8 @@
 <nav class="navbar navbar-absolute">
 
   <div class="container-fluid">
+    <!-- Assistant toggle (Ctrl/Cmd+Shift+K): at the left of the shared bar; renders nothing when the assistant is off. -->
+    <appdashboard-assistant-toggle class="navbar-assistant-toggle" [label]="'AssistantPanelToggle' | translate"></appdashboard-assistant-toggle>
     <!-- Bootstrap 5: navbar-header removed, navbar-brand directly in container-fluid -->
     <a class="navbar-brand" href="javascript:void(0)" 
        [ngStyle]="{'font-weight': '400', 'padding-left': (isSettingsIcon() && !IS_OPEN_SETTINGS_SIDEBAR) ? '0' : null, 'padding-right': (isSettingsIcon() && !IS_OPEN_SETTINGS_SIDEBAR) ? '0' : null}">
@@ -661,15 +663,6 @@
         </ng-container>
       
 
-        <!--  ------------------------------------------------ -->
-        <!--  Assistant panel toggle (Ctrl/Cmd+Shift+K) -->
-        <!--  ------------------------------------------------ -->
-        <li *ngIf="assistantEnabled">
-          <a style="cursor: pointer;" role="button" [attr.aria-label]="'AssistantPanelToggle' | translate" [attr.aria-pressed]="assistantOpen"
-            [title]="'AssistantPanelToggle' | translate" (click)="toggleAssistant()">
-            <i class="material-icons" [style.color]="assistantOpen ? '#2979ff' : null">smart_toy</i>
-          </a>
-        </li>
 
         <!--  ------------------------------------------------ -->
         <!--  Sound on / off -->

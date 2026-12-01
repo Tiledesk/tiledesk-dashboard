@@ -7,8 +7,9 @@ import {
 } from './assistant-layout';
 import { AssistantState } from './assistant-state';
 
-/** A full-height column on the far left for the chat iframe; the dashboard moves right beside it.
- *  The dashboard draws nothing in it but the resize handle on its edge. Closing only hides it, so
+/** A column at the left, under the shared bar, holding the chat iframe in a card; the sidebar rail and
+ *  the content move right beside it. The dashboard draws nothing in it but the resize grip in the gap
+ *  before the rail. Closing only hides it, so
  *  the iframe and the host stay alive and the conversation with them. */
 @Component({
   selector: 'appdashboard-assistant-panel',
@@ -37,6 +38,8 @@ export class AssistantPanelComponent implements OnDestroy {
   private readonly onDragMove = (event: PointerEvent) => this.dragTo(event.clientX);
   private readonly onDragEnd = () => this.endDrag();
   private reported: string | null = null;
+  /** Width minus the pointer's x at grab time, so the column does not jump to the pointer. */
+  private grabDelta = 0;
   /** The user the current iframe was mounted for; a different one gets a fresh iframe. */
   private userId: string | null = null;
 
@@ -110,6 +113,7 @@ export class AssistantPanelComponent implements OnDestroy {
     event.preventDefault();
     try { (event.target as HTMLElement).setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     this.resizing = true;
+    this.grabDelta = this.width - event.clientX;
     document.documentElement.classList.add(ASSISTANT_RESIZING_CLASS);
     // Moves only touch this column and one CSS variable: keep them out of app-wide change detection.
     this.zone.runOutsideAngular(() => {
@@ -135,8 +139,8 @@ export class AssistantPanelComponent implements OnDestroy {
 
   private dragTo(clientX: number): void {
     if (!this.resizing) { return; }
-    // The column starts at the window's left edge, so the pointer's x is the width.
-    this.setWidth(clientX);
+    // The column starts at the window's left edge, so the pointer's x (plus where it grabbed) is the width.
+    this.setWidth(clientX + this.grabDelta);
     this.cd.detectChanges();
   }
 

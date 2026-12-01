@@ -1,15 +1,18 @@
-// A full-height column at the far left of the window, left of the sidebar rail. The dashboard moves
-// right by its width (see "Dashboard assistant" in assets/css/demo.scss), so it covers nothing.
+// A column under the shared bar (the navbar, 61px) at the left of the window, holding a white card
+// with an 8px gap to the window edge, the bar and the sidebar rail. The rail and the content move right
+// by the column's width (see "Dashboard assistant" in assets/css/demo.scss); the bar does not move.
 // Hidden by moving it off screen and with visibility, never display:none, so the iframe stays mounted.
+$bar: 61px;
+$gap: 8px;
+
 .assistant-panel {
   position: fixed;
-  top: 0;
+  top: $bar;
   left: 0;
   bottom: 0;
-  // Below .cdk-overlay-container (1050): dialogs and menus still paint above it.
+  // Above the content, below .cdk-overlay-container (1050): dialogs and menus still paint above it.
   z-index: 1040;
-  background: #fff;
-  border-right: 1px solid #e7e7e7;
+  padding: $gap $gap $gap $gap;
   box-sizing: border-box;
   transform: translateX(-100%);
   visibility: hidden;
@@ -21,9 +24,9 @@
     transition: transform 0.2s ease, visibility 0s;
   }
 
-  // Narrow window: the column is the whole window and the dashboard is hidden underneath.
+  // Expanded, or a window too narrow for a side column: the card fills the area under the bar.
   &.full {
-    border-right: 0;
+    right: 0;
   }
 
   // The iframe must not swallow the pointer while the handle is dragged across it.
@@ -39,6 +42,16 @@
   }
 }
 
+.assistant-card {
+  height: 100%;
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
 .assistant-frame {
   display: block;
   width: 100%;
@@ -46,40 +59,40 @@
   border: 0;
 }
 
-// Straddles the column's right edge. Above the sidebar rail (1052) so it can be grabbed there.
+// Fills the gap between the card and the rail (its left is the column's width); a slim grip in the
+// middle says it can be dragged. Above the rail (1052) so its edge can be grabbed too.
 .assistant-resize-handle {
   position: fixed;
-  top: 0;
+  top: $bar;
   bottom: 0;
-  width: 7px;
-  margin-left: -4px;
+  width: $gap + 2px;
+  margin-left: -($gap + 1px);
   z-index: 1053;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: col-resize;
   touch-action: none;
-  background: transparent;
   outline: none;
+}
 
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 2px;
-    width: 3px;
-    background: transparent;
-    transition: background-color 0.15s ease;
-  }
+.assistant-resize-grip {
+  display: block;
+  flex: none;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: #c3c8d1;
+  transition: background-color 0.15s ease, height 0.15s ease;
+  pointer-events: none;
+}
 
-  &:hover::after,
-  &.active::after {
-    background: rgba(0, 0, 0, 0.18);
-  }
+.assistant-resize-handle:hover .assistant-resize-grip,
+.assistant-resize-handle.active .assistant-resize-grip {
+  background: #2979ff;
+}
 
-  &:focus-visible::after {
-    background: var(--blue-20, #2196f3);
-  }
-
-  &:focus-visible {
-    box-shadow: 0 0 0 2px var(--blue-20, #2196f3);
-  }
+.assistant-resize-handle:focus-visible .assistant-resize-grip {
+  background: #2979ff;
+  box-shadow: 0 0 0 2px rgba(41, 121, 255, 0.35);
 }

@@ -227,18 +227,6 @@ describe('AssistantPanelComponent', () => {
       expect(handle().getAttribute('aria-valuemax')).toBe('360');
     });
 
-    it('compacts the navbar only while the dashboard beside the column is under 1000px', () => {
-      viewport = 1920;
-      recreate();
-      openPanel();
-      expect(root.classList).not.toContain('td-assistant-compact');
-      resizeTo(1440);
-      expect(root.classList).toContain('td-assistant-compact');
-      state.open$.next(false);
-      fixture.detectChanges();
-      expect(root.classList).not.toContain('td-assistant-compact');
-    });
-
     it('clamps the width to [360, min(720, 50vw, viewport - 900)]', () => {
       expect(clampAssistantWidth(100, 1440)).toBe(360);
       expect(clampAssistantWidth(2000, 1440)).toBe(540);
