@@ -31,7 +31,7 @@
     outline-offset: 1px;
   }
 
-  // Open: the bar is black. The toggle is a dark brand tint with a brand outline and a light brand
+  // Open: the toggle shows it. The toggle is a dark brand tint with a brand outline and a light brand
   // icon (>= 7:1 on the tint); the plain brand blue is only ~3:1 against white.
   &.active {
     background: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-header-background, #2d323e));
@@ -40,8 +40,8 @@
   }
 }
 
-// On the black bar the rest states read as light-on-dark.
-:host-context(html.td-assistant-open) .assistant-toggle {
+// On the dark bar (open or closed) the rest states read as light-on-dark.
+:host-context(html.td-assistant-enabled) .assistant-toggle {
   &:not(.active) {
     color: #fff;
   }

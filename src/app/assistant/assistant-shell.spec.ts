@@ -91,6 +91,11 @@ describe('Assistant shell layout', () => {
       expect(logo.height).toBe(BAR);
     });
 
+    it('closed: the bar keeps the dark sidebar tone (it does not turn white)', () => {
+      expect(root.classList).not.toContain('td-assistant-open');
+      expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(45, 50, 62)');
+    });
+
     it('the bar does not move when the assistant opens, resizes or expands', () => {
       const before = JSON.stringify(nav());
       state.open$.next(true);
