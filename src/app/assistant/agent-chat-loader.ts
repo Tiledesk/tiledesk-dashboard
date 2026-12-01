@@ -5,7 +5,7 @@
  *  at compile time; PROTOCOL_VERSION catches drift at run time. */
 export const SUPPORTED_PROTOCOL_VERSION = 1;
 
-export interface HostTheme { mode: 'light' | 'dark'; }
+export interface HostTheme { mode: 'light' | 'dark'; palette?: { accent?: string }; }
 
 export interface HostConfig {
   theme?: HostTheme;

@@ -27,14 +27,31 @@
   }
 
   &:focus-visible {
-    outline: 2px solid #2979ff;
+    outline: 2px solid var(--blue-20, #2196f3);
     outline-offset: 1px;
   }
 
-  // Open: tinted and outlined, like the console's active assistant icon.
+  // Open: the bar is black. The toggle is a dark brand tint with a brand outline and a light brand
+  // icon (>= 7:1 on the tint); the plain brand blue is only ~3:1 against white.
   &.active {
-    background: #e8f0ff;
-    border-color: #b9cfff;
-    color: #2979ff;
+    background: color-mix(in srgb, var(--blue-20, #2196f3) 25%, #000);
+    border-color: var(--blue-20, #2196f3);
+    color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
+  }
+}
+
+// On the black bar the rest states read as light-on-dark.
+:host-context(html.td-assistant-open) .assistant-toggle {
+  &:not(.active) {
+    color: #fff;
+  }
+
+  &:not(.active):hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline-color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
   }
 }

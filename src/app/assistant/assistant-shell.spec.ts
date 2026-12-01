@@ -119,8 +119,20 @@ describe('Assistant shell layout', () => {
       expect(rail().top).toBe(BAR + GAP);
       expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('8px');
       expect(rect('.wrapper > .main-panel').left).toBe(490);
-      // The neutral page background shows around the cards.
-      expect(getComputedStyle(document.body).backgroundColor).not.toBe('rgb(255, 255, 255)');
+      // Light grey page, black bar, two white cards 8px from the window edge, the bar and each other.
+      expect(getComputedStyle(document.body).backgroundColor).toBe('rgb(239, 242, 246)');
+      expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(0, 0, 0)');
+      expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(255, 255, 255)');
+      const content = rect('.wrapper > .main-panel');
+      expect(content.top).toBe(BAR + GAP);
+      expect(content.right).toBe(root.clientWidth - GAP);
+      expect(content.bottom).toBe(root.clientHeight - GAP);
+      const rs = getComputedStyle(document.querySelector('.wrapper > .main-panel'));
+      expect(rs.backgroundColor).toBe('rgb(255, 255, 255)');
+      expect([rs.borderTopRightRadius, rs.borderBottomRightRadius]).toEqual(['8px', '8px']);
+      const ls = getComputedStyle(document.querySelector('.wrapper > .sidebar'));
+      expect([ls.borderTopLeftRadius, ls.borderBottomLeftRadius]).toEqual(['8px', '8px']);
+      expect(rail().bottom).toBe(root.clientHeight - GAP);
     });
 
     it('the resize grip sits centred in the gap between the card and the rail', () => {
@@ -178,6 +190,21 @@ describe('Assistant shell layout', () => {
       render();
       expect(btn().getAttribute('aria-pressed')).toBe('true');
       expect(btn().classList).toContain('active');
+    });
+
+    it('active state is the brand colour', () => {
+      document.body.style.setProperty('--blue-20', '#2196f3'); // the theme variables live on body
+      document.documentElement.classList.add('td-assistant-open');
+      state.open$.next(true);
+      render();
+      const brand = document.createElement('i');
+      brand.style.color = '#2196f3';
+      document.body.appendChild(brand);
+      const brandRgb = getComputedStyle(brand).color;
+      brand.remove();
+      expect(getComputedStyle(btn()).borderTopColor).toBe(brandRgb);
+      document.body.style.removeProperty('--blue-20');
+      document.documentElement.classList.remove('td-assistant-open');
     });
 
     it('clicking toggles the panel', () => {

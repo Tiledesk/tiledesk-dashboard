@@ -4,7 +4,7 @@ import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
 import {
-  AgentChatHost, HostConfig, OpenPageHandler, PanelHandler, PanelState, ToolHandler, loadAgentChatAdapter
+  AgentChatHost, HostConfig, HostTheme, OpenPageHandler, PanelHandler, PanelState, ToolHandler, loadAgentChatAdapter
 } from './agent-chat-loader';
 import { readAssistantChatUrl } from './assistant-state';
 import { AssistantTools } from './assistant-tools';
@@ -25,6 +25,15 @@ function storedToken(): string | undefined {
 function dashboardBaseUrl(): string {
   const base = new URL(document.baseURI);
   return base.origin + base.pathname;
+}
+
+/** The dashboard's brand colour as the chat's accent. It is the primary action colour the whole UI
+ *  uses (--blue-20, defined on body), read at runtime so a white-label theme that overrides it is followed. */
+export function brandAccent(): string | undefined {
+  try {
+    const value = getComputedStyle(document.body).getPropertyValue('--blue-20').trim();
+    return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) ? value : undefined;
+  } catch { return undefined; }
 }
 
 /** Owns the host side of the assistant chat iframe: token, project context and client tools.
@@ -84,7 +93,7 @@ export class AssistantHostService {
       iframe,
       chatOrigin: new URL(chatUrl).origin,
       getConfig: (): HostConfig => ({
-        theme: { mode: 'light' },
+        theme: this.theme(),
         baseUrl: chatUrl,
         token: storedToken(),
         projectId: this.auth.project_bs.value?._id,
@@ -117,6 +126,11 @@ export class AssistantHostService {
     }));
 
     iframe.src = `${chatUrl}/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light`;
+  }
+
+  private theme(): HostTheme {
+    const accent = brandAccent();
+    return accent ? { mode: 'light', palette: { accent } } : { mode: 'light' };
   }
 
   /** Tear the host down (the panel is gone). Closing the panel does not call this. */

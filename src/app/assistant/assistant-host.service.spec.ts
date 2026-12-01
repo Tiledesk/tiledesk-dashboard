@@ -59,7 +59,12 @@ describe('AssistantHostService', () => {
     expect(cfg.token).toBe('abc.def');
     expect(cfg.projectId).toBe('p1');
     expect(cfg.baseUrl).toBe('https://chat.example.com');
-    expect(cfg.theme).toEqual({ mode: 'light' });
+    const accent = '#123456';
+    document.body.style.setProperty('--blue-20', accent); // the theme variables live on body
+    const withBrand = createOpts.getConfig();
+    expect(withBrand.theme).toEqual({ mode: 'light', palette: { accent } });
+    document.body.style.removeProperty('--blue-20');
+    expect(createOpts.getConfig().theme).toEqual({ mode: 'light' }); // no brand colour: no palette
     expect(cfg.generateTitle).toBe(true);
     expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls']);
     expect(cfg.flowId).toBeUndefined();

@@ -89,10 +89,10 @@ $gap: 8px;
 
 .assistant-resize-handle:hover .assistant-resize-grip,
 .assistant-resize-handle.active .assistant-resize-grip {
-  background: #2979ff;
+  background: var(--blue-20, #2196f3);
 }
 
 .assistant-resize-handle:focus-visible .assistant-resize-grip {
-  background: #2979ff;
-  box-shadow: 0 0 0 2px rgba(41, 121, 255, 0.35);
+  background: var(--blue-20, #2196f3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue-20, #2196f3) 35%, transparent);
 }
