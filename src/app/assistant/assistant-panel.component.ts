@@ -37,6 +37,8 @@ export class AssistantPanelComponent implements OnDestroy {
   private readonly onDragMove = (event: PointerEvent) => this.dragTo(event.clientX);
   private readonly onDragEnd = () => this.endDrag();
   private reported: string | null = null;
+  /** The user the current iframe was mounted for; a different one gets a fresh iframe. */
+  private userId: string | null = null;
 
   /** Full width, the dashboard hidden underneath; no resize handle. */
   get full(): boolean { return this.narrow || this.expanded; }
@@ -70,16 +72,27 @@ export class AssistantPanelComponent implements OnDestroy {
       this.applyLayout();
       this.cd.markForCheck();
     }));
+    this.subscriptions.add(this.state.userId$.subscribe(userId => {
+      if (userId === this.userId) { return; }
+      this.userId = userId;
+      if (this.mounted) {
+        // Render without the old iframe first so the host detaches from it, then mount anew.
+        this.mounted = false;
+        this.cd.detectChanges();
+      }
+      this.mounted = this.enabled && this.open && !!userId;
+      this.cd.markForCheck();
+    }));
     this.subscriptions.add(this.state.enabled$.subscribe(enabled => {
       this.enabled = enabled;
-      this.mounted = enabled && (this.mounted || this.open);
+      this.mounted = enabled && !!this.userId && (this.mounted || this.open);
       if (!enabled) { this.endDrag(); }
       this.applyLayout();
       this.cd.markForCheck();
     }));
     this.subscriptions.add(this.state.open$.subscribe(open => {
       this.open = open;
-      if (open) { this.mounted = true; } else { this.endDrag(); }
+      if (open && this.userId) { this.mounted = true; } else { this.endDrag(); }
       this.applyLayout();
       this.cd.markForCheck();
     }));

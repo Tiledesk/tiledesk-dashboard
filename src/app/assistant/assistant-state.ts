@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Subscription } from 'rxjs';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
 import { PanelAction, PanelState } from './agent-chat-loader';
@@ -24,6 +25,9 @@ export function readAssistantChatUrl(appConfig: any): string | null {
 export class AssistantState implements OnDestroy {
   public readonly open$ = new BehaviorSubject<boolean>(false);
   public readonly enabled$ = new BehaviorSubject<boolean>(false);
+  /** Who is signed in (null: nobody). Emits only when the identity changes, not on token refreshes:
+   *  the chat's iframe holds one user's conversation, so a different id means a fresh iframe. */
+  public readonly userId$ = new BehaviorSubject<string | null>(null);
   /** Side column beside the dashboard, or expanded to the whole window. Kept across close/open. */
   public readonly mode$ = new BehaviorSubject<PanelState>('side');
 
@@ -46,6 +50,9 @@ export class AssistantState implements OnDestroy {
       this.hasProject = !!project?._id;
       this.recompute();
     }));
+    this.subscription.add(this.auth.user_bs.pipe(
+      map(user => user?._id ?? null), distinctUntilChanged()
+    ).subscribe(id => this.userId$.next(id)));
     document.addEventListener('keydown', this.onKeydown);
   }
 

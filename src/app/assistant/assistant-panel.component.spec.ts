@@ -22,7 +22,7 @@ describe('AssistantPanelComponent', () => {
     spyOnProperty(window, 'innerWidth', 'get').and.callFake(() => viewport);
     localStorage.removeItem(ASSISTANT_WIDTH_KEY);
     state = {
-      open$: new BehaviorSubject(false), enabled$: new BehaviorSubject(true), mode$: new BehaviorSubject('side'),
+      open$: new BehaviorSubject(false), enabled$: new BehaviorSubject(true), userId$: new BehaviorSubject<string | null>('A'), mode$: new BehaviorSubject('side'),
       panelAction: jasmine.createSpy('panelAction')
     };
     hostSvc = {
@@ -111,6 +111,57 @@ describe('AssistantPanelComponent', () => {
     fixture.detectChanges();
     expect(q('iframe')).not.toBeNull();
     expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+  });
+
+  describe('signed-in user identity', () => {
+    it('a different user with the panel open detaches and mounts a fresh iframe', () => {
+      state.open$.next(true);
+      fixture.detectChanges();
+      const first = q('iframe');
+      state.userId$.next('B');
+      fixture.detectChanges();
+      expect(hostSvc.detach).toHaveBeenCalledTimes(1);
+      expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+      expect(q('iframe')).not.toBeNull();
+      expect(q('iframe')).not.toBe(first);
+    });
+
+    it('the same user again (token refresh) does not remount', () => {
+      state.open$.next(true);
+      fixture.detectChanges();
+      state.userId$.next('A');
+      fixture.detectChanges();
+      expect(hostSvc.detach).not.toHaveBeenCalled();
+      expect(hostSvc.attach).toHaveBeenCalledTimes(1);
+    });
+
+    it('A, then none, then B remounts for B only', () => {
+      state.open$.next(true);
+      fixture.detectChanges();
+      state.userId$.next(null);
+      fixture.detectChanges();
+      expect(hostSvc.detach).toHaveBeenCalledTimes(1);
+      expect(q('iframe')).toBeNull();
+      state.userId$.next('B');
+      fixture.detectChanges();
+      expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+      expect(q('iframe')).not.toBeNull();
+    });
+
+    it('a hidden panel loses the old user\'s iframe and gets a fresh one on next open', () => {
+      state.open$.next(true);
+      fixture.detectChanges();
+      state.open$.next(false);
+      fixture.detectChanges();
+      state.userId$.next('B');
+      fixture.detectChanges();
+      expect(q('iframe')).toBeNull();
+      expect(hostSvc.detach).toHaveBeenCalledTimes(1);
+      state.open$.next(true);
+      fixture.detectChanges();
+      expect(q('iframe')).not.toBeNull();
+      expect(hostSvc.attach).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('layout', () => {

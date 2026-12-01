@@ -3,11 +3,12 @@ import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY } from './assist
 
 describe('AssistantState', () => {
   let project_bs: BehaviorSubject<any>;
+  let user_bs: BehaviorSubject<any>;
   let config: any;
 
   let made: AssistantState[] = [];
   const make = () => {
-    const state = new AssistantState({ project_bs } as any, { getConfig: () => config } as any);
+    const state = new AssistantState({ project_bs, user_bs } as any, { getConfig: () => config } as any);
     made.push(state);
     return state;
   };
@@ -23,6 +24,7 @@ describe('AssistantState', () => {
     localStorage.removeItem(ASSISTANT_MODE_KEY);
     document.body.classList.remove('td-embed-mode');
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
+    user_bs = new BehaviorSubject<any>({ _id: 'u1', token: 't1' });
     config = { assistantChatUrl: 'https://chat.example.com' };
   });
 
@@ -117,5 +119,15 @@ describe('AssistantState', () => {
     expect(ev.defaultPrevented).toBe(false);
     expect(state.open$.value).toBe(false);
     state.destroy();
+  });
+
+  it('userId$ follows the signed-in user and ignores same-user token refreshes', () => {
+    const state = make();
+    const seen: any[] = [];
+    state.userId$.subscribe(v => seen.push(v));
+    user_bs.next({ _id: 'u1', token: 't2' });
+    user_bs.next({ _id: 'u2', token: 't3' });
+    user_bs.next(null);
+    expect(seen).toEqual(['u1', 'u2', null]);
   });
 });
