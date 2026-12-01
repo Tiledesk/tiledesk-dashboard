@@ -8,6 +8,7 @@ describe('AssistantTools', () => {
   let router: any;
   let project_bs: BehaviorSubject<any>;
   let projectUser_bs: BehaviorSubject<any>;
+  let user_bs: BehaviorSubject<any>;
   let projectPlan$: BehaviorSubject<any>;
   let config: any;
   let faqKbService: any;
@@ -32,6 +33,7 @@ describe('AssistantTools', () => {
     };
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
     projectUser_bs = new BehaviorSubject<any>(null);
+    user_bs = new BehaviorSubject<any>({ token: 'JWT t', email: 'someone@example.com' });
     projectPlan$ = new BehaviorSubject<any>(null);
     config = { t2y12PruGU9wUtEGzBJfolMIgK: KEY };
     faqKbService = {
@@ -41,7 +43,7 @@ describe('AssistantTools', () => {
     agentPromptsService = { save: jasmine.createSpy('save').and.returnValue(of(null)) };
     tools = new AssistantTools(
       router,
-      { project_bs, user_bs: new BehaviorSubject<any>({ token: 'JWT t' }) } as any,
+      { project_bs, user_bs } as any,
       { projectUser_bs } as any,
       { getConfig: () => config } as any,
       { currentLang: 'it' } as any,
@@ -130,6 +132,71 @@ describe('AssistantTools', () => {
       projectPlan$.next({ _id: 'p1' });
       config = { t2y12PruGU9wUtEGzBJfolMIgK: 'KNB:F' };
       expect(await tools.navigateTo({ route_id: 'knowledge_bases' })).toEqual({ ok: false, code: 'not_allowed' });
+    });
+  });
+
+  describe('superadmin', () => {
+    const asSuperadmin = (email = 'admin@tiledesk.com') => {
+      projectUser_bs.next(null);
+      user_bs.next({ token: 'JWT t', email });
+    };
+
+    it('opens owner routes without a project user', async () => {
+      asSuperadmin();
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+      expect(await tools.navigateTo({ route_id: 'department_create' })).toEqual({ ok: true, url: '/project/p1/department/create' });
+    });
+
+    it('is the owner when the project user is of another project', async () => {
+      asSuperadmin();
+      asUser('agent', [], 'p2');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+    });
+
+    it('reports the owner role in get_current_view', async () => {
+      asSuperadmin();
+      router.url = '/project/p1/departments';
+      expect(await tools.getCurrentView()).toEqual(jasmine.objectContaining({ project_id: 'p1', role: 'owner' }));
+    });
+
+    it('matches the email exactly, like the server', async () => {
+      asSuperadmin('Admin@Tiledesk.com');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
+      asSuperadmin('other@example.com');
+      expect(await tools.navigateTo({ route_id: 'home' })).toEqual({ ok: false, code: 'not_allowed' });
+    });
+
+    it('does not override a real project user of the project', async () => {
+      user_bs.next({ token: 'JWT t', email: 'admin@tiledesk.com' });
+      asUser('agent');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
+    });
+
+    it('uses superadminEmail from the config; empty or unreplaced means the default', async () => {
+      config.superadminEmail = 'root@corp.io';
+      asSuperadmin('admin@tiledesk.com');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
+      asSuperadmin('root@corp.io');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+      for (const v of ['', '${SUPERADMIN_EMAIL}']) {
+        config.superadminEmail = v;
+        asSuperadmin('admin@tiledesk.com');
+        expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+      }
+    });
+
+    it('may start an agent build when VBC is on, not when it is off', async () => {
+      jasmine.clock().install();
+      spyOn<any>(tools, 'openEditorNow');
+      try {
+        asSuperadmin();
+        expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual({ ok: true, bot_id: 'b1' });
+        config.t2y12PruGU9wUtEGzBJfolMIgK = 'VBC:F';
+        expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      } finally {
+        jasmine.clock().uninstall();
+        sessionStorage.removeItem(AGENT_FROM_PROMPT_KEY);
+      }
     });
   });
 

@@ -9,6 +9,7 @@
   "wsUrl": "${WS_URL}",
   "wsUrlRel": "${WS_URL_RELATIVE}",
   "assistantChatUrl": "${ASSISTANT_CHAT_URL}",
+  "superadminEmail": "${SUPERADMIN_EMAIL}",
   "brandSrc": "${BRAND_SRC}",
   "globalRemoteJSSrc": "${REMOTE_JS_SRC}",
   "chatEngine": "${CHA21_ENGINE}",

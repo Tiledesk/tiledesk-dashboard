@@ -33,6 +33,9 @@ export type StartAgentBuildResult =
   | { ok: true; bot_id: string }
   | { ok: false; code: 'invalid_args' | 'not_allowed' | 'limit_reached' | 'failed'; error: string };
 
+/** tiledesk-server's ADMIN_EMAIL default. */
+const DEFAULT_SUPERADMIN_EMAIL = 'admin@tiledesk.com';
+
 interface Viewer { projectId: string | null; role: string | null; permissions: string[]; }
 
 /** The dashboard's client tools for the assistant: navigate_to, get_current_view, start_agent_build.
@@ -188,7 +191,15 @@ export class AssistantTools {
     }
   }
 
-  /** Who is looking, in which project. A project user of another project counts as nobody. */
+  /** The Tiledesk superadmin's email: config `superadminEmail`, else the server's default. */
+  private superadminEmail(): string {
+    const raw = this.appConfigService.getConfig()?.superadminEmail;
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    return !value || /^\$\{.*\}$/.test(value) ? DEFAULT_SUPERADMIN_EMAIL : value;
+  }
+
+  /** Who is looking, in which project. A project user of another project counts as nobody, except
+   *  that the superadmin (no project user) counts as owner in every project (product decision). */
   private viewer(): Viewer {
     const projectId: string | null = this.auth.project_bs.value?._id || null;
     const projectUser = this.usersService.projectUser_bs.value;
@@ -196,6 +207,10 @@ export class AssistantTools {
       ? projectUser.id_project._id
       : projectUser?.id_project;
     if (!projectId || !projectUser || (ofProject && ofProject !== projectId)) {
+      const email = this.auth.user_bs.value?.email;
+      if (projectId && typeof email === 'string' && email === this.superadminEmail()) {
+        return { projectId, role: 'owner', permissions: [] };
+      }
       return { projectId, role: null, permissions: [] };
     }
     return {
