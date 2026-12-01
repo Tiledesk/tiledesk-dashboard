@@ -1,0 +1,221 @@
+import { BehaviorSubject, of, throwError } from 'rxjs';
+import { AssistantTools } from './assistant-tools';
+import { AGENT_FROM_PROMPT_KEY } from '../utils/agent-from-prompt.util';
+
+describe('AssistantTools', () => {
+  let router: any;
+  let project_bs: BehaviorSubject<any>;
+  let projectUser_bs: BehaviorSubject<any>;
+  let projectPlan$: BehaviorSubject<any>;
+  let config: any;
+  let faqKbService: any;
+  let agentPromptsService: any;
+  let tools: AssistantTools;
+  let reuseDuringNavigation: boolean | undefined;
+  const originalReuse = () => true;
+
+  function asUser(role: string, rolePermissions: string[] = [], id_project: any = 'p1') {
+    projectUser_bs.next({ role, rolePermissions, id_project });
+  }
+
+  beforeEach(() => {
+    reuseDuringNavigation = undefined;
+    router = {
+      url: '/project/p1/home',
+      routeReuseStrategy: { shouldReuseRoute: originalReuse },
+      navigateByUrl: jasmine.createSpy('navigateByUrl').and.callFake(async () => {
+        reuseDuringNavigation = router.routeReuseStrategy.shouldReuseRoute({}, {});
+        return true;
+      })
+    };
+    project_bs = new BehaviorSubject<any>({ _id: 'p1' });
+    projectUser_bs = new BehaviorSubject<any>(null);
+    projectPlan$ = new BehaviorSubject<any>(null);
+    config = {};
+    faqKbService = {
+      getFaqKbByProjectId: jasmine.createSpy('getFaqKbByProjectId').and.returnValue(of([{}, {}])),
+      createChatbotFromScratch: jasmine.createSpy('createChatbotFromScratch').and.returnValue(of({ _id: 'b1', name: 'n' }))
+    };
+    agentPromptsService = { save: jasmine.createSpy('save').and.returnValue(of(null)) };
+    tools = new AssistantTools(
+      router,
+      { project_bs, user_bs: new BehaviorSubject<any>({ token: 'JWT t' }) } as any,
+      { projectUser_bs } as any,
+      { getConfig: () => config } as any,
+      { currentLang: 'it' } as any,
+      faqKbService,
+      {} as any,
+      { saveBotsInStorage: () => {} } as any,
+      agentPromptsService,
+      { projectPlan$ } as any,
+      {} as any,
+    );
+    asUser('owner');
+  });
+
+  describe('navigate_to', () => {
+    it('navigates to the resolved url', async () => {
+      const res = await tools.navigateTo({ route_id: 'department_edit', params: { deptid: 'd9' } });
+      expect(res).toEqual({ ok: true, url: '/project/p1/department/edit/d9' });
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/project/p1/department/edit/d9');
+    });
+
+    it('reloads the page the user is already on', async () => {
+      router.url = '/project/p1/departments';
+      const res = await tools.navigateTo({ route_id: 'departments' });
+      expect(res).toEqual({ ok: true, url: '/project/p1/departments' });
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/project/p1/departments', { onSameUrlNavigation: 'reload' });
+      expect(reuseDuringNavigation).toBe(false);
+      expect(router.routeReuseStrategy.shouldReuseRoute).toBe(originalReuse);
+    });
+
+    it('does not navigate when refused', async () => {
+      asUser('agent');
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
+      expect(await tools.navigateTo({ route_id: 'department_edit', params: {} }))
+        .toEqual({ ok: false, code: 'not_allowed' });
+      asUser('owner');
+      expect(await tools.navigateTo({ route_id: 'department_edit' })).toEqual({ ok: false, code: 'missing_param' });
+      expect(await tools.navigateTo({ route_id: 'nope' })).toEqual({ ok: false, code: 'unknown_route' });
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('rejects malformed arguments without building a url', async () => {
+      expect(await tools.navigateTo({ route_id: 42 } as any)).toEqual({ ok: false, code: 'unknown_route' });
+      expect(await tools.navigateTo({ route_id: '../departments' })).toEqual({ ok: false, code: 'unknown_route' });
+      expect(await tools.navigateTo({ route_id: 'department_edit', params: { deptid: 9 } } as any))
+        .toEqual({ ok: false, code: 'missing_param' });
+      expect(await tools.navigateTo({ route_id: 'department_edit', params: 'deptid=9' } as any))
+        .toEqual({ ok: false, code: 'missing_param' });
+      expect(await tools.navigateTo(null as any)).toEqual({ ok: false, code: 'unknown_route' });
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+    });
+
+    it('applies the custom role permissions', async () => {
+      asUser('supervisor', ['department_list_read']);
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+      expect(await tools.navigateTo({ route_id: 'department_create' })).toEqual({ ok: false, code: 'not_allowed' });
+    });
+
+    it('refuses when the project user belongs to another project', async () => {
+      asUser('owner', [], 'p2');
+      expect(await tools.navigateTo({ route_id: 'home' })).toEqual({ ok: false, code: 'not_allowed' });
+      asUser('owner', [], { _id: 'p1' });
+      expect(await tools.navigateTo({ route_id: 'home' })).toEqual({ ok: true, url: '/project/p1/home' });
+    });
+
+    it('opens the legacy analytics when the new one is not configured', async () => {
+      expect(await tools.navigateTo({ route_id: 'analytics' }))
+        .toEqual({ ok: true, url: '/project/p1/analytics-legacy' });
+      config = { analyticsApiBase: 'https://a.example.com', analyticsEmbedBase: 'https://e.example.com' };
+      expect(await tools.navigateTo({ route_id: 'analytics' })).toEqual({ ok: true, url: '/project/p1/analytics' });
+    });
+  });
+
+  describe('get_current_view', () => {
+    beforeEach(() => { document.title = 'Department · Tiledesk'; });
+
+    it('describes the page the user is on', async () => {
+      router.url = '/project/p1/department/edit/d9';
+      asUser('admin');
+      expect(await tools.getCurrentView()).toEqual({
+        route_id: 'department_edit', params: { deptid: 'd9' }, title: 'Department · Tiledesk',
+        project_id: 'p1', role: 'admin'
+      });
+    });
+
+    it('answers null for a page outside the index', async () => {
+      router.url = '/project/p1/unknown/page';
+      expect(await tools.getCurrentView()).toEqual(jasmine.objectContaining({ route_id: null, params: {} }));
+    });
+
+    it('knows the legacy analytics as analytics', async () => {
+      router.url = '/project/p1/analytics-legacy';
+      expect(await tools.getCurrentView()).toEqual(jasmine.objectContaining({ route_id: 'analytics' }));
+    });
+  });
+
+  describe('start_agent_build', () => {
+    let openEditor: jasmine.Spy;
+    beforeEach(() => {
+      jasmine.clock().install();
+      openEditor = spyOn<any>(tools, 'openEditorNow');
+    });
+    afterEach(() => {
+      jasmine.clock().uninstall();
+      sessionStorage.removeItem(AGENT_FROM_PROMPT_KEY);
+    });
+
+    it('creates the agent through the shared util and returns its id', async () => {
+      const res = await tools.startAgentBuild({ prompt: '  a bot for refunds  ' });
+      expect(res).toEqual({ ok: true, bot_id: 'b1' });
+      expect(faqKbService.createChatbotFromScratch).toHaveBeenCalledWith('a bot for refunds', 'tilebot', 'chatbot', 'it');
+      expect(agentPromptsService.save).toHaveBeenCalledWith('p1', 'JWT t', jasmine.objectContaining(
+        { id_faq_kb: 'b1', text: 'a bot for refunds', language: 'it' }));
+      expect(JSON.parse(sessionStorage.getItem(AGENT_FROM_PROMPT_KEY))).toEqual(jasmine.objectContaining(
+        { botId: 'b1', prompt: 'a bot for refunds', provisionalName: 'n' }));
+    });
+
+    it('opens the editor only after answering', async () => {
+      await tools.startAgentBuild({ prompt: 'x' });
+      expect(openEditor).not.toHaveBeenCalled();
+      jasmine.clock().tick(5000);
+      expect(openEditor).toHaveBeenCalledWith({ _id: 'b1', name: 'n' }, 'p1');
+    });
+
+    it('refuses a user who cannot create a chatbot', async () => {
+      asUser('agent');
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      asUser('supervisor', ['flows_read']);
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      projectUser_bs.next(null);
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      expect(faqKbService.createChatbotFromScratch).not.toHaveBeenCalled();
+      asUser('supervisor', ['flow_add']);
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual({ ok: true, bot_id: 'b1' });
+    });
+
+    it('refuses past the plan chatbot limit', async () => {
+      projectPlan$.next({ _id: 'p1', profile_type: 'free', trial_expired: true, profile_name: 'free', payActive: true });
+      faqKbService.getFaqKbByProjectId.and.returnValue(of(new Array(500).fill({})));
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' }))
+        .toEqual(jasmine.objectContaining({ ok: false, code: 'limit_reached' }));
+      expect(faqKbService.createChatbotFromScratch).not.toHaveBeenCalled();
+    });
+
+    it('rejects a missing or empty prompt', async () => {
+      expect<any>(await tools.startAgentBuild({} as any)).toEqual(jasmine.objectContaining({ ok: false, code: 'invalid_args' }));
+      expect<any>(await tools.startAgentBuild({ prompt: '   ' })).toEqual(jasmine.objectContaining({ ok: false, code: 'invalid_args' }));
+      expect<any>(await tools.startAgentBuild({ prompt: 3 } as any)).toEqual(jasmine.objectContaining({ ok: false, code: 'invalid_args' }));
+      expect(faqKbService.createChatbotFromScratch).not.toHaveBeenCalled();
+    });
+
+    it('reports a failed creation', async () => {
+      spyOn(console, 'error');
+      faqKbService.createChatbotFromScratch.and.returnValue(throwError(new Error('500')));
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'failed' }));
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('open-page links', () => {
+    it('opens a page link through the same resolver', () => {
+      tools.openPage('page', 'department_edit', { deptid: 'd9' });
+      expect(router.navigateByUrl).toHaveBeenCalledWith('/project/p1/department/edit/d9');
+    });
+
+    it('ignores other link kinds and refused pages', async () => {
+      spyOn(console, 'warn');
+      tools.openPage('flow', 'department_edit', { deptid: 'd9' });
+      asUser('agent');
+      tools.openPage('page', 'departments');
+      await Promise.resolve();
+      expect(router.navigateByUrl).not.toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith('[ASSISTANT] page link not opened', 'departments', 'not_allowed');
+    });
+  });
+
+  it('exposes the three client tools', () => {
+    expect(Object.keys(tools.handlers()).sort()).toEqual(['get_current_view', 'navigate_to', 'start_agent_build']);
+  });
+});

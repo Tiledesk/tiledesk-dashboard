@@ -104,6 +104,20 @@ describe('AssistantHostService', () => {
     expect(cb).toHaveBeenCalledWith('page', 'route1', { a: 'b' });
   });
 
+  it('registers the client tools and routes page links to them', async () => {
+    const handlers = { navigate_to: async () => 1, get_current_view: async () => 2, start_agent_build: async () => 3 };
+    const tools: any = { handlers: () => handlers, openPage: jasmine.createSpy('openPage') };
+    service = new AssistantHostService(
+      { user_bs, project_bs } as any,
+      { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
+      tools
+    );
+    await service.attach(iframe);
+    Object.entries(handlers).forEach(([name, h]) => expect(host.registerTool).toHaveBeenCalledWith(name, h));
+    host.onOpenPage.calls.mostRecent().args[0]('page', 'departments', { a: 'b' });
+    expect(tools.openPage).toHaveBeenCalledWith('page', 'departments', { a: 'b' });
+  });
+
   it('detach destroys the host', async () => {
     await service.attach(iframe);
     service.detach();

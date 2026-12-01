@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Optional } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
@@ -7,6 +7,7 @@ import {
   AgentChatHost, HostConfig, OpenPageHandler, ToolHandler, loadAgentChatAdapter
 } from './agent-chat-loader';
 import { readAssistantChatUrl } from './assistant-state';
+import { AssistantTools } from './assistant-tools';
 
 /** `JWT <token>` is how the dashboard stores it; the chat wants the bare token. */
 export function stripTokenScheme(token: string): string {
@@ -37,7 +38,12 @@ export class AssistantHostService {
   private openPageCallback: OpenPageHandler | null = null;
   private attachSeq = 0;
 
-  constructor(private auth: AuthService, private appConfigService: AppConfigService) { }
+  constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools) {
+    if (tools) {
+      Object.entries(tools.handlers()).forEach(([name, handler]) => this.registerTool(name, handler));
+      this.onOpenPage((page, id, params) => tools.openPage(page, id, params));
+    }
+  }
 
   /** Queued when the host does not exist yet; registered when it is created. */
   public registerTool(name: string, handler: ToolHandler): void {

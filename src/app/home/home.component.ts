@@ -51,7 +51,8 @@ import { CreateAgentModalComponent, CreateAgentModalResult } from 'app/bots/bots
 import { CreateChatbotModalComponent } from 'app/bots/bots-list/create-chatbot-modal/create-chatbot-modal.component';
 import { ChatbotModalComponent } from 'app/bots/bots-list/chatbot-modal/chatbot-modal.component';
 import { PricingBaseComponent } from 'app/pricing/pricing-base/pricing-base.component';
-import { AgentPromptAttachment, MAX_PROMPT_LENGTH, provisionalAgentName, saveAgentPrompt } from 'app/utils/agent-from-prompt.util';
+import { AgentPromptAttachment, MAX_PROMPT_LENGTH, provisionalAgentName } from 'app/utils/agent-from-prompt.util';
+import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from 'app/utils/start-agent-build';
 import { hookFirstFlowToDefaultDepartment } from 'app/utils/hook-first-flow-to-default-dept.util';
 import { VibeCoderComponent, VibeCoderStartPayload } from 'app/shared/vibe-coder/vibe-coder.component';
 import {
@@ -3851,16 +3852,12 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     const chatBotLimit = this.planLimitsBridge?.chatBotLimit;
     this.logger.log('[HOME] assertCanCreateChatbot chatBotCount', chatBotCount, 'chatBotLimit', chatBotLimit);
 
-    if (chatBotLimit || chatBotLimit === 0) {
-      if (chatBotCount < chatBotLimit) {
-        return true;
-      }
-      this.presentDialogReachedChatbotLimit();
-      return false;
-    }
-
     // null = no cap (e.g. Scale trial); undefined = plan not resolved yet → allow
-    return true;
+    if (withinChatbotLimit(chatBotCount, chatBotLimit)) {
+      return true;
+    }
+    this.presentDialogReachedChatbotLimit();
+    return false;
   }
 
   /** Same dialog as bots-list when create / import exceeds the plan chatbot cap. */
@@ -3894,71 +3891,51 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.vibeCoderBusy = true;
     this.vibeCoderError = null;
-    const language = this.translate.currentLang || 'en';
-    const normalizedPrompt = (prompt || '').trim();
     const readyAttachments = Array.isArray(attachments)
       ? attachments.filter((a) => a && a.url && a.name)
       : [];
 
-    this.logger.log('[HOME] Prompt box create agent', chatbotName, 'subtype', subtype, 'hasPrompt', !!normalizedPrompt,
+    this.logger.log('[HOME] Prompt box create agent', chatbotName, 'subtype', subtype, 'hasPrompt', !!(prompt || '').trim(),
       'attachments', readyAttachments.length);
 
-    this.faqKbService.createChatbotFromScratch(chatbotName, 'tilebot', subtype, language)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (faqKb: any) => {
-          if (!faqKb?._id) {
-            this.vibeCoderBusy = false;
-            this.vibeCoderError = this.translate.instant('CouldNotCreateAIAgent');
-            return;
-          }
-          this.botLocalDbService.saveBotsInStorage(faqKb._id, faqKb);
-          hookFirstFlowToDefaultDepartment(
-            this.faqKbService,
-            this.departmentService,
-            faqKb._id,
-            subtype,
-          );
-          // Server answer carries ds_version — openChatbotEditor picks v2 / v3.
-          const openEditor = () => openChatbotEditor(this.router, faqKb, this.projectId, this.appConfigService.getConfig());
-          // Only hand off to CDS vibe coder when the Home box had a prompt (Flussi may omit it).
-          if (!normalizedPrompt) {
-            this.vibeCoderBusy = false;
-            openEditor();
-            return;
-          }
-          saveAgentPrompt({
-            botId: faqKb._id,
-            prompt: normalizedPrompt,
-            language,
-            createdAt: Date.now(),
-            ...(provisionalName ? { provisionalName: faqKb.name || chatbotName } : {}),
-            ...(readyAttachments.length ? { attachments: readyAttachments } : {}),
-          });
-          // The prompt is saved with its agent before leaving the page (the editor opens in the
-          // same tab); the save never fails and has a time limit, so the agent always opens.
-          const source = this.homeVibeCoderSource;
-          const originUrl = this.homeVibeCoderOriginUrl;
-          this.homeVibeCoderSource = 'home';
-          this.homeVibeCoderOriginUrl = null;
-          this.agentPromptsService.save(this.projectId, this.auth.user_bs.value?.token, {
-            id_faq_kb: faqKb._id,
-            text: normalizedPrompt,
-            language,
-            source,
-            origin: originUrl ? { kind: 'web', url: originUrl } : { kind: 'dashboard' },
-            attachments: readyAttachments,
-          }).pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.vibeCoderBusy = false;
-            openEditor();
-          });
-        },
-        error: (error) => {
-          this.logger.error('[HOME] Prompt box create agent error', error);
-          this.vibeCoderBusy = false;
-          this.vibeCoderError = this.translate.instant('SomethingWentWrongCreatingAIAgent');
-        }
-      });
+    startAgentBuild(prompt, {
+      projectId: this.projectId,
+      token: this.auth.user_bs.value?.token,
+      language: this.translate.currentLang || 'en',
+      faqKbService: this.faqKbService,
+      departmentService: this.departmentService,
+      botLocalDbService: this.botLocalDbService,
+      agentPromptsService: this.agentPromptsService,
+      openEditor: (faqKb) => {
+        this.vibeCoderBusy = false;
+        this.openAgentEditor(faqKb);
+      },
+      until$: this.unsubscribe$,
+    }, {
+      chatbotName,
+      subtype,
+      provisionalName,
+      attachments: readyAttachments,
+      promptOrigin: () => {
+        const origin = { source: this.homeVibeCoderSource, originUrl: this.homeVibeCoderOriginUrl };
+        this.homeVibeCoderSource = 'home';
+        this.homeVibeCoderOriginUrl = null;
+        return origin;
+      },
+    }).catch((error) => {
+      this.vibeCoderBusy = false;
+      if (error instanceof StartAgentBuildError && error.code === 'no_bot') {
+        this.vibeCoderError = this.translate.instant('CouldNotCreateAIAgent');
+        return;
+      }
+      this.logger.error('[HOME] Prompt box create agent error', error instanceof StartAgentBuildError ? error.cause : error);
+      this.vibeCoderError = this.translate.instant('SomethingWentWrongCreatingAIAgent');
+    });
+  }
+
+  /** Server answer carries ds_version — openChatbotEditor picks v2 / v3. */
+  private openAgentEditor(faqKb: any): void {
+    openChatbotEditor(this.router, faqKb, this.projectId, this.appConfigService.getConfig());
   }
 
 }

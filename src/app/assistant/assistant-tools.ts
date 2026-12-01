@@ -1,0 +1,207 @@
+import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
+import { take } from 'rxjs/operators';
+import { AuthService } from '../core/auth.service';
+import { NotifyService } from '../core/notify.service';
+import { PricingBaseComponent } from '../pricing/pricing-base/pricing-base.component';
+import { AgentPromptsService } from '../services/agent-prompts.service';
+import { AppConfigService } from '../services/app-config.service';
+import { BotLocalDbService } from '../services/bot-local-db.service';
+import { DepartmentService } from '../services/department.service';
+import { FaqKbService } from '../services/faq-kb.service';
+import { ProjectPlanService } from '../services/project-plan.service';
+import { UsersService } from '../services/users.service';
+import { isNewAnalyticsConfigured } from '../utils/analytics-config.util';
+import { PERMISSIONS } from '../utils/permissions.constants';
+import { MAX_PROMPT_LENGTH } from '../utils/agent-from-prompt.util';
+import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from '../utils/start-agent-build';
+import { openChatbotEditor } from '../utils/util';
+import { ToolHandler } from './agent-chat-loader';
+import { ResolveResult, matchRoute, resolveRoute } from './assistant-routes';
+
+/** The sidebar opens the legacy analytics when the new one is not configured (getAnalyticsRouterLink). */
+const ANALYTICS_PATH = '/analytics';
+const LEGACY_ANALYTICS_PATH = '/analytics-legacy';
+
+/** The Design Studio opens in this tab, which ends the chat iframe with it: the tool's answer
+ *  gets this long to reach the chat (and the runtime) first. */
+export const EDITOR_OPEN_DELAY_MS = 1500;
+
+export type StartAgentBuildResult =
+  | { ok: true; bot_id: string }
+  | { ok: false; code: 'invalid_args' | 'not_allowed' | 'limit_reached' | 'failed'; error: string };
+
+interface Viewer { projectId: string | null; role: string | null; permissions: string[]; }
+
+/** The dashboard's client tools for the assistant: navigate_to, get_current_view, start_agent_build.
+ *  Arguments arrive from the chat iframe, so each handler validates them and checks that the user
+ *  could do the same thing in the dashboard (ruling R10). */
+@Injectable({ providedIn: 'root' })
+export class AssistantTools {
+  private planLimits: PricingBaseComponent;
+
+  constructor(
+    private router: Router,
+    private auth: AuthService,
+    private usersService: UsersService,
+    private appConfigService: AppConfigService,
+    private translate: TranslateService,
+    private faqKbService: FaqKbService,
+    private departmentService: DepartmentService,
+    private botLocalDbService: BotLocalDbService,
+    private agentPromptsService: AgentPromptsService,
+    prjctPlanService: ProjectPlanService,
+    notify: NotifyService,
+  ) {
+    // Same plan-limit source as Home and bots-list.
+    this.planLimits = new PricingBaseComponent(prjctPlanService, notify);
+    this.planLimits.getProjectPlan();
+  }
+
+  public handlers(): Record<string, ToolHandler> {
+    return {
+      navigate_to: (args) => this.navigateTo(args),
+      get_current_view: () => this.getCurrentView(),
+      start_agent_build: (args) => this.startAgentBuild(args),
+    };
+  }
+
+  /** `tiledesk:page/<route_id>?k=v` links in the chat; anything refused is ignored. */
+  public openPage(page: string, id?: string, params?: Record<string, string>): void {
+    if (page !== 'page') { return; }
+    this.navigateTo({ route_id: id, params }).then(result => {
+      if (!result.ok) { console.warn('[ASSISTANT] page link not opened', id, (result as { code: string }).code); }
+    });
+  }
+
+  public async navigateTo(args: Record<string, unknown>): Promise<ResolveResult> {
+    const routeId = args && typeof args === 'object' ? args.route_id : undefined;
+    const params = args && typeof args === 'object' ? args.params : undefined;
+    if (params !== undefined && params !== null && !isStringRecord(params)) {
+      // Resolve first so an unknown or refused route reports that instead.
+      const check = this.resolve(routeId, {});
+      return check.ok ? { ok: false, code: 'missing_param' } : check;
+    }
+    const result = this.resolve(routeId, (params as Record<string, string>) || {});
+    if (!result.ok) { return result; }
+
+    let url = result.url;
+    if (routeId === 'analytics' && !isNewAnalyticsConfigured(this.appConfigService.getConfig())) {
+      url = url.slice(0, -ANALYTICS_PATH.length) + LEGACY_ANALYTICS_PATH;
+    }
+    await this.navigate(url);
+    return { ok: true, url };
+  }
+
+  public async getCurrentView(): Promise<{
+    route_id: string | null; params: Record<string, string>; title: string; project_id: string | null; role: string | null;
+  }> {
+    let url = this.router.url || '';
+    const path = url.split(/[?#;]/)[0];
+    if (path.endsWith(LEGACY_ANALYTICS_PATH)) {
+      url = path.slice(0, -LEGACY_ANALYTICS_PATH.length) + ANALYTICS_PATH;
+    }
+    const view = matchRoute(url);
+    const viewer = this.viewer();
+    return {
+      route_id: view.route_id,
+      params: view.params,
+      title: document.title,
+      project_id: viewer.projectId ?? view.project_id,
+      role: viewer.role,
+    };
+  }
+
+  public async startAgentBuild(args: Record<string, unknown>): Promise<StartAgentBuildResult> {
+    const raw = args && typeof args === 'object' ? args.prompt : undefined;
+    const prompt = typeof raw === 'string' ? raw.trim().slice(0, MAX_PROMPT_LENGTH) : '';
+    if (!prompt) {
+      return { ok: false, code: 'invalid_args', error: 'prompt must be a non-empty string' };
+    }
+    const viewer = this.viewer();
+    if (!viewer.projectId || !canCreateChatbot(viewer)) {
+      return { ok: false, code: 'not_allowed', error: 'this user cannot create chatbots' };
+    }
+    try {
+      const bots = await this.faqKbService.getFaqKbByProjectId().pipe(take(1)).toPromise();
+      const count = Array.isArray(bots) ? bots.length : 0;
+      if (!withinChatbotLimit(count, this.planLimits.chatBotLimit)) {
+        return { ok: false, code: 'limit_reached', error: 'the plan chatbot limit is reached' };
+      }
+
+      const projectId = viewer.projectId;
+      const built = await startAgentBuild(prompt, {
+        projectId,
+        token: this.auth.user_bs.value?.token,
+        language: this.translate.currentLang || 'en',
+        faqKbService: this.faqKbService,
+        departmentService: this.departmentService,
+        botLocalDbService: this.botLocalDbService,
+        agentPromptsService: this.agentPromptsService,
+        openEditor: (faqKb) => setTimeout(() => this.openEditorNow(faqKb, projectId), EDITOR_OPEN_DELAY_MS),
+      }, { provisionalName: true });
+      if (!built) { return { ok: false, code: 'failed', error: 'The chatbot could not be created.' }; }
+      return { ok: true, bot_id: built.botId };
+    } catch (error) {
+      console.error('[ASSISTANT] start_agent_build failed', error);
+      const message = error instanceof StartAgentBuildError ? error.message : 'The chatbot could not be created.';
+      return { ok: false, code: 'failed', error: message };
+    }
+  }
+
+  private openEditorNow(faqKb: any, projectId: string): void {
+    openChatbotEditor(this.router, faqKb, projectId, this.appConfigService.getConfig());
+  }
+
+  private resolve(routeId: unknown, params: Record<string, string>): ResolveResult {
+    const viewer = this.viewer();
+    if (!viewer.projectId) { return resolveRoute(routeId, params, null, [], ''); }
+    return resolveRoute(routeId, params, viewer.role, viewer.permissions, viewer.projectId);
+  }
+
+  /** Who is looking, in which project. A project user of another project counts as nobody. */
+  private viewer(): Viewer {
+    const projectId: string | null = this.auth.project_bs.value?._id || null;
+    const projectUser = this.usersService.projectUser_bs.value;
+    const ofProject = projectUser?.id_project && typeof projectUser.id_project === 'object'
+      ? projectUser.id_project._id
+      : projectUser?.id_project;
+    if (!projectId || !projectUser || (ofProject && ofProject !== projectId)) {
+      return { projectId, role: null, permissions: [] };
+    }
+    return {
+      projectId,
+      role: typeof projectUser.role === 'string' ? projectUser.role : null,
+      permissions: Array.isArray(projectUser.rolePermissions) ? projectUser.rolePermissions : [],
+    };
+  }
+
+  /** navigateByUrl to `url`; on the page already shown, rebuild it so data a tool changed shows. */
+  private async navigate(url: string): Promise<void> {
+    if (this.router.url !== url) {
+      await this.router.navigateByUrl(url);
+      return;
+    }
+    const strategy = this.router.routeReuseStrategy;
+    const shouldReuseRoute = strategy.shouldReuseRoute;
+    strategy.shouldReuseRoute = () => false;
+    try {
+      await this.router.navigateByUrl(url, { onSameUrlNavigation: 'reload' });
+    } finally {
+      strategy.shouldReuseRoute = shouldReuseRoute;
+    }
+  }
+}
+
+function isStringRecord(value: unknown): value is Record<string, string> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    && Object.values(value).every(v => typeof v === 'string');
+}
+
+/** Home's prompt box gate (PERMISSION_TO_ADD_FLOWS): owner/admin, or a custom role with flow_add. */
+function canCreateChatbot(viewer: Viewer): boolean {
+  if (viewer.role === 'owner' || viewer.role === 'admin') { return true; }
+  if (!viewer.role || viewer.role === 'agent') { return false; }
+  return viewer.permissions.includes(PERMISSIONS.FLOW_ADD);
+}
