@@ -2,6 +2,8 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 import { AssistantTools } from './assistant-tools';
 import { AGENT_FROM_PROMPT_KEY } from '../utils/agent-from-prompt.util';
 
+const KEY = 'ANA:T-ACT:T-MON:T-CNT:T-AUT:T-DTB:T-KNB:T-VBC:T';
+
 describe('AssistantTools', () => {
   let router: any;
   let project_bs: BehaviorSubject<any>;
@@ -31,7 +33,7 @@ describe('AssistantTools', () => {
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
     projectUser_bs = new BehaviorSubject<any>(null);
     projectPlan$ = new BehaviorSubject<any>(null);
-    config = {};
+    config = { t2y12PruGU9wUtEGzBJfolMIgK: KEY };
     faqKbService = {
       getFaqKbByProjectId: jasmine.createSpy('getFaqKbByProjectId').and.returnValue(of([{}, {}])),
       createChatbotFromScratch: jasmine.createSpy('createChatbotFromScratch').and.returnValue(of({ _id: 'b1', name: 'n' }))
@@ -107,8 +109,27 @@ describe('AssistantTools', () => {
     it('opens the legacy analytics when the new one is not configured', async () => {
       expect(await tools.navigateTo({ route_id: 'analytics' }))
         .toEqual({ ok: true, url: '/project/p1/analytics-legacy' });
-      config = { analyticsApiBase: 'https://a.example.com', analyticsEmbedBase: 'https://e.example.com' };
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: KEY, analyticsApiBase: 'https://a.example.com', analyticsEmbedBase: 'https://e.example.com' };
       expect(await tools.navigateTo({ route_id: 'analytics' })).toEqual({ ok: true, url: '/project/p1/analytics' });
+    });
+
+    it('refuses a page the sidebar hides behind a switch, even to the owner', async () => {
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: 'ANA:F-MON:T' };
+      expect(await tools.navigateTo({ route_id: 'analytics' })).toEqual({ ok: false, code: 'not_allowed' });
+      expect(await tools.navigateTo({ route_id: 'contacts' })).toEqual({ ok: false, code: 'not_allowed' }); // CNT absent
+      expect(await tools.navigateTo({ route_id: 'monitor' })).toEqual({ ok: true, url: '/project/p1/wsrequests' });
+      expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
+    });
+
+    it('follows the plan customization for knowledge bases and flows', async () => {
+      expect(await tools.navigateTo({ route_id: 'knowledge_bases' })).toEqual({ ok: true, url: '/project/p1/knowledge-bases' });
+      expect(await tools.navigateTo({ route_id: 'flows' })).toEqual({ ok: true, url: '/project/p1/bots/my-chatbots/all' });
+      projectPlan$.next({ _id: 'p1', customization: { knowledgeBases: false, chatbot: false } });
+      expect(await tools.navigateTo({ route_id: 'knowledge_bases' })).toEqual({ ok: false, code: 'not_allowed' });
+      expect(await tools.navigateTo({ route_id: 'flows' })).toEqual({ ok: false, code: 'not_allowed' });
+      projectPlan$.next({ _id: 'p1' });
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: 'KNB:F' };
+      expect(await tools.navigateTo({ route_id: 'knowledge_bases' })).toEqual({ ok: false, code: 'not_allowed' });
     });
   });
 
@@ -127,6 +148,12 @@ describe('AssistantTools', () => {
     it('answers null for a page outside the index', async () => {
       router.url = '/project/p1/unknown/page';
       expect(await tools.getCurrentView()).toEqual(jasmine.objectContaining({ route_id: null, params: {} }));
+    });
+
+    it('describes a page behind a switch that is off', async () => {
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: 'ANA:F' };
+      router.url = '/project/p1/contacts';
+      expect(await tools.getCurrentView()).toEqual(jasmine.objectContaining({ route_id: 'contacts' }));
     });
 
     it('knows the legacy analytics as analytics', async () => {
@@ -173,6 +200,14 @@ describe('AssistantTools', () => {
       expect(faqKbService.createChatbotFromScratch).not.toHaveBeenCalled();
       asUser('supervisor', ['flow_add']);
       expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual({ ok: true, bot_id: 'b1' });
+    });
+
+    it('refuses when the Home prompt box is switched off (VBC)', async () => {
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: 'VBC:F' };
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      config = { t2y12PruGU9wUtEGzBJfolMIgK: 'ANA:T' };
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual(jasmine.objectContaining({ ok: false, code: 'not_allowed' }));
+      expect(faqKbService.createChatbotFromScratch).not.toHaveBeenCalled();
     });
 
     it('refuses past the plan chatbot limit', async () => {

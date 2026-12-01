@@ -1,5 +1,5 @@
 import { Observable, NEVER } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
+import { take, takeUntil, tap } from 'rxjs/operators';
 import type { FaqKbService } from 'app/services/faq-kb.service';
 import type { DepartmentService } from 'app/services/department.service';
 import type { BotLocalDbService } from 'app/services/bot-local-db.service';
@@ -48,14 +48,15 @@ export class StartAgentBuildError extends Error {
 
 const CANCELLED = Symbol('cancelled');
 
-/** The first value of `source$`, or CANCELLED when `until$` fires (or it completes) first. */
-function firstOrCancelled<T>(source$: Observable<T>, until$: Observable<unknown>): Promise<T | typeof CANCELLED> {
+/** The first value of `source$`; undefined when it completes without one; CANCELLED when
+ *  `until$` fires first. */
+function firstOrCancelled<T>(source$: Observable<T>, until$: Observable<unknown>): Promise<T | undefined | typeof CANCELLED> {
   return new Promise((resolve, reject) => {
-    let done = false;
-    source$.pipe(take(1), takeUntil(until$)).subscribe({
-      next: value => { done = true; resolve(value); },
+    let cancelled = false;
+    source$.pipe(take(1), takeUntil(until$.pipe(tap(() => { cancelled = true; })))).subscribe({
+      next: value => resolve(value),
       error: reject,
-      complete: () => { if (!done) { resolve(CANCELLED); } }
+      complete: () => resolve(cancelled ? CANCELLED : undefined)
     });
   });
 }
@@ -116,6 +117,7 @@ export async function startAgentBuild(
   // The prompt is saved with its agent before leaving the page (the editor opens in the same
   // tab); the save never fails and has a time limit, so the agent always opens.
   const { source, originUrl } = options.promptOrigin ? options.promptOrigin() : { source: 'home' as AgentPromptSource, originUrl: null };
+  // A save that ends without an answer still counts as done: the agent exists and must open.
   const saved = await firstOrCancelled(deps.agentPromptsService.save(deps.projectId, deps.token, {
     id_faq_kb: faqKb._id,
     text: normalizedPrompt,

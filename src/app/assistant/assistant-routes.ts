@@ -10,7 +10,10 @@
  *  - owner / admin: by role, when listed;
  *  - agent: by role, only where the dashboard shows the page to agents;
  *  - supervisor and custom roles: only with `permission` in the project user's rolePermissions,
- *    so `supervisor` is listed only on routes that have one. */
+ *    so `supervisor` is listed only on routes that have one;
+ *  - `feature`: the switch the sidebar hides the page behind (public-key code such as `KNB`, or
+ *    `CHATBOT` for the plan's chatbot customization). Off means nobody opens it, owners included;
+ *    the pages themselves do not check it. */
 export type AssistantRole = 'owner' | 'admin' | 'supervisor' | 'agent';
 
 export interface AssistantRoute {
@@ -20,18 +23,22 @@ export interface AssistantRoute {
   roles: AssistantRole[];
   permission?: string;
   params?: string[];
+  feature?: string;
 }
+
+/** Whether a feature switch is on for this deployment and project. */
+export type FeatureCheck = (feature: string) => boolean;
 
 export const ASSISTANT_ROUTES: AssistantRoute[] = [
   { id: 'home', path: 'home', title: 'Home', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'home_read' },
-  { id: 'knowledge_bases', path: 'knowledge-bases', title: 'Knowledge bases', roles: ['owner', 'admin', 'supervisor'], permission: 'kb_read' },
-  { id: 'flows', path: 'bots/my-chatbots/all', title: 'Flows', roles: ['owner', 'admin', 'supervisor'], permission: 'flows_read' },
-  { id: 'monitor', path: 'wsrequests', title: 'Monitor (conversations)', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'inbox_read' },
-  { id: 'data_tables', path: 'data-tables', title: 'Data tables', roles: ['owner', 'admin', 'supervisor'], permission: 'datatables_read' },
-  { id: 'automations', path: 'automations', title: 'Automations (broadcasts)', roles: ['owner', 'admin', 'supervisor'], permission: 'automationslog_read' },
-  { id: 'contacts', path: 'contacts', title: 'Contacts', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'leads_read' },
-  { id: 'analytics', path: 'analytics', title: 'Analytics', roles: ['owner', 'admin', 'supervisor'], permission: 'analytics_read' },
-  { id: 'activities', path: 'activities', title: 'Activities', roles: ['owner', 'admin', 'supervisor'], permission: 'activities_read' },
+  { id: 'knowledge_bases', path: 'knowledge-bases', title: 'Knowledge bases', roles: ['owner', 'admin', 'supervisor'], permission: 'kb_read', feature: 'KNB' },
+  { id: 'flows', path: 'bots/my-chatbots/all', title: 'Flows', roles: ['owner', 'admin', 'supervisor'], permission: 'flows_read', feature: 'CHATBOT' },
+  { id: 'monitor', path: 'wsrequests', title: 'Monitor (conversations)', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'inbox_read', feature: 'MON' },
+  { id: 'data_tables', path: 'data-tables', title: 'Data tables', roles: ['owner', 'admin', 'supervisor'], permission: 'datatables_read', feature: 'DTB' },
+  { id: 'automations', path: 'automations', title: 'Automations (broadcasts)', roles: ['owner', 'admin', 'supervisor'], permission: 'automationslog_read', feature: 'AUT' },
+  { id: 'contacts', path: 'contacts', title: 'Contacts', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'leads_read', feature: 'CNT' },
+  { id: 'analytics', path: 'analytics', title: 'Analytics', roles: ['owner', 'admin', 'supervisor'], permission: 'analytics_read', feature: 'ANA' },
+  { id: 'activities', path: 'activities', title: 'Activities', roles: ['owner', 'admin', 'supervisor'], permission: 'activities_read', feature: 'ACT' },
   { id: 'history', path: 'history', title: 'History', roles: ['owner', 'admin', 'supervisor', 'agent'], permission: 'history_read' },
   { id: 'widget_setup', path: 'widget-set-up', title: 'Settings: widget', roles: ['owner', 'admin', 'supervisor'], permission: 'widgetsetup_read' },
   { id: 'departments', path: 'departments', title: 'Departments', roles: ['owner', 'admin', 'supervisor'], permission: 'department_list_read' },
@@ -72,17 +79,20 @@ function usableParam(value: unknown): value is string {
   return typeof value === 'string' && value !== '' && value !== '.' && value !== '..';
 }
 
-/** The dashboard url of route `id` for this user, or why there is none. */
+/** The dashboard url of route `id` for this user, or why there is none. A route behind a
+ *  feature switch needs `featureOn` to say it is on. */
 export function resolveRoute(
   id: unknown,
   params: Record<string, unknown> | null | undefined,
   role: string | null | undefined,
   permissions: string[] | null | undefined,
-  projectId: string
+  projectId: string,
+  featureOn: FeatureCheck = () => false
 ): ResolveResult {
   const route = findRoute(id);
   if (!route) { return { ok: false, code: 'unknown_route' }; }
   if (!projectId || !canOpenRoute(route, role, permissions)) { return { ok: false, code: 'not_allowed' }; }
+  if (route.feature && !featureOn(route.feature)) { return { ok: false, code: 'not_allowed' }; }
 
   const given = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
   const segments: string[] = [];

@@ -1,5 +1,10 @@
 import { appRoutes } from '../app.routing';
-import { ASSISTANT_ROUTES, matchRoute, resolveRoute } from './assistant-routes';
+import { ASSISTANT_ROUTES, matchRoute, resolveRoute as resolveWithFeatures } from './assistant-routes';
+
+const allOn = () => true;
+/** Feature switches all on, unless a test says otherwise. */
+const resolveRoute = (id: unknown, params: any, role: any, permissions: string[], projectId: string) =>
+  resolveWithFeatures(id, params, role, permissions, projectId, allOn);
 
 describe('ASSISTANT_ROUTES', () => {
   it('only lists paths the dashboard routes', () => {
@@ -84,6 +89,30 @@ describe('resolveRoute', () => {
     expect(resolveRoute('department_edit', undefined, 'owner', [], 'p1')).toEqual({ ok: false, code: 'missing_param' });
     expect(resolveRoute('department_edit', { deptid: '' }, 'owner', [], 'p1')).toEqual({ ok: false, code: 'missing_param' });
     expect(resolveRoute('department_edit', { deptid: '..' }, 'owner', [], 'p1')).toEqual({ ok: false, code: 'missing_param' });
+  });
+});
+
+describe('resolveRoute feature switches', () => {
+  it('refuses a page whose feature is off to every role, owner included', () => {
+    const knbOff = (f: string) => f !== 'KNB';
+    ['owner', 'admin', 'supervisor', 'my_custom_role'].forEach(role =>
+      expect(resolveWithFeatures('knowledge_bases', {}, role, ['kb_read'], 'p1', knbOff))
+        .toEqual({ ok: false, code: 'not_allowed' }));
+    const monOff = (f: string) => f !== 'MON';
+    expect(resolveWithFeatures('monitor', {}, 'agent', [], 'p1', monOff)).toEqual({ ok: false, code: 'not_allowed' });
+    expect(resolveWithFeatures('knowledge_bases', {}, 'owner', [], 'p1', monOff))
+      .toEqual({ ok: true, url: '/project/p1/knowledge-bases' });
+  });
+
+  it('treats a missing feature check as off, and pages without a feature as always on', () => {
+    expect(resolveWithFeatures('monitor', {}, 'owner', [], 'p1')).toEqual({ ok: false, code: 'not_allowed' });
+    expect(resolveWithFeatures('departments', {}, 'owner', [], 'p1')).toEqual({ ok: true, url: '/project/p1/departments' });
+  });
+
+  it('puts the sidebar switches on the pages the sidebar hides', () => {
+    const feature = (id: string) => ASSISTANT_ROUTES.find(r => r.id === id).feature;
+    expect(['knowledge_bases', 'flows', 'monitor', 'data_tables', 'automations', 'contacts', 'analytics', 'activities']
+      .map(feature)).toEqual(['KNB', 'CHATBOT', 'MON', 'DTB', 'AUT', 'CNT', 'ANA', 'ACT']);
   });
 });
 

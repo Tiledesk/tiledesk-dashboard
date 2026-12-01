@@ -14,6 +14,7 @@ import { ProjectPlanService } from '../services/project-plan.service';
 import { UsersService } from '../services/users.service';
 import { isNewAnalyticsConfigured } from '../utils/analytics-config.util';
 import { PERMISSIONS } from '../utils/permissions.constants';
+import { publicKeyFlag, publicKeyValue } from '../utils/public-key-features';
 import { MAX_PROMPT_LENGTH } from '../utils/agent-from-prompt.util';
 import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from '../utils/start-agent-build';
 import { openChatbotEditor } from '../utils/util';
@@ -120,7 +121,8 @@ export class AssistantTools {
       return { ok: false, code: 'invalid_args', error: 'prompt must be a non-empty string' };
     }
     const viewer = this.viewer();
-    if (!viewer.projectId || !canCreateChatbot(viewer)) {
+    // Home shows its prompt box only with VBC on (isVisibleVBC) and permission to add flows.
+    if (!viewer.projectId || !publicKeyFlag(this.publicKey(), 'VBC') || !canCreateChatbot(viewer)) {
       return { ok: false, code: 'not_allowed', error: 'this user cannot create chatbots' };
     }
     try {
@@ -140,7 +142,11 @@ export class AssistantTools {
         botLocalDbService: this.botLocalDbService,
         agentPromptsService: this.agentPromptsService,
         openEditor: (faqKb) => setTimeout(() => this.openEditorNow(faqKb, projectId), EDITOR_OPEN_DELAY_MS),
-      }, { provisionalName: true });
+      },
+      // No promptOrigin: the prompt is saved with source 'home', because the server's
+      // AgentPromptSource has no 'assistant' value yet (follow-up: tiledesk-server
+      // models/agentPrompt.js and AgentPromptSource in agent-prompts.service.ts).
+      { provisionalName: true });
       if (!built) { return { ok: false, code: 'failed', error: 'The chatbot could not be created.' }; }
       return { ok: true, bot_id: built.botId };
     } catch (error) {
@@ -157,7 +163,29 @@ export class AssistantTools {
   private resolve(routeId: unknown, params: Record<string, string>): ResolveResult {
     const viewer = this.viewer();
     if (!viewer.projectId) { return resolveRoute(routeId, params, null, [], ''); }
-    return resolveRoute(routeId, params, viewer.role, viewer.permissions, viewer.projectId);
+    return resolveRoute(routeId, params, viewer.role, viewer.permissions, viewer.projectId,
+      (feature) => this.featureOn(feature));
+  }
+
+  private publicKey(): string {
+    return this.appConfigService.getConfig()?.t2y12PruGU9wUtEGzBJfolMIgK || '';
+  }
+
+  /** The sidebar's visibility switches (SidebarComponent: getOSCODE, getBaseUrlAndThenProjectPlan,
+   *  manageChatbotVisibility, manageknowledgeBasesVisibility). Where the sidebar's outcome is
+   *  unclear, the page counts as hidden. */
+  private featureOn(feature: string): boolean {
+    const customization = this.planLimits.projectProfileData?.customization;
+    const onTiledeskCom = location.href.split('/#/')[0].includes('tiledesk.com');
+    switch (feature) {
+      case 'CHATBOT':
+        return onTiledeskCom || customization?.chatbot !== false;
+      case 'KNB':
+        return onTiledeskCom
+          || (publicKeyValue(this.publicKey(), 'KNB') === 'T' && customization?.knowledgeBases !== false);
+      default:
+        return publicKeyFlag(this.publicKey(), feature);
+    }
   }
 
   /** Who is looking, in which project. A project user of another project counts as nobody. */
@@ -183,6 +211,9 @@ export class AssistantTools {
       await this.router.navigateByUrl(url);
       return;
     }
+    // 'reload' alone re-runs the navigation but keeps the component (and the data it loaded in
+    // ngOnInit). Turning route reuse off, router-wide but only for this one navigation, makes
+    // Angular rebuild the page; the strategy is put back as soon as the navigation settles.
     const strategy = this.router.routeReuseStrategy;
     const shouldReuseRoute = strategy.shouldReuseRoute;
     strategy.shouldReuseRoute = () => false;

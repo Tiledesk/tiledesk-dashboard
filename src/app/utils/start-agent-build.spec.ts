@@ -1,4 +1,4 @@
-import { NEVER, Subject, of, throwError } from 'rxjs';
+import { EMPTY, NEVER, Subject, of, throwError } from 'rxjs';
 import { AGENT_FROM_PROMPT_KEY } from './agent-from-prompt.util';
 import { StartAgentBuildDeps, StartAgentBuildError, startAgentBuild, withinChatbotLimit } from './start-agent-build';
 
@@ -71,6 +71,17 @@ describe('startAgentBuild', () => {
     expect(agentPromptsService.save).not.toHaveBeenCalled();
     expect(sessionStorage.getItem(AGENT_FROM_PROMPT_KEY)).toBeNull();
     expect(openEditor).toHaveBeenCalled();
+  });
+
+  it('opens the editor when the prompt save ends without an answer', async () => {
+    agentPromptsService.save.and.returnValue(EMPTY);
+    expect(await startAgentBuild('x', deps)).toEqual({ botId: 'b1' });
+    expect(openEditor).toHaveBeenCalled();
+  });
+
+  it('fails with no_bot when the creation ends without an answer', async () => {
+    faqKbService.createChatbotFromScratch.and.returnValue(EMPTY);
+    expect(await rejection(startAgentBuild('x', deps))).toEqual(jasmine.objectContaining({ code: 'no_bot' }));
   });
 
   it('fails with no_bot when the server returns no id', async () => {
