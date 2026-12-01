@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { BehaviorSubject, Subscription } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
 import { AppConfigService } from '../services/app-config.service';
 import { PanelAction, PanelState } from './agent-chat-loader';
@@ -27,8 +28,15 @@ export function readSuperadminEmail(appConfig: any): string | null {
   return !value || value.includes('${') ? null : value;
 }
 
+/** A route under project/:projectid (the only place the assistant exists). The projects list,
+ *  onboarding, login and the user's own pages are not, even while project_bs still holds the last project. */
+export function isProjectUrl(url: string | null | undefined): boolean {
+  if (typeof url !== 'string') { return false; }
+  return /^\/project\/[^/?#]+(?:[/?#]|$)/.test(url);
+}
+
 /** Whether the assistant panel is open, and whether the assistant exists at all here
- *  (configured, a project selected, not in embed mode). The only UI the dashboard owns. */
+ *  (configured, on a project route with a project selected, not in embed mode). The only UI the dashboard owns. */
 @Injectable({ providedIn: 'root' })
 export class AssistantState implements OnDestroy {
   public readonly open$ = new BehaviorSubject<boolean>(false);
@@ -40,12 +48,13 @@ export class AssistantState implements OnDestroy {
   public readonly mode$ = new BehaviorSubject<PanelState>('side');
 
   private hasProject = false;
+  private inProjectRoute = false;
   private embed = false;
   private readonly subscription = new Subscription();
   private observer: MutationObserver | null = null;
   private readonly onKeydown = (event: KeyboardEvent) => this.handleKeydown(event);
 
-  constructor(private auth: AuthService, private appConfigService: AppConfigService) {
+  constructor(private auth: AuthService, private appConfigService: AppConfigService, private router: Router) {
     try { this.open$.next(localStorage.getItem(ASSISTANT_OPEN_KEY) === 'true'); } catch { /* storage blocked */ }
     try { this.mode$.next(localStorage.getItem(ASSISTANT_MODE_KEY) === 'expanded' ? 'expanded' : 'side'); } catch { /* storage blocked */ }
 
@@ -54,6 +63,11 @@ export class AssistantState implements OnDestroy {
       this.observer = new MutationObserver(() => { this.readEmbed(); this.recompute(); });
       this.observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     }
+    this.inProjectRoute = isProjectUrl(this.router.url);
+    this.subscription.add(this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe((e: NavigationEnd) => {
+      this.inProjectRoute = isProjectUrl(e.urlAfterRedirects || e.url);
+      this.recompute();
+    }));
     this.subscription.add(this.auth.project_bs.subscribe(project => {
       this.hasProject = !!project?._id;
       this.recompute();
@@ -96,7 +110,7 @@ export class AssistantState implements OnDestroy {
   }
 
   private recompute(): void {
-    const enabled = !!readAssistantChatUrl(this.appConfigService.getConfig()) && this.hasProject && !this.embed;
+    const enabled = !!readAssistantChatUrl(this.appConfigService.getConfig()) && this.hasProject && this.inProjectRoute && !this.embed;
     if (enabled !== this.enabled$.value) { this.enabled$.next(enabled); }
   }
 

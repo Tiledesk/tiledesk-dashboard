@@ -1,14 +1,17 @@
-import { BehaviorSubject } from 'rxjs';
-import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY, readSuperadminEmail } from './assistant-state';
+import { NavigationEnd } from '@angular/router';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY, isProjectUrl, readSuperadminEmail } from './assistant-state';
 
 describe('AssistantState', () => {
   let project_bs: BehaviorSubject<any>;
   let user_bs: BehaviorSubject<any>;
   let config: any;
+  let router: { url: string; events: Subject<any> };
+  const navigate = (url: string) => { router.url = url; router.events.next(new NavigationEnd(1, url, url)); };
 
   let made: AssistantState[] = [];
   const make = () => {
-    const state = new AssistantState({ project_bs, user_bs } as any, { getConfig: () => config } as any);
+    const state = new AssistantState({ project_bs, user_bs } as any, { getConfig: () => config } as any, router as any);
     made.push(state);
     return state;
   };
@@ -26,6 +29,39 @@ describe('AssistantState', () => {
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
     user_bs = new BehaviorSubject<any>({ _id: 'u1', token: 't1' });
     config = { assistantChatUrl: 'https://chat.example.com' };
+    router = { url: '/project/p1/home', events: new Subject<any>() };
+  });
+
+  it('isProjectUrl: only routes under project/:projectid', () => {
+    for (const u of ['/project/p1/home', '/project/p1', '/project/p1/bots/my-chatbots/all?x=1', '/project/p1#frag']) {
+      expect(isProjectUrl(u)).toBe(true, u);
+    }
+    for (const u of ['/projects', '/', '', '/login', '/create-new-project', '/onboarding', '/user-profile', '/project/', '/projects/p1/home', null as any]) {
+      expect(isProjectUrl(u)).toBe(false, String(u));
+    }
+  });
+
+  it('is disabled outside project routes even with a stale project_bs (projects list by URL or back)', () => {
+    localStorage.setItem(ASSISTANT_OPEN_KEY, 'true');
+    router.url = '/projects';
+    const state = make();
+    expect(state.enabled$.value).toBe(false);
+    navigate('/project/p1/home');
+    expect(state.enabled$.value).toBe(true);
+    navigate('/projects');
+    expect(state.enabled$.value).toBe(false);
+    navigate('/create-new-project');
+    expect(state.enabled$.value).toBe(false);
+    navigate('/project/p1/knowledge-bases');
+    expect(state.enabled$.value).toBe(true);
+    expect(state.open$.value).toBe(true);
+  });
+
+  it('the shortcut does nothing outside a project route', () => {
+    router.url = '/projects';
+    const state = make();
+    key({ key: 'K', ctrlKey: true, shiftKey: true });
+    expect(state.open$.value).toBe(false);
   });
 
   it('is enabled for the superadmin in a project they are not a member of (project id only, no project user)', () => {
