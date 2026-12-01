@@ -1,10 +1,15 @@
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, NgZone, OnDestroy, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AssistantHostService } from './assistant-host.service';
+import {
+  ASSISTANT_KEY_STEP, ASSISTANT_MIN_WIDTH, ASSISTANT_RESIZING_CLASS, applyAssistantLayout, assistantMaxWidth,
+  clampAssistantWidth, isNarrowViewport, readStoredAssistantWidth, storeAssistantWidth
+} from './assistant-layout';
 import { AssistantState } from './assistant-state';
 
-/** A fixed right-hand container for the chat iframe. The dashboard draws nothing else in it.
- *  Closing only hides it, so the iframe and the host stay alive and the conversation with them. */
+/** A full-height column on the far left for the chat iframe; the dashboard moves right beside it.
+ *  The dashboard draws nothing in it but the resize handle on its edge. Closing only hides it, so
+ *  the iframe and the host stay alive and the conversation with them. */
 @Component({
   selector: 'appdashboard-assistant-panel',
   templateUrl: './assistant-panel.component.html',
@@ -15,9 +20,20 @@ export class AssistantPanelComponent implements OnDestroy {
   open = false;
   /** The iframe is mounted on first open, so dashboards that never use the assistant never load the chat. */
   mounted = false;
+  /** Below 1024px the open column takes the whole window and cannot be resized. */
+  narrow = false;
+  /** The column's width in px, already clamped to the window. */
+  width: number;
+  resizing = false;
+  readonly minWidth = ASSISTANT_MIN_WIDTH;
+  maxWidth: number;
 
+  /** What the user asked for; `width` is this clamped to the current window. */
+  private preferredWidth = readStoredAssistantWidth();
   private frame: HTMLIFrameElement | null = null;
   private subscriptions = new Subscription();
+  private readonly onDragMove = (event: PointerEvent) => this.dragTo(event.clientX);
+  private readonly onDragEnd = () => this.endDrag();
 
   @ViewChild('frame') set frameRef(ref: ElementRef<HTMLIFrameElement> | undefined) {
     const el = ref?.nativeElement ?? null;
@@ -34,21 +50,104 @@ export class AssistantPanelComponent implements OnDestroy {
     }
   }
 
-  constructor(private state: AssistantState, private host: AssistantHostService, private cd: ChangeDetectorRef) {
+  constructor(
+    private state: AssistantState,
+    private host: AssistantHostService,
+    private cd: ChangeDetectorRef,
+    private zone: NgZone
+  ) {
+    this.measure();
     this.subscriptions.add(this.state.enabled$.subscribe(enabled => {
       this.enabled = enabled;
       this.mounted = enabled && (this.mounted || this.open);
+      if (!enabled) { this.endDrag(); }
+      this.applyLayout();
       this.cd.markForCheck();
     }));
     this.subscriptions.add(this.state.open$.subscribe(open => {
       this.open = open;
-      if (open) { this.mounted = true; }
+      if (open) { this.mounted = true; } else { this.endDrag(); }
+      this.applyLayout();
       this.cd.markForCheck();
     }));
   }
 
+  @HostListener('window:resize')
+  onWindowResize(): void {
+    this.measure();
+    this.applyLayout();
+    this.cd.markForCheck();
+  }
+
+  onHandlePointerDown(event: PointerEvent): void {
+    if (event.button !== 0 || this.narrow || !this.open) { return; }
+    event.preventDefault();
+    try { (event.target as HTMLElement).setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
+    this.resizing = true;
+    document.documentElement.classList.add(ASSISTANT_RESIZING_CLASS);
+    // Moves only touch this column and one CSS variable: keep them out of app-wide change detection.
+    this.zone.runOutsideAngular(() => {
+      document.addEventListener('pointermove', this.onDragMove);
+      document.addEventListener('pointerup', this.onDragEnd);
+      document.addEventListener('pointercancel', this.onDragEnd);
+    });
+  }
+
+  onHandleKeydown(event: KeyboardEvent): void {
+    let next: number | null = null;
+    switch (event.key) {
+      case 'ArrowLeft': next = this.width - ASSISTANT_KEY_STEP; break;
+      case 'ArrowRight': next = this.width + ASSISTANT_KEY_STEP; break;
+      case 'Home': next = this.minWidth; break;
+      case 'End': next = this.maxWidth; break;
+    }
+    if (next === null) { return; }
+    event.preventDefault();
+    this.setWidth(next);
+    storeAssistantWidth(this.width);
+  }
+
+  private dragTo(clientX: number): void {
+    if (!this.resizing) { return; }
+    // The column starts at the window's left edge, so the pointer's x is the width.
+    this.setWidth(clientX);
+    this.cd.detectChanges();
+  }
+
+  private endDrag(): void {
+    document.removeEventListener('pointermove', this.onDragMove);
+    document.removeEventListener('pointerup', this.onDragEnd);
+    document.removeEventListener('pointercancel', this.onDragEnd);
+    document.documentElement.classList.remove(ASSISTANT_RESIZING_CLASS);
+    if (!this.resizing) { return; }
+    this.resizing = false;
+    storeAssistantWidth(this.width);
+    this.zone.run(() => this.cd.markForCheck());
+  }
+
+  private setWidth(width: number): void {
+    this.preferredWidth = clampAssistantWidth(width, window.innerWidth);
+    this.width = this.preferredWidth;
+    this.applyLayout();
+  }
+
+  private measure(): void {
+    const viewport = window.innerWidth;
+    this.narrow = isNarrowViewport(viewport);
+    this.maxWidth = assistantMaxWidth(viewport);
+    this.width = clampAssistantWidth(this.preferredWidth, viewport);
+  }
+
+  private applyLayout(): void {
+    applyAssistantLayout({
+      enabled: this.enabled, open: this.open, narrow: this.narrow, width: this.width, viewport: window.innerWidth
+    });
+  }
+
   ngOnDestroy(): void {
+    this.endDrag();
     this.subscriptions.unsubscribe();
+    applyAssistantLayout(null);
     this.host.detach();
   }
 }

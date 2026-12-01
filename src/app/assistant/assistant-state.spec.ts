@@ -62,6 +62,15 @@ describe('AssistantState', () => {
     expect(make().enabled$.value).toBe(false);
   });
 
+  it('stays disabled in embed mode even when it was left open', () => {
+    localStorage.setItem(ASSISTANT_OPEN_KEY, 'true');
+    document.body.classList.add('td-embed-mode');
+    const state = make();
+    expect(state.open$.value).toBe(true);
+    expect(state.enabled$.value).toBe(false);
+    document.body.classList.remove('td-embed-mode');
+  });
+
   it('Ctrl+Shift+K and Cmd+Shift+K toggle and preventDefault', () => {
     const state = make();
     expect(key({ key: 'K', ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true);

@@ -5104,3 +5104,86 @@ body.td-embed-mode .main-panel {
 body.td-embed-mode .main-panel .main-content {
   margin-top: 0 !important;
 }
+
+/* Dashboard assistant (src/app/assistant): a column at the far left of the window. While it is open
+   the whole dashboard moves right by --td-assistant-offset (set on <html>) and shrinks to the rest,
+   so the chat covers nothing. Closed: no class, no variable, the layout is untouched.
+   Embed mode never enables the assistant. */
+html.td-assistant-open .wrapper > .sidebar,
+html.td-assistant-open .wrapper > .user-details-sidebar {
+  left: var(--td-assistant-offset, 0px);
+}
+
+html.td-assistant-open .wrapper > .main-panel {
+  width: calc(100% - 70px - var(--td-assistant-offset, 0px));
+}
+
+/* The closed user-details panel parks to the left of its anchor, off screen; with the dashboard
+   shifted that is over the assistant, so nothing left of the anchor is painted. */
+html.td-assistant-open .wrapper > .user-details-sidebar {
+  clip-path: inset(0 -100vw 0 0);
+}
+
+/* Centred on the dashboard, not on the window. */
+html.td-assistant-open .td-unserved-host {
+  left: calc(50% + var(--td-assistant-offset, 0px) / 2);
+}
+
+html.td-assistant-open:not(.td-assistant-full) #alert-container {
+  margin-left: var(--td-assistant-offset, 0px);
+  min-width: 0;
+}
+
+/* Compact navbar while the dashboard beside the column is under 1000px: the page title may
+   ellipsize and "Current usage" keeps only its icon. */
+html.td-assistant-compact .navbar .navbar-brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html.td-assistant-compact .navbar #usage-stats .quote-modal-btn > span,
+html.td-assistant-compact .navbar #usage-stats .quote-caret-icon {
+  display: none;
+}
+
+/* Narrow window: the column is the whole window; the dashboard stays mounted, hidden underneath. */
+html.td-assistant-full .wrapper {
+  visibility: hidden;
+}
+
+/* Open/close in step with the column (0.2s). */
+html.td-assistant-enabled .wrapper > .sidebar,
+html.td-assistant-enabled .wrapper > .user-details-sidebar {
+  transition-property: top, bottom, width, left;
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+
+html.td-assistant-enabled .wrapper > .main-panel {
+  transition-duration: 0.2s;
+  transition-timing-function: ease;
+}
+
+html.td-assistant-resizing,
+html.td-assistant-resizing body {
+  cursor: col-resize;
+  user-select: none;
+}
+
+html.td-assistant-resizing .wrapper > .sidebar,
+html.td-assistant-resizing .wrapper > .user-details-sidebar,
+html.td-assistant-resizing .wrapper > .main-panel,
+html.td-assistant-resizing .assistant-panel {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.td-assistant-enabled .wrapper > .sidebar,
+  html.td-assistant-enabled .wrapper > .user-details-sidebar,
+  html.td-assistant-enabled .wrapper > .main-panel {
+    transition: none;
+  }
+}

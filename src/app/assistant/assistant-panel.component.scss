@@ -1,16 +1,17 @@
-// Under the navbar (min-height 61px) down to the bottom, on the right. Hidden by moving it off
-// screen and with visibility, never display:none, so the iframe stays mounted.
+// A full-height column at the far left of the window, left of the sidebar rail. The dashboard moves
+// right by its width (see "Dashboard assistant" in assets/css/demo.scss), so it covers nothing.
+// Hidden by moving it off screen and with visibility, never display:none, so the iframe stays mounted.
 .assistant-panel {
   position: fixed;
-  top: 61px;
-  right: 0;
+  top: 0;
+  left: 0;
   bottom: 0;
-  width: 420px;
-  z-index: 1030;
+  // Below .cdk-overlay-container (1050): dialogs and menus still paint above it.
+  z-index: 1040;
   background: #fff;
-  border-left: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
-  transform: translateX(100%);
+  border-right: 1px solid #e7e7e7;
+  box-sizing: border-box;
+  transform: translateX(-100%);
   visibility: hidden;
   transition: transform 0.2s ease, visibility 0s linear 0.2s;
 
@@ -20,8 +21,21 @@
     transition: transform 0.2s ease, visibility 0s;
   }
 
-  @media (max-width: 767.98px) {
-    width: 100%;
+  // Narrow window: the column is the whole window and the dashboard is hidden underneath.
+  &.full {
+    border-right: 0;
+  }
+
+  // The iframe must not swallow the pointer while the handle is dragged across it.
+  &.resizing .assistant-frame {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.open {
+      transition: none;
+    }
   }
 }
 
@@ -30,4 +44,42 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+// Straddles the column's right edge. Above the sidebar rail (1052) so it can be grabbed there.
+.assistant-resize-handle {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  margin-left: -4px;
+  z-index: 1053;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+  outline: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 2px;
+    width: 3px;
+    background: transparent;
+    transition: background-color 0.15s ease;
+  }
+
+  &:hover::after,
+  &.active::after {
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  &:focus-visible::after {
+    background: var(--blue-20, #2196f3);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--blue-20, #2196f3);
+  }
 }
