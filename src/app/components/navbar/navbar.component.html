@@ -665,8 +665,8 @@
         <!--  Assistant panel toggle (Ctrl/Cmd+Shift+K) -->
         <!--  ------------------------------------------------ -->
         <li *ngIf="assistantEnabled">
-          <a style="cursor: pointer;" role="button" [attr.aria-label]="'NAVBAR.ASSISTANT' | translate" [attr.aria-pressed]="assistantOpen"
-            [title]="'NAVBAR.ASSISTANT' | translate" (click)="toggleAssistant()">
+          <a style="cursor: pointer;" role="button" [attr.aria-label]="'AssistantPanelToggle' | translate" [attr.aria-pressed]="assistantOpen"
+            [title]="'AssistantPanelToggle' | translate" (click)="toggleAssistant()">
             <i class="material-icons" [style.color]="assistantOpen ? '#2979ff' : null">smart_toy</i>
           </a>
         </li>

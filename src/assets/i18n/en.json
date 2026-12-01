@@ -1,5 +1,6 @@
 {
     "ChangeDashboardLanguage": "Change dashboard Language",
+    "AssistantPanelToggle": "Assistant",
     "ThisIsTheRealTimeConversationsMonitoringPanel": "This is the real time conversations monitoring panel. To manage your conversations use the",
     "chatTool": "chat tool",
     "UsersAndGroups": "Teammates & Groups",
@@ -4050,7 +4051,6 @@
         "WriteMsgToSendToYourVisitors": "Write a canned response message to send to your visitors",
         "EditProfile": "Edit profile",
         "NAVBAR": {
-            "ASSISTANT": "Assistant",
             "SIMULATE_VISITOR": "Simulate visitor",
             "PROJECT_SETTINGS": "Project settings",
             "VIEW_ALL_PROJECTS": "View all projects",
