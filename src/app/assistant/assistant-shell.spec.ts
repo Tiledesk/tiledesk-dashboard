@@ -119,9 +119,9 @@ describe('Assistant shell layout', () => {
       expect(rail().top).toBe(BAR + GAP);
       expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('8px');
       expect(rect('.wrapper > .main-panel').left).toBe(490);
-      // Light grey page, black bar, two white cards 8px from the window edge, the bar and each other.
+      // Light grey page, dark bar in the sidebar colour, two white cards 8px from the window edge, the bar and each other.
       expect(getComputedStyle(document.body).backgroundColor).toBe('rgb(239, 242, 246)');
-      expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(0, 0, 0)');
+      expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(30, 33, 41)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(255, 255, 255)');
       // The usage pill is a white button elsewhere: on the black bar it is transparent with light ink.
       const pill = document.querySelector('#usage-stats a.quote-modal-btn');

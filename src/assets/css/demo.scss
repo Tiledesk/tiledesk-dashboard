@@ -5179,7 +5179,7 @@ html.td-assistant-open .wrapper > .main-panel {
   width: calc(100% - 70px - var(--td-assistant-offset, 0px));
 }
 
-/* Light grey page, black bar, two floating cards: the assistant column and the dashboard (rail +
+/* Light grey page, dark bar (sidebar colour), two floating cards: the assistant column and the dashboard (rail +
    content), both 8px from the window edge, the bar and each other. */
 html.td-assistant-open body {
   background-color: #eff2f6;
@@ -5215,15 +5215,15 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .main-cont
   margin-top: 0;
 }
 
-/* Black bar (the avatar slot included) with light text and icons; dropdown menus stay as they are. */
+/* Dark bar in the sidebar's colour (the avatar slot included) with light text and icons; dropdown menus stay as they are. */
 html.td-assistant-open .wrapper > .main-panel > app-navbar > .navbar {
-  background-color: #000 !important;
+  background-color: var(--sidebar-background-color, #1e2129) !important;
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
 
 html.td-assistant-open .wrapper > .sidebar .logo {
-  background-color: #000 !important;
+  background-color: var(--sidebar-background-color, #1e2129) !important;
   border-bottom: 0;
 }
 
@@ -5319,7 +5319,7 @@ html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn:focus-vi
 }
 
 html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active {
-  background-color: color-mix(in srgb, var(--blue-20, #2196f3) 25%, #000);
+  background-color: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-background-color, #1e2129));
 }
 
 html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon,
