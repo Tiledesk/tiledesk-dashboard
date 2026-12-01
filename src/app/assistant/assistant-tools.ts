@@ -19,6 +19,7 @@ import { MAX_PROMPT_LENGTH } from '../utils/agent-from-prompt.util';
 import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from '../utils/start-agent-build';
 import { openChatbotEditor } from '../utils/util';
 import { ToolHandler } from './agent-chat-loader';
+import { readSuperadminEmail } from './assistant-state';
 import { ResolveResult, matchRoute, resolveRoute } from './assistant-routes';
 
 /** The sidebar opens the legacy analytics when the new one is not configured (getAnalyticsRouterLink). */
@@ -32,9 +33,6 @@ export const EDITOR_OPEN_DELAY_MS = 1500;
 export type StartAgentBuildResult =
   | { ok: true; bot_id: string }
   | { ok: false; code: 'invalid_args' | 'not_allowed' | 'limit_reached' | 'failed'; error: string };
-
-/** tiledesk-server's ADMIN_EMAIL default. */
-const DEFAULT_SUPERADMIN_EMAIL = 'admin@tiledesk.com';
 
 interface Viewer { projectId: string | null; role: string | null; permissions: string[]; }
 
@@ -191,11 +189,8 @@ export class AssistantTools {
     }
   }
 
-  /** The Tiledesk superadmin's email: config `superadminEmail`, else the server's default. */
-  private superadminEmail(): string {
-    const raw = this.appConfigService.getConfig()?.superadminEmail;
-    const value = typeof raw === 'string' ? raw.trim() : '';
-    return !value || /^\$\{.*\}$/.test(value) ? DEFAULT_SUPERADMIN_EMAIL : value;
+  private superadminEmail(): string | null {
+    return readSuperadminEmail(this.appConfigService.getConfig());
   }
 
   /** Who is looking, in which project. A project user of another project counts as nobody, except

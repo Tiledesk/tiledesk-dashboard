@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY } from './assistant-state';
+import { AssistantState, ASSISTANT_MODE_KEY, ASSISTANT_OPEN_KEY, readSuperadminEmail } from './assistant-state';
 
 describe('AssistantState', () => {
   let project_bs: BehaviorSubject<any>;
@@ -26,6 +26,26 @@ describe('AssistantState', () => {
     project_bs = new BehaviorSubject<any>({ _id: 'p1' });
     user_bs = new BehaviorSubject<any>({ _id: 'u1', token: 't1' });
     config = { assistantChatUrl: 'https://chat.example.com' };
+  });
+
+  it('is enabled for the superadmin in a project they are not a member of (project id only, no project user)', () => {
+    config.superadminEmail = 'admin@tiledesk.com';
+    user_bs.next({ _id: 'u0', token: 't0', email: 'admin@tiledesk.com' });
+    project_bs.next(null);
+    const state = make();
+    expect(state.enabled$.value).toBe(false);
+    project_bs.next({ _id: 'p-other' });
+    expect(state.enabled$.value).toBe(true);
+    project_bs.next({ _id: 'p-other', name: 'Other', role: undefined });
+    expect(state.enabled$.value).toBe(true);
+  });
+
+  it('reads the superadmin email: trimmed; empty, missing or unreplaced is null (no default)', () => {
+    expect(readSuperadminEmail({ superadminEmail: ' a@b.c ' })).toBe('a@b.c');
+    for (const v of [undefined, null, '', '  ', '${SUPERADMIN_EMAIL}', 42]) {
+      expect(readSuperadminEmail({ superadminEmail: v })).toBeNull();
+    }
+    expect(readSuperadminEmail(null)).toBeNull();
   });
 
   it('toggle flips open$ and persists it', () => {

@@ -19,6 +19,14 @@ export function readAssistantChatUrl(appConfig: any): string | null {
   return raw.replace(/\/+$/, '');
 }
 
+/** The Tiledesk superadmin's email from the config (`superadminEmail`), or null when it is empty or an
+ *  unreplaced `${SUPERADMIN_EMAIL}`: there is no default, the server's role guards have none either. */
+export function readSuperadminEmail(appConfig: any): string | null {
+  const raw = appConfig?.superadminEmail;
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  return !value || value.includes('${') ? null : value;
+}
+
 /** Whether the assistant panel is open, and whether the assistant exists at all here
  *  (configured, a project selected, not in embed mode). The only UI the dashboard owns. */
 @Injectable({ providedIn: 'root' })

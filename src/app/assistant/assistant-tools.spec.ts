@@ -136,6 +136,7 @@ describe('AssistantTools', () => {
   });
 
   describe('superadmin', () => {
+    beforeEach(() => { config.superadminEmail = 'admin@tiledesk.com'; });
     const asSuperadmin = (email = 'admin@tiledesk.com') => {
       projectUser_bs.next(null);
       user_bs.next({ token: 'JWT t', email });
@@ -172,17 +173,20 @@ describe('AssistantTools', () => {
       expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
     });
 
-    it('uses superadminEmail from the config; empty or unreplaced means the default', async () => {
-      config.superadminEmail = 'root@corp.io';
+    it('is off without a configured superadminEmail: empty, missing or unreplaced', async () => {
+      for (const v of [undefined, '', '  ', '${SUPERADMIN_EMAIL}']) {
+        config.superadminEmail = v;
+        asSuperadmin('admin@tiledesk.com');
+        expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
+      }
+    });
+
+    it('uses the configured superadminEmail (trimmed), exact match', async () => {
+      config.superadminEmail = ' root@corp.io ';
       asSuperadmin('admin@tiledesk.com');
       expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: false, code: 'not_allowed' });
       asSuperadmin('root@corp.io');
       expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
-      for (const v of ['', '${SUPERADMIN_EMAIL}']) {
-        config.superadminEmail = v;
-        asSuperadmin('admin@tiledesk.com');
-        expect(await tools.navigateTo({ route_id: 'departments' })).toEqual({ ok: true, url: '/project/p1/departments' });
-      }
     });
 
     it('may start an agent build when VBC is on, not when it is off', async () => {
