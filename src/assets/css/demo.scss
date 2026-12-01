@@ -5301,3 +5301,33 @@ html.td-assistant-resizing .assistant-panel {
     transition: none;
   }
 }
+
+/* Black bar: the "Current usage" pill is a white button elsewhere; here it is transparent with light
+   ink and icons, a light hover and a brand-tinted open state. Its menu (CDK overlay) stays light. */
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn {
+  background-color: transparent;
+}
+
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn:hover,
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn:focus-visible {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active {
+  background-color: color-mix(in srgb, var(--blue-20, #2196f3) 25%, #000);
+}
+
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon,
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn .quote-caret-icon,
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn > span {
+  color: #fff !important;
+}
+
+html.td-assistant-open .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon.data-usage-icon-resource-limit-reached {
+  color: #ff8a80 !important;
+}

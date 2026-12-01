@@ -37,7 +37,7 @@ describe('Assistant shell layout', () => {
         <div class="user-details-sidebar"></div>
         <div class="main-panel">
           <app-navbar><nav class="navbar navbar-absolute" style="height:61px"><div class="container-fluid">
-            <a class="navbar-brand">Home</a></div></nav></app-navbar>
+            <a class="navbar-brand">Home</a><ul class="navbar-nav"><li id="usage-stats"><a class="nav-link quote-modal-btn"><span>Usage</span></a></li></ul></div></nav></app-navbar>
           <div class="main-content">content</div>
         </div>
       </div>`;
@@ -123,6 +123,10 @@ describe('Assistant shell layout', () => {
       expect(getComputedStyle(document.body).backgroundColor).toBe('rgb(239, 242, 246)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(0, 0, 0)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(255, 255, 255)');
+      // The usage pill is a white button elsewhere: on the black bar it is transparent with light ink.
+      const pill = document.querySelector('#usage-stats a.quote-modal-btn');
+      expect(getComputedStyle(pill).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect(getComputedStyle(pill.querySelector('span')).color).toBe('rgb(255, 255, 255)');
       const content = rect('.wrapper > .main-panel');
       expect(content.top).toBe(BAR + GAP);
       expect(content.right).toBe(root.clientWidth - GAP);
