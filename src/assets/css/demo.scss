@@ -5226,6 +5226,12 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .page-titl
   top: 14px;
 }
 
+/* Closed, the settings page title is drawn in the bar (top: 23px, z-index 1050): light ink on the
+   dark bar. Open, it moves into the card above and keeps its own colour. */
+html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-title--sidebar-settings {
+  color: #fff;
+}
+
 /* Dark bar in the sidebar's colour (the avatar slot included), open or closed with light text and icons; dropdown menus stay as they are. */
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
   background-color: var(--sidebar-header-background, #2d323e) !important;
