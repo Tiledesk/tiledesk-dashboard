@@ -1,5 +1,5 @@
 import { BehaviorSubject } from 'rxjs';
-import { AssistantHostService } from './assistant-host.service';
+import { AssistantHostService, PROMPT_DELIVERY_TIMEOUT_MS } from './assistant-host.service';
 import { moduleImporter } from './agent-chat-loader';
 
 describe('AssistantHostService', () => {
@@ -78,7 +78,7 @@ describe('AssistantHostService', () => {
     document.body.style.removeProperty('--blue-20');
     expect(createOpts.getConfig().theme).toEqual({ mode: 'light' }); // no brand colour: no palette
     expect(cfg.generateTitle).toBe(true);
-    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls']);
+    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls', 'prompt']);
     expect(cfg.flowId).toBeUndefined();
     expect(cfg.dashboardUrl).toBe(new URL(document.baseURI).origin + new URL(document.baseURI).pathname);
   });
@@ -174,6 +174,80 @@ describe('AssistantHostService', () => {
       expect(iframe.getAttribute('src')).toContain('hostOrigin=');
       expect(() => service.setPanelState('expanded')).not.toThrow();
       expect(() => service.detach()).not.toThrow();
+    });
+  });
+
+  describe('sendPrompt', () => {
+    let state: any;
+    const withState = () => new AssistantHostService(
+      { user_bs, project_bs } as any,
+      { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
+      undefined, undefined, state
+    );
+    beforeEach(() => {
+      state = { open$: new BehaviorSubject<boolean>(false), toggle: jasmine.createSpy('toggle') };
+      state.toggle.and.callFake(() => state.open$.next(!state.open$.value));
+      host.sendPrompt = jasmine.createSpy('sendPrompt').and.returnValue(Promise.resolve(true));
+    });
+
+    it('opens the panel first, then hands the prompt to the host once it exists', async () => {
+      service = withState();
+      const sent = service.sendPrompt('build an agent');
+      expect(state.toggle).toHaveBeenCalledTimes(1);
+      expect(state.open$.value).toBe(true);
+      expect(host.sendPrompt).not.toHaveBeenCalled();
+      await service.attach(iframe);
+      expect(await sent).toBe(true);
+      expect(host.sendPrompt).toHaveBeenCalledWith('build an agent', { newConversation: false });
+    });
+
+    it('goes straight to a host that exists, without toggling an open panel', async () => {
+      state.open$.next(true);
+      service = withState();
+      await service.attach(iframe);
+      expect(await service.sendPrompt('hi', { newConversation: true })).toBe(true);
+      expect(state.toggle).not.toHaveBeenCalled();
+      expect(host.sendPrompt).toHaveBeenCalledWith('hi', { newConversation: true });
+    });
+
+    it('resolves false for an older chat adapter without sendPrompt', async () => {
+      delete host.sendPrompt;
+      service = withState();
+      await service.attach(iframe);
+      expect(await service.sendPrompt('hi')).toBe(false);
+    });
+
+    it('resolves false when the chat refuses it or the adapter throws', async () => {
+      service = withState();
+      await service.attach(iframe);
+      host.sendPrompt.and.returnValue(Promise.resolve(false));
+      expect(await service.sendPrompt('hi')).toBe(false);
+      host.sendPrompt.and.returnValue(Promise.reject(new Error('boom')));
+      expect(await service.sendPrompt('hi')).toBe(false);
+    });
+
+    it('resolves false when the attach fails', async () => {
+      moduleImporter.load = async () => { throw new Error('unreachable'); };
+      service = withState();
+      const sent = service.sendPrompt('hi');
+      let failed = false;
+      await service.attach(iframe).catch(() => { failed = true; });
+      expect(failed).toBe(true);
+      expect(await sent).toBe(false);
+    });
+
+    it('resolves false when no host comes in time', async () => {
+      jasmine.clock().install();
+      try {
+        service = withState();
+        const sent = service.sendPrompt('hi');
+        jasmine.clock().tick(PROMPT_DELIVERY_TIMEOUT_MS + 1);
+        expect(await sent).toBe(false);
+        await service.attach(iframe);
+        expect(host.sendPrompt).not.toHaveBeenCalled();
+      } finally {
+        jasmine.clock().uninstall();
+      }
     });
   });
 

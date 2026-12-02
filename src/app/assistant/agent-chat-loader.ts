@@ -34,6 +34,9 @@ export interface AgentChatHost {
   /** Newer chats only: call them only when present. */
   onPanel?(handler: PanelHandler): (() => void) | void;
   setPanelState?(state: PanelState): void;
+  /** Newer chats only (host feature `prompt`): send a message the user wrote in the dashboard, as if typed
+   *  in the chat. Held until the chat is ready; resolves false when it cannot be delivered. */
+  sendPrompt?(text: string, opts?: { newConversation?: boolean }): Promise<boolean>;
   destroy(): void;
 }
 

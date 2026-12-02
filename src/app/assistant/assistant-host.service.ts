@@ -7,7 +7,7 @@ import { AppConfigService } from '../services/app-config.service';
 import {
   AgentChatHost, HostConfig, HostTheme, OpenPageHandler, PanelHandler, PanelState, ToolHandler, loadAgentChatAdapter
 } from './agent-chat-loader';
-import { readAssistantChatUrl } from './assistant-state';
+import { AssistantState, readAssistantChatUrl } from './assistant-state';
 import { AssistantTools } from './assistant-tools';
 
 /** `JWT <token>` is how the dashboard stores it; the chat wants the bare token. */
@@ -37,6 +37,17 @@ export function brandAccent(): string | undefined {
   } catch { return undefined; }
 }
 
+/** How long a prompt waits for the chat's host to exist (the panel mounting the iframe, the adapter
+ *  loading) before `sendPrompt` gives up. The adapter then holds it until the chat is ready. */
+export const PROMPT_DELIVERY_TIMEOUT_MS = 30000;
+
+interface HeldPrompt {
+  text: string;
+  newConversation: boolean;
+  settle: (ok: boolean) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
 /** Owns the host side of the assistant chat iframe: token, project context and client tools.
  *  Everything visible is the chat's own UI. */
 @Injectable({ providedIn: 'root' })
@@ -50,9 +61,11 @@ export class AssistantHostService {
   private panelCallback: PanelHandler | null = null;
   private panelState: PanelState = 'side';
   private attachSeq = 0;
+  /** Prompts asked for before the host existed: handed to it as soon as it does. */
+  private heldPrompts: HeldPrompt[] = [];
 
   constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools,
-              @Optional() private translate?: TranslateService) {
+              @Optional() private translate?: TranslateService, @Optional() private state?: AssistantState) {
     if (tools) {
       Object.entries(tools.handlers()).forEach(([name, handler]) => this.registerTool(name, handler));
       this.onOpenPage((page, id, params) => tools.openPage(page, id, params));
@@ -81,14 +94,56 @@ export class AssistantHostService {
     if (typeof this.host?.setPanelState === 'function') { this.host.setPanelState(state); }
   }
 
+  /** Send a message the user wrote in the dashboard (Home's prompt box) into the assistant's conversation, as
+   *  if typed in the chat. Opens the panel first; the chat is mounted on open, and the message waits for it.
+   *  Resolves false when it cannot be delivered (an older chat, the chat failing to load, no host in time):
+   *  the caller then does what it did before the assistant existed. */
+  public sendPrompt(text: string, opts: { newConversation?: boolean } = {}): Promise<boolean> {
+    if (this.state && !this.state.open$.value) { this.state.toggle(); }
+    return new Promise<boolean>(resolve => {
+      const held: HeldPrompt = {
+        text, newConversation: opts.newConversation === true, settle: resolve,
+        timer: setTimeout(() => this.settlePrompt(held, false), PROMPT_DELIVERY_TIMEOUT_MS)
+      };
+      this.heldPrompts.push(held);
+      this.deliverPrompts();
+    });
+  }
+
+  private deliverPrompts(): void {
+    const host = this.host;
+    if (!host) { return; }
+    for (const held of this.heldPrompts.slice()) {
+      if (typeof host.sendPrompt !== 'function') { this.settlePrompt(held, false); continue; }
+      host.sendPrompt(held.text, { newConversation: held.newConversation })
+        .then(ok => this.settlePrompt(held, ok === true), () => this.settlePrompt(held, false));
+      // Handed over: the adapter holds it until the chat is ready, so the timeout is not ours any more.
+      clearTimeout(held.timer);
+      this.heldPrompts = this.heldPrompts.filter(p => p !== held);
+    }
+  }
+
+  private settlePrompt(held: HeldPrompt, ok: boolean): void {
+    clearTimeout(held.timer);
+    this.heldPrompts = this.heldPrompts.filter(p => p !== held);
+    held.settle(ok);
+  }
+
   /** Create the host, THEN point the iframe at the chat: the chat sends `ready` the moment it
    *  loads, and a src set first could beat the listener into existence. */
   public async attach(iframe: HTMLIFrameElement): Promise<void> {
     this.detach();
     const seq = ++this.attachSeq;
     const chatUrl = readAssistantChatUrl(this.appConfigService.getConfig());
-    if (!chatUrl) { throw new Error('The assistant chat is not configured (assistantChatUrl).'); }
-    const adapter = await loadAgentChatAdapter(chatUrl);
+    let adapter;
+    try {
+      if (!chatUrl) { throw new Error('The assistant chat is not configured (assistantChatUrl).'); }
+      adapter = await loadAgentChatAdapter(chatUrl);
+    } catch (err) {
+      // Nothing will take the prompts waiting for this chat.
+      this.heldPrompts.slice().forEach(held => this.settlePrompt(held, false));
+      throw err;
+    }
     if (seq !== this.attachSeq) { return; } // detached or re-attached while loading
 
     const host = adapter.createAgentChatHost({
@@ -100,7 +155,7 @@ export class AssistantHostService {
         token: storedToken(),
         projectId: this.auth.project_bs.value?._id,
         dashboardUrl: dashboardBaseUrl(),
-        hostFeatures: ['inline-approvals', 'open-page:page', 'panel-controls'],
+        hostFeatures: ['inline-approvals', 'open-page:page', 'panel-controls', 'prompt'],
         generateTitle: true
       })
     });
@@ -113,6 +168,7 @@ export class AssistantHostService {
       this.unsubscribePanel = typeof off === 'function' ? off : null;
     }
     if (typeof host.setPanelState === 'function') { host.setPanelState(this.panelState); }
+    this.deliverPrompts();
 
     // The chat gets the token once, at hello; a session that outlives its JWT would start failing.
     this.subscriptions.add(this.auth.user_bs.subscribe(user => {

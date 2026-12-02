@@ -61,6 +61,9 @@ import {
 } from 'app/utils/pending-website-prompt.util';
 import { consumePendingBuild, readPendingBuild, rememberLastOpenedProject } from 'app/utils/pending-build.util';
 import { AgentPromptSource, AgentPromptsService } from 'app/services/agent-prompts.service';
+import { AssistantState } from 'app/assistant/assistant-state';
+import { AssistantHostService } from 'app/assistant/assistant-host.service';
+import { AssistantTravel } from 'app/assistant/assistant-travel';
 
 const Swal = require('sweetalert2')
 
@@ -149,6 +152,11 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   private planLimitsBridge: PricingBaseComponent;
 
   @ViewChild('homeVibeCoder') homeVibeCoder?: VibeCoderComponent;
+  /** The hero's box, where the message's travel into the assistant panel starts. */
+  @ViewChild('homeVibeCoderBox') homeVibeCoderBox?: ElementRef<HTMLElement>;
+  /** The dashboard assistant exists here (same condition as its toggle): the box is then its input. */
+  assistantEnabled = false;
+  assistantOpen = false;
   @ViewChild('homePickupSection') homePickupSection?: ElementRef<HTMLElement>;
 
   /** VBC hero: down-arrow hint; hidden after user scrolls toward pickup. */
@@ -474,6 +482,9 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     private dialog: MatDialog,
     private botLocalDbService: BotLocalDbService,
     private agentPromptsService: AgentPromptsService,
+    private assistantState: AssistantState,
+    private assistantHost: AssistantHostService,
+    private assistantTravel: AssistantTravel,
   ) {
     this.planLimitsBridge = new PricingBaseComponent(prjctPlanService, notify);
     const brand = brandService.getBrand();
@@ -488,6 +499,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit() {
+    this.listenToAssistant();
     this.consumeOnboardingVibeCoderHandoff();
     this.consumePendingBuildPrompt();
     this.getLoggedUser()
@@ -3664,12 +3676,59 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   //     });
   // }
 
+  private listenToAssistant(): void {
+    this.assistantState.enabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(enabled => this.assistantEnabled = enabled);
+    this.assistantState.open$.pipe(takeUntil(this.unsubscribe$)).subscribe(open => this.assistantOpen = open);
+  }
+
+  /** While the assistant panel is open its own field is the input: Home's box and its example chips step aside,
+   *  so there is one input on screen. Closing the panel brings them back. */
+  get heroHiddenByAssistant(): boolean {
+    return this.assistantEnabled && this.assistantOpen;
+  }
+
+  /** The assistant's input sends on Enter, like the chat's own field. */
+  get vibeCoderSubmitOnEnter(): boolean {
+    return this.assistantEnabled;
+  }
+
   onHomeVibeCoderStart(payload: VibeCoderStartPayload): void {
     const normalized = (payload?.prompt || '').trim().slice(0, MAX_PROMPT_LENGTH);
     const attachments = Array.isArray(payload?.attachments) ? payload.attachments : [];
     if (this.vibeCoderBusy) {
       return;
     }
+    // With the assistant here, a message goes to it: it answers, or starts the build itself (start_agent_build,
+    // with the same plan checks). Attachments are not something the chat protocol carries: a message with
+    // files keeps the build path below.
+    if (this.assistantEnabled && normalized && !attachments.length) {
+      this.sendHomePromptToAssistant(normalized);
+      return;
+    }
+    this.startHomeBuild(normalized, attachments);
+  }
+
+  /** The message leaves the box and travels into the assistant panel on the left, which opens; the dashboard
+   *  stays on the right. If the assistant cannot take it (an older chat, the chat not loading), the box does
+   *  what it did before the assistant existed. */
+  private sendHomePromptToAssistant(text: string): void {
+    const box = this.homeVibeCoderBox?.nativeElement ?? null;
+    const source = (box?.querySelector('.vibe-coder') as HTMLElement | null) ?? box;
+    this.vibeCoderError = null;
+    // Before sending: sendPrompt opens the panel, which hides the box this measures.
+    void this.assistantTravel.play(source, text);
+    this.homeVibeCoder?.setPrompt('');
+    this.assistantHost.sendPrompt(text).then(delivered => {
+      if (delivered) {
+        return;
+      }
+      this.logger.log('[HOME] the assistant did not take the prompt; building from it as before');
+      this.startHomeBuild(text, []);
+    });
+  }
+
+  /** Home's prompt box without the assistant: build an agent from the description. */
+  private startHomeBuild(normalized: string, attachments: AgentPromptAttachment[]): void {
     if (!this.PERMISSION_TO_ADD_FLOWS || this.USER_ROLE === 'agent') {
       this.vibeCoderError = this.translate.instant('NoPermissionToCreateAIAgents');
       return;

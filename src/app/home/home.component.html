@@ -174,11 +174,12 @@
 
         <ng-container *ngIf="homePermissionsReady">
 
-          <!-- VBC hero: .vibe-coder input shell at 340px from top; pickup 340px below it -->
+          <!-- VBC hero: .vibe-coder input shell at 340px from top; pickup 340px below it.
+               With the dashboard assistant here the box is its input, and steps aside while its panel is open. -->
           <div
             class="home-vibe-hero"
-            *ngIf="isVisibleVBC && USER_ROLE !== 'agent' && PERMISSION_TO_ADD_FLOWS">
-            <div class="home-vibe-coder-box">
+            *ngIf="isVisibleVBC && USER_ROLE !== 'agent' && PERMISSION_TO_ADD_FLOWS && !heroHiddenByAssistant">
+            <div class="home-vibe-coder-box" #homeVibeCoderBox>
               <div class="home-vibe-coder-box__heading">
                 <div class="home-vibe-coder__title">
                   {{ 'HomeVibeCoderTitle' | translate }}
@@ -190,6 +191,7 @@
                   [busy]="vibeCoderBusy"
                   [error]="vibeCoderError"
                   [enableAttachments]="true"
+                  [submitOnEnter]="vibeCoderSubmitOnEnter"
                   (start)="onHomeVibeCoderStart($event)">
                 </appdashboard-vibe-coder>
               </div>
