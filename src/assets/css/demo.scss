@@ -5232,6 +5232,14 @@ html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-t
   color: #fff;
 }
 
+/* Some pages (trigger, bots list, widget set-up, email ticketing, roles, webhooks, …) render a
+   legacy copy of the bar's "Settings" brand with margin-top -64px, meant to sit under the old navbar.
+   Closed it stays hidden behind the fixed bar; open it would land inside the card's top-left corner.
+   The shared bar already shows the title, so the copy goes. */
+html.td-assistant-open .wrapper > .main-panel span.navbar-brand-sidebar-settings {
+  display: none !important;
+}
+
 /* Closed, the settings sub-menu's collapse toggle (top: 20px, z-index 1050) also sits in the bar:
    no white chip, a light outlined icon instead. Open, it is inside the white card as before. */
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon-wpr {
