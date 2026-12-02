@@ -60,7 +60,7 @@ export class MultichannelService {
     let promise = new Promise((resolve, reject) => {
       let headers = new HttpHeaders({
         'Content-Type': 'application/json',
-        //'Authorization': this.TOKEN
+        'Authorization': this.TOKEN
       })
 
       this.http.post(this.SERVER_BASE_PATH + "modules/whatsapp/newtest", info, { headers: headers })
