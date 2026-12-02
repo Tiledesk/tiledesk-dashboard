@@ -41,10 +41,15 @@ export function brandAccent(): string | undefined {
  *  loading) before `sendPrompt` gives up. The adapter then holds it until the chat is ready. */
 export const PROMPT_DELIVERY_TIMEOUT_MS = 30000;
 
+/** What became of a prompt. `unsupported`: the chat's adapter predates prompts, known before anything was
+ *  sent, so the caller may do what it did before the assistant existed. `failed`: it could not be delivered
+ *  (the chat refused it or failed to load, the host went away, no host in time). */
+export type PromptDelivery = 'delivered' | 'unsupported' | 'failed';
+
 interface HeldPrompt {
   text: string;
   newConversation: boolean;
-  settle: (ok: boolean) => void;
+  settle: (result: PromptDelivery) => void;
   timer: ReturnType<typeof setTimeout>;
 }
 
@@ -95,15 +100,13 @@ export class AssistantHostService {
   }
 
   /** Send a message the user wrote in the dashboard (Home's prompt box) into the assistant's conversation, as
-   *  if typed in the chat. Opens the panel first; the chat is mounted on open, and the message waits for it.
-   *  Resolves false when it cannot be delivered (an older chat, the chat failing to load, no host in time):
-   *  the caller then does what it did before the assistant existed. */
-  public sendPrompt(text: string, opts: { newConversation?: boolean } = {}): Promise<boolean> {
+   *  if typed in the chat. Opens the panel first; the chat is mounted on open, and the message waits for it. */
+  public sendPrompt(text: string, opts: { newConversation?: boolean } = {}): Promise<PromptDelivery> {
     if (this.state && !this.state.open$.value) { this.state.toggle(); }
-    return new Promise<boolean>(resolve => {
+    return new Promise<PromptDelivery>(resolve => {
       const held: HeldPrompt = {
         text, newConversation: opts.newConversation === true, settle: resolve,
-        timer: setTimeout(() => this.settlePrompt(held, false), PROMPT_DELIVERY_TIMEOUT_MS)
+        timer: setTimeout(() => this.settlePrompt(held, 'failed'), PROMPT_DELIVERY_TIMEOUT_MS)
       };
       this.heldPrompts.push(held);
       this.deliverPrompts();
@@ -114,19 +117,19 @@ export class AssistantHostService {
     const host = this.host;
     if (!host) { return; }
     for (const held of this.heldPrompts.slice()) {
-      if (typeof host.sendPrompt !== 'function') { this.settlePrompt(held, false); continue; }
+      if (typeof host.sendPrompt !== 'function') { this.settlePrompt(held, 'unsupported'); continue; }
       host.sendPrompt(held.text, { newConversation: held.newConversation })
-        .then(ok => this.settlePrompt(held, ok === true), () => this.settlePrompt(held, false));
+        .then(ok => this.settlePrompt(held, ok === true ? 'delivered' : 'failed'), () => this.settlePrompt(held, 'failed'));
       // Handed over: the adapter holds it until the chat is ready, so the timeout is not ours any more.
       clearTimeout(held.timer);
       this.heldPrompts = this.heldPrompts.filter(p => p !== held);
     }
   }
 
-  private settlePrompt(held: HeldPrompt, ok: boolean): void {
+  private settlePrompt(held: HeldPrompt, result: PromptDelivery): void {
     clearTimeout(held.timer);
     this.heldPrompts = this.heldPrompts.filter(p => p !== held);
-    held.settle(ok);
+    held.settle(result);
   }
 
   /** Create the host, THEN point the iframe at the chat: the chat sends `ready` the moment it
@@ -141,7 +144,7 @@ export class AssistantHostService {
       adapter = await loadAgentChatAdapter(chatUrl);
     } catch (err) {
       // Nothing will take the prompts waiting for this chat.
-      this.heldPrompts.slice().forEach(held => this.settlePrompt(held, false));
+      this.heldPrompts.slice().forEach(held => this.settlePrompt(held, 'failed'));
       throw err;
     }
     if (seq !== this.attachSeq) { return; } // detached or re-attached while loading

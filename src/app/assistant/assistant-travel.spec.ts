@@ -1,5 +1,5 @@
 import { ASSISTANT_OFFSET_VAR } from './assistant-layout';
-import { AssistantTravel, TRAVEL_CLASS, travelTarget } from './assistant-travel';
+import { AssistantTravel, TRAVEL_CLASS, TRAVEL_SAFETY_MS, travelTarget } from './assistant-travel';
 
 describe('travelTarget', () => {
   it('lands right-aligned in the side column, above its composer', () => {
@@ -50,6 +50,30 @@ describe('AssistantTravel', () => {
     expect(clone.style.top).toBe('300px');
     expect(clone.getAttribute('aria-hidden')).toBe('true');
     await done;
+    expect(document.querySelector('.' + TRAVEL_CLASS)).toBeNull();
+  });
+
+  it('takes the theme colours, border and radius of the box', () => {
+    source.style.background = 'rgb(20, 30, 40)';
+    source.style.color = 'rgb(200, 210, 220)';
+    source.style.border = '2px solid rgb(1, 2, 3)';
+    source.style.borderRadius = '10px';
+    void travel.play(source, 'dark');
+    const clone = document.querySelector<HTMLElement>('.' + TRAVEL_CLASS);
+    const cs = getComputedStyle(clone);
+    expect(cs.backgroundColor).toBe('rgb(20, 30, 40)');
+    expect(cs.color).toBe('rgb(200, 210, 220)');
+    expect(cs.borderTopColor).toBe('rgb(1, 2, 3)');
+    expect(cs.borderTopWidth).toBe('2px');
+    expect(cs.borderTopLeftRadius).toBe('10px');
+  });
+
+  it('removes the copy after the safety delay when the animation never finishes', async () => {
+    const stuck = { onfinish: null, oncancel: null, cancel: () => {} } as any;
+    spyOn(Element.prototype, 'animate').and.returnValue(stuck);
+    const started = Date.now();
+    await travel.play(source, 'stuck');
+    expect(Date.now() - started).toBeGreaterThanOrEqual(TRAVEL_SAFETY_MS - 50);
     expect(document.querySelector('.' + TRAVEL_CLASS)).toBeNull();
   });
 

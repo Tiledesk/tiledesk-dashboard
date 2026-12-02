@@ -4,12 +4,30 @@ import { ASSISTANT_CARD_GAP, ASSISTANT_DEFAULT_WIDTH, ASSISTANT_OFFSET_VAR } fro
 /** The copy of the message that flies from Home's prompt box into the assistant panel. */
 export const TRAVEL_CLASS = 'td-assistant-travel';
 export const TRAVEL_DURATION_MS = 450;
+/** The copy is removed by then however the animation went (never started in a background tab, never finished). */
+export const TRAVEL_SAFETY_MS = 1500;
 /** Above the assistant panel (1040), below .cdk-overlay-container (1050). */
 const TRAVEL_Z_INDEX = 1045;
 /** Where the message lands: right-aligned like the chat's own bubble, above its composer. */
 const BUBBLE_INSET = 16;
 const BUBBLE_HEIGHT = 48;
 const COMPOSER_ALLOWANCE = 132;
+
+const TRANSPARENT = /^(transparent|rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\))$/i;
+
+/** The copy looks like the box it leaves: its colours, border and radius as the page's theme computed them,
+ *  with the system's Canvas colours when the box has none of its own. */
+export function travelLook(source: HTMLElement): { background: string; color: string; border: string; radius: string } {
+  const cs = getComputedStyle(source);
+  const background = cs.backgroundColor && !TRANSPARENT.test(cs.backgroundColor.trim()) ? cs.backgroundColor : 'Canvas';
+  const borderWidth = parseFloat(cs.borderTopWidth) || 0;
+  return {
+    background,
+    color: cs.color || 'CanvasText',
+    border: borderWidth > 0 ? `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}` : '1px solid currentColor',
+    radius: cs.borderTopLeftRadius && cs.borderTopLeftRadius !== '0px' ? cs.borderTopLeftRadius : '16px'
+  };
+}
 
 export interface TravelRect { left: number; top: number; width: number; height: number; }
 
@@ -46,6 +64,7 @@ export class AssistantTravel {
     const from = source.getBoundingClientRect();
     if (!from.width || !from.height) { return Promise.resolve(); }
 
+    const look = travelLook(source);
     const clone = document.createElement('div');
     clone.className = TRAVEL_CLASS;
     clone.setAttribute('aria-hidden', 'true');
@@ -54,27 +73,35 @@ export class AssistantTravel {
       position: 'fixed', left: `${from.left}px`, top: `${from.top}px`,
       width: `${from.width}px`, height: `${from.height}px`, boxSizing: 'border-box',
       padding: '12px 16px', margin: '0', zIndex: String(TRAVEL_Z_INDEX), pointerEvents: 'none',
-      background: '#fff', color: '#1f2937', border: '1px solid #e3e6eb', borderRadius: '16px',
+      background: look.background, color: look.color, border: look.border, borderRadius: look.radius,
       boxShadow: '0 8px 24px rgba(16, 24, 40, 0.12)', fontFamily: 'inherit', fontSize: '14px', lineHeight: '20px',
       overflow: 'hidden', whiteSpace: 'pre-wrap', wordBreak: 'break-word', willChange: 'transform, width, height, opacity'
     });
     document.body.appendChild(clone);
 
     return new Promise<void>(resolve => {
-      const finish = () => { clone.remove(); resolve(); };
+      let done = false;
+      const finish = () => {
+        if (done) { return; }
+        done = true;
+        clearTimeout(safety);
+        clone.remove();
+        resolve();
+      };
+      const safety = setTimeout(finish, TRAVEL_SAFETY_MS);
       // One frame: the panel's open class and offset are applied by then.
       const next = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (cb: () => void) => setTimeout(cb, 16);
       next(() => {
+        if (done) { return; }
         const offset = getComputedStyle(document.documentElement).getPropertyValue(ASSISTANT_OFFSET_VAR);
         const to = travelTarget(offset, { width: window.innerWidth, height: window.innerHeight }, from.width);
         if (typeof clone.animate !== 'function') { finish(); return; }
         const dx = to.left - from.left;
         const dy = to.top - from.top;
         const animation = clone.animate([
-          { transform: 'translate(0, 0)', width: `${from.width}px`, height: `${from.height}px`, opacity: 1, borderRadius: '16px' },
+          { transform: 'translate(0, 0)', width: `${from.width}px`, height: `${from.height}px`, opacity: 1 },
           { offset: 0.75, opacity: 1 },
-          { transform: `translate(${dx}px, ${dy}px)`, width: `${to.width}px`, height: `${to.height}px`, opacity: 0,
-            borderRadius: '12px', background: '#eef2ff' }
+          { transform: `translate(${dx}px, ${dy}px)`, width: `${to.width}px`, height: `${to.height}px`, opacity: 0 }
         ], { duration: TRAVEL_DURATION_MS, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
         animation.onfinish = finish;
         animation.oncancel = finish;

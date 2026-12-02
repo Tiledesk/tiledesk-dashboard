@@ -197,7 +197,7 @@ describe('AssistantHostService', () => {
       expect(state.open$.value).toBe(true);
       expect(host.sendPrompt).not.toHaveBeenCalled();
       await service.attach(iframe);
-      expect(await sent).toBe(true);
+      expect(await sent).toBe('delivered');
       expect(host.sendPrompt).toHaveBeenCalledWith('build an agent', { newConversation: false });
     });
 
@@ -205,44 +205,44 @@ describe('AssistantHostService', () => {
       state.open$.next(true);
       service = withState();
       await service.attach(iframe);
-      expect(await service.sendPrompt('hi', { newConversation: true })).toBe(true);
+      expect(await service.sendPrompt('hi', { newConversation: true })).toBe('delivered');
       expect(state.toggle).not.toHaveBeenCalled();
       expect(host.sendPrompt).toHaveBeenCalledWith('hi', { newConversation: true });
     });
 
-    it('resolves false for an older chat adapter without sendPrompt', async () => {
+    it('reports an older chat adapter without sendPrompt as unsupported', async () => {
       delete host.sendPrompt;
       service = withState();
       await service.attach(iframe);
-      expect(await service.sendPrompt('hi')).toBe(false);
+      expect(await service.sendPrompt('hi')).toBe('unsupported');
     });
 
-    it('resolves false when the chat refuses it or the adapter throws', async () => {
+    it('reports a failure when the chat refuses it or the adapter throws', async () => {
       service = withState();
       await service.attach(iframe);
       host.sendPrompt.and.returnValue(Promise.resolve(false));
-      expect(await service.sendPrompt('hi')).toBe(false);
+      expect(await service.sendPrompt('hi')).toBe('failed');
       host.sendPrompt.and.returnValue(Promise.reject(new Error('boom')));
-      expect(await service.sendPrompt('hi')).toBe(false);
+      expect(await service.sendPrompt('hi')).toBe('failed');
     });
 
-    it('resolves false when the attach fails', async () => {
+    it('reports a failure when the attach fails', async () => {
       moduleImporter.load = async () => { throw new Error('unreachable'); };
       service = withState();
       const sent = service.sendPrompt('hi');
       let failed = false;
       await service.attach(iframe).catch(() => { failed = true; });
       expect(failed).toBe(true);
-      expect(await sent).toBe(false);
+      expect(await sent).toBe('failed');
     });
 
-    it('resolves false when no host comes in time', async () => {
+    it('reports a failure when no host comes in time', async () => {
       jasmine.clock().install();
       try {
         service = withState();
         const sent = service.sendPrompt('hi');
         jasmine.clock().tick(PROMPT_DELIVERY_TIMEOUT_MS + 1);
-        expect(await sent).toBe(false);
+        expect(await sent).toBe('failed');
         await service.attach(iframe);
         expect(host.sendPrompt).not.toHaveBeenCalled();
       } finally {

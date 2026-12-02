@@ -2986,6 +2986,11 @@ img {
 
 /* VBC: anchor = top of .vibe-coder input shell (rounded box in DevTools) */
 
+// The assistant panel is open: its field is the input. Hidden, not removed (the draft stays).
+.home-vibe-hero.home-vibe-hero--assistant-open {
+  display: none;
+}
+
 .home-vibe-hero {
   position: relative;
   display: flex;

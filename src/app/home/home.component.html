@@ -175,10 +175,13 @@
         <ng-container *ngIf="homePermissionsReady">
 
           <!-- VBC hero: .vibe-coder input shell at 340px from top; pickup 340px below it.
-               With the dashboard assistant here the box is its input, and steps aside while its panel is open. -->
+               With the dashboard assistant here the box is its input, and steps aside while its panel is open:
+               hidden, not destroyed, so a draft and its attachments survive. -->
           <div
             class="home-vibe-hero"
-            *ngIf="isVisibleVBC && USER_ROLE !== 'agent' && PERMISSION_TO_ADD_FLOWS && !heroHiddenByAssistant">
+            [class.home-vibe-hero--assistant-open]="heroHiddenByAssistant"
+            [attr.aria-hidden]="heroHiddenByAssistant ? 'true' : null"
+            *ngIf="isVisibleVBC && USER_ROLE !== 'agent' && PERMISSION_TO_ADD_FLOWS">
             <div class="home-vibe-coder-box" #homeVibeCoderBox>
               <div class="home-vibe-coder-box__heading">
                 <div class="home-vibe-coder__title">

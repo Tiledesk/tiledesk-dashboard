@@ -7,6 +7,7 @@ describe('VibeCoderComponent Enter to send', () => {
   beforeEach(() => {
     box = Object.create(VibeCoderComponent.prototype);
     box.submitOnEnter = true;
+    box.attachments = [];
     spyOn(box, 'onStart');
   });
 
@@ -21,6 +22,14 @@ describe('VibeCoderComponent Enter to send', () => {
     box.onTextareaKeydown(key({ shiftKey: true }));
     box.onTextareaKeydown(key({ isComposing: true }));
     expect(box.onStart).not.toHaveBeenCalled();
+  });
+
+  it('keeps the old behaviour with files attached (Start button only)', () => {
+    box.attachments = [{ id: 'a', name: 'a.pdf' }];
+    const event = key({});
+    box.onTextareaKeydown(event);
+    expect(box.onStart).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(false);
   });
 
   it('never sends on Enter by default', () => {

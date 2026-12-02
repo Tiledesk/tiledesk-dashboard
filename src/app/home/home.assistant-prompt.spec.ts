@@ -1,3 +1,4 @@
+import { BehaviorSubject } from 'rxjs';
 import { HomeComponent } from './home.component';
 
 /** With the dashboard assistant here, Home's "What do you want to build?" box is the assistant's input. */
@@ -6,16 +7,21 @@ describe('HomeComponent prompt box with the assistant', () => {
   let assistantHost: any;
   let travel: any;
   let vibeCoder: any;
+  let assistantState: any;
 
   const flush = () => new Promise(resolve => setTimeout(resolve));
 
   beforeEach(() => {
-    assistantHost = { sendPrompt: jasmine.createSpy('sendPrompt').and.returnValue(Promise.resolve(true)) };
+    assistantHost = { sendPrompt: jasmine.createSpy('sendPrompt').and.returnValue(Promise.resolve('delivered')) };
+    assistantState = { open$: new BehaviorSubject<boolean>(true), toggle: jasmine.createSpy('toggle') };
+    assistantState.toggle.and.callFake(() => assistantState.open$.next(!assistantState.open$.value));
     travel = { play: jasmine.createSpy('play').and.returnValue(Promise.resolve()) };
     vibeCoder = { setPrompt: jasmine.createSpy('setPrompt'), clearAttachments: jasmine.createSpy('clearAttachments') };
     home = Object.create(HomeComponent.prototype);
     Object.assign(home, {
       assistantHost,
+      assistantState,
+      projectId: 'p1',
       assistantTravel: travel,
       assistantEnabled: true,
       assistantOpen: false,
@@ -24,7 +30,7 @@ describe('HomeComponent prompt box with the assistant', () => {
       vibeCoderBusy: false,
       PERMISSION_TO_ADD_FLOWS: true,
       USER_ROLE: 'owner',
-      translate: { instant: (k: string) => k },
+      translate: { instant: (k: string) => k === 'AssistantCouldNotTakeMessage' ? 'ASSISTANT_FAILED' : k },
       logger: { log: () => {}, error: () => {} },
     });
     spyOn(home, 'createHomeAgentFromPrompt');
@@ -57,11 +63,63 @@ describe('HomeComponent prompt box with the assistant', () => {
     expect(home.createHomeAgentFromPrompt).toHaveBeenCalledWith(jasmine.any(String), 'a bot for refunds', 'chatbot', true, []);
   });
 
-  it('falls back to the build path when the assistant cannot take the message', async () => {
-    assistantHost.sendPrompt.and.returnValue(Promise.resolve(false));
+  it('builds as before when the chat\'s adapter predates prompts (known before sending)', async () => {
+    assistantHost.sendPrompt.and.returnValue(Promise.resolve('unsupported'));
     home.onHomeVibeCoderStart({ prompt: 'a bot for refunds', attachments: [] });
     await flush();
     expect(home.createHomeAgentFromPrompt).toHaveBeenCalledWith(jasmine.any(String), 'a bot for refunds', 'chatbot', true, []);
+  });
+
+  it('gives the message back to the box when it cannot be delivered: panel closed, error shown, nothing built', async () => {
+    assistantHost.sendPrompt.and.returnValue(Promise.resolve('failed'));
+    home.onHomeVibeCoderStart({ prompt: 'what changed yesterday?', attachments: [] });
+    await flush();
+    expect(home.createHomeAgentFromPrompt).not.toHaveBeenCalled();
+    expect(assistantState.toggle).toHaveBeenCalledTimes(1);
+    expect(assistantState.open$.value).toBe(false);
+    expect(vibeCoder.setPrompt.calls.mostRecent().args).toEqual(['what changed yesterday?', true]);
+    expect(home.vibeCoderError).toBe('ASSISTANT_FAILED');
+  });
+
+  it('does not toggle a panel the user already closed when the failure arrives', async () => {
+    assistantHost.sendPrompt.and.returnValue(Promise.resolve('failed'));
+    home.onHomeVibeCoderStart({ prompt: 'hello', attachments: [] });
+    assistantState.open$.next(false);
+    await flush();
+    expect(assistantState.toggle).not.toHaveBeenCalled();
+    expect(vibeCoder.setPrompt.calls.mostRecent().args).toEqual(['hello', true]);
+  });
+
+  it('falls back to the English text when the translation is missing', async () => {
+    home.translate = { instant: (k: string) => k };
+    assistantHost.sendPrompt.and.returnValue(Promise.resolve('failed'));
+    home.onHomeVibeCoderStart({ prompt: 'hello', attachments: [] });
+    await flush();
+    expect(home.vibeCoderError).toBe('The assistant couldn\'t take your message. Try again.');
+  });
+
+  it('does nothing with a late failure once Home is gone', async () => {
+    let settle: (r: string) => void;
+    assistantHost.sendPrompt.and.returnValue(new Promise(r => settle = r));
+    home.onHomeVibeCoderStart({ prompt: 'hello', attachments: [] });
+    home.homeDestroyed = true;
+    settle('failed');
+    await flush();
+    expect(assistantState.toggle).not.toHaveBeenCalled();
+    expect(vibeCoder.setPrompt.calls.allArgs()).toEqual([['']]);
+    expect(home.createHomeAgentFromPrompt).not.toHaveBeenCalled();
+  });
+
+  it('does nothing with a late failure once Home shows another project', async () => {
+    let settle: (r: string) => void;
+    assistantHost.sendPrompt.and.returnValue(new Promise(r => settle = r));
+    home.onHomeVibeCoderStart({ prompt: 'hello', attachments: [] });
+    home.projectId = 'p2';
+    settle('failed');
+    await flush();
+    expect(assistantState.toggle).not.toHaveBeenCalled();
+    expect(vibeCoder.setPrompt.calls.allArgs()).toEqual([['']]);
+    expect(home.vibeCoderError).toBeFalsy();
   });
 
   it('hides the hero box only while the assistant is open', () => {

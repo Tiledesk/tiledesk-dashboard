@@ -157,6 +157,8 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   /** The dashboard assistant exists here (same condition as its toggle): the box is then its input. */
   assistantEnabled = false;
   assistantOpen = false;
+  /** Set in ngOnDestroy: a late answer from the assistant must not touch a Home that is gone. */
+  private homeDestroyed = false;
   @ViewChild('homePickupSection') homePickupSection?: ElementRef<HTMLElement>;
 
   /** VBC hero: down-arrow hint; hidden after user scrolls toward pickup. */
@@ -612,6 +614,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
+    this.homeDestroyed = true;
     this.logger.log('[QUOTA-DEBUG][HOME COMP] - CALLING ON DESTROY')
     this.cancelCloseQuotaHelp();
     this.quotaHelpOpen = null;
@@ -3709,22 +3712,41 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   /** The message leaves the box and travels into the assistant panel on the left, which opens; the dashboard
-   *  stays on the right. If the assistant cannot take it (an older chat, the chat not loading), the box does
-   *  what it did before the assistant existed. */
+   *  stays on the right. An adapter that predates prompts (known before anything is sent) keeps the build
+   *  path; any other failure gives the message back to the box, never builds from it. */
   private sendHomePromptToAssistant(text: string): void {
     const box = this.homeVibeCoderBox?.nativeElement ?? null;
     const source = (box?.querySelector('.vibe-coder') as HTMLElement | null) ?? box;
+    const projectId = this.projectId;
     this.vibeCoderError = null;
     // Before sending: sendPrompt opens the panel, which hides the box this measures.
     void this.assistantTravel.play(source, text);
     this.homeVibeCoder?.setPrompt('');
-    this.assistantHost.sendPrompt(text).then(delivered => {
-      if (delivered) {
+    this.assistantHost.sendPrompt(text).then(result => {
+      // Home went away, or it shows another project now: the message is not for this box any more.
+      if (this.homeDestroyed || this.projectId !== projectId || result === 'delivered') {
         return;
       }
-      this.logger.log('[HOME] the assistant did not take the prompt; building from it as before');
-      this.startHomeBuild(text, []);
+      if (result === 'unsupported') {
+        this.logger.log('[HOME] the assistant chat predates prompts; building from the message as before');
+        this.startHomeBuild(text, []);
+        return;
+      }
+      this.giveBackHomePrompt(text);
     });
+  }
+
+  /** The assistant could not take the message: close its panel so the box shows again, with the message
+   *  in it and the error under it. */
+  private giveBackHomePrompt(text: string): void {
+    if (this.assistantState.open$.value) {
+      this.assistantState.toggle();
+    }
+    this.homeVibeCoder?.setPrompt(text, true);
+    const key = 'AssistantCouldNotTakeMessage';
+    const translated = this.translate.instant(key);
+    this.vibeCoderError = translated && translated !== key
+      ? translated : 'The assistant couldn\'t take your message. Try again.';
   }
 
   /** Home's prompt box without the assistant: build an agent from the description. */

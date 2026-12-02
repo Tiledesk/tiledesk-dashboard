@@ -4188,6 +4188,7 @@
     "MarkThisAppAsAConnectorSoItAppearsInDesignStudio": "Mark this app as a connector so it appears in Design Studio",
     "Connector": "Connector",
     "HomeVibeCoderTitle": "What do you want to build?",
+    "AssistantCouldNotTakeMessage": "The assistant couldn't take your message. Try again.",
     "HomeVibeCoderBadge": "VIBE CODER - AI BUILDER",
     "HomeVibeCoderSubtitle": "Turn your ideas into conversational flows in minutes — no coding required.",
     "NoPermissionToCreateAIAgents": "You do not have permission to create AI agents.",
