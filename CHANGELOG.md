@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.10.6
+- Enhances security for Whatsapp Channel
+
 ### 2.10.5
 - Executions: the status boxes and the With errors box still filter the rows, but their numbers no longer follow their own filter: with a box selected they count the same view without the status and With errors filters (the other filters still apply), so every box keeps its number
 
