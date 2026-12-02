@@ -5232,6 +5232,22 @@ html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-t
   color: #fff;
 }
 
+/* Closed, the settings sub-menu's collapse toggle (top: 20px, z-index 1050) also sits in the bar:
+   no white chip, a light outlined icon instead. Open, it is inside the white card as before. */
+html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon-wpr {
+  background: transparent;
+}
+
+html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon {
+  color: #fff;
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
 /* Dark bar in the sidebar's colour (the avatar slot included), open or closed with light text and icons; dropdown menus stay as they are. */
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
   background-color: var(--sidebar-header-background, #2d323e) !important;
