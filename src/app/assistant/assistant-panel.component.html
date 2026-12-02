@@ -2,7 +2,7 @@
   <div class="assistant-panel" [class.open]="open" [class.full]="full" [class.resizing]="resizing"
     [style.width]="full ? null : width + 'px'" [attr.aria-hidden]="!open" role="complementary" aria-label="Assistant">
     <div class="assistant-card">
-      <iframe #frame *ngIf="mounted" class="assistant-frame" title="Assistant" allow="clipboard-write"></iframe>
+      <iframe #frame *ngIf="mounted" class="assistant-frame" title="Assistant" allow="clipboard-write; microphone"></iframe>
     </div>
   </div>
   <div *ngIf="open && !full" class="assistant-resize-handle" [class.active]="resizing" [style.left.px]="width"

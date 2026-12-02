@@ -64,6 +64,14 @@ describe('AssistantPanelComponent', () => {
     expect(hostSvc.attach.calls.mostRecent().args[0]).toBe(q('iframe'));
   });
 
+  it('lets the iframe use the microphone and the clipboard', () => {
+    state.open$.next(true);
+    fixture.detectChanges();
+    const allow = q('iframe').getAttribute('allow') || '';
+    expect(allow).toContain('microphone');
+    expect(allow).toContain('clipboard-write');
+  });
+
   it('closing keeps the iframe mounted and does not destroy the host', () => {
     state.open$.next(true);
     fixture.detectChanges();

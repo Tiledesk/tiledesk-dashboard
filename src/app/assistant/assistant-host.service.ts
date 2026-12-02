@@ -1,4 +1,5 @@
 import { Injectable, Optional } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 import { distinctUntilChanged, map, skip } from 'rxjs/operators';
 import { AuthService } from '../core/auth.service';
@@ -50,7 +51,8 @@ export class AssistantHostService {
   private panelState: PanelState = 'side';
   private attachSeq = 0;
 
-  constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools) {
+  constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools,
+              @Optional() private translate?: TranslateService) {
     if (tools) {
       Object.entries(tools.handlers()).forEach(([name, handler]) => this.registerTool(name, handler));
       this.onOpenPage((page, id, params) => tools.openPage(page, id, params));
@@ -125,7 +127,10 @@ export class AssistantHostService {
       if (projectId) { host.setContext({ projectId }); }
     }));
 
-    iframe.src = `${chatUrl}/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light`;
+    // The dashboard's language: the chat's hands-free voice listens and speaks in it.
+    const lang = this.translate?.currentLang || this.translate?.getBrowserLang?.();
+    const langParam = lang ? `&lang=${encodeURIComponent(lang)}` : '';
+    iframe.src = `${chatUrl}/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light${langParam}`;
   }
 
   private theme(): HostTheme {

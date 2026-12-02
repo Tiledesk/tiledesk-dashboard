@@ -53,6 +53,18 @@ describe('AssistantHostService', () => {
     expect(createOpts.chatOrigin).toBe('https://chat.example.com');
   });
 
+  it('tells the chat the dashboard language in the iframe URL', async () => {
+    service = new AssistantHostService(
+      { user_bs, project_bs } as any,
+      { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
+      undefined,
+      { currentLang: 'it', getBrowserLang: () => 'en' } as any
+    );
+    await service.attach(iframe);
+    expect(iframe.getAttribute('src')).toBe(
+      `https://chat.example.com/?hostOrigin=${encodeURIComponent(location.origin)}&theme=light&lang=it`);
+  });
+
   it('hands the chat its config: token without the JWT scheme, project, features', async () => {
     await service.attach(iframe);
     const cfg = createOpts.getConfig();
