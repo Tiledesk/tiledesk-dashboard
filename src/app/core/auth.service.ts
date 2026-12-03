@@ -1448,6 +1448,15 @@ export class AuthService {
     }
   }
 
+  /**
+   * Whether sign-out ends at the identity provider's logout URL. Not when the
+   * server rejected the stored session ('session-expired'): there is nothing
+   * left to end there, and the agent just needs the login page.
+   */
+  private useKeycloakLogout(calledby: string): boolean {
+    return this.redirectToKeycloakURLAfterLogout === true && calledby !== 'session-expired';
+  }
+
   firebaseSignout(calledby) {
     const that = this
     firebase
@@ -1469,7 +1478,7 @@ export class AuthService {
             // ----------------------------------------
             // KeycloakURLAfterLogout
             // ----------------------------------------
-            if (this.redirectToKeycloakURLAfterLogout  === false) {
+            if (!this.useKeycloakLogout(calledby)) {
               this.logger.log('[AUTH-SERV] HERE firebaseSignout 1 ', '/login')
               that.router.navigate(['/login'])
             } else {
@@ -1491,7 +1500,7 @@ export class AuthService {
             // }
 
             // ----------------------------------------
-            if ( this.redirectToKeycloakURLAfterLogout  === false) {
+            if ( !this.useKeycloakLogout(calledby)) {
               this.logger.log('[AUTH-SERV] HERE firebaseSignout 2 ', '/login')
               that.router.navigate(['/login'])
             } else {
@@ -1515,7 +1524,7 @@ export class AuthService {
       //   window.open( this.afterLogoutRedirectURL, '_self');
       // }
 
-       if ( this.redirectToKeycloakURLAfterLogout  === false) {
+       if ( !this.useKeycloakLogout(calledby)) {
         this.logger.log('[AUTH-SERV] HERE signoutNoFirebase ', '/login')
         this.router.navigate(['/login'])
        
