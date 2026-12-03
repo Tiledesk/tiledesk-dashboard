@@ -1,7 +1,8 @@
 name: Update Tiledesk Argo stage
 
-# Updates on Tiledesk/tiledesk-argo (branch stage), in helm/values.yaml:
-#  - dashboard.image.tag
+# Writes the pushed tag into Tiledesk/tiledesk-argo (branch stage), helm/values.yaml: dashboard.image.tag,
+# once the image tiledesk/tiledesk-dashboard:<tag> exists. The work is done by the shared workflow in
+# tiledesk-argo (update-stage-tags.yml).
 
 on:
   push:
@@ -14,117 +15,14 @@ on:
         required: false
         type: string
 
-concurrency:
-  group: update-argo-stage
-  cancel-in-progress: false
-
 jobs:
 
   update_dashboard_stage:
-    name: Update dashboard.image.tag on tiledesk-argo stage
-    runs-on: ubuntu-latest
-    # This job never writes to tiledesk-dashboard. The push to tiledesk-argo
-    # uses a short-lived GitHub App token, not the default GITHUB_TOKEN.
-    permissions:
-      contents: read
-    steps:
-
-     - name: Resolve image tag
-       id: image_tag
-       run: |
-          RAW="${{ github.event.inputs.image_tag || github.ref_name }}"
-          # docker/metadata-action publishes semver tags without the leading v
-          echo "value=${RAW#v}" >> "$GITHUB_OUTPUT"
-          echo "Image tag to deploy: ${RAW#v}"
-
-     - name: Create GitHub App token
-       id: app-token
-       uses: actions/create-github-app-token@v3
-       with:
-         client-id: ${{ vars.ARGO_APP_CLIENT_ID }}
-         private-key: ${{ secrets.ARGO_APP_PRIVATE_KEY }}
-         owner: Tiledesk
-         repositories: tiledesk-argo
-         permission-contents: write
-
-     - name: Resolve app bot identity
-       id: bot
-       env:
-         GH_TOKEN: ${{ steps.app-token.outputs.token }}
-       run: |
-          SLUG="${{ steps.app-token.outputs.app-slug }}"
-          USER_ID=$(gh api "/users/${SLUG}%5Bbot%5D" --jq .id)
-          echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
-          echo "user-id=${USER_ID}" >> "$GITHUB_OUTPUT"
-
-     - name: Check out tiledesk-argo stage
-       uses: actions/checkout@v4
-       with:
-         repository: Tiledesk/tiledesk-argo
-         ref: stage
-         token: ${{ steps.app-token.outputs.token }}
-         persist-credentials: false
-
-     - name: Authenticate git as the app
-       env:
-         GH_TOKEN: ${{ steps.app-token.outputs.token }}
-       run: |
-          git config user.name "${{ steps.bot.outputs.slug }}[bot]"
-          git config user.email "${{ steps.bot.outputs.user-id }}+${{ steps.bot.outputs.slug }}[bot]@users.noreply.github.com"
-          gh auth setup-git
-
-     - name: Wait 5 minutes before pull
-       run: sleep 300
-
-     - name: Pull latest stage
-       env:
-         GH_TOKEN: ${{ steps.app-token.outputs.token }}
-       run: git pull --ff-only origin stage
-
-     - name: Update dashboard.image.tag in helm/values.yaml
-       env:
-        IMAGE_TAG: ${{ steps.image_tag.outputs.value }}
-       run: |
-          # Rewrite only dashboard.image.tag, leaving the rest of the file untouched.
-          # Fails if the section is not found, so a rename cannot silently skip the update.
-          awk -v tag="$IMAGE_TAG" '
-            BEGIN { replaced = 0 }
-            /^[A-Za-z_][A-Za-z0-9_]*:/ {
-              section = $1
-              sub(/:$/, "", section)
-              in_image = 0
-            }
-            section == "dashboard" {
-              if ($0 ~ /^  image:[[:space:]]*$/) {
-                in_image = 1
-              } else if ($0 ~ /^  [^ ]/) {
-                in_image = 0
-              }
-              if (in_image && $0 ~ /^    tag:[[:space:]]/) {
-                print "    tag: " tag
-                replaced++
-                next
-              }
-            }
-            { print }
-            END {
-              if (replaced != 1) {
-                print "ERROR: expected 1 tag replacement in helm/values.yaml, made " replaced > "/dev/stderr"
-                exit 1
-              }
-            }
-          ' helm/values.yaml > helm/values.yaml.new
-          mv helm/values.yaml.new helm/values.yaml
-          git --no-pager diff -- helm/values.yaml
-
-     - name: Commit and push on stage
-       env:
-        IMAGE_TAG: ${{ steps.image_tag.outputs.value }}
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-       run: |
-          if git diff --quiet -- helm/values.yaml; then
-            echo "helm/values.yaml is already on $IMAGE_TAG, nothing to commit"
-            exit 0
-          fi
-          git commit -m "🔔 Dashboard $IMAGE_TAG on stage ✅" -- helm/values.yaml
-          git push origin HEAD:stage
+    uses: Tiledesk/tiledesk-argo/.github/workflows/update-stage-tags.yml@master
+    with:
+      sections: dashboard
+      image: tiledesk/tiledesk-dashboard
+      label: Dashboard
+      tag: ${{ inputs.image_tag }}
+      app-client-id: ${{ vars.ARGO_APP_CLIENT_ID }}
+    secrets: inherit
