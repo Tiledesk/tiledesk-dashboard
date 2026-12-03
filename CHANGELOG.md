@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.7.286-stage
+- Fixes the bug: the sign-out after a rejected session token goes straight to the login page instead of the identity provider's logout endpoint (on stage Keycloak refused the redirect and showed an error page)
+
 ### 2.7.285-stage
 - Fixes the bug: when the server rejects the stored session token (expired session, rotated signing key) the dashboard signs out and goes to login instead of showing half-loaded pages such as an empty project list
 
