@@ -201,6 +201,8 @@ export class AssistantHostService {
       map(project => project?._id as string | undefined),
       distinctUntilChanged()
     ).pipe(skip(1)).subscribe(projectId => {
+      // A Design Studio held for the previous project must not open in this one.
+      this.assistantTools?.clearHandoffs();
       if (projectId) { host.setContext({ projectId }); }
     }));
 
@@ -226,6 +228,8 @@ export class AssistantHostService {
     this.unsubscribePanel = null;
     this.unsubscribeHandoff?.();
     this.unsubscribeHandoff = null;
+    // The chat that would say when to open them is gone.
+    this.assistantTools?.clearHandoffs();
     this.host?.destroy();
     this.host = null;
   }

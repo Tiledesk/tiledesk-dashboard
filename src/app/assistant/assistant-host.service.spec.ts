@@ -123,7 +123,8 @@ describe('AssistantHostService', () => {
 
   it('registers the client tools and routes page links to them', async () => {
     const handlers = { navigate_to: async () => 1, get_current_view: async () => 2, start_agent_build: async () => 3 };
-    const tools: any = { handlers: () => handlers, openPage: jasmine.createSpy('openPage'), useHandoffs: () => {} };
+    const tools: any = { handlers: () => handlers, openPage: jasmine.createSpy('openPage'), useHandoffs: () => {},
+                         clearHandoffs: () => {} };
     service = new AssistantHostService(
       { user_bs, project_bs } as any,
       { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
@@ -143,7 +144,8 @@ describe('AssistantHostService', () => {
       tools = {
         handlers: () => ({}), openPage: () => {},
         useHandoffs: (fn: () => boolean) => { supported = fn; },
-        handoff: jasmine.createSpy('handoff')
+        handoff: jasmine.createSpy('handoff'),
+        clearHandoffs: jasmine.createSpy('clearHandoffs')
       };
       offHandoff = jasmine.createSpy('offHandoff');
       host.onHandoff = jasmine.createSpy('onHandoff').and.returnValue(offHandoff);
@@ -172,6 +174,17 @@ describe('AssistantHostService', () => {
       service.detach();
       host.features = () => ['handoff'];
       expect(supported()).toBe(false);
+    });
+
+    it('clears the held hand-offs on detach and on a project change', async () => {
+      await service.attach(iframe);
+      tools.clearHandoffs.calls.reset();
+      project_bs.next({ _id: 'p1' }); // same project: nothing
+      expect(tools.clearHandoffs).not.toHaveBeenCalled();
+      project_bs.next({ _id: 'p2' });
+      expect(tools.clearHandoffs).toHaveBeenCalledTimes(1);
+      service.detach();
+      expect(tools.clearHandoffs).toHaveBeenCalledTimes(2);
     });
 
     it('an older adapter without onHandoff/features: hand-offs stay off', async () => {

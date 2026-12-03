@@ -34,13 +34,17 @@ export const EDITOR_OPEN_DELAY_MS = 1500;
  *  has read or heard the agent's message. Without a word from it in this long, the editor never opens on
  *  its own (a navigation that late would come out of nowhere); the agent's link remains. */
 export const HANDOFF_SAFETY_MS = 60000;
-/** Hand-offs kept after a `cancel` (the chat's card can still open them): only the latest few. */
+/** After a `cancel` the chat's card can still open the hand-off, for this long (re-armed by each cancel). */
+export const HANDOFF_KEEP_MS = 10 * 60 * 1000;
+/** Hand-offs held at once: only the latest few. */
 const MAX_KEPT_HANDOFFS = 10;
 
 interface PendingHandoff {
   open: () => void;
-  /** Running until the chat's first word; null once it said `cancel`. */
-  timer: ReturnType<typeof setTimeout> | null;
+  /** The project the agent was created in: opened only while it is still the current one. */
+  projectId: string;
+  /** Forgets the hand-off: HANDOFF_SAFETY_MS until the chat's first word, HANDOFF_KEEP_MS after a cancel. */
+  timer: ReturnType<typeof setTimeout>;
 }
 
 function newHandoffId(): string {
@@ -95,29 +99,40 @@ export class AssistantTools {
     this.handoffsOn = on;
   }
 
-  /** The chat's word on a hand-off: `proceed` opens it (once); `cancel` stops it from opening on its own,
-   *  and a later `proceed` (the user pressing the card's button) still opens it. Unknown ids are ignored. */
+  /** The chat's word on a hand-off: `proceed` opens it (once), if it belongs to the current project;
+   *  `cancel` stops it from opening on its own, and a later `proceed` (the user pressing the card's button)
+   *  still opens it within HANDOFF_KEEP_MS. Unknown ids are ignored. */
   public handoff(id: string, action: HandoffAction): void {
     const pending = this.handoffs.get(id);
     if (!pending) { return; }
-    if (pending.timer !== null) { clearTimeout(pending.timer); }
+    clearTimeout(pending.timer);
     if (action === 'proceed') {
       this.handoffs.delete(id);
-      pending.open();
-    } else {
-      pending.timer = null;
+      if (pending.projectId === this.auth.project_bs.value?._id) { pending.open(); }
+      return;
     }
+    pending.timer = this.forgetLater(id, pending, HANDOFF_KEEP_MS);
   }
 
-  private holdHandoff(id: string, open: () => void): void {
-    const pending: PendingHandoff = { open, timer: null };
-    pending.timer = setTimeout(() => {
+  /** Forget every hand-off (the chat went away, or the project changed). */
+  public clearHandoffs(): void {
+    this.handoffs.forEach(pending => clearTimeout(pending.timer));
+    this.handoffs.clear();
+  }
+
+  private forgetLater(id: string, pending: PendingHandoff, ms: number): ReturnType<typeof setTimeout> {
+    return setTimeout(() => {
       if (this.handoffs.get(id) === pending) { this.handoffs.delete(id); }
-    }, HANDOFF_SAFETY_MS);
+    }, ms);
+  }
+
+  private holdHandoff(id: string, projectId: string, open: () => void): void {
+    const pending = { open, projectId } as PendingHandoff;
+    pending.timer = this.forgetLater(id, pending, HANDOFF_SAFETY_MS);
     this.handoffs.set(id, pending);
     while (this.handoffs.size > MAX_KEPT_HANDOFFS) {
       const [oldest, old] = this.handoffs.entries().next().value;
-      if (old.timer !== null) { clearTimeout(old.timer); }
+      clearTimeout(old.timer);
       this.handoffs.delete(oldest);
     }
   }
@@ -198,7 +213,7 @@ export class AssistantTools {
         botLocalDbService: this.botLocalDbService,
         agentPromptsService: this.agentPromptsService,
         openEditor: (faqKb) => handoffId
-          ? this.holdHandoff(handoffId, () => this.openEditorNow(faqKb, projectId))
+          ? this.holdHandoff(handoffId, projectId, () => this.openEditorNow(faqKb, projectId))
           : setTimeout(() => this.openEditorNow(faqKb, projectId), EDITOR_OPEN_DELAY_MS),
       },
       // No promptOrigin: the prompt is saved with source 'home', because the server's

@@ -1,5 +1,5 @@
 import { BehaviorSubject, of, throwError } from 'rxjs';
-import { AssistantTools } from './assistant-tools';
+import { AssistantTools, HANDOFF_KEEP_MS } from './assistant-tools';
 import { AGENT_FROM_PROMPT_KEY } from '../utils/agent-from-prompt.util';
 
 const KEY = 'ANA:T-ACT:T-MON:T-CNT:T-AUT:T-DTB:T-KNB:T-VBC:T';
@@ -351,6 +351,49 @@ describe('AssistantTools', () => {
       jasmine.clock().tick(60000);
       tools.handoff(id, 'proceed');
       expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('a cancelled hand-off expires 10 minutes after the cancel', async () => {
+      const id = await build();
+      jasmine.clock().tick(30000);
+      tools.handoff(id, 'cancel');
+      jasmine.clock().tick(HANDOFF_KEEP_MS - 1);
+      tools.handoff(id, 'cancel'); // re-armed
+      jasmine.clock().tick(HANDOFF_KEEP_MS - 1);
+      tools.handoff(id, 'proceed');
+      expect(openEditor).toHaveBeenCalledTimes(1);
+      const other = await build();
+      tools.handoff(other, 'cancel');
+      jasmine.clock().tick(HANDOFF_KEEP_MS);
+      tools.handoff(other, 'proceed');
+      expect(openEditor).toHaveBeenCalledTimes(1);
+    });
+
+    it('clearHandoffs forgets every hand-off', async () => {
+      const a = await build();
+      const b = await build();
+      tools.handoff(b, 'cancel');
+      tools.clearHandoffs();
+      tools.handoff(a, 'proceed');
+      tools.handoff(b, 'proceed');
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('never opens a hand-off of another project', async () => {
+      const id = await build();
+      project_bs.next({ _id: 'p2' });
+      tools.handoff(id, 'proceed');
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('keeps only the latest 10 hand-offs', async () => {
+      const ids: string[] = [];
+      for (let i = 0; i < 11; i++) { ids.push(await build()); }
+      tools.handoff(ids[0], 'proceed');
+      expect(openEditor).not.toHaveBeenCalled();
+      tools.handoff(ids[1], 'proceed');
+      tools.handoff(ids[10], 'proceed');
+      expect(openEditor).toHaveBeenCalledTimes(2);
     });
 
     it('ignores an unknown id', async () => {
