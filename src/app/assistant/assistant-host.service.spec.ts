@@ -78,7 +78,7 @@ describe('AssistantHostService', () => {
     document.body.style.removeProperty('--blue-20');
     expect(createOpts.getConfig().theme).toEqual({ mode: 'light' }); // no brand colour: no palette
     expect(cfg.generateTitle).toBe(true);
-    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls', 'prompt']);
+    expect(cfg.hostFeatures).toEqual(['inline-approvals', 'open-page:page', 'panel-controls', 'prompt', 'handoff']);
     expect(cfg.flowId).toBeUndefined();
     expect(cfg.dashboardUrl).toBe(new URL(document.baseURI).origin + new URL(document.baseURI).pathname);
   });
@@ -123,7 +123,7 @@ describe('AssistantHostService', () => {
 
   it('registers the client tools and routes page links to them', async () => {
     const handlers = { navigate_to: async () => 1, get_current_view: async () => 2, start_agent_build: async () => 3 };
-    const tools: any = { handlers: () => handlers, openPage: jasmine.createSpy('openPage') };
+    const tools: any = { handlers: () => handlers, openPage: jasmine.createSpy('openPage'), useHandoffs: () => {} };
     service = new AssistantHostService(
       { user_bs, project_bs } as any,
       { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
@@ -133,6 +133,53 @@ describe('AssistantHostService', () => {
     Object.entries(handlers).forEach(([name, h]) => expect(host.registerTool).toHaveBeenCalledWith(name, h));
     host.onOpenPage.calls.mostRecent().args[0]('page', 'departments', { a: 'b' });
     expect(tools.openPage).toHaveBeenCalledWith('page', 'departments', { a: 'b' });
+  });
+
+  describe('hand-offs', () => {
+    let tools: any;
+    let supported: () => boolean;
+    let offHandoff: jasmine.Spy;
+    beforeEach(() => {
+      tools = {
+        handlers: () => ({}), openPage: () => {},
+        useHandoffs: (fn: () => boolean) => { supported = fn; },
+        handoff: jasmine.createSpy('handoff')
+      };
+      offHandoff = jasmine.createSpy('offHandoff');
+      host.onHandoff = jasmine.createSpy('onHandoff').and.returnValue(offHandoff);
+      host.features = () => ['prompt', 'handoff'];
+      service = new AssistantHostService(
+        { user_bs, project_bs } as any,
+        { getConfig: () => ({ assistantChatUrl: 'https://chat.example.com/' }) } as any,
+        tools
+      );
+    });
+
+    it('routes the chat\'s hand-off messages to the tools, until detach', async () => {
+      await service.attach(iframe);
+      host.onHandoff.calls.mostRecent().args[0]('hf_1', 'proceed');
+      expect(tools.handoff).toHaveBeenCalledWith('hf_1', 'proceed');
+      service.detach();
+      expect(offHandoff).toHaveBeenCalled();
+    });
+
+    it('tells the tools hand-offs are on only with a host whose chat announced them', async () => {
+      expect(supported()).toBe(false); // no host yet
+      await service.attach(iframe);
+      expect(supported()).toBe(true);
+      host.features = () => ['prompt'];
+      expect(supported()).toBe(false);
+      service.detach();
+      host.features = () => ['handoff'];
+      expect(supported()).toBe(false);
+    });
+
+    it('an older adapter without onHandoff/features: hand-offs stay off', async () => {
+      delete host.onHandoff;
+      delete host.features;
+      await service.attach(iframe);
+      expect(supported()).toBe(false);
+    });
   });
 
   describe('panel controls', () => {

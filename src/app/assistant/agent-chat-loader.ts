@@ -25,6 +25,9 @@ export type PanelAction = 'expand' | 'restore' | 'close';
 /** What the host tells the chat about its panel, so its header shows the right controls. */
 export type PanelState = 'side' | 'expanded';
 export type PanelHandler = (action: PanelAction) => void;
+/** The chat's word on a hand-off the dashboard holds (host feature `handoff`): go ahead now, or not on its own. */
+export type HandoffAction = 'proceed' | 'cancel';
+export type HandoffHandler = (id: string, action: HandoffAction) => void;
 
 export interface AgentChatHost {
   registerTool(name: string, handler: ToolHandler): void;
@@ -37,6 +40,11 @@ export interface AgentChatHost {
   /** Newer chats only (host feature `prompt`): send a message the user wrote in the dashboard, as if typed
    *  in the chat. Held until the chat is ready; resolves false when it cannot be delivered. */
   sendPrompt?(text: string, opts?: { newConversation?: boolean }): Promise<boolean>;
+  /** What the chat announced when ready (e.g. `handoff`); empty before. */
+  features?(): string[];
+  /** Newer chats only (host feature `handoff`): the chat says a hand-off (a tool result's `handoff_id`) may go
+   *  ahead or must not go ahead on its own. The id is well-formed but not known to be ours. */
+  onHandoff?(handler: HandoffHandler): () => void;
   destroy(): void;
 }
 

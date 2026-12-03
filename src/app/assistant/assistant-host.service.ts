@@ -63,18 +63,31 @@ export class AssistantHostService {
   private tools = new Map<string, ToolHandler>();
   private openPageCallback: OpenPageHandler | null = null;
   private unsubscribePanel: (() => void) | null = null;
+  private unsubscribeHandoff: (() => void) | null = null;
   private panelCallback: PanelHandler | null = null;
   private panelState: PanelState = 'side';
   private attachSeq = 0;
   /** Prompts asked for before the host existed: handed to it as soon as it does. */
   private heldPrompts: HeldPrompt[] = [];
 
-  constructor(private auth: AuthService, private appConfigService: AppConfigService, @Optional() tools?: AssistantTools,
+  constructor(private auth: AuthService, private appConfigService: AppConfigService,
+              @Optional() private assistantTools?: AssistantTools,
               @Optional() private translate?: TranslateService, @Optional() private state?: AssistantState) {
+    const tools = assistantTools;
     if (tools) {
       Object.entries(tools.handlers()).forEach(([name, handler]) => this.registerTool(name, handler));
       this.onOpenPage((page, id, params) => tools.openPage(page, id, params));
+      tools.useHandoffs(() => this.handoffsOn());
     }
+  }
+
+  /** The chat in the panel takes hand-offs: it waits until the user has read or heard the agent's message
+   *  before the dashboard leaves the page (start_agent_build). An older chat does not, and the tools keep
+   *  their own timing. */
+  private handoffsOn(): boolean {
+    const host = this.host;
+    return !!host && typeof host.onHandoff === 'function' && typeof host.features === 'function'
+      && host.features().includes('handoff');
   }
 
   /** Queued when the host does not exist yet; registered when it is created. */
@@ -158,7 +171,7 @@ export class AssistantHostService {
         token: storedToken(),
         projectId: this.auth.project_bs.value?._id,
         dashboardUrl: dashboardBaseUrl(),
-        hostFeatures: ['inline-approvals', 'open-page:page', 'panel-controls', 'prompt'],
+        hostFeatures: ['inline-approvals', 'open-page:page', 'panel-controls', 'prompt', 'handoff'],
         generateTitle: true
       })
     });
@@ -171,6 +184,11 @@ export class AssistantHostService {
       this.unsubscribePanel = typeof off === 'function' ? off : null;
     }
     if (typeof host.setPanelState === 'function') { host.setPanelState(this.panelState); }
+    if (typeof host.onHandoff === 'function' && this.assistantTools) {
+      const tools = this.assistantTools;
+      const off = host.onHandoff((id, action) => tools.handoff(id, action));
+      this.unsubscribeHandoff = typeof off === 'function' ? off : null;
+    }
     this.deliverPrompts();
 
     // The chat gets the token once, at hello; a session that outlives its JWT would start failing.
@@ -206,6 +224,8 @@ export class AssistantHostService {
     this.unsubscribeOpenPage = null;
     this.unsubscribePanel?.();
     this.unsubscribePanel = null;
+    this.unsubscribeHandoff?.();
+    this.unsubscribeHandoff = null;
     this.host?.destroy();
     this.host = null;
   }

@@ -18,7 +18,7 @@ import { publicKeyFlag, publicKeyValue } from '../utils/public-key-features';
 import { MAX_PROMPT_LENGTH } from '../utils/agent-from-prompt.util';
 import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from '../utils/start-agent-build';
 import { openChatbotEditor } from '../utils/util';
-import { ToolHandler } from './agent-chat-loader';
+import { HandoffAction, ToolHandler } from './agent-chat-loader';
 import { readSuperadminEmail } from './assistant-state';
 import { ResolveResult, matchRoute, resolveRoute } from './assistant-routes';
 
@@ -30,8 +30,27 @@ const LEGACY_ANALYTICS_PATH = '/analytics-legacy';
  *  gets this long to reach the chat (and the runtime) first. */
 export const EDITOR_OPEN_DELAY_MS = 1500;
 
+/** A chat that takes hand-offs says when the Design Studio may open (`agent-chat:handoff`): once the user
+ *  has read or heard the agent's message. Without a word from it in this long, the editor never opens on
+ *  its own (a navigation that late would come out of nowhere); the agent's link remains. */
+export const HANDOFF_SAFETY_MS = 60000;
+/** Hand-offs kept after a `cancel` (the chat's card can still open them): only the latest few. */
+const MAX_KEPT_HANDOFFS = 10;
+
+interface PendingHandoff {
+  open: () => void;
+  /** Running until the chat's first word; null once it said `cancel`. */
+  timer: ReturnType<typeof setTimeout> | null;
+}
+
+function newHandoffId(): string {
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return 'hf_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export type StartAgentBuildResult =
-  | { ok: true; bot_id: string }
+  | { ok: true; bot_id: string; handoff_id?: string }
   | { ok: false; code: 'invalid_args' | 'not_allowed' | 'limit_reached' | 'failed'; error: string };
 
 interface Viewer { projectId: string | null; role: string | null; permissions: string[]; }
@@ -42,6 +61,8 @@ interface Viewer { projectId: string | null; role: string | null; permissions: s
 @Injectable({ providedIn: 'root' })
 export class AssistantTools {
   private planLimits: PricingBaseComponent;
+  private handoffsOn: () => boolean = () => false;
+  private handoffs = new Map<string, PendingHandoff>();
 
   constructor(
     private router: Router,
@@ -67,6 +88,38 @@ export class AssistantTools {
       get_current_view: () => this.getCurrentView(),
       start_agent_build: (args) => this.startAgentBuild(args),
     };
+  }
+
+  /** Whether the chat in the panel takes hand-offs right now (set by AssistantHostService). */
+  public useHandoffs(on: () => boolean): void {
+    this.handoffsOn = on;
+  }
+
+  /** The chat's word on a hand-off: `proceed` opens it (once); `cancel` stops it from opening on its own,
+   *  and a later `proceed` (the user pressing the card's button) still opens it. Unknown ids are ignored. */
+  public handoff(id: string, action: HandoffAction): void {
+    const pending = this.handoffs.get(id);
+    if (!pending) { return; }
+    if (pending.timer !== null) { clearTimeout(pending.timer); }
+    if (action === 'proceed') {
+      this.handoffs.delete(id);
+      pending.open();
+    } else {
+      pending.timer = null;
+    }
+  }
+
+  private holdHandoff(id: string, open: () => void): void {
+    const pending: PendingHandoff = { open, timer: null };
+    pending.timer = setTimeout(() => {
+      if (this.handoffs.get(id) === pending) { this.handoffs.delete(id); }
+    }, HANDOFF_SAFETY_MS);
+    this.handoffs.set(id, pending);
+    while (this.handoffs.size > MAX_KEPT_HANDOFFS) {
+      const [oldest, old] = this.handoffs.entries().next().value;
+      if (old.timer !== null) { clearTimeout(old.timer); }
+      this.handoffs.delete(oldest);
+    }
   }
 
   /** `tiledesk:page/<route_id>?k=v` links in the chat; anything refused is ignored. */
@@ -134,6 +187,8 @@ export class AssistantTools {
       }
 
       const projectId = viewer.projectId;
+      // The chat says when the studio may open; an older chat gets the timed open.
+      const handoffId = this.handoffsOn() ? newHandoffId() : null;
       const built = await startAgentBuild(prompt, {
         projectId,
         token: this.auth.user_bs.value?.token,
@@ -142,14 +197,18 @@ export class AssistantTools {
         departmentService: this.departmentService,
         botLocalDbService: this.botLocalDbService,
         agentPromptsService: this.agentPromptsService,
-        openEditor: (faqKb) => setTimeout(() => this.openEditorNow(faqKb, projectId), EDITOR_OPEN_DELAY_MS),
+        openEditor: (faqKb) => handoffId
+          ? this.holdHandoff(handoffId, () => this.openEditorNow(faqKb, projectId))
+          : setTimeout(() => this.openEditorNow(faqKb, projectId), EDITOR_OPEN_DELAY_MS),
       },
       // No promptOrigin: the prompt is saved with source 'home', because the server's
       // AgentPromptSource has no 'assistant' value yet (follow-up: tiledesk-server
       // models/agentPrompt.js and AgentPromptSource in agent-prompts.service.ts).
       { provisionalName: true });
       if (!built) { return { ok: false, code: 'failed', error: 'The chatbot could not be created.' }; }
-      return { ok: true, bot_id: built.botId };
+      return handoffId && this.handoffs.has(handoffId)
+        ? { ok: true, bot_id: built.botId, handoff_id: handoffId }
+        : { ok: true, bot_id: built.botId };
     } catch (error) {
       console.error('[ASSISTANT] start_agent_build failed', error);
       const message = error instanceof StartAgentBuildError ? error.message : 'The chatbot could not be created.';

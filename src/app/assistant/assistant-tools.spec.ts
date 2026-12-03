@@ -304,6 +304,69 @@ describe('AssistantTools', () => {
     });
   });
 
+  describe('start_agent_build hand-off', () => {
+    let openEditor: jasmine.Spy;
+    beforeEach(() => {
+      jasmine.clock().install();
+      openEditor = spyOn<any>(tools, 'openEditorNow');
+      tools.useHandoffs(() => true);
+    });
+    afterEach(() => {
+      jasmine.clock().uninstall();
+      sessionStorage.removeItem(AGENT_FROM_PROMPT_KEY);
+    });
+
+    async function build(): Promise<string> {
+      const res: any = await tools.startAgentBuild({ prompt: 'x' });
+      expect(res).toEqual({ ok: true, bot_id: 'b1', handoff_id: jasmine.any(String) });
+      expect(res.handoff_id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
+      return res.handoff_id;
+    }
+
+    it('returns a handoff id and opens nothing on a timer', async () => {
+      await build();
+      jasmine.clock().tick(59000);
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('opens the editor on proceed, once', async () => {
+      const id = await build();
+      tools.handoff(id, 'proceed');
+      expect(openEditor).toHaveBeenCalledWith({ _id: 'b1', name: 'n' }, 'p1');
+      tools.handoff(id, 'proceed');
+      expect(openEditor).toHaveBeenCalledTimes(1);
+    });
+
+    it('cancel stops the hand-off on its own; a later proceed (the card button) still opens it', async () => {
+      const id = await build();
+      tools.handoff(id, 'cancel');
+      jasmine.clock().tick(120000);
+      expect(openEditor).not.toHaveBeenCalled();
+      tools.handoff(id, 'proceed');
+      expect(openEditor).toHaveBeenCalledTimes(1);
+    });
+
+    it('with no word from the chat in 60 s, nothing opens, ever', async () => {
+      const id = await build();
+      jasmine.clock().tick(60000);
+      tools.handoff(id, 'proceed');
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('ignores an unknown id', async () => {
+      await build();
+      tools.handoff('hf_unknown', 'proceed');
+      expect(openEditor).not.toHaveBeenCalled();
+    });
+
+    it('a chat without hand-offs keeps the timed open', async () => {
+      tools.useHandoffs(() => false);
+      expect<any>(await tools.startAgentBuild({ prompt: 'x' })).toEqual({ ok: true, bot_id: 'b1' });
+      jasmine.clock().tick(5000);
+      expect(openEditor).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('open-page links', () => {
     it('opens a page link through the same resolver', () => {
       tools.openPage('page', 'department_edit', { deptid: 'd9' });
