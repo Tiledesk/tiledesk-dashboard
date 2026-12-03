@@ -165,6 +165,7 @@
 
                                         <ext-integration *ngIf="integrationSelectedType === 'external'"
                                             [integration]="selectedIntegration" [renderUrl]="renderUrl"
+                                            [launchApp]="launchApp"
                                             [id_project]="project._id"
                                             (onUpdateIntegration)=integrationUpdateEvent($event)
                                             (onDeleteIntegration)=integrationDeletedEvent($event)>
