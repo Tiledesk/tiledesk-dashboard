@@ -1,0 +1,70 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, of, throwError } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { APPS_TITLE, INTEGRATIONS_KEYS } from 'app/integrations/utils';
+import { AppConfigService } from './app-config.service';
+import { LoggerService } from './logger/logger.service';
+
+export interface AppLaunchCode {
+  code: string;
+  expires_in: number;
+}
+
+// Apps that exchange a one-time launch code with tiledesk-server instead of reading the user token from the url.
+const LAUNCH_CODE_APPS = {
+  [INTEGRATIONS_KEYS.WHATSAPP]: 'whatsapp'
+};
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AppLaunchService {
+
+  constructor(
+    public appConfigService: AppConfigService,
+    private logger: LoggerService,
+    private http: HttpClient
+  ) { }
+
+  static appForChannel(channel: string): string | undefined {
+    return LAUNCH_CODE_APPS[channel];
+  }
+
+  static appForStoreApp(app: any): string | undefined {
+    if (app && app.version === 'v2' && app.title === APPS_TITLE.WHATSAPP) {
+      return LAUNCH_CODE_APPS[INTEGRATIONS_KEYS.WHATSAPP];
+    }
+    return undefined;
+  }
+
+  createLaunchCode(projectId: string, app: string, token: string): Observable<AppLaunchCode> {
+    const url = this.appConfigService.getConfig().SERVER_BASE_URL + projectId + '/apps/launch_codes';
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Authorization': token
+    });
+    return this.http.post<AppLaunchCode>(url, { app: app }, { headers: headers });
+  }
+
+  /**
+   * Query parameter that authenticates the app iframe: `code=…` for the apps that support launch codes,
+   * `token=…` for the others and for servers where launch codes are missing (404) or not enabled (503).
+   */
+  iframeCredentials(projectId: string, app: string | undefined, token: string): Observable<string> {
+    const tokenParam = 'token=' + token;
+    if (!app) {
+      return of(tokenParam);
+    }
+    return this.createLaunchCode(projectId, app, token).pipe(
+      map((res) => 'code=' + encodeURIComponent(res.code)),
+      catchError((err) => {
+        if (err && (err.status === 404 || err.status === 503)) {
+          this.logger.warn('[APP-LAUNCH] launch codes not available for ' + app + ', the iframe gets the token');
+          return of(tokenParam);
+        }
+        return throwError(err);
+      })
+    );
+  }
+}

@@ -1,6 +1,9 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
+import { Subscription } from 'rxjs';
+import { switchMap, take } from 'rxjs/operators';
 import { AuthService } from 'app/core/auth.service';
+import { AppLaunchService } from 'app/services/app-launch.service';
 import { LoggerService } from 'app/services/logger/logger.service';
 
 @Component({
@@ -8,18 +11,20 @@ import { LoggerService } from 'app/services/logger/logger.service';
   templateUrl: './ext-integration.component.html',
   styleUrls: ['./ext-integration.component.scss']
 })
-export class ExtIntegrationComponent implements OnInit {
+export class ExtIntegrationComponent implements OnInit, OnDestroy {
 
   @Input() id_project: string;
   @Input() renderUrl: string;
+  @Input() launchApp: string;
 
   URL: any;
-  TOKEN: string;
   showSpinner: Boolean = true;
+  private urlSubscription: Subscription;
 
   constructor(
     private sanitizer: DomSanitizer,
     private auth: AuthService,
+    private appLaunchService: AppLaunchService,
     private logger: LoggerService
   ) { }
 
@@ -35,20 +40,30 @@ export class ExtIntegrationComponent implements OnInit {
     this.logger.log("id_project: ", this.id_project);
     this.logger.log("renderUlr: ", this.renderUrl);
 
-      this.auth.user_bs.subscribe((user) => {
-        if (user) {
-          this.TOKEN = user.token
-
-          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.renderUrl + "?project_id=" + this.id_project + "&token=" + this.TOKEN);
-          this.logger.log("URL: ", this.URL);
-
-          //this.getIframeHasLoaded();
-
-
-        } else {
-          this.logger.log("Get user token failed")
+    if (this.urlSubscription) {
+      this.urlSubscription.unsubscribe();
+    }
+    this.urlSubscription = this.auth.user_bs.pipe(
+      take(1),
+      switchMap((user) => {
+        if (!user) {
+          throw new Error("Get user token failed");
         }
-      });
+        return this.appLaunchService.iframeCredentials(this.id_project, this.launchApp, user.token);
+      })
+    ).subscribe((credentials) => {
+      this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.renderUrl + "?project_id=" + this.id_project + "&" + credentials);
+      //this.getIframeHasLoaded();
+    }, (err) => {
+      this.logger.error("[EXT-INTEGRATION] unable to open the app: ", err && err.message);
+      this.showSpinner = false;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.urlSubscription) {
+      this.urlSubscription.unsubscribe();
+    }
   }
 
   onIframeLoaded() {

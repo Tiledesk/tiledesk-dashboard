@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser'
 import { Location } from '@angular/common';
 import { AppStoreService } from 'app/services/app-store.service';
+import { AppLaunchService } from 'app/services/app-launch.service';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { LoggerService } from '../../services/logger/logger.service';
@@ -42,6 +43,7 @@ export class AppStoreInstallComponent implements OnInit {
     private sanitizer: DomSanitizer,
     public location: Location,
     private appStoreService: AppStoreService,
+    private appLaunchService: AppLaunchService,
     private auth: AuthService,
     private ngZone: NgZone,
     private router: Router,
@@ -150,14 +152,20 @@ export class AppStoreInstallComponent implements OnInit {
                 qsCharacterSeparator = '&'
               }
               // this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(parsed_json.installActionURL + '?project_id=' + params.projectid + '&app_id=' + params.appid + '&token=' + this.TOKEN);
-              this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&token=' + this.TOKEN);
-              // console.log("[APP-STORE-INSTALL] - URL IFRAME: ", this.URL)
-              if (this.URL) {
-                setTimeout(() => {
-                  this.getIframeHasLoaded(this.result)
-                }, 0);
+              const launchApp = this.reason === 'Detail' ? undefined : AppLaunchService.appForStoreApp(this.result);
+              this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN).subscribe((credentials) => {
+                this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&' + credentials);
+                // console.log("[APP-STORE-INSTALL] - URL IFRAME: ", this.URL)
+                if (this.URL) {
+                  setTimeout(() => {
+                    this.getIframeHasLoaded(this.result)
+                  }, 0);
 
-              }
+                }
+              }, (err) => {
+                this.logger.error("[APP-STORE-INSTALL] - unable to open the app: ", err && err.message);
+                this.showSpinner = false;
+              });
 
             } else {
               this.logger.log("[APP-STORE-INSTALL] - GET USER TOKEN: FAILED");
@@ -195,7 +203,10 @@ export class AppStoreInstallComponent implements OnInit {
             input !== null && input.tagName === 'IFRAME';
 
           if (isIFrame(iframe) && iframe.contentWindow) {
-            const msg = { appname: app.title, request: self.project, token: self.TOKEN }
+            const msg: any = { appname: app.title, request: self.project }
+            if (!AppLaunchService.appForStoreApp(app)) {
+              msg.token = self.TOKEN
+            }
             iframe.contentWindow.postMessage(msg, '*');
           }
         }

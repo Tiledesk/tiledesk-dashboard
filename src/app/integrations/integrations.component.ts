@@ -13,6 +13,7 @@ import { BrandService } from 'app/services/brand.service';
 import { ProjectPlanService } from 'app/services/project-plan.service';
 import { PLAN_NAME } from 'app/utils/util';
 import { AppStoreService } from 'app/services/app-store.service';
+import { AppLaunchService } from 'app/services/app-launch.service';
 import { environment } from 'environments/environment';
 import { AppConfigService } from 'app/services/app-config.service';
 
@@ -68,6 +69,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   showSpinner: boolean = true;
   showInIframe: boolean = false;
   renderUrl: string;
+  launchApp: string;
   availableApps = [];
 
   isVisibleTelegram: boolean;
@@ -542,6 +544,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           this.integrationSelectedType = "external";
           this.showInIframe = true;
           this.renderUrl = app.runURL;
+          this.launchApp = AppLaunchService.appForChannel(integration.key);
           this.logger.log("[INTEGRATIONS]- onIntegrationSelect integrationSelectedType", this.integrationSelectedType, ' showInIframe ', this.showInIframe)
         } else {
           this.integrationSelectedType = "none";
