@@ -202,7 +202,7 @@
     "ClosedConvsCount": "{{conv_num}} закритих бесід",
     "TotalConversationsUsage": "Загальне використання розмов",
     "TotalAITokensUsage": "Загальне використання токенів {{COMPANY_NAME}}",
-    "TotalAIAgentTokensUsage": "Загальне використання токенів ШІ-агента (Design Studio)",
+    "TotalAIAgentTokensUsage": "Загальне використання токенів ШІ-агента",
     "TotalEmailUsage": "Загальна кількість використання електронної пошти",
     "TotalVoiceUsage": "Загальне використання голосу",
     "Email": "Електронна пошта",
@@ -3853,8 +3853,7 @@
         "EngagedConversations": "Залучені розмови",
         "EngagedConversationsTooltip": "Кількість розмов, у яких цей Flow був залучений протягом вибраного періоду. Розмова може бути порахована кілька разів, якщо Flow був залучений у різні дні.",
         "MostEngagedFlow": "Найбільш залучений Flow",
-"KbUsed": "Використовувані KB",
-        "PickUpWhereYouLeftOff": "Продовжити з місця, де зупинилися"
+"KbUsed": "Використовувані KB"
     },
     "HomeAnalytics": {
         "Overview": "Огляд аналітики"

@@ -1,8 +1,9 @@
 import { Component, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { fromEvent, of, Subject, Subscription, timer } from 'rxjs';
-import { catchError, switchMap, takeUntil } from 'rxjs/operators';
+import { from, fromEvent, Observable, of, Subject, Subscription, timer } from 'rxjs';
+import { catchError, map, mergeMap, switchMap, takeUntil, toArray } from 'rxjs/operators';
+import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from 'app/core/auth.service';
 import { ExecutionsService } from 'app/services/executions.service';
 import { FaqKbService } from 'app/services/faq-kb.service';
@@ -15,6 +16,14 @@ import {
 import { monitorExecutionsLink } from '../execution-links';
 import { formatDuration } from '../shared/execution-format';
 import { GraphAgent } from '../graph/execution-graph.model';
+import { BulkOutcome, executionGrants, ExecutionGrants, RowAction, rowOffers, rowsFor, selectable } from './row-actions';
+import { StopDialogComponent, StopDialogData, StopMode } from '../shared/stop-dialog.component';
+import { destroyConfirmCode, DestroyDialogComponent, DestroyDialogData } from '../shared/destroy-dialog.component';
+import { ResumeDialogComponent, ResumeDialogData } from '../shared/resume-dialog.component';
+import { BulkDestroyDialogComponent, BulkDestroyDialogData } from '../shared/bulk-destroy-dialog.component';
+
+/** Calls in flight at once for an action on the selected rows. */
+export const BULK_CONCURRENCY = 4;
 
 /** Every run by default: the widget runs (most of them, and every waiting one) and the unattended ones. */
 export const DEFAULT_TRIGGER = 'all';
@@ -58,7 +67,7 @@ export interface ExecutionFilters {
 })
 export class ExecutionsListComponent implements OnInit, OnDestroy {
 
-  readonly triggerOptions = ['all', 'unattended', 'scheduled', 'webhook', 'trigger', 'automation', 'widget', 'channel'];
+  readonly triggerOptions = ['all', 'unattended', 'scheduled', 'webhook', 'trigger', 'automation', 'widget', 'channel', 'email'];
   readonly statusOptions = ['running', 'waiting', 'stopping', 'stopped', 'failed', 'completed', 'destroyed'];
   readonly rangeOptions: StatsRange[] = STATS_RANGES;
   readonly viewOptions: Array<{ id: ExecutionsView; icon: string }> = [{ id: 'list', icon: 'view_list' }, { id: 'graph', icon: 'hub' }];
@@ -85,6 +94,14 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
   configured = false;
   /** null until the role is known */
   permitted: boolean | null = null;
+  /** What the role may do on the rows (pause/resume, destroy): owner and admin everything. */
+  grants: ExecutionGrants = { control: false, destroy: false };
+  /** The checked rows, by id (only rows of the list: a reload drops the ones no longer shown). */
+  selected = new Set<string>();
+  /** An action is running on rows: the action buttons are disabled. */
+  actionBusy = false;
+  /** The result of the last row/bulk action, shown above the table. */
+  actionMessage: { kind: 'ok' | 'error'; key: string; params: any } | null = null;
 
   filters: ExecutionFilters = this.defaultFilters();
   /** The list's column sort (URL sort, dir); server-side, the graph ignores it. */
@@ -115,6 +132,8 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
   private reload$ = new Subject<void>();
+  /** a box filter is on: the box numbers come from their own call (the latest one wins) */
+  private countersReq$ = new Subject<void>();
   /** The graph view took over: the list's in-flight calls end without landing. */
   private toGraph$ = new Subject<void>();
   private pollSub: Subscription | null = null;
@@ -135,6 +154,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
     private auth: AuthService,
     private translate: TranslateService,
     private zone: NgZone,
+    private dialog: MatDialog,
   ) { }
 
   ngOnInit() {
@@ -200,6 +220,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
       // '' is the service's initial value: the role is not known yet (no "unauthorized" flash)
       if (!status || !status.role) { this.permitted = null; return; }
       this.permitted = canViewExecutions(status.role, status.matchedPermissions);
+      this.grants = executionGrants(status.role, status.matchedPermissions);
       if (this.permitted && this.configured && !this.started) this.start();
     });
   }
@@ -269,6 +290,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
       }),
       takeUntil(this.destroy$)
     ).subscribe(page => { if (page) this.onFirstPage(page); });
+    this.startCounters();
     this.loadAgents();
     this.loadView();
   }
@@ -291,9 +313,12 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
     return params;
   }
 
-  /** A first page or a poll also brings the cards (one call, not list + stats), over the same range and filters as the rows. */
+  /**
+   * A first page or a poll also brings the cards (one call, not list + stats), over the same range and filters as the
+   * rows; while a box filter is on the cards have their own call (countersParams), so the rows' call skips the stats.
+   */
   private withStats(params: ExecutionListParams): ExecutionListParams {
-    return { ...params, with_stats: true };
+    return this.boxFilterActive() ? params : { ...params, with_stats: true };
   }
 
   private markUpdated() {
@@ -309,8 +334,46 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
       : this.translate.instant('Executions.UpdatedMinutes', { n: Math.floor(secs / 60) });
   }
 
+  /** A status box or the With errors box filters the rows: the box numbers must not follow their own filter. */
+  boxFilterActive(): boolean {
+    return !!this.filters.status || !!this.filters.has_errors;
+  }
+
+  /**
+   * The box numbers' call while a box filter is on: the same range and filters as the rows, without the boxes' own
+   * (status, has_errors), so the numbers say what each box would show. One row, the stats are the point.
+   */
+  countersParams(): ExecutionListParams {
+    const { status, has_errors, ...rest } = this.viewFilters();
+    return { limit: 1, range: this.filters.range, ...rest, with_stats: true };
+  }
+
+  private loadCounters() {
+    this.countersReq$.next();
+  }
+
+  private startCounters() {
+    this.countersReq$.pipe(
+      switchMap(() => this.executionsService.list(this.projectId, this.countersParams()).pipe(
+        catchError(err => { this.logger.error('[EXECUTIONS-LIST] counters error ', err); return of(null); })
+      )),
+      takeUntil(this.destroy$)
+    ).subscribe(page => { if (page) this.applyCounters(page.stats); });
+  }
+
   /** The old numbers stay until new ones arrive (no flicker on every poll, none on an error). */
+  private applyCounters(s: { statuses?: StatusCounts; with_errors?: number } | null | undefined) {
+    if (!s) return;
+    this.counters = s.statuses || null;
+    this.withErrors = typeof s.with_errors === 'number' ? s.with_errors : null;
+  }
+
+  /** The rows' answer brings the box numbers only when no box filter is on; else they are asked without it. */
   private takeCounters(page: ExecutionPage) {
+    if (this.boxFilterActive()) {
+      this.loadCounters();
+      return;
+    }
     const s = page && page.stats;
     if (!s) return;
     this.counters = s.statuses || null;
@@ -324,6 +387,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
     this.rows = page.items;
     this.nextCursor = page.next_cursor;
     this.pagedPastFirst = false;
+    this.pruneSelection();
     this.updatePolling();
   }
 
@@ -429,6 +493,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
           const fresh = new Set(page.items.map(r => r._id));
           this.rows = page.items.concat(this.rows.filter(r => !fresh.has(r._id)));
         }
+        this.pruneSelection();
         this.updatePolling();
       },
       error: err => {
@@ -461,8 +526,8 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
   onGraphUpdated(update: { graph: ExecutionGraph | null; fetchedAt: number }) {
     const g = update && update.graph;
     if (g) {
-      this.counters = g.statuses || null;
-      this.withErrors = typeof g.with_errors === 'number' ? g.with_errors : null;
+      if (this.boxFilterActive()) this.loadCounters();
+      else this.applyCounters(g);
     }
     this.updatedAt = update.fetchedAt;
     this.updateNote();
@@ -512,7 +577,7 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
   }
 
   toggleStatus(status: string) {
-    // the cards follow every filter (spec addendum 3): the trigger filter stays
+    // the cards follow every filter but their own (status, With errors): the trigger filter stays
     this.setFilter('status', this.filters.status === status ? '' : status);
   }
 
@@ -547,5 +612,194 @@ export class ExecutionsListComponent implements OnInit, OnDestroy {
 
   trackById(_: number, row: ExecutionRow) {
     return row._id;
+  }
+
+  // ---- selection (checkbox column) ----
+
+  get hasActionColumns(): boolean {
+    return this.grants.control || this.grants.destroy;
+  }
+
+  isSelectable(row: ExecutionRow): boolean {
+    return selectable(row, this.grants);
+  }
+
+  isSelected(row: ExecutionRow): boolean {
+    return this.selected.has(row._id);
+  }
+
+  toggleRow(row: ExecutionRow, checked: boolean) {
+    if (!this.isSelectable(row)) return;
+    const next = new Set(this.selected);
+    if (checked) next.add(row._id); else next.delete(row._id);
+    this.selected = next;
+  }
+
+  get selectableRows(): ExecutionRow[] {
+    return this.rows.filter(r => this.isSelectable(r));
+  }
+
+  get allSelected(): boolean {
+    const rows = this.selectableRows;
+    return rows.length > 0 && rows.every(r => this.selected.has(r._id));
+  }
+
+  get someSelected(): boolean {
+    return this.selected.size > 0 && !this.allSelected;
+  }
+
+  toggleAll(checked: boolean) {
+    this.selected = checked ? new Set(this.selectableRows.map(r => r._id)) : new Set();
+  }
+
+  clearSelection() {
+    this.selected = new Set();
+  }
+
+  get selectedRows(): ExecutionRow[] {
+    return this.rows.filter(r => this.selected.has(r._id));
+  }
+
+  /** How many selected rows an action applies to (its button shows the number, 0 disables it). */
+  selectedFor(action: RowAction): number {
+    return rowsFor(this.selectedRows, action, this.grants).length;
+  }
+
+  /** Rows that left the list, or can no longer be acted on, leave the selection. */
+  private pruneSelection() {
+    if (!this.selected.size) return;
+    const keep = new Set(this.rows.filter(r => this.selected.has(r._id) && this.isSelectable(r)).map(r => r._id));
+    if (keep.size !== this.selected.size) this.selected = keep;
+  }
+
+  // ---- row actions (actions column) ----
+
+  offers(row: ExecutionRow, action: RowAction): boolean {
+    return rowOffers(row, action, this.grants);
+  }
+
+  rowAction(row: ExecutionRow, action: RowAction, event?: Event) {
+    if (event) event.stopPropagation();
+    if (this.actionBusy || !this.offers(row, action)) return;
+    if (action === 'pause') {
+      this.askStopMode().subscribe(mode => {
+        if (mode) this.runOn([row], action, r => this.executionsService.stop(this.projectId, r._id, mode).pipe(map(() => 'done' as const)));
+      });
+    } else if (action === 'resume') {
+      this.askResume([row]).subscribe(ok => {
+        if (ok) this.runOn([row], action, r => this.resumeOne(r), () => this.confirmCallingResume(row));
+      });
+    } else {
+      const data: DestroyDialogData = { executionId: row._id };
+      this.dialog.open(DestroyDialogComponent, { data, width: '480px' }).afterClosed().pipe(takeUntil(this.destroy$))
+        .subscribe((code: string | null) => {
+          if (code) this.runOn([row], action, r => this.executionsService.destroy(this.projectId, r._id, code).pipe(map(() => 'done' as const)));
+        });
+    }
+  }
+
+  // ---- bulk actions (on the selected rows) ----
+
+  bulkAction(action: RowAction) {
+    if (this.actionBusy) return;
+    const rows = rowsFor(this.selectedRows, action, this.grants);
+    if (!rows.length) return;
+    if (action === 'pause') {
+      this.askStopMode().subscribe(mode => {
+        if (mode) this.runOn(rows, action, r => this.executionsService.stop(this.projectId, r._id, mode).pipe(map(() => 'done' as const)));
+      });
+    } else if (action === 'resume') {
+      this.askResume(rows).subscribe(ok => {
+        if (ok) this.runOn(rows, action, r => this.resumeOne(r));
+      });
+    } else {
+      const data: BulkDestroyDialogData = { count: rows.length };
+      this.dialog.open(BulkDestroyDialogComponent, { data, width: '480px' }).afterClosed().pipe(takeUntil(this.destroy$))
+        .subscribe((ok: true | null) => {
+          if (ok === true) {
+            this.runOn(rows, action, r => this.executionsService.destroy(this.projectId, r._id, destroyConfirmCode(r._id)).pipe(map(() => 'done' as const)));
+          }
+        });
+    }
+  }
+
+  private askStopMode(): Observable<StopMode | null> {
+    const data: StopDialogData = { action: null, hardOnly: false };
+    return this.dialog.open(StopDialogComponent, { data, width: '480px' }).afterClosed().pipe(
+      map((mode: StopMode | null) => (mode === 'soft' || mode === 'hard' ? mode : null)),
+      takeUntil(this.destroy$));
+  }
+
+  private askResume(rows: ExecutionRow[]): Observable<boolean> {
+    const data: ResumeDialogData = { action: null, calling: false, automation: rows.some(r => r.trigger && r.trigger.type === 'automation') };
+    return this.dialog.open(ResumeDialogComponent, { data, width: '480px' }).afterClosed().pipe(
+      map((ok: true | null) => ok === true),
+      takeUntil(this.destroy$));
+  }
+
+  /**
+   * Resume without the confirm: an action that calls an external system answers 409 confirm_required and is
+   * counted apart (it is resumed one at a time from its page, where the user sees the action).
+   */
+  private resumeOne(row: ExecutionRow): Observable<'done' | 'confirm'> {
+    return this.executionsService.resume(this.projectId, row._id, false).pipe(
+      map(() => 'done' as const),
+      catchError(err => {
+        if (err && err.status === 409 && err.error && err.error.error === 'confirm_required') return of('confirm' as const);
+        throw err;
+      }));
+  }
+
+  /**
+   * One row's resume answered confirm_required: its action calls an external system. As on the execution page,
+   * the user confirms it knowing that, and the resume is sent again with the confirm.
+   */
+  private confirmCallingResume(row: ExecutionRow) {
+    const data: ResumeDialogData = { action: null, calling: true, automation: !!row.trigger && row.trigger.type === 'automation' };
+    this.dialog.open(ResumeDialogComponent, { data, width: '480px' }).afterClosed().pipe(takeUntil(this.destroy$))
+      .subscribe((ok: true | null) => {
+        if (ok !== true) return;
+        this.runOn([row], 'resume', r => this.executionsService.resume(this.projectId, r._id, true).pipe(map(() => 'done' as const)));
+      });
+  }
+
+  /**
+   * Sends the action on each row (at most BULK_CONCURRENCY at once), then reports and refreshes the list.
+   * onConfirm: a single row that needs a confirm (resume of a calling action) asks for it instead of reporting.
+   */
+  private runOn(rows: ExecutionRow[], action: RowAction, call: (r: ExecutionRow) => Observable<'done' | 'confirm'>, onConfirm?: () => void) {
+    this.actionBusy = true;
+    this.actionMessage = null;
+    from(rows).pipe(
+      mergeMap(r => call(r).pipe(
+        map(result => ({ id: r._id, result })),
+        catchError(err => {
+          this.logger.error('[EXECUTIONS-LIST] ' + action + ' error ', r._id, err && err.status);
+          return of({ id: r._id, result: 'failed' as const });
+        })), BULK_CONCURRENCY),
+      toArray(),
+      takeUntil(this.destroy$)
+    ).subscribe(results => {
+      this.actionBusy = false;
+      const outcome: BulkOutcome = { done: 0, failed: 0, confirm: 0 };
+      results.forEach(x => { outcome[x.result] += 1; });
+      if (onConfirm && rows.length === 1 && outcome.confirm === 1) {
+        onConfirm();
+        return;
+      }
+      // the rows done leave the selection; the others stay checked for another try
+      const done = new Set(results.filter(x => x.result === 'done').map(x => x.id));
+      this.selected = new Set(Array.from(this.selected).filter(id => !done.has(id)));
+      this.actionMessage = {
+        kind: outcome.failed || outcome.confirm ? 'error' : 'ok',
+        key: 'Executions.Bulk.Result.' + action,
+        params: outcome,
+      };
+      this.refreshNow();
+    });
+  }
+
+  dismissActionMessage() {
+    this.actionMessage = null;
   }
 }

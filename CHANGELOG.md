@@ -1,5 +1,17 @@
 # tiledesk-dashboard
 
+### 2.7.282-stage
+- Fixes the bug: on projects metered in credits, inviting a teammate when there are not enough credits no longer shows the "Invitation sent" dialog together with the insufficient credits alert
+- Fixes the bug: on projects metered in credits, creating a chatbot no longer opens the creation dialog before the server answers
+- Fixes the bug: on projects metered in credits, the synchronized sitemap no longer requires the Business plan; "Contact us" is shown only when the feature is not enabled for the project
+- Executions: the status boxes and the With errors box still filter the rows, but their numbers no longer follow their own filter: with a box selected they count the same view without the status and With errors filters (the other filters still apply), so every box keeps its number
+
+### 2.7.281-stage
+- Manage metering (in progress): projects metered in credits no longer get client-side quota blocks or redirects to the pricing page, and the server decides on refusals. Quota projects keep their current behavior.
+
+### 2.7.280-stage
+- Adds the email trigger to the executions filter (Agents list > Executions)
+
 ### 2.7.279-stage
 - Adds Agents | Execution tabs on the agents list, the executions list and the execution detail, and removes the Conversations | Executions tabs from Monitor
 - Adds the navbar titles Conversations, Executions, and Execution detail with a back arrow when an execution is open

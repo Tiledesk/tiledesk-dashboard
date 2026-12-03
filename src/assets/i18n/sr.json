@@ -202,7 +202,7 @@
     "ClosedConvsCount": "{{conv_num}} затворених конверзација",
     "TotalConversationsUsage": "Укупна употреба разговора",
     "TotalAITokensUsage": "Укупна употреба токена {{COMPANY_NAME}}",
-    "TotalAIAgentTokensUsage": "Укупна употреба токена AI агента (Design Studio)",
+    "TotalAIAgentTokensUsage": "Укупна употреба токена AI агента",
     "TotalEmailUsage": "Укупна употреба е-поште",
     "TotalVoiceUsage": "Укупна употреба гласа",
     "Email": "Емаил",
@@ -3854,8 +3854,7 @@
         "EngagedConversations": "Ангажовани разговори",
         "EngagedConversationsTooltip": "Број разговора у којима је овај Flow био ангажован током изабраног периода. Разговор може бити пребројан више пута ако је Flow био ангажован у различитим данима.",
         "MostEngagedFlow": "Најангажованији Flow",
-"KbUsed": "Коришћене KB",
-        "PickUpWhereYouLeftOff": "Наставите тамо где сте стали"
+"KbUsed": "Коришћене KB"
     },
     "HomeAnalytics": {
         "Overview": "Преглед аналитике"

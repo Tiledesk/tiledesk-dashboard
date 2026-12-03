@@ -202,7 +202,7 @@
     "ClosedConvsCount": "{{conv_num}} жабық әңгіме",
     "TotalConversationsUsage": "Сөйлесулердің жалпы пайдаланылуы",
     "TotalAITokensUsage": "{{COMPANY_NAME}} токендерін толық пайдалануы",
-    "TotalAIAgentTokensUsage": "ЖИ агенті токендерінің жалпы пайдаланылуы (Design Studio)",
+    "TotalAIAgentTokensUsage": "ЖИ агенті токендерінің жалпы пайдаланылуы",
     "TotalEmailUsage": "Электрондық поштаның жалпы пайдаланылуы",
     "TotalVoiceUsage": "Дауысты жалпы пайдалану",
     "Email": "Электронды пошта",
@@ -3854,8 +3854,7 @@
         "EngagedConversations": "Белсенді әңгімелер",
         "EngagedConversationsTooltip": "Таңдалған кезеңде осы Flow қатысқан әңгімелер саны. Flow әр түрлі күндері қатысса, әңгіме бірнеше рет есептелуі мүмкін.",
         "MostEngagedFlow": "Ең белсенді Flow",
-"KbUsed": "Қолданылған KB",
-        "PickUpWhereYouLeftOff": "Тоқтаған жерден жалғастырыңыз"
+"KbUsed": "Қолданылған KB"
     },
     "HomeAnalytics": {
         "Overview": "Аналитика шолуы"

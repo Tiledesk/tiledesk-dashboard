@@ -203,7 +203,7 @@
     "ClosedConvsCount": "{{conv_num}} kapalı görüşme",
     "TotalConversationsUsage": "Toplam konuşma kullanımı",
     "TotalAITokensUsage": "Toplam {{COMPANY_NAME}} token kullanımı",
-    "TotalAIAgentTokensUsage": "Toplam yapay zeka ajanı token kullanımı (Design Studio)",
+    "TotalAIAgentTokensUsage": "Toplam yapay zeka ajanı token kullanımı",
     "TotalEmailUsage": "Toplam e-posta kullanımı",
     "TotalVoiceUsage": "Toplam ses kullanımı",
     "Email": "E-posta",
@@ -3854,8 +3854,7 @@
         "EngagedConversations": "Etkileşimli konuşmalar",
         "EngagedConversationsTooltip": "Seçilen dönemde bu Flow’un etkileşime girdiği konuşma sayısı. Flow farklı günlerde etkileşime girdiyse bir konuşma birden fazla sayılabilir.",
         "MostEngagedFlow": "En etkileşimli Flow",
-"KbUsed": "Kullanılan KB",
-        "PickUpWhereYouLeftOff": "Kaldığınız yerden devam edin"
+"KbUsed": "Kullanılan KB"
     },
     "HomeAnalytics": {
         "Overview": "Analytics özeti"

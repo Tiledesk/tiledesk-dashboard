@@ -202,7 +202,7 @@
     "ClosedConvsCount": "{{conv_num}} conversations fermées",
     "TotalConversationsUsage": "Utilisation totale des conversations",
     "TotalAITokensUsage": "Utilisation totale des jetons {{COMPANY_NAME}}",
-    "TotalAIAgentTokensUsage": "Utilisation totale des jetons de l'agent IA (Design Studio)",
+    "TotalAIAgentTokensUsage": "Utilisation totale des jetons de l'agent IA",
     "TotalEmailUsage": "Utilisation totale des e-mails",
     "TotalVoiceUsage": "Utilisation totale de la voix",
     "Email": "E-mail",
@@ -3854,8 +3854,7 @@
         "EngagedConversations": "Conversations engagées",
         "EngagedConversationsTooltip": "Nombre de conversations dans lesquelles ce Flow a été engagé pendant la période sélectionnée. Une conversation peut être comptée plusieurs fois si le Flow a été engagé sur des jours différents.",
         "MostEngagedFlow": "Flow le plus engagé",
-"KbUsed": "KB utilisées",
-        "PickUpWhereYouLeftOff": "Reprendre là où vous vous êtes arrêté"
+"KbUsed": "KB utilisées"
     },
     "HomeAnalytics": {
         "Overview": "Aperçu analytics"

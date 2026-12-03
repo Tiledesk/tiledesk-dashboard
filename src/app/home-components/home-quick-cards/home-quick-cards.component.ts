@@ -34,6 +34,7 @@ import { LocalDbService } from 'app/services/users-local-db.service';
 import { UsersService } from 'app/services/users.service';
 import { getLastUpdatedChatbot, sortChatbotsByLastUpdated } from 'app/utils/chatbot-sort.util';
 import { openChatbotEditor } from 'app/utils/util';
+import { isCreditsRefusal } from 'app/utils/metering.util';
 import { Subject, forkJoin, of } from 'rxjs';
 import { catchError, takeUntil } from 'rxjs/operators';
 
@@ -208,7 +209,8 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   get showFlowsLimit(): boolean {
-    return this.userRole !== 'agent' && this.showPlanLimits && (this.chatBotLimit || this.chatBotLimit === 0);
+    // Credits metering: no plan cap on flows (also hides the Upgrade / Increase CTA and the over-limit state)
+    return !this.isCreditsMetering && this.userRole !== 'agent' && this.showPlanLimits && (this.chatBotLimit || this.chatBotLimit === 0);
   }
 
   get flowsCountOverLimit(): boolean {
@@ -216,7 +218,8 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   get showKbLimit(): boolean {
-    return this.userRole !== 'agent' && this.showPlanLimits && this.kbNamespaceLimit !== null && this.kbNamespaceLimit !== undefined;
+    // Credits metering: no plan cap on KB namespaces (also hides the over-limit state and the Upgrade CTA)
+    return !this.isCreditsMetering && this.userRole !== 'agent' && this.showPlanLimits && this.kbNamespaceLimit !== null && this.kbNamespaceLimit !== undefined;
   }
 
   get kbCountOverLimit(): boolean {
@@ -224,7 +227,8 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   get showTeammatesLimit(): boolean {
-    return this.userRole !== 'agent' && this.showPlanLimits && (this.seatsLimit || this.seatsLimit === 0);
+    // Credits metering: no seats cap client-side (the invite is refused by the server when the credits are not enough)
+    return !this.isCreditsMetering && this.userRole !== 'agent' && this.showPlanLimits && (this.seatsLimit || this.seatsLimit === 0);
   }
 
   get redeemedSeatsCount(): number {
@@ -249,7 +253,8 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   get showKbContentsLimit(): boolean {
-    return this.userRole !== 'agent' && this.showPlanLimits && (this.kbLimit || this.kbLimit === 0);
+    // Credits metering: no plan cap on KB contents
+    return !this.isCreditsMetering && this.userRole !== 'agent' && this.showPlanLimits && (this.kbLimit || this.kbLimit === 0);
   }
 
   get kbContentsOverLimit(): boolean {
@@ -267,6 +272,9 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   get showKbUpgradePlan(): boolean {
+    // Credits metering: no KB upgrade CTA (the server refuses the operations when the credits are not enough)
+    if (this.isCreditsMetering) { return false; }
+
     // PAY:F → never show Upgrade, even at double limit.
     if (!this.areActivePay) { return false; }
 
@@ -357,12 +365,14 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
       return;
     }
 
-    if (this.prjct_profile_type === 'free' && this.trial_expired) {
+    // Skipped on credits: the legacy trial modal sends to /pricing (GL-4, GL-5)
+    if (!this.isCreditsMetering && this.prjct_profile_type === 'free' && this.trial_expired) {
       this.openModalSeatsTrialExpired();
       return;
     }
 
-    if (this.prjct_profile_type === 'payment' && !this.subscription_is_active) {
+    // Skipped on credits: no paywall client-side, the server refuses the operations when the credits are not enough
+    if (!this.isCreditsMetering && this.prjct_profile_type === 'payment' && !this.subscription_is_active) {
       this.openModalSeatsSubsExpired();
       return;
     }
@@ -472,7 +482,7 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   private createChatbotFromKbOfficialResponderTemplate(): void {
-    if (this.chatBotLimit || this.chatBotLimit === 0) {
+    if (!this.isCreditsMetering && (this.chatBotLimit || this.chatBotLimit === 0)) {
       if (this.countOfChatbots < this.chatBotLimit) {
         this.findKbOfficialResponderAndThenExportToJSON();
         return;
@@ -725,7 +735,7 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
       return;
     }
 
-    if (this.redeemedSeatsCount < this.seatsLimit) {
+    if (this.isCreditsMetering || this.redeemedSeatsCount < this.seatsLimit) {
       this.presentModalInviteTeammate();
       return;
     }
@@ -802,6 +812,10 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   openModalSeatsTrialExpired(): void {
+    // Credits: no paywall client-side for the trial, the server refuses the operations
+    if (this.isCreditsMetering) {
+      return;
+    }
     if (this.userRole === 'owner') {
       this.notify.displayTrialHasExpiredModal(
         this.projectId,
@@ -851,6 +865,11 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   openModalKbOverLimit(): void {
+    // Credits metering: no KB paywall client-side
+    if (this.isCreditsMetering) {
+      return;
+    }
+
     if (this.prjct_profile_type === 'free' && this.trial_expired) {
       this.openModalSeatsTrialExpired();
       return;
@@ -918,6 +937,11 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
   }
 
   openModalSeatsOverLimit(): void {
+    // Credits metering: no seats paywall client-side
+    if (this.isCreditsMetering) {
+      return;
+    }
+
     if (this.prjct_profile_type === 'free' && this.trial_expired) {
       this.openModalSeatsTrialExpired();
       return;
@@ -974,7 +998,7 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
           return;
         }
 
-        if (this.redeemedSeatsCount < this.seatsLimit) {
+        if (this.isCreditsMetering || this.redeemedSeatsCount < this.seatsLimit) {
           this.doInviteUser(result.email, result.role);
           return;
         }
@@ -999,6 +1023,11 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
           }
         },
         error: (error) => {
+          // Credits refusal: the interceptor shows the alert, no generic dialog here
+          if (isCreditsRefusal(error)) {
+            return;
+          }
+
           const inviteError = error?.error;
 
           if (inviteError?.success === false && inviteError?.code === 4000) {
@@ -1128,6 +1157,12 @@ export class HomeQuickCardsComponent extends PricingBaseComponent implements OnI
           this.kbReady = true;
         },
       });
+
+    // Credits metering: no namespace cap, the quotes are not needed here
+    if (this.isCreditsMetering) {
+      this.kbNamespaceLimit = null;
+      return;
+    }
 
     this.quotesService.getProjectQuotes(this.projectId)
       .then((quotas: any) => {

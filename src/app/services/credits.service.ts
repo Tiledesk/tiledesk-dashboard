@@ -5,8 +5,9 @@ import { tap } from 'rxjs/operators';
 import { AuthService } from 'app/core/auth.service';
 import { AppConfigService } from './app-config.service';
 import { LoggerService } from './logger/logger.service';
+import { getProjectMetering, ProjectMetering } from 'app/utils/metering.util';
 
-export type CreditsBillingStatus = 'active' | 'payment_failed' | 'suspended' | 'canceled';
+export type CreditsBillingStatus = 'active' | 'payment_failed' | 'suspended' | 'canceled' | 'trial' | 'trial_ended';
 
 /** One model of GET /:projectid/credits/llm-prices, credits per 1000 tokens */
 export interface CreditsLlmPrice {
@@ -14,7 +15,8 @@ export interface CreditsLlmPrice {
   /** available with the Tiledesk key */
   managed: boolean;
   tiledeskKey?: { input: number; output: number };
-  ownKey: { input: number; output: number };
+  /** credits of a call with the project's own key, whatever the model and the tokens */
+  ownKeyPerCall: number;
 }
 
 /** GET /:projectid/credits (and `credits` of POST /:projectid/quotes, without the costs) */
@@ -24,6 +26,8 @@ export interface CreditsSummary {
   period?: { start: string; end: string };
   balance?: { included: number; extra: number; extraFrozen: boolean; available: number };
   billing?: { status: CreditsBillingStatus; courtesyUntil?: string };
+  /** only with billing status trial or trial_ended */
+  trial?: { until: string; dailyLimit: number | null; spentToday?: number };
   creditsFrom?: string;
   extraCredits?: number;
   usageCosts?: { [resource: string]: number };
@@ -80,6 +84,10 @@ export class CreditsService implements OnDestroy {
   private creditsSubject = new BehaviorSubject<ProjectCredits | null>(null);
   /** Credits of the current project, refreshed while it is metered in credits */
   credits$: Observable<ProjectCredits | null> = this.creditsSubject.asObservable();
+
+  private meteringSubject = new BehaviorSubject<{ projectId: string; metering: ProjectMetering } | null>(null);
+  /** metering of the current project as the credits API sees it, also 'quotes' */
+  metering$ = this.meteringSubject.asObservable();
 
   private projectId: string | null = null;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -150,9 +158,11 @@ export class CreditsService implements OnDestroy {
 
   /** Summary from any source (GET /credits, POST /quotes); null or 'quotes' metering for quota projects */
   publish(projectId: string, summary: CreditsSummary | null) {
+    console.log('[METERING-DEBUG] CreditsService.publish', projectId, 'current:', this.projectId, 'summary metering:', summary && summary.metering);
     if (projectId !== this.projectId) {
       return;
     }
+    this.meteringSubject.next({ projectId, metering: getProjectMetering(summary) });
     const credits = summary && summary.metering === 'credits' ? summary : null;
     const current = this.creditsSubject.value?.summary;
     // POST /quotes returns the summary without the costs: keep the ones already loaded

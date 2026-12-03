@@ -202,7 +202,7 @@
     "ClosedConvsCount": "{{conv_num}} من المحادثات المغلقة",
     "TotalConversationsUsage": "إجمالي استخدام المحادثات",
     "TotalAITokensUsage": "إجمالي استخدام رموز {{COMPANY_NAME}}",
-    "TotalAIAgentTokensUsage": "إجمالي استخدام رموز وكيل الذكاء الاصطناعي (Design Studio)",
+    "TotalAIAgentTokensUsage": "إجمالي استخدام رموز وكيل الذكاء الاصطناعي",
     "TotalEmailUsage": "إجمالي استخدام البريد الإلكتروني",
     "TotalVoiceUsage": "إجمالي استخدام الصوت",
     "Email": "بريد إلكتروني",
@@ -3854,8 +3854,7 @@
         "EngagedConversations": "المحادثات التفاعلية",
         "EngagedConversationsTooltip": "عدد المحادثات التي شارك فيها هذا الـ Flow خلال الفترة المحددة. قد تُحسب المحادثة أكثر من مرة إذا شارك الـ Flow في أيام مختلفة.",
         "MostEngagedFlow": "Flow الأكثر تفاعلاً",
-"KbUsed": "قواعد المعرفة المستخدمة",
-        "PickUpWhereYouLeftOff": "تابع من حيث توقفت"
+"KbUsed": "قواعد المعرفة المستخدمة"
     },
     "HomeAnalytics": {
         "Overview": "نظرة عامة على التحليلات"
