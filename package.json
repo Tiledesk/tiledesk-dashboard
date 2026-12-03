@@ -1,6 +1,6 @@
 {
   "name": "@tiledesk/tiledesk-dashboard",
-  "version": "2.7.282-stage",
+  "version": "2.7.285-stage",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

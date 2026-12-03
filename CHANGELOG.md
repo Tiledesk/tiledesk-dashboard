@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.7.285-stage
+- Fixes the bug: when the server rejects the stored session token (expired session, rotated signing key) the dashboard signs out and goes to login instead of showing half-loaded pages such as an empty project list
+
 ### 2.7.282-stage
 - Fixes the bug: on projects metered in credits, inviting a teammate when there are not enough credits no longer shows the "Invitation sent" dialog together with the insufficient credits alert
 - Fixes the bug: on projects metered in credits, creating a chatbot no longer opens the creation dialog before the server answers
