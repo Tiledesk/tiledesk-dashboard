@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.10.8
+- Fixes the bug: when the server rejects the stored session token (expired session, rotated signing key) the dashboard signs out and goes straight to login instead of showing half-loaded pages such as an empty project list
+
 ### 2.10.7
 - Improved WhatsApp security
 
