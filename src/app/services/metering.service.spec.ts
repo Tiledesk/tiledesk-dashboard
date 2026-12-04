@@ -5,22 +5,26 @@ import { BehaviorSubject } from 'rxjs';
 import Swal from 'sweetalert2';
 import { CreditsService } from './credits.service';
 import { MeteringService } from './metering.service';
+import { RoleService } from './role.service';
 import { CREDITS_ERROR_CODES, ProjectMetering } from 'app/utils/metering.util';
 
 describe('MeteringService', () => {
   let service: MeteringService;
   let metering$: BehaviorSubject<{ projectId: string; metering: ProjectMetering } | null>;
   let router: { url: string; navigate: jasmine.Spy };
+  let roleService: { canViewCredits: jasmine.Spy };
 
   beforeEach(() => {
     metering$ = new BehaviorSubject<{ projectId: string; metering: ProjectMetering } | null>(null);
     router = { url: '/project/p1/home', navigate: jasmine.createSpy('navigate') };
+    roleService = { canViewCredits: jasmine.createSpy('canViewCredits').and.returnValue(true) };
     TestBed.configureTestingModule({
       providers: [
         MeteringService,
         { provide: CreditsService, useValue: { metering$ } },
         { provide: Router, useValue: router },
         { provide: TranslateService, useValue: { instant: (k: string) => k } },
+        { provide: RoleService, useValue: roleService },
       ]
     });
     service = TestBed.inject(MeteringService);
@@ -106,6 +110,21 @@ describe('MeteringService', () => {
       const options: any = fire.calls.mostRecent().args[0];
       expect(options.title).toBe('Credits.TrialEndedTitle');
       expect(options.text).toBe('Credits.TrialEndedText');
+    });
+
+    it('offers the way to the credits page to who can open it', () => {
+      service.presentCreditsRefused(CREDITS_ERROR_CODES.INSUFFICIENT_CREDITS);
+      const options: any = fire.calls.mostRecent().args[0];
+      expect(options.showConfirmButton).toBe(true);
+      expect(options.cancelButtonText).toBe('Cancel');
+    });
+
+    it('only explains the refusal to who cannot open the credits page (agents, roles without the permission)', () => {
+      roleService.canViewCredits.and.returnValue(false);
+      service.presentCreditsRefused(CREDITS_ERROR_CODES.INSUFFICIENT_CREDITS);
+      const options: any = fire.calls.mostRecent().args[0];
+      expect(options.showConfirmButton).toBe(false);
+      expect(options.cancelButtonText).toBe('Close');
     });
 
     it('does nothing outside a project page', () => {

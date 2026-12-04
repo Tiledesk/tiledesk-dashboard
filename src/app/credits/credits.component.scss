@@ -6,6 +6,11 @@ $credits-red: #c62828;
 $credits-amber: #b26a00;
 $credits-green: #2e7d32;
 
+// margin-top of the page: more specific than the global `.main-panel .main-content` (70px)
+.main-panel appdashboard-credits > .main-content {
+  margin-top: 40px;
+}
+
 .credits-page {
   padding: 8px 20px 40px;
   color: $credits-text;
@@ -22,20 +27,31 @@ $credits-green: #2e7d32;
 }
 
 .credits-title {
-  font-size: 22px;
-  font-weight: 600;
+  font-family: var(--header-font-family);
+  font-size: 18px;
+  font-weight: 500;
   margin: 0;
 }
 
 .credits-subtitle {
   margin: 4px 0 0;
   color: $credits-muted;
+  font-weight: 400;
 }
 
-.credits-toolbar {
+.credits-header-actions {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin-left: auto;
+}
+
+// Toolbar: auto-refresh checkbox, time of the last update, refresh button (pill)
+.credits-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 22px;
 }
 
 .credits-auto-refresh {
@@ -43,18 +59,60 @@ $credits-green: #2e7d32;
   align-items: center;
   gap: 6px;
   margin: 0;
+  font-size: 14px;
   font-weight: 400;
   color: $credits-text;
   cursor: pointer;
-}
 
-.credits-refresh-btn {
-  margin: 0;
+  input[type='checkbox'] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--blue-20);
+    cursor: pointer;
+  }
 }
 
 .credits-last-update {
-  color: $credits-muted;
-  font-size: 12px;
+  color: #647491;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+// one full turn of the sync icon on a manual refresh (class toggled by refreshNow() for 800ms)
+@keyframes credits-sync-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.credits-sync-icon--spin {
+  display: inline-block;
+  animation: credits-sync-spin 0.8s linear;
+}
+
+.credits-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0;
+  padding: 0 22px;
+  border: 1px solid #d5dbe5;
+  border-radius: 9999px;
+  background: #fff;
+  color: $credits-text;
+  font-family: var(--header-font-family);
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+
+  .material-icons {
+    font-size: 20px;
+  }
+
+  &:hover {
+    background: #f4f6f9;
+  }
 }
 
 .credits-state {
@@ -112,16 +170,19 @@ $credits-green: #2e7d32;
   }
 
   &--main {
-    border-color: $credits-blue;
+    border-color: var(--blue-20);
   }
 }
 
 .credits-card-label {
-  color: $credits-muted;
-  font-size: 13px;
+  color: #1a1f36;
+  font-size: 14px;
+  padding-bottom: 6px;
+  font-weight: 400;
 }
 
 .credits-card-value {
+  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
   font-size: 26px;
   font-weight: 600;
   margin: 4px 0;
@@ -129,6 +190,7 @@ $credits-green: #2e7d32;
 }
 
 .credits-of {
+  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
   font-size: 15px;
   font-weight: 400;
   color: $credits-muted;
@@ -137,7 +199,38 @@ $credits-green: #2e7d32;
 .credits-card-hint {
   color: $credits-muted;
   font-size: 12px;
+  font-weight: 400;
   margin: 0;
+}
+
+// hint of the "Acquista crediti extra" card: same look, without the top padding
+.credits-extra-card-hint {
+  color: #647491;
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+}
+
+// hint of the "Addebiti in diretta" card: same look as the extra card hint
+.credits-live-card-hint {
+  color: #647491;
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+}
+
+// hint of the "Modelli AI (crediti ogni 1000 token)" card: same look, with the top padding
+.credits-ai-card-hint {
+  color: #647491;
+  font-size: 12px;
+  font-weight: 400;
+  margin: 0;
+  padding-top: 12px;
+}
+
+// hint right under the value (no progress bar in between): a bit of air; it collapses with the 4px of the value
+.credits-card-value + .credits-card-hint {
+  margin-top: 8px;
 }
 
 .credits-card-title-row {
@@ -147,14 +240,21 @@ $credits-green: #2e7d32;
 }
 
 .credits-card-title {
+  font-family: var(--header-font-family);
   font-size: 16px;
-  font-weight: 600;
-  margin: 0 0 12px;
+  font-weight: 500;
+  margin: 0 0 6px;
+}
+
+// title of the "Addebiti in diretta" card, without the space under it
+.credits-card-title--flush {
+  margin-bottom: 0;
 }
 
 .credits-card-subtitle {
+  font-family: var(--header-font-family);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 400;
   margin: 20px 0 8px;
 }
 
@@ -205,7 +305,8 @@ $credits-green: #2e7d32;
 
   th {
     color: $credits-muted;
-    font-weight: 500;
+    font-family: var(--header-font-family);
+    font-weight: 400;
     font-size: 12px;
     text-align: left;
     padding: 6px 8px;
@@ -227,6 +328,13 @@ $credits-green: #2e7d32;
     text-align: right;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
+  }
+
+  // Numbers in body cells only: header cells keep the `th` style above
+  td .num,
+  td.num {
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+    font-weight: 400;
   }
 }
 
@@ -271,32 +379,74 @@ $credits-green: #2e7d32;
   }
 }
 
+// Same look as the bottom-nav bar of the dashboard (demo.scss, i.e. app-user-profile), with its rules copied here
+// so nothing depends on, or overrides, the shared .bottom-nav / .li-active styles.
 .credits-tabs {
   display: flex;
-  gap: 4px;
-  border-bottom: 1px solid $credits-border;
+  height: 52px;
   margin-bottom: 16px;
+  padding-left: 0;
+  background-color: #fff;
+  border-bottom: 1px solid #e3e8ee;
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 .credits-tab {
-  padding: 8px 14px;
-  color: $credits-muted;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 15px 30px;
+  color: #797979;
+  font-family: var(--header-font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
 
   &:hover,
   &:focus {
-    color: $credits-text;
+    color: #797979;
     text-decoration: none;
   }
 
+  // hover: the blue line grows from the centre of the tab
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    box-sizing: inherit;
+    width: 100%;
+    height: 100%;
+    border-bottom: 3px solid var(--blue-20);
+    transform: scale3d(0, 1, 1);
+    transform-origin: center;
+    pointer-events: none;
+  }
+
+  &:hover::before {
+    transform: scale3d(1, 1, 1);
+    transition: transform 0.5s;
+  }
+
   &--active {
-    color: $credits-text;
-    font-weight: 600;
-    border-bottom-color: $credits-blue;
+    border-bottom: 3px solid var(--blue-20);
+    color: var(--blue-20);
+    cursor: default;
+
+    &:hover,
+    &:focus {
+      color: var(--blue-20);
+    }
+
+    &::before {
+      display: none;
+    }
   }
 }
 
@@ -319,6 +469,7 @@ $credits-green: #2e7d32;
 }
 
 .credits-card-total {
+  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
   font-size: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -331,7 +482,13 @@ $credits-green: #2e7d32;
 .credits-link {
   margin-left: 8px;
   font-size: 12px;
+  font-weight: 400;
+  text-decoration: none;
   white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .credits-dot {
@@ -339,7 +496,7 @@ $credits-green: #2e7d32;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-right: 6px;
+  margin-right: 2px;
   flex-shrink: 0;
 }
 
@@ -369,25 +526,37 @@ $credits-green: #2e7d32;
 .credits-groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
+  gap: 16px 24px;
   margin-bottom: 16px;
 }
 
 .credits-group {
   display: flex;
   align-items: flex-start;
+  gap: 4px;
 
   .credits-dot {
-    margin-top: 5px;
+    margin-top: 4px;
   }
+}
+
+// label, value and hint of a group: stacked with some air between them
+.credits-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
 }
 
 .credits-group-label {
   color: $credits-muted;
+  font-family: var(--header-font-family);
   font-size: 13px;
+  font-weight: 400;
 }
 
 .credits-group-value {
+  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
   font-size: 18px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -403,6 +572,7 @@ $credits-green: #2e7d32;
   gap: 8px;
 
   .num {
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
     width: 36px;
     text-align: right;
     font-variant-numeric: tabular-nums;
@@ -454,6 +624,7 @@ $credits-green: #2e7d32;
   }
 
   .num {
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -467,6 +638,8 @@ $credits-green: #2e7d32;
 }
 
 .credits-bar-value {
+  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+  font-weight: 400;
   width: 90px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -493,6 +666,7 @@ $credits-green: #2e7d32;
   border-bottom: 1px solid #f2f4f7;
 
   strong {
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -564,13 +738,49 @@ $credits-green: #2e7d32;
   display: flex;
   gap: 8px;
   align-items: center;
+  max-width: 520px;
   margin: 12px 0;
+}
 
-  input {
-    max-width: 160px;
+// Amount of extra credits: pill field and pill button (with the total of the purchase)
+.credits-pack-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid #cfd7e3;
+  border-radius: 9999px;
+  background: #f5f9ff;
+  color: $credits-text;
+  font-size: 14px;
+
+  &:focus {
+    outline: none;
+    border-color: var(--blue-20);
+  }
+}
+
+.credits-pack-btn {
+  flex: 1 1 0;
+  height: 40px;
+  margin: 0;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--blue-20);
+  color: #fff;
+  font-family: var(--header-font-family);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--blue-40);
   }
 
-  .btn {
-    margin: 0;
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
   }
 }

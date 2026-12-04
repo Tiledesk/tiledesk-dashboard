@@ -28,6 +28,26 @@ export class RoleService {
     this.logger.log('[ROLE-SERV] setOnUnauthorizedPage:', value);
   }
 
+  /**
+   * The current user can open the credits page: owner and admin always, an agent never (the navbar shows the
+   * balance but not the way to the page), a custom role with the permission of the credits chip.
+   * While the role is not known yet the answer is true: the page itself checks the role again.
+   */
+  canViewCredits(): boolean {
+    const role = this.usersService.project_user_role_bs.value;
+    if (!role || role === 'owner' || role === 'admin') {
+      return true;
+    }
+    if (role === 'agent') {
+      return false;
+    }
+    const projectUser = this.usersService.projectUser_bs.value;
+    if (!projectUser || !projectUser.rolePermissions) {
+      return true;
+    }
+    return projectUser.rolePermissions.includes(PERMISSIONS.QUOTA_USAGE_READ);
+  }
+
   async checkRoleForCurrentProject(calledby) {
     // Se siamo già sulla pagina /no-auth, non eseguire il controllo per evitare loop
     if (this.isOnUnauthorizedPage) {
@@ -177,6 +197,13 @@ export class RoleService {
             // Data tables
             if (calledby === 'datatables') {
               if (!projectUser_bs.rolePermissions.includes(PERMISSIONS.DATATABLES_READ)) {
+                this.router.navigate([`project/${projectId}/${calledby}/no-auth`]);
+              }
+            }
+
+            // Credits: the permission that shows the credits chip in the navbar (QUOTA_USAGE_READ) also opens the page
+            if (calledby === 'credits') {
+              if (!projectUser_bs.rolePermissions.includes(PERMISSIONS.QUOTA_USAGE_READ)) {
                 this.router.navigate([`project/${projectId}/${calledby}/no-auth`]);
               }
             }
@@ -798,6 +825,13 @@ export class RoleService {
           if (calledby === 'datatables') {
             console.log('[ROLE-SERV] - here yes 2')
             if (!_projectUser.rolePermissions.includes(PERMISSIONS.DATATABLES_READ)) {
+              this.router.navigate([`project/${projectId}/${calledby}/no-auth`]);
+            }
+          }
+
+          // Credits: the permission that shows the credits chip in the navbar (QUOTA_USAGE_READ) also opens the page
+          if (calledby === 'credits') {
+            if (!_projectUser.rolePermissions.includes(PERMISSIONS.QUOTA_USAGE_READ)) {
               this.router.navigate([`project/${projectId}/${calledby}/no-auth`]);
             }
           }
