@@ -149,7 +149,7 @@
         <!--  UPGRADE BTN (PROFILE TYPE = FREE)  -->
         <!--  ------------------------------------------------ -->
         <ng-container *ngIf="isVisiblePay">
-          <li id="upgrade-plan-btn-wpr" *ngIf="project && prjct_profile_type === 'free'">
+          <li id="upgrade-plan-btn-wpr" *ngIf="project && prjct_profile_type === 'free' && !(credits && ROLE_IS_AGENT)">
             <a class="upgrade-btn-trial-expired" (click)="goToPricingPlanFree()">
               <button class="btn btn-success-no-boxshadow upgrade-plan-btn">
                 {{ "Pricing.UpgradePlan" | translate }}
