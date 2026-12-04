@@ -126,7 +126,8 @@
         "ValueInSeconds": "Vrednost u sekundama",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "Вредност"
     },
     "SelectAkB": "Изаберите базу знања",
     "FirstName": "Име",
@@ -3223,7 +3224,8 @@
         "AgentPlatformInvalidUrlFormat": "Неважећи URL",
         "AgentPlatformInvalidUrl": "Неважећи Gemini Agent Platform URL: пројекат, локација или путања publishers/google нису пронађени",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Nalepite novi API ključ"
+        "PasteNewApikey": "Nalepite novi API ključ",
+        "Location": "Локација"
     },
     "ViewTeammates": "Погледајте саиграче",
     "AddNewTeammate": "Додајте новог саиграча",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "Ангажовани разговори",
         "EngagedConversationsTooltip": "Број разговора у којима је овај Flow био ангажован током изабраног периода. Разговор може бити пребројан више пута ако је Flow био ангажован у различитим данима.",
         "MostEngagedFlow": "Најангажованији Flow",
-"KbUsed": "Коришћене KB"
+        "KbUsed": "Коришћене KB"
     },
     "HomeAnalytics": {
         "Overview": "Преглед аналитике"
@@ -4276,13 +4278,13 @@
         "UpdatedSeconds": "Ажурирано пре {{n}} с",
         "UpdatedMinutes": "Ажурирано пре {{n}} мин",
         "Cards": {
-        "running": "У току",
-        "waiting": "На чекању",
-        "stopped": "Паузирана",
-        "failed": "Неуспела",
-        "with_errors": "Са грешкама",
-        "completed": "Завршена",
-        "destroyed": "Уништена"
+            "running": "У току",
+            "waiting": "На чекању",
+            "stopped": "Паузирана",
+            "failed": "Неуспела",
+            "with_errors": "Са грешкама",
+            "completed": "Завршена",
+            "destroyed": "Уништена"
         },
         "OpenExecution": "Прикажи извршавање {{id}}",
         "Detail": {
@@ -4324,5 +4326,10 @@
         "Retention": {
             "ReadOnly": "Ова подешавања може да мења само власник пројекта или администратор, или улога са правом читања ревизије извршавања."
         }
-        }
+    },
+    "BookADemo": "Закажите демо",
+    "ContactUsToChangeYourPlan": "Желите да промените план?",
+    "OwnerPermissionRequired": "Потребна је дозвола власника",
+    "OnlyOwnersCanPurchaseExtraCredits": "Само власници пројекта могу да купе додатне кредите. Контактирајте власника пројекта да дода још кредита",
+    "SentMessages": "Послате поруке"
 }

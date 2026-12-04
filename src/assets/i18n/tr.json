@@ -126,7 +126,8 @@
         "ValueInSeconds": "Saniye cinsinden değer",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "Değer"
     },
     "SelectAkB": "Bir Bilgi Tabanı Seçin",
     "FirstName": "İlk adı",
@@ -3223,7 +3224,8 @@
         "AgentPlatformInvalidUrlFormat": "Geçersiz URL",
         "AgentPlatformInvalidUrl": "Geçersiz Gemini Agent Platform URL'si: proje, konum veya publishers/google yolu bulunamadı",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Yeni API anahtarınızı yapıştırın"
+        "PasteNewApikey": "Yeni API anahtarınızı yapıştırın",
+        "Location": "Konum"
     },
     "ViewTeammates": "Takım arkadaşlarını görüntüle",
     "AddNewTeammate": "Yeni takım arkadaşı ekle",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "Etkileşimli konuşmalar",
         "EngagedConversationsTooltip": "Seçilen dönemde bu Flow’un etkileşime girdiği konuşma sayısı. Flow farklı günlerde etkileşime girdiyse bir konuşma birden fazla sayılabilir.",
         "MostEngagedFlow": "En etkileşimli Flow",
-"KbUsed": "Kullanılan KB"
+        "KbUsed": "Kullanılan KB"
     },
     "HomeAnalytics": {
         "Overview": "Analytics özeti"
@@ -4276,13 +4278,13 @@
         "UpdatedSeconds": "{{n}} sn önce güncellendi",
         "UpdatedMinutes": "{{n}} dk önce güncellendi",
         "Cards": {
-        "running": "Çalışan",
-        "waiting": "Bekleyen",
-        "stopped": "Duraklatılan",
-        "failed": "Başarısız",
-        "with_errors": "Hatalı",
-        "completed": "Tamamlanan",
-        "destroyed": "Yok edilen"
+            "running": "Çalışan",
+            "waiting": "Bekleyen",
+            "stopped": "Duraklatılan",
+            "failed": "Başarısız",
+            "with_errors": "Hatalı",
+            "completed": "Tamamlanan",
+            "destroyed": "Yok edilen"
         },
         "OpenExecution": "Yürütmeyi görüntüle {{id}}",
         "Detail": {
@@ -4324,5 +4326,10 @@
         "Retention": {
             "ReadOnly": "Bu ayarları yalnızca proje sahibi veya bir yönetici ya da yürütme denetimini okuma yetkisi olan bir rol değiştirebilir."
         }
-        }
+    },
+    "BookADemo": "Demo rezervasyonu yap",
+    "ContactUsToChangeYourPlan": "Planınızı yükseltmek mi istiyorsunuz?",
+    "OwnerPermissionRequired": "Proje sahibinin izni gerekli",
+    "OnlyOwnersCanPurchaseExtraCredits": "Yalnızca proje sahipleri ek kredi satın alabilir. Daha fazla kredi eklemek için lütfen proje sahibine başvurun",
+    "SentMessages": "Gönderilen mesajlar"
 }

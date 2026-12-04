@@ -126,7 +126,8 @@
         "ValueInSeconds": "Секундтағы мән",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "Мән"
     },
     "SelectAkB": "Білім қорын таңдаңыз",
     "FirstName": "Аты",
@@ -3222,7 +3223,8 @@
         "AgentPlatformInvalidUrlFormat": "Жарамсыз URL",
         "AgentPlatformInvalidUrl": "Gemini Agent Platform URL жарамсыз: жоба, орын немесе publishers/google жолы табылмады",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Жаңа API кілтін қойыңыз"
+        "PasteNewApikey": "Жаңа API кілтін қойыңыз",
+        "Location": "Орналасқан жері"
     },
     "ViewTeammates": "Командаластарды көру",
     "AddNewTeammate": "Жаңа командалас қосыңыз",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "Белсенді әңгімелер",
         "EngagedConversationsTooltip": "Таңдалған кезеңде осы Flow қатысқан әңгімелер саны. Flow әр түрлі күндері қатысса, әңгіме бірнеше рет есептелуі мүмкін.",
         "MostEngagedFlow": "Ең белсенді Flow",
-"KbUsed": "Қолданылған KB"
+        "KbUsed": "Қолданылған KB"
     },
     "HomeAnalytics": {
         "Overview": "Аналитика шолуы"
@@ -4410,13 +4412,13 @@
         "UpdatedSeconds": "{{n}} с бұрын жаңартылды",
         "UpdatedMinutes": "{{n}} мин бұрын жаңартылды",
         "Cards": {
-        "running": "Орындалуда",
-        "waiting": "Күтуде",
-        "stopped": "Кідірісте",
-        "failed": "Сәтсіз",
-        "with_errors": "Қатесі бар",
-        "completed": "Аяқталған",
-        "destroyed": "Жойылған"
+            "running": "Орындалуда",
+            "waiting": "Күтуде",
+            "stopped": "Кідірісте",
+            "failed": "Сәтсіз",
+            "with_errors": "Қатесі бар",
+            "completed": "Аяқталған",
+            "destroyed": "Жойылған"
         },
         "OpenExecution": "Орындауды көру {{id}}",
         "Detail": {
@@ -4458,5 +4460,10 @@
         "Retention": {
             "ReadOnly": "Бұл параметрлерді тек жоба иесі немесе әкімші, не орындаулар аудитін оқуға рұқсаты бар рөл өзгерте алады."
         }
-        }
+    },
+    "BookADemo": "Демоға жазылу",
+    "ContactUsToChangeYourPlan": "Жоспарыңызды жаңартқыңыз келе ме?",
+    "OwnerPermissionRequired": "Иесінің рұқсаты қажет",
+    "OnlyOwnersCanPurchaseExtraCredits": "Қосымша кредиттерді тек жоба иелері сатып ала алады. Кредит қосу үшін жоба иесіне хабарласыңыз",
+    "SentMessages": "Жіберілген хабарламалар"
 }

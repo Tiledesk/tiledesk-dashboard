@@ -126,7 +126,8 @@
         "ValueInSeconds": "Valeur en secondes",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "Valeur"
     },
     "SelectAkB": "Sélectionnez une base de connaissances",
     "FirstName": "Prénom",
@@ -3222,7 +3223,8 @@
         "AgentPlatformInvalidUrlFormat": "URL non valide",
         "AgentPlatformInvalidUrl": "URL Gemini Agent Platform non valide : projet, emplacement ou chemin publishers/google introuvables",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Collez votre nouvelle clé API"
+        "PasteNewApikey": "Collez votre nouvelle clé API",
+        "Location": "Emplacement"
     },
     "ViewTeammates": "Voir les coéquipiers",
     "AddNewTeammate": "Ajouter un nouveau coéquipier",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "Conversations engagées",
         "EngagedConversationsTooltip": "Nombre de conversations dans lesquelles ce Flow a été engagé pendant la période sélectionnée. Une conversation peut être comptée plusieurs fois si le Flow a été engagé sur des jours différents.",
         "MostEngagedFlow": "Flow le plus engagé",
-"KbUsed": "KB utilisées"
+        "KbUsed": "KB utilisées"
     },
     "HomeAnalytics": {
         "Overview": "Aperçu analytics"
@@ -4275,13 +4277,13 @@
         "UpdatedSeconds": "Mis à jour il y a {{n}} s",
         "UpdatedMinutes": "Mis à jour il y a {{n}} min",
         "Cards": {
-        "running": "En cours",
-        "waiting": "En attente",
-        "stopped": "En pause",
-        "failed": "Échouées",
-        "with_errors": "Avec erreurs",
-        "completed": "Terminées",
-        "destroyed": "Détruites"
+            "running": "En cours",
+            "waiting": "En attente",
+            "stopped": "En pause",
+            "failed": "Échouées",
+            "with_errors": "Avec erreurs",
+            "completed": "Terminées",
+            "destroyed": "Détruites"
         },
         "OpenExecution": "Voir l’exécution {{id}}",
         "Detail": {
@@ -4323,5 +4325,10 @@
         "Retention": {
             "ReadOnly": "Seul le propriétaire du projet ou un administrateur, ou un rôle autorisé à lire l'audit des exécutions, peut modifier ces paramètres."
         }
-        }
+    },
+    "BookADemo": "Réserver une démo",
+    "ContactUsToChangeYourPlan": "Vous souhaitez changer de plan ?",
+    "OwnerPermissionRequired": "Autorisation du propriétaire requise",
+    "OnlyOwnersCanPurchaseExtraCredits": "Seuls les propriétaires du projet peuvent acheter des crédits supplémentaires. Veuillez contacter le propriétaire du projet pour ajouter des crédits",
+    "SentMessages": "Messages envoyés"
 }

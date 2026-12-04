@@ -128,7 +128,8 @@
         "TtlPlaceholder": "es. 3600",
         "Seconds": "secondi",
         "InvalidTtl": "Inserisci un numero intero di secondi maggiore di 0",
-        "tableSize": "Dimensione tabella: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>."
+        "tableSize": "Dimensione tabella: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>.",
+        "Value": "Valore"
     },
     "SelectAkB": "Seleziona una Knowledge Base",
     "FirstName": "Nome",
@@ -2998,7 +2999,15 @@
             "ocr_llm": "OCR con fallback AI",
             "vibe_coder": "Vibe Coder",
             "other": "Altro"
-        }
+        },
+        "TrialSpentToday": "Spesi oggi: {{spent}} di {{limit}} crediti",
+        "TrialDailyLimitReset": "Il limite giornaliero si azzera a mezzanotte UTC",
+        "Plan": "Piano",
+        "TrialEnd": "Fine periodo di prova",
+        "UsageTitle": "Utilizzo crediti",
+        "NextRenewal": "Prossimo rinnovo",
+        "CostsCardTitle": "Crediti e costi",
+        "CostsCardHint": "Consulta il consumo dei crediti e i costi"
     },
     "Analytics": {
         "AnalyticsTITLE": "Statistiche",
@@ -3402,7 +3411,9 @@
         "AgentPlatformInvalidUrlFormat": "URL non valida",
         "AgentPlatformInvalidUrl": "URL Gemini Agent Platform non valida: progetto, località o percorso publishers/google non trovati",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Incolla la nuova API key"
+        "PasteNewApikey": "Incolla la nuova API key",
+        "Location": "Località",
+        "JoinNow": "<b>{{ intname }}</b> adesso!"
     },
     "ViewTeammates": "Visualizza collaboratori",
     "AddNewTeammate": "Aggiungi collaboratore",
@@ -4653,5 +4664,11 @@
         "UpdatedSeconds": "Aggiornato {{n}} s fa",
         "UpdatedMinutes": "Aggiornato {{n}} min fa",
         "EmptyNow": "Al momento nulla è in esecuzione o in pausa. Scegli un periodo più lungo per vedere anche le esecuzioni concluse."
-    }
+    },
+    "BookADemo": "Prenota una demo",
+    "ContactUsToChangeYourPlan": "Vuoi aggiornare il tuo piano?",
+    "OwnerPermissionRequired": "Autorizzazione del proprietario richiesta",
+    "OnlyOwnersCanPurchaseExtraCredits": "Solo i proprietari del progetto possono acquistare crediti aggiuntivi. Contatta il proprietario del progetto per aggiungere altri crediti",
+    "SentMessages": "Messaggi inviati",
+    "NoContact": "Nessun contatto"
 }

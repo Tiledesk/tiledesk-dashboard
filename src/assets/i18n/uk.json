@@ -125,7 +125,8 @@
         "TtlPlaceholder": "напр. 3600",
         "Seconds": "секунд",
         "InvalidTtl": "Введіть ціле число секунд більше 0",
-        "tableSize": "Розмір таблиці: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>."
+        "tableSize": "Розмір таблиці: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>.",
+        "Value": "Значення"
     },
     "SelectAkB": "Виберіть базу знань",
     "FirstName": "Ім'я",
@@ -3222,7 +3223,8 @@
         "AgentPlatformInvalidUrlFormat": "Недійсний URL",
         "AgentPlatformInvalidUrl": "Недійсний URL Gemini Agent Platform: проект, місцезнаходження або шлях publishers/google не знайдені",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Вставте новий API-ключ"
+        "PasteNewApikey": "Вставте новий API-ключ",
+        "Location": "Місцезнаходження"
     },
     "ViewTeammates": "Переглянути товаришів по команді",
     "AddNewTeammate": "Додати нового товариша по команді",
@@ -3853,7 +3855,7 @@
         "EngagedConversations": "Залучені розмови",
         "EngagedConversationsTooltip": "Кількість розмов, у яких цей Flow був залучений протягом вибраного періоду. Розмова може бути порахована кілька разів, якщо Flow був залучений у різні дні.",
         "MostEngagedFlow": "Найбільш залучений Flow",
-"KbUsed": "Використовувані KB"
+        "KbUsed": "Використовувані KB"
     },
     "HomeAnalytics": {
         "Overview": "Огляд аналітики"
@@ -4409,13 +4411,13 @@
         "UpdatedSeconds": "Оновлено {{n}} с тому",
         "UpdatedMinutes": "Оновлено {{n}} хв тому",
         "Cards": {
-        "running": "Виконуються",
-        "waiting": "В очікуванні",
-        "stopped": "На паузі",
-        "failed": "З помилкою",
-        "with_errors": "З помилками",
-        "completed": "Завершені",
-        "destroyed": "Знищені"
+            "running": "Виконуються",
+            "waiting": "В очікуванні",
+            "stopped": "На паузі",
+            "failed": "З помилкою",
+            "with_errors": "З помилками",
+            "completed": "Завершені",
+            "destroyed": "Знищені"
         },
         "OpenExecution": "Переглянути виконання {{id}}",
         "Detail": {
@@ -4457,5 +4459,10 @@
         "Retention": {
             "ReadOnly": "Лише власник проєкту або адміністратор, або роль із правом читати аудит виконань, може змінювати ці налаштування."
         }
-        }
+    },
+    "BookADemo": "Записатися на демо",
+    "ContactUsToChangeYourPlan": "Хочете змінити тариф?",
+    "OwnerPermissionRequired": "Потрібен дозвіл власника",
+    "OnlyOwnersCanPurchaseExtraCredits": "Лише власники проєкту можуть купувати додаткові кредити. Зв’яжіться з власником проєкту, щоб додати кредити",
+    "SentMessages": "Відправлені повідомлення"
 }

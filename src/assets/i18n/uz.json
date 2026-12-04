@@ -125,7 +125,8 @@
         "TtlPlaceholder": "masalan, 3600",
         "Seconds": "soniya",
         "InvalidTtl": "0 dan katta butun soniya sonini kiriting",
-        "tableSize": "Jadval hajmi: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>."
+        "tableSize": "Jadval hajmi: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>.",
+        "Value": "Qiymat"
     },
     "SelectAkB": "Bilimlar bazasini tanlang",
     "FirstName": "Ism",
@@ -3221,7 +3222,8 @@
         "AgentPlatformInvalidUrlFormat": "Noto'g'ri URL",
         "AgentPlatformInvalidUrl": "Gemini Agent Platform URL manzili noto'g'ri: loyiha, joylashuv yoki publishers/google yo'li topilmadi",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Yangi API kalitini joylashtiring"
+        "PasteNewApikey": "Yangi API kalitini joylashtiring",
+        "Location": "Manzil"
     },
     "ViewTeammates": "Jamoadoshlarni ko'rish",
     "AddNewTeammate": "Yangi jamoadosh qo'shing",
@@ -3852,7 +3854,7 @@
         "EngagedConversations": "Faol suhbatlar",
         "EngagedConversationsTooltip": "Tanlangan davrda ushbu Flow ishtirok etgan suhbatlar soni. Flow turli kunlarda ishtirok etgan bo‘lsa, suhbat bir necha marta hisoblanishi mumkin.",
         "MostEngagedFlow": "Eng faol Flow",
-"KbUsed": "Ishlatilgan KB"
+        "KbUsed": "Ishlatilgan KB"
     },
     "HomeAnalytics": {
         "Overview": "Analytics koʻrinishi"
@@ -4408,13 +4410,13 @@
         "UpdatedSeconds": "{{n}} s oldin yangilandi",
         "UpdatedMinutes": "{{n}} daq oldin yangilandi",
         "Cards": {
-        "running": "Bajarilmoqda",
-        "waiting": "Kutilmoqda",
-        "stopped": "Pauzada",
-        "failed": "Muvaffaqiyatsiz",
-        "with_errors": "Xatolik bilan",
-        "completed": "Tugallangan",
-        "destroyed": "Yo‘q qilingan"
+            "running": "Bajarilmoqda",
+            "waiting": "Kutilmoqda",
+            "stopped": "Pauzada",
+            "failed": "Muvaffaqiyatsiz",
+            "with_errors": "Xatolik bilan",
+            "completed": "Tugallangan",
+            "destroyed": "Yo‘q qilingan"
         },
         "OpenExecution": "Bajarilishni ko‘rish {{id}}",
         "Detail": {
@@ -4456,5 +4458,10 @@
         "Retention": {
             "ReadOnly": "Bu sozlamalarni faqat loyiha egasi yoki administrator, yoxud bajarilishlar auditini o‘qish huquqi bor rol o‘zgartira oladi."
         }
-        }
+    },
+    "BookADemo": "Demo band qilish",
+    "ContactUsToChangeYourPlan": "Rejangizni yangilamoqchimisiz?",
+    "OwnerPermissionRequired": "Egasining ruxsati talab qilinadi",
+    "OnlyOwnersCanPurchaseExtraCredits": "Qo'shimcha kreditlarni faqat loyiha egalari sotib olishi mumkin. Ko'proq kredit qo'shish uchun loyiha egasiga murojaat qiling",
+    "SentMessages": "Yuborilgan xabarlar"
 }

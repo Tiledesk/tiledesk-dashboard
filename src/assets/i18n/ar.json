@@ -126,7 +126,8 @@
         "ValueInSeconds": "القيمة بالثواني",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "القيمة"
     },
     "SelectAkB": "اختر قاعدة المعرفة",
     "FirstName": "الإسم الشخصي",
@@ -3222,7 +3223,8 @@
         "AgentPlatformInvalidUrl": "عنوان URL غير صالح لـ Gemini Agent Platform: لم يتم العثور على المشروع أو الموقع أو مسار publishers/google",
         "VllmEndpointHasBeenDeleted": "تم حذف نقطة النهاية بنجاح.",
         "ApiKey": "API Key",
-        "PasteNewApikey": "الصق مفتاح API الجديد"
+        "PasteNewApikey": "الصق مفتاح API الجديد",
+        "Location": "موقع"
     },
     "ViewTeammates": "عرض زملائه",
     "AddNewTeammate": "أضف زميلًا جديدًا في الفريق",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "المحادثات التفاعلية",
         "EngagedConversationsTooltip": "عدد المحادثات التي شارك فيها هذا الـ Flow خلال الفترة المحددة. قد تُحسب المحادثة أكثر من مرة إذا شارك الـ Flow في أيام مختلفة.",
         "MostEngagedFlow": "Flow الأكثر تفاعلاً",
-"KbUsed": "قواعد المعرفة المستخدمة"
+        "KbUsed": "قواعد المعرفة المستخدمة"
     },
     "HomeAnalytics": {
         "Overview": "نظرة عامة على التحليلات"
@@ -4372,13 +4374,13 @@
         "UpdatedSeconds": "تم التحديث قبل {{n}} ث",
         "UpdatedMinutes": "تم التحديث قبل {{n}} د",
         "Cards": {
-        "running": "قيد التنفيذ",
-        "waiting": "قيد الانتظار",
-        "stopped": "متوقفة مؤقتًا",
-        "failed": "فاشلة",
-        "with_errors": "بها أخطاء",
-        "completed": "مكتملة",
-        "destroyed": "محذوفة"
+            "running": "قيد التنفيذ",
+            "waiting": "قيد الانتظار",
+            "stopped": "متوقفة مؤقتًا",
+            "failed": "فاشلة",
+            "with_errors": "بها أخطاء",
+            "completed": "مكتملة",
+            "destroyed": "محذوفة"
         },
         "OpenExecution": "عرض التنفيذ {{id}}",
         "Detail": {
@@ -4420,5 +4422,10 @@
         "Retention": {
             "ReadOnly": "فقط مالك المشروع أو المسؤول، أو دور مسموح له بقراءة تدقيق عمليات التنفيذ، يمكنه تغيير هذه الإعدادات."
         }
-        }
+    },
+    "BookADemo": "احجز عرضًا توضيحيًا",
+    "ContactUsToChangeYourPlan": "هل تريد ترقية خطتك؟",
+    "OwnerPermissionRequired": "مطلوب إذن المالك",
+    "OnlyOwnersCanPurchaseExtraCredits": "يمكن لمالكي المشروع فقط شراء رصيد إضافي. تواصل مع مالك المشروع لإضافة المزيد من الرصيد",
+    "SentMessages": "الرسائل المرسلة"
 }

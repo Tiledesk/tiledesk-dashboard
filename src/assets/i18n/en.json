@@ -131,7 +131,8 @@
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
         "InvalidTtl": "Enter a whole number of seconds greater than 0",
-        "tableSize": "Table size: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>."
+        "tableSize": "Table size: <b>{{data_table_size}}</b> / <b>{{data_table_max_size}}</b>.",
+        "Value": "Value"
     },
     "SelectAkB": "Select a Knowledge Base",
     "FirstName": "First Name",
@@ -3001,7 +3002,15 @@
             "ocr_llm": "OCR with AI fallback",
             "vibe_coder": "Vibe Coder",
             "other": "Other"
-        }
+        },
+        "TrialSpentToday": "Spent today: {{spent}} of {{limit}} credits",
+        "TrialDailyLimitReset": "The daily limit resets at midnight UTC",
+        "Plan": "Plan",
+        "TrialEnd": "End of trial period",
+        "UsageTitle": "Credits usage",
+        "NextRenewal": "Next renewal",
+        "CostsCardTitle": "Credits and costs",
+        "CostsCardHint": "Check the credits usage and the costs"
     },
     "Analytics": {
         "AnalyticsTITLE": "Analytics",
@@ -3407,7 +3416,8 @@
         "AgentPlatformInvalidUrlFormat": "Invalid URL",
         "AgentPlatformInvalidUrl": "Invalid Gemini Agent Platform URL: project, location or publishers/google path not found",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Paste your new API key"
+        "PasteNewApikey": "Paste your new API key",
+        "Location": "Location"
     },
     "ViewTeammates": "View teammates",
     "AddNewTeammate": "Add new teammate",
@@ -5061,5 +5071,9 @@
         "UpdatedSeconds": "Updated {{n}} s ago",
         "UpdatedMinutes": "Updated {{n}} min ago",
         "EmptyNow": "Nothing is running or paused right now. Pick a longer time range to see the finished runs too."
-    }
+    },
+    "BookADemo": "Book a demo",
+    "ContactUsToChangeYourPlan": "Looking to upgrade your plan?",
+    "OwnerPermissionRequired": "Owner permission required",
+    "OnlyOwnersCanPurchaseExtraCredits": "Only project owners can purchase additional credits. Please contact the project owner to add more credits"
 }

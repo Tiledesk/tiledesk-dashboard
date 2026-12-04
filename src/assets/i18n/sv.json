@@ -126,7 +126,8 @@
         "ValueInSeconds": "Värde i sekunder",
         "TtlPlaceholder": "e.g. 3600",
         "Seconds": "seconds",
-        "InvalidTtl": "Enter a whole number of seconds greater than 0"
+        "InvalidTtl": "Enter a whole number of seconds greater than 0",
+        "Value": "Värde"
     },
     "SelectAkB": "Välj en kunskapsbas",
     "FirstName": "Förnamn",
@@ -3223,7 +3224,8 @@
         "AgentPlatformInvalidUrlFormat": "Ogiltig URL",
         "AgentPlatformInvalidUrl": "Ogiltig Gemini Agent Platform-URL: projekt, plats eller sökväg publishers/google hittades inte",
         "ApiKey": "API Key",
-        "PasteNewApikey": "Klistra in din nya API-nyckel"
+        "PasteNewApikey": "Klistra in din nya API-nyckel",
+        "Location": "Plats"
     },
     "ViewTeammates": "Se lagkamrater",
     "AddNewTeammate": "Lägg till ny lagkamrat",
@@ -3854,7 +3856,7 @@
         "EngagedConversations": "Engagerade konversationer",
         "EngagedConversationsTooltip": "Antal konversationer där detta Flow var engagerat under den valda perioden. En konversation kan räknas mer än en gång om Flowet var engagerat på olika dagar.",
         "MostEngagedFlow": "Mest engagerade Flow",
-"KbUsed": "Använda KB"
+        "KbUsed": "Använda KB"
     },
     "HomeAnalytics": {
         "Overview": "Analyticsöversikt"
@@ -4409,13 +4411,13 @@
         "UpdatedSeconds": "Uppdaterad för {{n}} s sedan",
         "UpdatedMinutes": "Uppdaterad för {{n}} min sedan",
         "Cards": {
-        "running": "Körs",
-        "waiting": "Väntar",
-        "stopped": "Pausade",
-        "failed": "Misslyckade",
-        "with_errors": "Med fel",
-        "completed": "Slutförda",
-        "destroyed": "Förstörda"
+            "running": "Körs",
+            "waiting": "Väntar",
+            "stopped": "Pausade",
+            "failed": "Misslyckade",
+            "with_errors": "Med fel",
+            "completed": "Slutförda",
+            "destroyed": "Förstörda"
         },
         "OpenExecution": "Visa körning {{id}}",
         "Detail": {
@@ -4457,5 +4459,10 @@
         "Retention": {
             "ReadOnly": "Bara projektägaren eller en administratör, eller en roll som får läsa körningsgranskningen, kan ändra de här inställningarna."
         }
-        }
+    },
+    "BookADemo": "Boka en demo",
+    "ContactUsToChangeYourPlan": "Vill du uppgradera din plan?",
+    "OwnerPermissionRequired": "Behörighet som ägare krävs",
+    "OnlyOwnersCanPurchaseExtraCredits": "Endast projektägare kan köpa extra krediter. Kontakta projektägaren för att lägga till fler krediter",
+    "SentMessages": "Skickade meddelanden"
 }
