@@ -5404,7 +5404,10 @@ html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn {
   background-color: transparent;
 }
 
-html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn:hover,
+html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn:hover {
+  background-color: transparent;
+}
+
 html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn:focus-visible {
   background-color: rgba(255, 255, 255, 0.16);
 }
@@ -5419,10 +5422,13 @@ html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn.quote
 }
 
 html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon,
-html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn .quote-caret-icon,
-html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn > span {
+html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn .quote-caret-icon {
   color: #fff !important;
 }
+
+/* html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn > span {
+  color: #fff !important;
+} */
 
 html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn .data-usage-icon.data-usage-icon-resource-limit-reached {
   color: #ff8a80 !important;

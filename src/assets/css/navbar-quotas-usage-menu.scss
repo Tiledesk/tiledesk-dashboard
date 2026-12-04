@@ -40,13 +40,18 @@
   background-color: #fff;
 }
 
+// Assistant on (dark bar, sidebar colour): the trigger stays transparent, so it takes the bar's colour and no white pill appears, also when the menu is open
+html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active:has(> span.credits-chip) {
+  background-color: transparent;
+}
+
 // Credits balance next to "Current usage", only for the projects metered in credits
 #usage-stats .quote-modal-btn > span.credits-chip {
   margin-left: 4px;
   padding: 6px 8px;
   border-radius: 9999px;
   background-color: #e8f4fd;
-  color: #1a73b8;
+  color: #1a73b8 !important;
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -54,12 +59,12 @@
 
   &.credits-chip--warning {
     background-color: #fff4e5;
-    color: #b26a00;
+    color: #b26a00 !important;
   }
 
   &.credits-chip--low {
     background-color: #fdecea;
-    color: #c62828;
+    color: #c62828 !important;
   }
 }
 
