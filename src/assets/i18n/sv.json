@@ -4210,5 +4210,10 @@
         "Audit": {
             "OpenActivitiesPage": "Öppna aktiviteter"
         }
-}
+},
+    "BookADemo": "Boka en demo",
+    "ContactUsToChangeYourPlan": "Vill du uppgradera din plan?",
+    "OwnerPermissionRequired": "Behörighet som ägare krävs",
+    "OnlyOwnersCanPurchaseExtraCredits": "Endast projektägare kan köpa extra krediter. Kontakta projektägaren för att lägga till fler krediter",
+    "SentMessages": "Skickade meddelanden"
 }

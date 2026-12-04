@@ -4173,5 +4173,10 @@
         "Audit": {
             "OpenActivitiesPage": "فتح الأنشطة"
         }
-}
+},
+    "BookADemo": "احجز عرضًا توضيحيًا",
+    "ContactUsToChangeYourPlan": "هل تريد ترقية خطتك؟",
+    "OwnerPermissionRequired": "مطلوب إذن المالك",
+    "OnlyOwnersCanPurchaseExtraCredits": "يمكن لمالكي المشروع فقط شراء رصيد إضافي. تواصل مع مالك المشروع لإضافة المزيد من الرصيد",
+    "SentMessages": "الرسائل المرسلة"
 }

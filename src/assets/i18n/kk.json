@@ -4211,5 +4211,10 @@
         "Audit": {
             "OpenActivitiesPage": "Іс-шараларды ашу"
         }
-}
+},
+    "BookADemo": "Демоға жазылу",
+    "ContactUsToChangeYourPlan": "Жоспарыңызды жаңартқыңыз келе ме?",
+    "OwnerPermissionRequired": "Иесінің рұқсаты қажет",
+    "OnlyOwnersCanPurchaseExtraCredits": "Қосымша кредиттерді тек жоба иелері сатып ала алады. Кредит қосу үшін жоба иесіне хабарласыңыз",
+    "SentMessages": "Жіберілген хабарламалар"
 }

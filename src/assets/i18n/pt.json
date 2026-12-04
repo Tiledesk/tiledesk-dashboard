@@ -4074,5 +4074,10 @@
         "Audit": {
             "OpenActivitiesPage": "Abrir Atividades"
         }
-}
+},
+    "BookADemo": "Agendar uma demo",
+    "ContactUsToChangeYourPlan": "Pretende atualizar o seu plano?",
+    "OwnerPermissionRequired": "Permissão do proprietário necessária",
+    "OnlyOwnersCanPurchaseExtraCredits": "Apenas os proprietários do projeto podem comprar créditos adicionais. Contacte o proprietário do projeto para adicionar mais créditos",
+    "SentMessages": "Mensagens enviadas"
 }

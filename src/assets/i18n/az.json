@@ -4210,5 +4210,10 @@
         "Audit": {
             "OpenActivitiesPage": "Fəaliyyətləri aç"
         }
-}
+},
+    "BookADemo": "Demo sifariş et",
+    "ContactUsToChangeYourPlan": "Planınızı yüksəltmək istəyirsiniz?",
+    "OwnerPermissionRequired": "Sahibin icazəsi tələb olunur",
+    "OnlyOwnersCanPurchaseExtraCredits": "Əlavə kreditləri yalnız layihə sahibləri ala bilər. Daha çox kredit əlavə etmək üçün layihə sahibinə müraciət edin",
+    "SentMessages": "Göndərilən mesajlar"
 }

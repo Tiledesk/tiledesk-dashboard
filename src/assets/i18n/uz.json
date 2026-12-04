@@ -4209,5 +4209,10 @@
         "Audit": {
             "OpenActivitiesPage": "Faoliyatlarni ochish"
         }
-}
+},
+    "BookADemo": "Demo band qilish",
+    "ContactUsToChangeYourPlan": "Rejangizni yangilamoqchimisiz?",
+    "OwnerPermissionRequired": "Egasining ruxsati talab qilinadi",
+    "OnlyOwnersCanPurchaseExtraCredits": "Qo'shimcha kreditlarni faqat loyiha egalari sotib olishi mumkin. Ko'proq kredit qo'shish uchun loyiha egasiga murojaat qiling",
+    "SentMessages": "Yuborilgan xabarlar"
 }

@@ -4077,5 +4077,10 @@
         "Audit": {
             "OpenActivitiesPage": "Faaliyetleri aç"
         }
-}
+},
+    "BookADemo": "Demo rezervasyonu yap",
+    "ContactUsToChangeYourPlan": "Planınızı yükseltmek mi istiyorsunuz?",
+    "OwnerPermissionRequired": "Proje sahibinin izni gerekli",
+    "OnlyOwnersCanPurchaseExtraCredits": "Yalnızca proje sahipleri ek kredi satın alabilir. Daha fazla kredi eklemek için lütfen proje sahibine başvurun",
+    "SentMessages": "Gönderilen mesajlar"
 }

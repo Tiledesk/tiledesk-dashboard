@@ -2676,6 +2676,8 @@
         "TrialEndedText": "The free trial of this project has ended. Subscribe to keep using the paid features.",
         "DailyLimitTitle": "Daily limit reached",
         "DailyLimitText": "The daily limit of credits of the trial has been reached. Try again tomorrow.",
+        "TrialSpentToday": "Spent today: {{spent}} of {{limit}} credits",
+        "TrialDailyLimitReset": "The daily limit resets at midnight UTC",
         "Available": "Available credits",
         "AvailableHint": "Included credits plus extra credits",
         "IncludedCredits": "Included credits",
@@ -2805,7 +2807,13 @@
             "ocr_llm": "OCR with AI fallback",
             "vibe_coder": "Vibe Coder",
             "other": "Other"
-        }
+        },
+        "Plan": "Plan",
+        "TrialEnd": "End of trial period",
+        "UsageTitle": "Credits usage",
+        "NextRenewal": "Next renewal",
+        "CostsCardTitle": "Credits and costs",
+        "CostsCardHint": "Check the credits usage and the costs"
     },
     "Analytics": {
         "AnalyticsTITLE": "Analytics",
@@ -4802,5 +4810,9 @@
         "UpdatedSeconds": "Updated {{n}} s ago",
         "UpdatedMinutes": "Updated {{n}} min ago",
         "EmptyNow": "Nothing is running or paused right now. Pick a longer time range to see the finished runs too."
-    }
+    },
+    "BookADemo": "Book a demo",
+    "ContactUsToChangeYourPlan": "Looking to upgrade your plan?",
+    "OwnerPermissionRequired": "Owner permission required",
+    "OnlyOwnersCanPurchaseExtraCredits": "Only project owners can purchase additional credits. Please contact the project owner to add more credits"
 }

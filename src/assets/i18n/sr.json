@@ -4077,5 +4077,10 @@
         "Audit": {
             "OpenActivitiesPage": "Отвори активности"
         }
-}
+},
+    "BookADemo": "Закажите демо",
+    "ContactUsToChangeYourPlan": "Желите да промените план?",
+    "OwnerPermissionRequired": "Потребна је дозвола власника",
+    "OnlyOwnersCanPurchaseExtraCredits": "Само власници пројекта могу да купе додатне кредите. Контактирајте власника пројекта да дода још кредита",
+    "SentMessages": "Послате поруке"
 }

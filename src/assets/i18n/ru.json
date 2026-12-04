@@ -4075,5 +4075,10 @@
         "Audit": {
             "OpenActivitiesPage": "Открыть виды деятельности"
         }
-}
+},
+    "BookADemo": "Записаться на демо",
+    "ContactUsToChangeYourPlan": "Хотите сменить тариф?",
+    "OwnerPermissionRequired": "Требуется разрешение владельца",
+    "OnlyOwnersCanPurchaseExtraCredits": "Только владельцы проекта могут приобретать дополнительные кредиты. Свяжитесь с владельцем проекта, чтобы добавить кредиты",
+    "SentMessages": "Отправленные сообщения"
 }

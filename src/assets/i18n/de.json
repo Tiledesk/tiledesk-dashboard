@@ -3866,5 +3866,10 @@
         "Audit": {
             "OpenActivitiesPage": "Aktivitäten öffnen"
         }
-}
+},
+    "BookADemo": "Demo buchen",
+    "ContactUsToChangeYourPlan": "Möchten Sie Ihren Plan aktualisieren?",
+    "OwnerPermissionRequired": "Berechtigung des Projekteigentümers erforderlich",
+    "OnlyOwnersCanPurchaseExtraCredits": "Nur Projekteigentümer können zusätzliche Credits kaufen. Bitte wenden Sie sich an den Projekteigentümer, um weitere Credits hinzuzufügen",
+    "SentMessages": "Gesendete Nachrichten"
 }

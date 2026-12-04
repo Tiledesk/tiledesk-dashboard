@@ -2674,6 +2674,8 @@
         "TrialEndedText": "La prova gratuita di questo progetto è terminata. Attiva un abbonamento per continuare a usare le funzioni a pagamento.",
         "DailyLimitTitle": "Limite giornaliero raggiunto",
         "DailyLimitText": "Hai raggiunto il limite giornaliero di crediti della prova. Riprova domani.",
+        "TrialSpentToday": "Spesi oggi: {{spent}} di {{limit}} crediti",
+        "TrialDailyLimitReset": "Il limite giornaliero si azzera a mezzanotte UTC",
         "Available": "Crediti disponibili",
         "AvailableHint": "Crediti inclusi più crediti extra",
         "IncludedCredits": "Crediti inclusi",
@@ -2803,7 +2805,13 @@
             "ocr_llm": "OCR con fallback AI",
             "vibe_coder": "Vibe Coder",
             "other": "Altro"
-        }
+        },
+        "Plan": "Piano",
+        "TrialEnd": "Fine periodo di prova",
+        "UsageTitle": "Utilizzo crediti",
+        "NextRenewal": "Prossimo rinnovo",
+        "CostsCardTitle": "Crediti e costi",
+        "CostsCardHint": "Consulta il consumo dei crediti e i costi"
     },
     "Analytics": {
         "AnalyticsTITLE": "Statistiche",
@@ -3208,7 +3216,8 @@
         "CustomHeaders": "Headers personalizzati",
         "CustomHeadersHint": "Usa lo switch per abilitare/disabilitare gli header. Solo quelli abilitati verranno inviati.",
         "Key": "Key",
-        "Value": "Value"
+        "Value": "Value",
+        "JoinNow": "<b>{{ intname }}</b> adesso!"
     },
     "ViewTeammates": "Visualizza collaboratori",
     "AddNewTeammate": "Aggiungi collaboratore",
@@ -4395,5 +4404,11 @@
         "UpdatedSeconds": "Aggiornato {{n}} s fa",
         "UpdatedMinutes": "Aggiornato {{n}} min fa",
         "EmptyNow": "Al momento nulla è in esecuzione o in pausa. Scegli un periodo più lungo per vedere anche le esecuzioni concluse."
-    }
+    },
+    "BookADemo": "Prenota una demo",
+    "ContactUsToChangeYourPlan": "Vuoi aggiornare il tuo piano?",
+    "OwnerPermissionRequired": "Autorizzazione del proprietario richiesta",
+    "OnlyOwnersCanPurchaseExtraCredits": "Solo i proprietari del progetto possono acquistare crediti aggiuntivi. Contatta il proprietario del progetto per aggiungere altri crediti",
+    "SentMessages": "Messaggi inviati",
+    "NoContact": "Nessun contatto"
 }

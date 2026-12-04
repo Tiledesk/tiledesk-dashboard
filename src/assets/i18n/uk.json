@@ -4210,5 +4210,10 @@
         "Audit": {
             "OpenActivitiesPage": "Відкрити діяльності"
         }
-}
+},
+    "BookADemo": "Записатися на демо",
+    "ContactUsToChangeYourPlan": "Хочете змінити тариф?",
+    "OwnerPermissionRequired": "Потрібен дозвіл власника",
+    "OnlyOwnersCanPurchaseExtraCredits": "Лише власники проєкту можуть купувати додаткові кредити. Зв’яжіться з власником проєкту, щоб додати кредити",
+    "SentMessages": "Відправлені повідомлення"
 }
