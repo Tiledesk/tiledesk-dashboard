@@ -1,5 +1,14 @@
 # tiledesk-dashboard
 
+### 2.7.287-stage
+- Refactors the Credits and costs page: new layout with a back arrow to return to the callig page
+- Limits the purchase of extra credits to the project owner, other roles are told to ask the owner
+- Adds a selector of credit packs (5,000, 10,000 and 25,000 credits) to the Pro card on credits projects; on stage the payment links are the test ones
+- Refactors the Credits usage popup in the navbar: the available credits at a glance, the included credits left with a ring and a bar, the extra credits, a Trial label with the end of the trial (or the renewal date)
+- Improves the style of the credits trigger in the navbar
+- Shows the trial end date and no seats limit on credits projects in  Project Settings > Subscription
+- Removes the plan lock and the plan badges on credits projects in Integrations
+
 ### 2.15.0-rc2
 - Fixes the layout with the assistant open: Flows and the other pages with a sub-menu are no longer cut at the right edge, the widget preview scrolls instead of being cut, the knowledge-base list fits the height
 
