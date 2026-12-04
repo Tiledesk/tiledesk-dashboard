@@ -58,6 +58,13 @@ enum ANNUAL_PRICE_PER_MONTH {
 }
 
 
+/** Pro plan credits pack shown in the selector of the pricing page (credits projects) */
+export interface CreditsPack {
+  credits: number;
+  price: number;
+  url: string;
+}
+
 @Component({
   selector: 'appdashboard-pricing',
   templateUrl: './pricing.component.html',
@@ -163,7 +170,10 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   TILEDESK_V2 = true;
 
+  /** Quota plans (Starter, Pro, Business): false = live links */
   public TEST_PAYMENT_LINKS = false;
+  /** Credits plans: true = test links (daily renewal); the live links are still empty */
+  public TEST_CREDITS_PAYMENT_LINKS = true;
 
   DISPLAY_BTN_PLAN_LIVE_20_CENTSXUNIT_PROD: boolean = false;
   DISPLAY_BTN_PLAN_TEST_3_EURXUNIT_PRE: boolean = false;
@@ -187,9 +197,15 @@ export class PricingComponent implements OnInit, OnDestroy {
   PAYMENT_LINK_ANNUALLY_PLAN_EE: string;
   PAYMENT_LINK_ANNUALLY_PLAN_E: string;
 
-  // Credits plan link (projects with metering 'credits': Pro is bought as credits, Custom goes through Contact Sales)
-  PAYMENT_LINK_CREDITS_MONTLY_PLAN_E: string;
-  PAYMENT_LINK_CREDITS_ANNUALLY_PLAN_E: string;
+  // Credits plan link (projects with metering 'credits'): one Stripe link per Pro pack, Custom goes through Contact Sales
+  PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E: string;
+  PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E: string;
+  PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E: string;
+  creditsPacks: Array<CreditsPack> = [];
+  selectedCreditsPackIndex = 0;
+  creditsPackMenuOpen = false;
+  /** Currency shown next to the credits pack price: the currency is not decided yet */
+  currencySymbol = '€';
 
   user: any;
   USER_ROLE: any;
@@ -630,18 +646,60 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   /**
    * Payment links of the credits plans (projects with metering 'credits'),
-   * separated from the quota plan links above. Test or live depending on TEST_PAYMENT_LINKS.
-   * TODO: fill in the Stripe payment links of the credits plans (empty until then)
+   * separated from the quota plan links above. Test or live depending on TEST_CREDITS_PAYMENT_LINKS,
+   * independent from TEST_PAYMENT_LINKS of the quota plans.
+   * TODO: fill in the live Stripe payment links of the credits plans (empty until then)
    */
   setCreditsPaymentLinks() {
-    if (this.TEST_PAYMENT_LINKS === true) {
-      // Credits plans - TEST
-      this.PAYMENT_LINK_CREDITS_MONTLY_PLAN_E = "";    // PRO credits Montly - TEST
-      this.PAYMENT_LINK_CREDITS_ANNUALLY_PLAN_E = "";  // PRO credits Annually - TEST
+    if (this.TEST_CREDITS_PAYMENT_LINKS === true) {
+      // Credits plans - TEST (daily renewal, like the other test plans)
+      this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E = "https://buy.stripe.com/test_aFa8wO8va4Kh4zYdg777O0K";   // PRO credits 5000 - 50 EUR - TEST
+      this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E = "https://buy.stripe.com/test_aFabJ05iY90x8Qe8ZR77O0L";  // PRO credits 10000 - 100 EUR - TEST
+      this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E = "https://buy.stripe.com/test_3cI7sKaDidgNeaya3V77O0M";  // PRO credits 25000 - 200 EUR - TEST
     } else {
-      // Credits plans - LIVE
-      this.PAYMENT_LINK_CREDITS_MONTLY_PLAN_E = "";    // PRO credits Montly - LIVE
-      this.PAYMENT_LINK_CREDITS_ANNUALLY_PLAN_E = "";  // PRO credits Annually - LIVE
+      // Credits plans - LIVE (links to be provided)
+      this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E = "";    // PRO credits 5000 - 50 EUR - LIVE
+      this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E = "";   // PRO credits 10000 - 100 EUR - LIVE
+      this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E = "";   // PRO credits 25000 - 200 EUR - LIVE
+    }
+
+    // Packs shown in the selector of the Pro card
+    this.creditsPacks = [
+      { credits: 5000, price: 50, url: this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E },
+      { credits: 10000, price: 100, url: this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E },
+      { credits: 25000, price: 200, url: this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E }
+    ];
+    this.selectedCreditsPackIndex = 0;
+  }
+
+  toggleCreditsPackMenu() {
+    this.creditsPackMenuOpen = !this.creditsPackMenuOpen;
+  }
+
+  selectCreditsPack(index: number) {
+    this.selectedCreditsPackIndex = Number(index);
+    this.creditsPackMenuOpen = false;
+  }
+
+  get selectedCreditsPack(): CreditsPack {
+    return this.creditsPacks[this.selectedCreditsPackIndex];
+  }
+
+  openPaymentLinkCreditsPack() {
+    if (this.USER_ROLE === 'owner') {
+      const pack = this.selectedCreditsPack;
+      if (!pack || !pack.url) {
+        this.logger.log('[PRICING] credits pack without payment link')
+        return;
+      }
+      this.logger.log('[PRICING] PRO credits pack ', pack.credits)
+      const url = `${pack.url}?prefilled_email=${this.currentUserEmail}&client_reference_id=${this.clientReferenceIdForPlanE}&locale=${this.browser_lang}`;
+      window.open(url, '_self');
+
+      this.trackGoToCheckout(PLAN_NAME.E, 'credits_' + pack.credits)
+
+    } else {
+      this.presentModalAgentCannotManageAvancedSettings()
     }
   }
 
