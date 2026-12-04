@@ -1,5 +1,10 @@
 # tiledesk-dashboard
 
+### 2.15.0-rc1
+- Adds the dashboard assistant: a chat panel next to the dashboard (on a second agent runtime) that answers questions about the dashboard, opens pages and manages departments, asking before risky changes
+- Adds hands-free voice to the assistant: the panel's frame allows the microphone and gets the user's language
+- Home: the prompt box is the assistant's input; the message travels to the assistant panel, and when the assistant hands off to the vibe coder the studio opens only after its reply has been read or spoken. A message the assistant cannot take goes back into the box with an error and builds nothing
+
 ### 2.7.286-stage
 - Fixes the bug: the sign-out after a rejected session token goes straight to the login page instead of the identity provider's logout endpoint (on stage Keycloak refused the redirect and showed an error page)
 
