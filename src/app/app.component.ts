@@ -1083,20 +1083,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     getPAYValue() {
         this.public_Key = this.appConfigService.getConfig().t2y12PruGU9wUtEGzBJfolMIgK;
 
-        let parts = this.public_Key.split('-');
+        let parts = (this.public_Key || '').split('-');
         // this.logger.log('[BOTS-SIDEBAR] getAppConfig  parts ', parts);
 
         let pay = parts.find((part) => part.startsWith('PAY'));
         this.logger.log('[APP-COMPONENT] pay ', pay);
+        // PAY key missing: treated as disabled (no TypeError)
+        if (!pay) {
+            return false
+        }
         let payParts = pay.split(':');
         this.logger.log('[APP-COMPONENT] payParts ', payParts);
         let payValue = payParts[1]
-        this.logger.log('[APP-COMPONENT] payParts ', payParts);
-        if (payValue === 'T') {
-            return true
-        } else if (payValue === 'F') {
-            return false
-        }
+        return payValue === 'T'
 
     }
 
