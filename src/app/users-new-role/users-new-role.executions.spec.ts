@@ -20,7 +20,7 @@ describe('UsersNewRoleComponent executions permissions', () => {
     const executionsService: any = { isConfigured: () => configured };
     component = new UsersNewRoleComponent(
       {} as any, {} as any, {} as any, logger, {} as any, {} as any,
-      new FormBuilder(), rolesService, {} as any, {} as any, {} as any, executionsService
+      new FormBuilder(), rolesService, {} as any, {} as any, {} as any, executionsService, {} as any
     );
     component.buildForm();
   });
@@ -95,6 +95,28 @@ describe('UsersNewRoleComponent executions permissions', () => {
 
   it('shows the Executions section when the service is configured', () => {
     expect(component.visibleSections.find(s => s.title === 'Executions')).toBeDefined();
+  });
+
+  describe('label of the usage permission of the navbar', () => {
+    const labelOf = () => component.sections
+      .find(s => s.key === 'navbar')
+      .children.find(c => c.key === PERMISSIONS.QUOTA_USAGE_READ);
+
+    it('is the quota usage one in a quota project', () => {
+      expect(labelOf().label).toBe('Able to view quota usage');
+    });
+
+    it('is the project credits one in a credits project, with the same permission key', () => {
+      (component as any).setQuotaUsageLabel(true);
+      expect(labelOf().label).toBe('Able to view project credits');
+      expect(labelOf().key).toBe('quota_usage_read');
+    });
+
+    it('goes back to the quota one when the project is not on credits any more', () => {
+      (component as any).setQuotaUsageLabel(true);
+      (component as any).setQuotaUsageLabel(false);
+      expect(labelOf().label).toBe('Able to view quota usage');
+    });
   });
 
   it('keeps stored executions permissions on save while the section is hidden', () => {

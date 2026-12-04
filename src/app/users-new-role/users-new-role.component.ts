@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { takeUntil } from 'rxjs/operators'
 import { Subject } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -13,6 +13,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { PERMISSIONS, PERMISSION_DEPENDENCIES } from 'app/utils/permissions.constants';
 import { RoleService } from 'app/services/role.service';
 import { ExecutionsService } from 'app/services/executions.service';
+import { MeteringService } from 'app/services/metering.service';
 
 
 
@@ -44,7 +45,7 @@ interface PermissionSection {
   styleUrls: ['./users-new-role.component.scss']
 })
 
-export class UsersNewRoleComponent implements OnInit {
+export class UsersNewRoleComponent implements OnInit, OnDestroy {
   private unsubscribe$: Subject<any> = new Subject<any>();
   IS_OPEN_SETTINGS_SIDEBAR: boolean
   isChromeVerGreaterThan100: boolean
@@ -521,6 +522,20 @@ export class UsersNewRoleComponent implements OnInit {
     //   ]
     // }
   ];
+  /**
+   * The permission of the usage chip of the navbar is the same one for every project (no migration of the roles):
+   * in a credits project it also opens the credits page, so it is described as the credits.
+   */
+  private setQuotaUsageLabel(isCredits: boolean) {
+    this.sections.forEach(section => {
+      section.children.forEach(child => {
+        if (child.key === PERMISSIONS.QUOTA_USAGE_READ) {
+          child.label = isCredits ? 'Able to view project credits' : 'Able to view quota usage';
+        }
+      });
+    });
+  }
+
   /** Hidden sections stay in the form, so a save keeps permissions already on the role. */
   get visibleSections(): PermissionSection[] {
     const executionsConfigured = this.executionsService && this.executionsService.isConfigured();
@@ -559,11 +574,15 @@ export class UsersNewRoleComponent implements OnInit {
     private translate: TranslateService,
     private roleService: RoleService,
     private executionsService: ExecutionsService,
+    private meteringService: MeteringService,
   ) {
 
   }
 
   ngOnInit(): void {
+    this.meteringService.isCredits$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCredits: boolean) => this.setQuotaUsageLabel(isCredits));
     this.listenSidebarIsOpened();
     this.getBrowserVersion();
     this.getCurrentProject()
@@ -572,6 +591,11 @@ export class UsersNewRoleComponent implements OnInit {
     this.getRoles()
     this.getOSCODE()
     // this.checkPermissions();
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 
   async checkEditPermissions() {
