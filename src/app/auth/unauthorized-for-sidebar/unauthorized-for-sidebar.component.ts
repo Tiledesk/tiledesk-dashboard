@@ -76,6 +76,8 @@ export class UnauthorizedForSidebarComponent implements OnInit, OnDestroy {
       this.pageName = 'WhatsAppBroadcasts'
     } else if (callingPage === 'new-broadcast') {
       this.pageName = 'NewBroadcast'
+    } else if (callingPage === 'credits') {
+      this.pageName = 'Credits.Title'
     } else {
       // Fallback: usa il callingPage stesso se non corrisponde a nessun caso
       this.pageName = callingPage;
