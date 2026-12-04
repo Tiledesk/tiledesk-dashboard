@@ -5238,6 +5238,33 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel {
   border-radius: 0 8px 8px 0;
 }
 
+/* Open, the content is narrower and shorter than the window it was designed for. Pages laid out as
+   [sub-menu][.teplate-content (flex: 1 1 auto)] never shrank the body below its content's width, and
+   the card's overflow-x: hidden cut the right side off (Flows: actions and "Order by" gone). */
+html.td-assistant-open .wrapper > .main-panel .teplate-content {
+  min-width: 0;
+}
+
+/* Flows rows: the name column gives way (its name already ends in an ellipsis) so the actions stay in the card. */
+html.td-assistant-open .wrapper > .main-panel .cl-card-first-column {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html.td-assistant-open .wrapper > .main-panel .cl-card-first-column > * {
+  min-width: 0;
+}
+
+/* Widget set-up: the live preview has a fixed width; scroll to it rather than cut it. */
+html.td-assistant-open .wrapper > .main-panel .widget-all-settings-wrap {
+  overflow-x: auto;
+}
+
+/* Knowledge bases: the sticky list is 100vh tall; the card is the window less the bar and the gaps. */
+html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .kb-sidebar {
+  height: calc(100vh - 77px);
+}
+
 /* The bar sits above the card now: the content needs no room for it. */
 html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .main-content {
   margin-top: 0;
