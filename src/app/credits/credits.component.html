@@ -3,23 +3,35 @@
 
   <div class="credits-header">
     <div>
-      <h1 class="credits-title">{{ 'Credits.Title' | translate }}</h1>
-      <p class="credits-subtitle" *ngIf="store.isCredits && store.summary?.period">
-        {{ 'Credits.CurrentPeriod' | translate }}:
-        {{ store.summary.period.start | amDateFormat: 'LL' }} – {{ store.summary.period.end | amDateFormat: 'LL' }}
+      <!-- the page title is in the navbar (with the back arrow): here the plan of the project -->
+      <h1 class="credits-title" *ngIf="store.isCredits && (isTrial || profileName)">
+        <ng-container *ngIf="isTrial; else planName">{{ 'Credits.Billing.trial' | translate }}</ng-container>
+        <ng-template #planName>{{ 'Credits.Plan' | translate }}: {{ profileName }}</ng-template>
+      </h1>
+      <p class="credits-subtitle" *ngIf="store.isCredits && isTrial && store.summary?.trial?.until; else currentPeriod">
+        {{ 'Credits.TrialEnd' | translate }}: {{ store.summary.trial.until | amDateFormat: 'LL' }}
       </p>
+      <ng-template #currentPeriod>
+        <p class="credits-subtitle" *ngIf="store.isCredits && store.summary?.period">
+          {{ 'Credits.CurrentPeriod' | translate }}:
+          {{ store.summary.period.start | amDateFormat: 'LL' }} – {{ store.summary.period.end | amDateFormat: 'LL' }}
+        </p>
+      </ng-template>
     </div>
-    <div class="credits-toolbar" *ngIf="store.isCredits">
-      <label class="credits-auto-refresh">
-        <input type="checkbox" [ngModel]="store.autoRefresh" (ngModelChange)="store.setAutoRefresh($event)">
-        {{ 'Credits.AutoRefresh' | translate }}
-      </label>
-      <button type="button" class="btn btn-tdblu-no-boxshadow credits-refresh-btn" (click)="store.load()">
-        {{ 'Credits.Refresh' | translate }}
-      </button>
-      <span class="credits-last-update" *ngIf="store.lastUpdate">
-        {{ 'Credits.LastUpdate' | translate }} {{ store.lastUpdate | amDateFormat: 'LTS' }}
-      </span>
+    <div class="credits-header-actions">
+      <div class="credits-toolbar" *ngIf="store.isCredits">
+        <label class="credits-auto-refresh">
+          <input type="checkbox" [ngModel]="store.autoRefresh" (ngModelChange)="store.setAutoRefresh($event)">
+          {{ 'Credits.AutoRefresh' | translate }}
+        </label>
+        <span class="credits-last-update" *ngIf="store.lastUpdate">
+          {{ 'Credits.LastUpdate' | translate }} {{ store.lastUpdate | amDateFormat: 'LTS' }}
+        </span>
+        <button type="button" class="credits-refresh-btn" (click)="refreshNow()">
+          <i class="material-icons" [class.credits-sync-icon--spin]="syncSpinning" aria-hidden="true">sync</i>
+          {{ 'Credits.Refresh' | translate }}
+        </button>
+      </div>
     </div>
   </div>
 
@@ -61,7 +73,7 @@
 
     <nav class="credits-tabs">
       <a *ngFor="let tab of tabs" class="credits-tab" [routerLink]="store.link(tab.page)" routerLinkActive="credits-tab--active"
-        [routerLinkActiveOptions]="tabMatch">
+        [routerLinkActiveOptions]="tabMatch" [replaceUrl]="true">
         {{ tab.label | translate }}
       </a>
     </nav>

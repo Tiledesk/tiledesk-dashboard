@@ -6,6 +6,9 @@ import { TranslateService } from '@ngx-translate/core';
  * The server keeps 4 decimals; `digits` shown, 2 by default, up to `maxDigits` when given.
  * Used also for the other numbers of the credits pages (tokens, calls, USD costs).
  */
+// The TS lib typings do not include the ES2023 string values of useGrouping ('always'); the runtime accepts them
+const GROUPING_ALWAYS = 'always' as unknown as boolean;
+
 @Pipe({
   name: 'credits',
   standalone: true
@@ -20,7 +23,8 @@ export class CreditsPipe implements PipeTransform {
     }
     const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
     try {
-      return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: maxDigits }).format(Number(value));
+      // 'always' forces the group separator: some languages (es) do not group 4-digit numbers (7085 -> "7085")
+      return new Intl.NumberFormat(lang, { minimumFractionDigits: digits, maximumFractionDigits: maxDigits, useGrouping: GROUPING_ALWAYS }).format(Number(value));
     } catch (err) {
       return Number(value).toFixed(digits);
     }

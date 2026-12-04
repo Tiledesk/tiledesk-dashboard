@@ -32,6 +32,13 @@
     <div class="credits-card-hint" *ngIf="current">
       {{ 'Credits.ConsumedInPeriod' | translate }}: {{ current.consumed | credits }}
     </div>
+    <!-- Trial with a daily limit: spent today and the limit (the day resets at midnight UTC) -->
+    <ng-container *ngIf="summary.billing?.status === 'trial' && summary.trial?.dailyLimit !== null && summary.trial?.dailyLimit !== undefined">
+      <div class="credits-card-hint">
+        {{ 'Credits.TrialSpentToday' | translate: { spent: ((summary.trial.spentToday || 0) | credits: 0), limit: (summary.trial.dailyLimit | credits: 0) } }}
+      </div>
+      <div class="credits-card-hint">{{ 'Credits.TrialDailyLimitReset' | translate }}</div>
+    </ng-container>
   </div>
 </div>
 
@@ -55,7 +62,7 @@
       <div class="credits-groups">
         <div *ngFor="let total of view.groups" class="credits-group">
           <span class="credits-dot" [style.background]="total.color"></span>
-          <div>
+          <div class="credits-group-body">
             <div class="credits-group-label">{{ ('Credits.Groups.' + total.group) | translate }}</div>
             <div class="credits-group-value">{{ total.credits | credits }} <span class="credits-muted">{{ total.perc | credits: 0 }}%</span></div>
             <div class="credits-muted">{{ ('Credits.Groups.' + total.group + 'Hint') | translate }}</div>
@@ -77,7 +84,7 @@
             <td>
               <span class="credits-dot" [style.background]="color(row.resource)"></span>
               {{ ('Credits.Resources.' + row.resource) | translate }}
-              <a *ngIf="row.group === 'ai'" class="credits-link" [routerLink]="store.link('models')" [queryParams]="{ resource: row.resource }">
+              <a *ngIf="row.group === 'ai'" class="credits-link" [routerLink]="store.link('models')" [queryParams]="{ resource: row.resource }" [replaceUrl]="true">
                 {{ 'Credits.Overview.ByModel' | translate }}
               </a>
             </td>
@@ -123,7 +130,7 @@
     <div class="credits-card">
       <div class="credits-card-title-row">
         <h2 class="credits-card-title">{{ 'Credits.Overview.TopModels' | translate }}</h2>
-        <a class="credits-link" [routerLink]="store.link('models')">{{ 'Credits.Overview.SeeAll' | translate }}</a>
+        <a class="credits-link" [routerLink]="store.link('models')" [replaceUrl]="true">{{ 'Credits.Overview.SeeAll' | translate }}</a>
       </div>
       <p *ngIf="!view.topModels.length" class="credits-empty">{{ 'Credits.Overview.NoModels' | translate }}</p>
       <div *ngFor="let model of view.topModels; trackBy: trackModel" class="credits-bar-row">
@@ -145,10 +152,10 @@
   <!-- Live charges -->
   <div class="credits-card">
     <div class="credits-card-title-row">
-      <h2 class="credits-card-title">{{ 'Credits.LiveCharges' | translate }}</h2>
+      <h2 class="credits-card-title credits-card-title--flush">{{ 'Credits.LiveCharges' | translate }}</h2>
       <a *ngIf="store.liveCharges.length" href="javascript:void(0)" (click)="store.clearLiveCharges()">{{ 'Credits.Clear' | translate }}</a>
     </div>
-    <p class="credits-card-hint">{{ 'Credits.LiveChargesHint' | translate }}</p>
+    <p class="credits-live-card-hint">{{ 'Credits.LiveChargesHint' | translate }}</p>
     <p *ngIf="!store.liveCharges.length" class="credits-empty">{{ 'Credits.NoLiveCharges' | translate }}</p>
     <div *ngIf="store.liveCharges.length" class="credits-scroll">
       <table class="credits-table">
@@ -170,12 +177,12 @@
 
   <!-- Extra credits -->
   <div class="credits-card">
-    <h2 class="credits-card-title">{{ 'Credits.BuyExtra' | translate }}</h2>
-    <p class="credits-card-hint">{{ 'Credits.BuyExtraHint' | translate: { min: (summary.extraCreditsMin | credits: 0) } }}</p>
+    <h2 class="credits-card-title credits-card-title--flush">{{ 'Credits.BuyExtra' | translate }}</h2>
+    <p class="credits-extra-card-hint">{{ 'Credits.BuyExtraHint' | translate: { min: (summary.extraCreditsMin | credits: 0) } }}</p>
     <div class="credits-pack-form">
-      <input type="number" class="form-control" [min]="summary.extraCreditsMin" step="100" [(ngModel)]="extraCredits">
-      <button type="button" class="btn btn-tdblu-no-boxshadow" [disabled]="buyingExtra" (click)="buyExtraCredits()">
-        {{ 'Credits.BuyExtraBtn' | translate }}
+      <input type="number" class="credits-pack-input" [min]="summary.extraCreditsMin" step="100" [(ngModel)]="extraCredits">
+      <button type="button" class="credits-pack-btn" [disabled]="buyingExtra || !extraPrice" (click)="buyExtraCredits()">
+        {{ 'Credits.BuyExtraBtn' | translate }}<ng-container *ngIf="extraPrice"> · {{ extraPrice }}</ng-container>
       </button>
     </div>
     <p *ngIf="extraError" class="credits-negative">{{ extraError | translate: { min: (summary.extraCreditsMin | credits: 0) } }}</p>

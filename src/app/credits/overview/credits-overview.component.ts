@@ -1,13 +1,25 @@
 import { Component } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
 import { CreditsPeriod, CreditsService, CreditsSummary } from 'app/services/credits.service';
 import { LoggerService } from 'app/services/logger/logger.service';
+import { UsersService } from 'app/services/users.service';
 import { CreditsStore } from '../credits-store.service';
 import {
   CREDITS_GROUPS, CreditsGroup, CreditsResourceRow, groupColor, modelLabel, resourceColor, resourceRows, tokenUsage
 } from '../credits-resources';
 
+const Swal = require('sweetalert2');
+
 const DAY_MS = 24 * 3600 * 1000;
 const TOP_MODELS = 5;
+
+/**
+ * Price of one extra credit, in cents: only to show the total in the button of the purchase.
+ * It must match the Stripe price of the server (CREDITS_PACK_PRICE_ID, 0.01 EUR per credit): the amount actually
+ * charged is the one of the Stripe checkout.
+ */
+const EXTRA_CREDIT_PRICE_CENTS = 1;
+const EXTRA_CREDIT_CURRENCY = 'EUR';
 
 export interface CreditsGroupTotal {
   group: CreditsGroup;
@@ -61,9 +73,30 @@ export class CreditsOverviewComponent {
   constructor(
     public store: CreditsStore,
     private creditsService: CreditsService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private translate: TranslateService,
+    private usersService: UsersService
   ) {
     this.extraCredits = store.summary?.extraCreditsMin;
+  }
+
+  /**
+   * Total of the extra credits typed, formatted as currency in the dashboard language ("10,30 €");
+   * null while the amount is not a valid purchase (empty, not an integer, under the minimum).
+   */
+  get extraPrice(): string | null {
+    const credits = Number(this.extraCredits);
+    const min = this.summary?.extraCreditsMin || 0;
+    if (this.extraCredits === null || this.extraCredits === undefined || !Number.isInteger(credits) || credits < min) {
+      return null;
+    }
+    const lang = this.translate.currentLang || this.translate.defaultLang || 'en';
+    const amount = (credits * EXTRA_CREDIT_PRICE_CENTS) / 100;
+    try {
+      return new Intl.NumberFormat(lang, { style: 'currency', currency: EXTRA_CREDIT_CURRENCY }).format(amount);
+    } catch (err) {
+      return amount.toFixed(2) + ' ' + EXTRA_CREDIT_CURRENCY;
+    }
   }
 
   get summary() {
@@ -105,6 +138,11 @@ export class CreditsOverviewComponent {
   }
 
   buyExtraCredits() {
+    // The owner pays for the project: the other roles only get an explanation, no checkout request
+    if (this.usersService.project_user_role_bs.value !== 'owner') {
+      this.presentModalOnlyOwnerCanBuyExtra();
+      return;
+    }
     this.extraError = null;
     const min = this.summary?.extraCreditsMin || 0;
     const credits = Number(this.extraCredits);
@@ -124,6 +162,16 @@ export class CreditsOverviewComponent {
           : err?.status === 403 ? 'Credits.ExtraAdminOnly'
             : 'Credits.ExtraCheckoutError';
       }
+    });
+  }
+
+  private presentModalOnlyOwnerCanBuyExtra() {
+    Swal.fire({
+      title: this.translate.instant('OwnerPermissionRequired'),
+      text: this.translate.instant('OnlyOwnersCanPurchaseExtraCredits'),
+      icon: 'warning',
+      confirmButtonText: this.translate.instant('Ok'),
+      focusConfirm: false
     });
   }
 
