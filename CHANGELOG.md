@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.15.0-rc2
+- Fixes the layout with the assistant open: Flows and the other pages with a sub-menu are no longer cut at the right edge, the widget preview scrolls instead of being cut, the knowledge-base list fits the height
+
 ### 2.15.0-rc1
 - Adds the dashboard assistant: a chat panel next to the dashboard (on a second agent runtime) that answers questions about the dashboard, opens pages and manages departments, asking before risky changes
 - Adds hands-free voice to the assistant: the panel's frame allows the microphone and gets the user's language
