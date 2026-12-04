@@ -9,6 +9,7 @@ import { AuthService } from '../core/auth.service';
 import { Project } from '../models/project-model';
 import { ProjectPlanService } from '../services/project-plan.service';
 import { MeteringService } from '../services/metering.service';
+import { CreditsService } from '../services/credits.service';
 import { NotifyService } from '../core/notify.service';
 import { Subscription } from 'rxjs'
 import { TranslateService } from '@ngx-translate/core';
@@ -123,6 +124,8 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
   // Credits metering: the seats count is shown without the plan limit (the server refuses the invite when needed)
   isCredits = false;
   creditsSubscription: Subscription;
+  // Credits trial end date (trial.until of the credits account): the credits trial is not the project trial
+  creditsTrialUntil: string | null = null;
 
   subscriptionCanceledSuccessfully: string;
   subscriptionCanceledError: string;
@@ -374,6 +377,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     private auth: AuthService,
     private prjctPlanService: ProjectPlanService,
     private meteringService: MeteringService,
+    private creditsService: CreditsService,
     private notify: NotifyService,
     private usersService: UsersService,
     private translate: TranslateService,
@@ -417,6 +421,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.creditsSubscription = this.meteringService.isCredits$.subscribe((isCredits: boolean) => {
       this.isCredits = isCredits;
     });
+    this.listenToCredits();
     this.listenCancelSubscription();
     this.translateStrings()
     this.getProjectId();
@@ -934,6 +939,17 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
 
+  /** Credits of the current project: the trial end date of the subscription status */
+  listenToCredits() {
+    this.creditsService.credits$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((credits) => {
+        this.creditsTrialUntil = credits && credits.projectId === this.projectId
+          ? credits.summary?.trial?.until || null
+          : null;
+      });
+  }
+
   getCurrentProject() {
     // this.project = this.auth.project_bs.value;
     this.auth.project_bs
@@ -946,6 +962,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
           // this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT project', this.project);
           this.projectId = project._id;
           this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT projectId ', this.projectId);
+          this.creditsService.watch(project._id);
           this.projectName = project.name;
           this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT projectName ', this.projectName);
 
