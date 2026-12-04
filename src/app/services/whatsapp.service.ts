@@ -10,6 +10,7 @@ import { AppConfigService } from './app-config.service';
 export class WhatsappService {
 
   WHATSAPP_API_URL: string;
+  TOKEN: string;
   project: any;
 
   constructor(
@@ -22,7 +23,14 @@ export class WhatsappService {
     this.logger.log("WHATSAPP_API_URL: ", this.WHATSAPP_API_URL);
 
     this.getCurrentProject();
+    this.getToken();
 
+  }
+
+  getToken() {
+    this.auth.user_bs.subscribe((user) => {
+      this.TOKEN = user ? user.token : undefined;
+    })
   }
 
   getCurrentProject() {
@@ -35,7 +43,8 @@ export class WhatsappService {
 
     const httpOptions = {
       headers: new HttpHeaders({
-        'Content-Type': 'application/json'
+        'Content-Type': 'application/json',
+        'Authorization': this.TOKEN
       })
     }
 

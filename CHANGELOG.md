@@ -1,5 +1,19 @@
 # tiledesk-dashboard
 
+
+### 2.10.9
+- Fixes the bug: changing the password with a wrong current password no longer signs the user out
+- Implements the new password policy for change password, signup and password reset
+
+### 2.10.8
+- Fixes the bug: when the server rejects the stored session token (expired session, rotated signing key) the dashboard signs out and goes straight to login instead of showing half-loaded pages such as an empty project list
+
+### 2.10.7
+- Improved WhatsApp security
+
+### 2.10.6
+- Enhances security for WhatsApp Channel
+
 ### 2.10.5
 - Executions: the status boxes and the With errors box still filter the rows, but their numbers no longer follow their own filter: with a box selected they count the same view without the status and With errors filters (the other filters still apply), so every box keeps its number
 

@@ -383,6 +383,7 @@ import { AnalyticsService } from './services/analytics.service';
 // import { N8nIntegrationComponent } from './integrations/list/n8n-integration/n8n-integration.component'; // now lazy
 import { KnowledgeBasesAlertComponent } from './knowledge-bases/knowledge-bases-alert/knowledge-bases-alert.component';
 import { LogRequestsInterceptor } from './services/interceptor/log-requests.interceptor';
+import { SessionExpiredInterceptor } from './services/interceptor/session-expired.interceptor';
 import { CnpSelectTemplatesOrKbComponent } from './create-new-project/cnp-select-templates-or-kb/cnp-select-templates-or-kb.component';
 import { RoleService } from './services/role.service';
 import { SleekplanSsoService } from './services/sleekplan-sso.service';
@@ -781,6 +782,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
   providers: [
     { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
     { provide: HTTP_INTERCEPTORS, useClass: LogRequestsInterceptor, multi: true },
+    { provide: HTTP_INTERCEPTORS, useClass: SessionExpiredInterceptor, multi: true },
     {
       provide: DateAdapter,
       useClass: MomentDateAdapter,
