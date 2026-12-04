@@ -43,8 +43,8 @@ export class WidgetChatComponent implements OnInit, OnChanges {
   chatPreviewText1: string;
   chatPreviewText2: string;
   // IS_ONBOARDING_PAGE: boolean = false;
-  /** PAY off or missing: the voice streaming button is not rendered */
-  isVisiblePAY = false;
+  /** ELB off or missing: the voice streaming button is not rendered */
+  isVisibleELB = false;
 
   constructor(
     private router: Router,
@@ -54,13 +54,13 @@ export class WidgetChatComponent implements OnInit, OnChanges {
   ) { }
 
   ngOnInit() {
-    // Same reading as getPayValue() in integrations: PAY is off when missing or PAY:F
-    this.isVisiblePAY = false;
+    // Same reading as getElbValue() in integrations: ELB is off when missing or ELB:F
+    this.isVisibleELB = false;
     const publicKey = this.appConfigService.getConfig()?.t2y12PruGU9wUtEGzBJfolMIgK;
     if (publicKey) {
-      const payKey = publicKey.split('-').find(key => key.startsWith('PAY'));
-      if (payKey) {
-        this.isVisiblePAY = payKey.split(':')[1] !== 'F';
+      const elbKey = publicKey.split('-').find(key => key.startsWith('ELB'));
+      if (elbKey) {
+        this.isVisibleELB = elbKey.split(':')[1] !== 'F';
       }
     }
     //console.log('[WIDGET-CHAT-COMP] primaryColor', this.primaryColor)

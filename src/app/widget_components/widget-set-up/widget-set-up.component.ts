@@ -400,6 +400,8 @@ export class WidgetSetUp extends WidgetSetUpBaseComponent implements OnInit, Aft
   public onlyOwnerCanManageTheAccountPlanMsg: string;
   public learnMoreAboutDefaultRoles: string;
   public payIsVisible: boolean;
+  /** ELB off or missing: the Voice streaming mode setting and its preview are hidden */
+  public isVisibleELB = false;
   public isVisibleWidgetUnbranding: boolean;
   public featureIsAvailable: boolean;
   public user: any;
@@ -1083,6 +1085,11 @@ export class WidgetSetUp extends WidgetSetUpBaseComponent implements OnInit, Aft
       // this.logger.log('PUBLIC-KEY (WIDGET-SET-UP) - key.includes("PAY")', this.public_Key.includes("PAY"));
       this.payIsVisible = false;
     }
+
+    // ELB (ElevenLabs): the Voice streaming mode is shown only if ELB is present and not F
+    const elbKey = keys.find(key => key.startsWith('ELB'));
+    this.isVisibleELB = !!elbKey && elbKey.split(':')[1] !== 'F';
+    this.logger.log('[WIDGET-SET-UP] isVisibleELB', this.isVisibleELB);
 
     // if (!this.public_Key.includes("WUN")) {
     //   // this.logger.log('PUBLIC-KEY (WIDGET-SET-UP) - key.includes("PAY")', this.public_Key.includes("PAY"));
