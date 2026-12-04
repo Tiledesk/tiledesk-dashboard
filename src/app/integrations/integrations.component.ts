@@ -82,6 +82,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   salesEmail: string;
   public_Key: string;
   isVisiblePAY: boolean;
+  /** Credits project: no plan, trial or subscription locks and no plan badges in integrations */
+  isCredits = false;
 
   isAuthorized = false;
   permissionChecked = false;
@@ -283,6 +285,9 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           this.logger.log('[INTEGRATION-COMP] INTEGRATIONS profile_name ', this.profile_name)
 
          
+          // MeteringService is aligned by ProjectPlanService before it emits the plan
+          this.isCredits = this.projectPlanService.meteringService.isCredits;
+
           this.trialExpired = projectProfileData.trial_expired
           this.profileType = projectProfileData.profile_type
           this.subscriptionIsActive = projectProfileData.subscription_is_active
@@ -856,6 +861,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
 
   manageProBadgeVisibility(integration: any, projectProfileData: any) {
+    // Credits projects: no plan badge on any integration
+    if (this.isCredits) {
+      integration['displayBadge'] = false;
+      return;
+    }
     if (this.profileType === 'free') {
       this.logger.log('[INTEGRATION-COMP] >>> CURRENT PLAN ', projectProfileData.profile_name)
 
@@ -1036,11 +1046,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       // Resolve only if trial/subscription is active, getPayValue() is true, and voice_twilio exists and is true
       if (integration && integration.key === this.INT_KEYS.TWILIO_VOICE) {
         // First check: if trial is expired (free profile with expired trial)
-        if (this.profileType === 'free' && this.trialExpired === true) {
+        if (!this.isCredits && this.profileType === 'free' && this.trialExpired === true) {
           reject(false);
         }
         // Second check: if subscription is expired (payment profile with inactive subscription)
-        else if (this.profileType === 'payment' && this.subscriptionIsActive === false) {
+        else if (!this.isCredits && this.profileType === 'payment' && this.subscriptionIsActive === false) {
           reject(false);
         } else if (!this.getPayValue()) {
           reject(false);
@@ -1056,11 +1066,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
       if (integration && integration.key === this.INT_KEYS.ELEVENLABS) {
         // First check: if trial is expired (free profile with expired trial)
-        if (this.profileType === 'free' && this.trialExpired === true) {
+        if (!this.isCredits && this.profileType === 'free' && this.trialExpired === true) {
           reject(false);
         }
         // Second check: if subscription is expired (payment profile with inactive subscription)
-        else if (this.profileType === 'payment' && this.subscriptionIsActive === false) {
+        else if (!this.isCredits && this.profileType === 'payment' && this.subscriptionIsActive === false) {
           reject(false);
         } else if (!this.getPayValue()) {
           reject(false);
@@ -1071,6 +1081,12 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
         } else {
           resolve(true);
         }
+        return;
+      }
+
+      // Credits projects: the other integrations have no plan lock (trial, subscription or plan do not matter)
+      if (this.isCredits) {
+        resolve(true);
         return;
       }
 
