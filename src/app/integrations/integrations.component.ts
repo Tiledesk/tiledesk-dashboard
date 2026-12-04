@@ -79,7 +79,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   user: any;
   salesEmail: string;
   public_Key: string;
-  isVisiblePAY: boolean;
+  isVisibleTWO: boolean;
+  isVisibleELB: boolean;
 
   isAuthorized = false;
   permissionChecked = false;
@@ -186,49 +187,43 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     let keys = this.public_Key.split("-");
     this.logger.log('[INTEGRATION-COMP] PUBLIC-KEY - public_Key keys', keys)
 
-    keys.forEach(key => {
-
-      if (key.includes("PAY")) {
-
-        let pay = key.split(":");
-
-        if (pay[1] === "F") {
-          this.isVisiblePAY = false;
-          this.logger.log('[INTEGRATION-COMP] isVisiblePAY', this.isVisiblePAY)
-        } else {
-          this.isVisiblePAY = true;
-          this.logger.log('[INTEGRATION-COMP] isVisiblePAY', this.isVisiblePAY)
-        }
-      }
-    });
-
-    if (!this.public_Key.includes("PAY")) {
-      this.isVisiblePAY = false;
-    }
+    // TWO: off or missing hides Twilio Voice; ELB: off or missing hides ElevenLabs
+    this.isVisibleTWO = this.getTwoValue();
+    this.isVisibleELB = this.getElbValue();
+    this.logger.log('[INTEGRATION-COMP] isVisibleTWO', this.isVisibleTWO, 'isVisibleELB', this.isVisibleELB)
   }
 
-  /** Twilio Voice and ElevenLabs: the Voice integrations that depend on PAY (VXML Voice does not). */
+  /** Twilio Voice and ElevenLabs: the Voice integrations gated by TWO / ELB (VXML Voice is not). */
   isPaidVoiceIntegrationKey(key: string): boolean {
     return key === INTEGRATIONS_KEYS.TWILIO_VOICE || key === INTEGRATIONS_KEYS.ELEVENLABS;
   }
 
-  getPayValue(): boolean {
+  /** Installation key of the integration: Twilio Voice → TWO, ElevenLabs → ELB; others are not gated. */
+  isVoiceIntegrationEnabledByKey(key: string): boolean {
+    if (key === INTEGRATIONS_KEYS.TWILIO_VOICE) { return this.getTwoValue(); }
+    if (key === INTEGRATIONS_KEYS.ELEVENLABS) { return this.getElbValue(); }
+    return true;
+  }
+
+  /** TWO key of the installation: true only if present and not F (missing = off). */
+  getTwoValue(): boolean {
+    return this.getInstallationKeyValue('TWO');
+  }
+
+  /** ELB key of the installation: true only if present and not F (missing = off). */
+  getElbValue(): boolean {
+    return this.getInstallationKeyValue('ELB');
+  }
+
+  private getInstallationKeyValue(keyName: string): boolean {
     this.public_Key = this.appConfigService.getConfig().t2y12PruGU9wUtEGzBJfolMIgK;
-    let keys = this.public_Key.split("-");
+    const keys = (this.public_Key || '').split("-");
 
-    let payKey = keys.find((key) => key.startsWith('PAY'));
-    if (payKey) {
-      let payParts = payKey.split(':');
-      let payValue = payParts[1];
-      if (payValue === 'F') {
-        return false;
-      } else {
-        return true;
-      }
+    const found = keys.find((key) => key.startsWith(keyName));
+    if (!found) {
+      return false;
     }
-
-    // If PAY key doesn't exist, return false
-    return false;
+    return found.split(':')[1] !== 'F';
   }
 
   getLoggedUser() {
@@ -339,8 +334,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       this.logger.log("[INTEGRATION-COMP] getIntegrations this.INTEGRATIONS: ", this.INTEGRATIONS);
 
       if (this.intName) {
-        // PAY off or missing: Twilio Voice and ElevenLabs opened from the address bar are blocked
-        if (this.isPaidVoiceIntegrationKey(this.intName) && !this.getPayValue()) {
+        // TWO / ELB off or missing: Twilio Voice / ElevenLabs opened from the address bar are blocked
+        if (this.isPaidVoiceIntegrationKey(this.intName) && !this.isVoiceIntegrationEnabledByKey(this.intName)) {
           this.intName = null;
           this.router.navigate(['project/' + this.projectID + '/integrations/'], { replaceUrl: true });
           return;
@@ -956,7 +951,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   checkPlan(integration, integration_plan) {
     // this.logger.log("INTEGRATIONS_KEYS checkPlan integration: " , integration);
     // this.logger.log("INTEGRATIONS_KEYS checkPlan profile_name: " + this.profile_name + " integration_plan: " + integration_plan);
-    this.logger.log("INTEGRATIONS_KEYS checkPlan isVisiblePAY: " + this.getPayValue() + " integration_plan: " + integration_plan);
+    this.logger.log("INTEGRATIONS_KEYS checkPlan isVisibleTWO: " + this.getTwoValue() + " isVisibleELB: " + this.getElbValue() + " integration_plan: " + integration_plan);
 
     return new Promise((resolve, reject) => {
       // A = 'Growth',
@@ -970,8 +965,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       // TWILIO_VOICE: Check trial/subscription status first, then customization
       // Reject if: trial is expired (profileType === 'free' && trialExpired === true), 
       //            or subscription is expired (profileType === 'payment' && subscriptionIsActive === false),
-      //            or getPayValue() is false, or customization doesn't exist, or voice_twilio key doesn't exist, or voice_twilio is false
-      // Resolve only if trial/subscription is active, getPayValue() is true, and voice_twilio exists and is true
+      //            or getTwoValue() is false, or customization doesn't exist, or voice_twilio key doesn't exist, or voice_twilio is false
+      // Resolve only if trial/subscription is active, getTwoValue() is true, and voice_twilio exists and is true
       if (integration && integration.key === this.INT_KEYS.TWILIO_VOICE) {
         // First check: if trial is expired (free profile with expired trial)
         if (this.profileType === 'free' && this.trialExpired === true) {
@@ -980,7 +975,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
         // Second check: if subscription is expired (payment profile with inactive subscription)
         else if (this.profileType === 'payment' && this.subscriptionIsActive === false) {
           reject(false);
-        } else if (!this.getPayValue()) {
+        } else if (!this.getTwoValue()) {
           reject(false);
         } else if (!this.customization) {
           reject(false);
@@ -1000,7 +995,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
         // Second check: if subscription is expired (payment profile with inactive subscription)
         else if (this.profileType === 'payment' && this.subscriptionIsActive === false) {
           reject(false);
-        } else if (!this.getPayValue()) {
+        } else if (!this.getElbValue()) {
           reject(false);
         } else if (!this.customization) {
           reject(false);
@@ -1094,8 +1089,9 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   }
 
   manageAppVisibility(projectProfileData) {
-    const isVisiblePAY = this.getPayValue();
-    this.logger.log('[INTEGRATIONS] manageAppVisibility isVisiblePAY ', isVisiblePAY)
+    const isVisibleTWO = this.getTwoValue();
+    const isVisibleELB = this.getElbValue();
+    this.logger.log('[INTEGRATIONS] manageAppVisibility isVisibleTWO ', isVisibleTWO, ' isVisibleELB ', isVisibleELB)
 
     // Fresh copies each plan load: avoids mutating shared module arrays and missing items after navigation
     this.INTEGRATIONS = [...INTEGRATION_LIST_ARRAY_CLONE];
@@ -1119,11 +1115,14 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
         let index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.TWILIO_SMS);
         if (index != -1) { this.INTEGRATIONS.splice(index, 1) };
       }
-      // Twilio Voice / ElevenLabs: hide from list when PAY is off; when PAY is on, lock / "Contact us" uses checkPlan + template if not in customization
-      if (!isVisiblePAY) {
+      // Twilio Voice: hidden from the list when TWO is off or missing; ElevenLabs: hidden when ELB is off or missing.
+      // When the key is on, lock / "Contact us" uses checkPlan + template if not in customization
+      if (!isVisibleTWO) {
         let index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.TWILIO_VOICE);
         if (index != -1) { this.INTEGRATIONS.splice(index, 1) };
-        index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.ELEVENLABS);
+      }
+      if (!isVisibleELB) {
+        let index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.ELEVENLABS);
         if (index != -1) { this.INTEGRATIONS.splice(index, 1) };
       }
 
@@ -1195,10 +1194,12 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       let vxml_voice_index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.VXML_VOICE);
       if (vxml_voice_index != -1) { this.INTEGRATIONS.splice(vxml_voice_index, 1) };
 
-      // Remove Twilio Voice / ElevenLabs if getPayValue() is false (even when customization is not present)
-      if (!isVisiblePAY) {
+      // Remove Twilio Voice if TWO is off and ElevenLabs if ELB is off (even when customization is not present)
+      if (!isVisibleTWO) {
         let twilio_voice_index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.TWILIO_VOICE);
         if (twilio_voice_index != -1) { this.INTEGRATIONS.splice(twilio_voice_index, 1) };
+      }
+      if (!isVisibleELB) {
         let elevenlabs_index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.ELEVENLABS);
         if (elevenlabs_index != -1) { this.INTEGRATIONS.splice(elevenlabs_index, 1) };
       }
