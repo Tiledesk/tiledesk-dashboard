@@ -1,10 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
 import Swal from 'sweetalert2';
 import { CreditsService } from './credits.service';
+import { RoleService } from './role.service';
 import { CREDITS_ERROR_CODES, CREDITS_REFUSAL_TEXTS, ProjectMetering } from 'app/utils/metering.util';
 
 interface CurrentMetering {
@@ -27,7 +28,8 @@ export class MeteringService {
   constructor(
     private creditsService: CreditsService,
     private router: Router,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private injector: Injector
   ) {
     this.creditsService.metering$.subscribe((value) => {
       if (value && value.projectId === this.current.value.projectId) {
@@ -69,12 +71,16 @@ export class MeteringService {
     }
     const texts = CREDITS_REFUSAL_TEXTS[this.pendingRefusals[0]] || CREDITS_REFUSAL_TEXTS[CREDITS_ERROR_CODES.INSUFFICIENT_CREDITS];
     this.alertOpen = true;
+    // who cannot open the credits page (agents, custom roles without the permission) only gets the explanation.
+    // RoleService is read lazily: it needs the user services, which depend on the HTTP client of the interceptor
+    const canViewCredits = this.injector.get(RoleService).canViewCredits();
     Swal.fire({
       title: this.translate.instant(texts.title),
       text: this.translate.instant(texts.text),
       icon: 'warning',
       showCancelButton: true,
-      cancelButtonText: this.translate.instant('Cancel'),
+      showConfirmButton: canViewCredits,
+      cancelButtonText: this.translate.instant(canViewCredits ? 'Cancel' : 'Close'),
       confirmButtonText: this.translate.instant('Credits.SeeCosts'),
       reverseButtons: true,
     }).then((result) => {
