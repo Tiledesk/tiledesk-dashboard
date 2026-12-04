@@ -273,7 +273,8 @@
                                   <span style="text-transform: capitalize">{{ prjct_profile_name }} </span>
 
 
-                                  <span *ngIf="!appSumoProfile">
+                                  <!-- Credits: the seats count of the plan does not apply -->
+                                  <span *ngIf="!appSumoProfile && !isCredits">
                                     <!-- <span *ngIf="profile_name !== PLAN_NAME?.C && profile_name !== PLAN_NAME?.F"> -->
                                     ( {{ seatsLimit}} {{ "AgentSeats" | translate }} )
                                     <!-- <span *ngIf="!isSripeSub"> 
@@ -434,31 +435,45 @@
                                 <!-- SUBSCRIPTION STATUS - PROFILE TYPE: FREE + TRIAL NOT EXPIRED  -->
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <span *ngIf="prjct_trial_expired === false" style="font-weight:400; font-size: 14px;">
-                                  {{ "Pricing.Your" | translate }}
+                                  <!-- Credits: the trial ends at trial.until of the credits account, same date as the usage menu -->
+                                  <ng-container *ngIf="isCredits; else quotesTrialStatus">
+                                    <ng-container *ngIf="creditsTrialUntil">
+                                      {{ "Credits.TrialEnd" | translate }}: {{ creditsTrialUntil | amDateFormat: 'LL' }}
+                                    </ng-container>
+                                  </ng-container>
+                                  <ng-template #quotesTrialStatus>
+                                    {{ "Pricing.Your" | translate }}
 
-                                  <span style="font-weight:400">
-                                    <!-- {{ "Pricing.30DaysFreeTrialOfTiledeskProPlan" | translate: tparams }} -->
-                                    {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
-                                  </span>
+                                    <span style="font-weight:400">
+                                      <!-- {{ "Pricing.30DaysFreeTrialOfTiledeskProPlan" | translate: tparams }} -->
+                                      {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
+                                    </span>
 
-                                  {{ "Pricing.WillExpireIn" | translate }}
+                                    {{ "Pricing.WillExpireIn" | translate }}
 
-                                  <span *ngIf="prjc_trial_days_left < -1">
-                                    {{ - prjc_trial_days_left }} {{ "Pricing.Days" | translate }}
-                                  </span>
+                                    <span *ngIf="prjc_trial_days_left < -1">
+                                      {{ - prjc_trial_days_left }} {{ "Pricing.Days" | translate }}
+                                    </span>
 
-                                  <span *ngIf="prjc_trial_days_left === -1">
-                                    {{ "Pricing.Tomorrow" | translate }}
-                                  </span>
+                                    <span *ngIf="prjc_trial_days_left === -1">
+                                      {{ "Pricing.Tomorrow" | translate }}
+                                    </span>
+                                  </ng-template>
                                 </span>
 
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <!-- SUBSCRIPTION STATUS - PROFILE TYPE: FREE + TRIAL EXPIRED  -->
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <span *ngIf="prjct_trial_expired === true" style="font-weight:400; color: #f44336">
-                                  {{ "Pricing.Your" | translate }}
-                                  {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
-                                  {{ "Pricing.HasExpired" | translate }}
+                                  <!-- Credits: the trial end date of the credits account, same date as the usage menu -->
+                                  <ng-container *ngIf="isCredits && creditsTrialUntil; else quotesTrialStatusExpired">
+                                    {{ "Credits.TrialEnd" | translate }}: {{ creditsTrialUntil | amDateFormat: 'LL' }}
+                                  </ng-container>
+                                  <ng-template #quotesTrialStatusExpired>
+                                    {{ "Pricing.Your" | translate }}
+                                    {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
+                                    {{ "Pricing.HasExpired" | translate }}
+                                  </ng-template>
                                 </span>
                               </span>
                             </span>
