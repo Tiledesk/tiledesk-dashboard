@@ -12,7 +12,7 @@
 }
 
 // Padding verticale/orizzontale: stesso di .navbar-nav > li > a (10px 15px) — non ridefinire qui
-.quote-modal-btn {
+#usage-stats .quote-modal-btn {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -35,8 +35,13 @@
   background-color: rgb(220, 233, 255);
 }
 
+// Credits projects: no pill behind the trigger, also when the menu is open (same white as the closed state)
+.navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active:has(> span.credits-chip) {
+  background-color: #fff;
+}
+
 // Credits balance next to "Current usage", only for the projects metered in credits
-.quote-modal-btn > span.credits-chip {
+#usage-stats .quote-modal-btn > span.credits-chip {
   margin-left: 4px;
   padding: 6px 8px;
   border-radius: 9999px;
@@ -58,7 +63,7 @@
   }
 }
 
-.quote-modal-btn .data-usage-icon {
+#usage-stats .quote-modal-btn .data-usage-icon {
   font-size: 20px !important;
   width: 20px !important;
   height: 20px !important;
@@ -71,11 +76,11 @@
   color: #555555;
 }
 
-.quote-modal-btn .data-usage-icon.data-usage-icon-active {
+#usage-stats .quote-modal-btn .data-usage-icon.data-usage-icon-active {
   color: var(--blue-20);
 }
 
-.quote-modal-btn .quote-caret-icon {
+#usage-stats .quote-modal-btn .quote-caret-icon {
   font-size: 20px !important;
   width: 20px !important;
   height: 20px !important;
@@ -90,15 +95,15 @@
   transition: transform 0.15s ease;
 }
 
-.quote-modal-btn .quote-caret-icon.quote-caret-icon--up {
+#usage-stats .quote-modal-btn .quote-caret-icon.quote-caret-icon--up {
   transform: rotate(180deg);
 }
 
-.data-usage-icon-resource-limit-reached {
+#usage-stats .data-usage-icon-resource-limit-reached {
   color: #f44336 !important;
 }
 
-.quote-modal-btn-no-left-padding {
+#usage-stats .quote-modal-btn-no-left-padding {
   margin-right: 0 !important;
 }
 
@@ -445,6 +450,340 @@
     margin: 10px 0 4px;
     background-color: #3ea9f5;
     color: #fff;
+  }
+
+  // Credits panel (new layout above the previous summary). Accent color: var(--blue-20)
+  .credits-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .credits-panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .credits-panel-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(33, 150, 243, 0.12);
+    color: var(--blue-20);
+
+    .mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+    }
+  }
+
+  .credits-panel-title {
+    font-family: var(--header-font-family);
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1f36;
+  }
+
+  // Plan badge next to the title: text in a darker shade of the plan colour (contrast >= 4.5 on the background),
+  // background = the plan colour at 12% opacity. Colours of the plans as in the home (trial = amber).
+  .credits-plan-badge {
+    display: inline-block;
+    margin-left: auto; // right side of the header
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    &.credits-plan-badge--trial {
+      color: #9d5d00;
+      background-color: rgba(178, 106, 0, 0.12);
+    }
+
+    &.credits-plan-badge--green {
+      color: #127d45;
+      background-color: rgba(25, 169, 93, 0.12);
+    }
+
+    &.credits-plan-badge--cyan {
+      color: #007790;
+      background-color: rgba(0, 161, 194, 0.12);
+    }
+
+    &.credits-plan-badge--purple {
+      color: #7f3fff;
+      background-color: rgba(153, 102, 255, 0.12);
+    }
+
+    &.credits-plan-badge--blue {
+      color: #0040c2;
+      background-color: rgba(0, 64, 194, 0.12);
+    }
+  }
+
+  .credits-panel-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .credits-panel-available {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .credits-panel-available-value {
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 38px;
+    color: #1e293b;
+    font-variant-numeric: tabular-nums;
+
+    &.credits-usage-value--low {
+      color: #c62828;
+    }
+  }
+
+  .credits-panel-available-label {
+    margin-top: 0px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #566787;
+  }
+
+  .credits-panel-sep {
+    flex: 0 0 1px;
+    align-self: stretch;
+    width: 1px;
+    margin: 4px 4px;
+    background: #e2e8ef;
+  }
+
+  .credits-panel-ring {
+    position: relative;
+    flex: 0 0 70px;
+    width: 70px;
+    height: 70px;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+  }
+
+  .credits-panel-ring-track {
+    fill: none;
+    stroke: rgba(33, 150, 243, 0.15);
+    stroke-width: 10;
+  }
+
+  .credits-panel-ring-fill {
+    fill: none;
+    stroke: var(--blue-20);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+
+  .credits-panel-ring-perc {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1a1f36;
+  }
+
+  .credits-panel-included {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .credits-panel-included-label {
+    margin-bottom: -6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #566787;
+  }
+
+  .credits-panel-included-value {
+    margin-top: 0px;
+    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 15px;
+    color: #64748b;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 38px;
+      color: #1e293b;
+    }
+
+    .credits-panel-included-total {
+      font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 15px;
+      color: #64748b;
+    }
+  }
+
+  .credits-panel-bar {
+    height: 6px;
+    margin-top: 6px;
+    border-radius: 3px;
+    background: rgba(33, 150, 243, 0.15);
+    overflow: hidden;
+  }
+
+  .credits-panel-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--blue-20);
+  }
+
+  .credits-panel-meta {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8ef;
+  }
+
+  .credits-panel-meta-item {
+    flex: 1 1 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+
+    &:not(:first-child) {
+      padding-left: 12px;
+      border-left: 1px solid #e2e8ef;
+    }
+  }
+
+  .credits-panel-meta-icon {
+    display: block;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    margin-top: 0;
+    color: #566787;
+  }
+
+  .credits-panel-meta-label {
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    color: #566787;
+  }
+
+  .credits-panel-meta-value {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1a1f36;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .credits-panel-link {
+    display: flex;
+    line-height: 1.5;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: rgba(33, 150, 243, 0.08);
+    cursor: pointer;
+
+    &:hover {
+      background: rgba(33, 150, 243, 0.14);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--blue-20);
+      outline-offset: 2px;
+    }
+  }
+
+  .credits-panel-link-icon {
+    flex: 0 0 auto;
+    display: block;
+    width: 26px;
+    height: 26px;
+    color: #566787;
+  }
+
+  .credits-panel-link-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .credits-panel-link-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1f36;
+  }
+
+  .credits-panel-link-hint {
+    font-size: 14px;
+    font-weight: 500;
+    color: #566787;
+  }
+
+  .credits-panel-link-arrow {
+    flex: 0 0 auto;
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    color: var(--blue-20);
+  }
+
+  // The upgrade button of the panel reuses the global .upgrade--btn inside .quotas-upgrade-btn-wpr (centered, 40px):
+  // only the space above it is set here
+  .credits-panel-upgrade {
+    margin-top: 4px;
+  }
+
+  // Temporary divider between the new panel and the previous summary
+  .credits-panel-divider {
+    margin: 16px 0 12px;
+    border: 0;
+    border-top: 1px solid #e2e8ef;
+  }
+}
+
+// Credits menu only (the menu with the :has() test): wider than the quotas menu (433px), which stays unchanged
+.mat-mdc-menu-panel.mat-mdc-menu-panel.quotas-usage-menu:has(.credits-usage) {
+  max-width: 520px !important;
+  min-width: 520px !important;
+  width: 520px !important;
+
+  .mat-mdc-menu-content {
+    max-width: none !important;
+    min-width: 520px !important;
+    width: 520px !important;
+  }
+
+  .quotas-usage-container-wpr {
+    width: 488px;
   }
 
 

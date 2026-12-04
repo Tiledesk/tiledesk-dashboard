@@ -149,6 +149,7 @@
         <!--  UPGRADE BTN (PROFILE TYPE = FREE)  -->
         <!--  ------------------------------------------------ -->
         <ng-container *ngIf="isVisiblePay">
+          <!-- credits projects: the agents cannot manage the plan, the button is not shown to them -->
           <li id="upgrade-plan-btn-wpr" *ngIf="project && prjct_profile_type === 'free' && !(credits && ROLE_IS_AGENT)">
             <a class="upgrade-btn-trial-expired" (click)="goToPricingPlanFree()">
               <button class="btn btn-success-no-boxshadow upgrade-plan-btn">
@@ -167,8 +168,8 @@
 
             <!-- nav-link (not mat-button): same typography as project dropdown — MDC mat-button alters weight/rendering at 400 -->
             <a class="nav-link quote-modal-btn" href="javascript:void(0)" role="button"
-              [attr.aria-label]="credits ? ('CurrentUsage' | translate) : 'trend icon'"
-              [matTooltip]="credits ? ('CurrentUsage' | translate) : null" matTooltipPosition="below" matTooltipHideDelay="100"
+              [attr.aria-label]="credits ? ('Credits.Available' | translate) : 'trend icon'"
+              [matTooltip]="credits ? ('Credits.Available' | translate) : null" matTooltipClass="custom-mat-tooltip-navbar" matTooltipPosition="below" matTooltipHideDelay="100"
               [matMenuTriggerFor]="menu" (menuClosed)="onQuotasMenuClosed()"
               [ngClass]="{'quote-modal-btn-no-left-padding': prjct_profile_type === 'free', 'quote-modal-btn-active': isOpenCurrentUsageMenu}"
               (click)="onOpenQuoteMenu()">
@@ -193,37 +194,75 @@
 
                 <!-- Credits project: the plan quotas do not apply -->
                 <div *ngIf="credits" aria-label="Credits usage" class="credits-usage">
-                  <div class="credits-usage-row">
-                    <span class="credits-usage-label">{{ 'Credits.Available' | translate }}</span>
-                    <span class="credits-usage-value" [class.credits-usage-value--low]="credits.balance?.available <= 0">
-                      {{ credits.balance?.available | credits }}
-                    </span>
-                  </div>
-                  <div class="credits-usage-row">
-                    <span class="credits-usage-label">{{ 'Credits.IncludedCredits' | translate }}</span>
-                    <span>{{ credits.balance?.included | credits }} / {{ credits.includedCredits | credits: 0 }}</span>
-                  </div>
-                  <div class="credits-usage-bar">
-                    <div class="credits-usage-bar-fill"
-                      [style.width.%]="credits.includedCredits ? (credits.balance?.included > 0 ? credits.balance.included / credits.includedCredits * 100 : 0) : 0">
+
+                  <!-- Credits panel -->
+                  <div class="credits-panel" aria-label="Credits panel">
+                    <div class="credits-panel-header">
+                      <span class="credits-panel-icon"><mat-icon aria-hidden="true">toll</mat-icon></span>
+                      <span class="credits-panel-title">{{ 'Credits.UsageTitle' | translate }}</span>
+                      <span *ngIf="creditsPlanTone" class="credits-plan-badge" [ngClass]="'credits-plan-badge--' + creditsPlanTone">
+                        <ng-container *ngIf="creditsIsTrial; else planBadgeName">{{ 'Credits.Billing.trial' | translate }}</ng-container>
+                        <ng-template #planBadgeName>{{ 'Credits.Plan' | translate }}: {{ creditsPlanName }}</ng-template>
+                      </span>
+                    </div>
+
+                    <div class="credits-panel-main">
+                      <div class="credits-panel-available">
+                        <div class="credits-panel-available-value" [class.credits-usage-value--low]="credits.balance?.available <= 0">
+                          {{ credits.balance?.available | credits }}
+                        </div>
+                        <div class="credits-panel-available-label">{{ 'Credits.Available' | translate }}</div>
+                      </div>
+
+                      <span class="credits-panel-sep" aria-hidden="true"></span>
+
+                      <div class="credits-panel-ring" role="img" [attr.aria-label]="creditsIncludedPercent + '%'">
+                        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                          <circle class="credits-panel-ring-track" cx="50" cy="50" r="40"></circle>
+                          <circle class="credits-panel-ring-fill" cx="50" cy="50" r="40" [attr.stroke-dasharray]="creditsRingDash"></circle>
+                        </svg>
+                        <span class="credits-panel-ring-perc">{{ creditsIncludedPercent }}%</span>
+                      </div>
+
+                      <div class="credits-panel-included">
+                        <div class="credits-panel-included-label">{{ 'Credits.IncludedCredits' | translate }}</div>
+                        <div class="credits-panel-included-value">
+                          <strong>{{ credits.balance?.included | credits }}</strong><span class="credits-panel-included-total"> / {{ credits.includedCredits | credits }}</span>
+                        </div>
+                        <div class="credits-panel-bar">
+                          <div class="credits-panel-bar-fill" [style.width.%]="creditsIncludedPercent"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="credits-panel-meta">
+                      <div class="credits-panel-meta-item">
+                        <svg class="credits-panel-meta-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/></svg>
+                        <div>
+                          <div class="credits-panel-meta-label">{{ 'Credits.ExtraCredits' | translate }}</div>
+                          <div class="credits-panel-meta-value">{{ credits.balance?.extra | credits }}</div>
+                        </div>
+                      </div>
+                      <div class="credits-panel-meta-item" *ngIf="creditsIsTrial ? credits.trial?.until : credits.period">
+                        <svg class="credits-panel-meta-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>
+                        <div>
+                          <div class="credits-panel-meta-label">{{ (creditsIsTrial ? 'Credits.TrialEnd' : 'Credits.NextRenewal') | translate }}</div>
+                          <div class="credits-panel-meta-value">{{ (creditsIsTrial ? credits.trial.until : credits.period.end) | amDateFormat: 'LL' }}</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- the agents see the balance, not the way to the credits page (it is not open to them) -->
+                    <div *ngIf="!ROLE_IS_AGENT" class="credits-panel-link" role="button" tabindex="0" (click)="goToCredits()" (keydown.enter)="goToCredits()">
+                      <svg class="credits-panel-link-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+                      <div class="credits-panel-link-text">
+                        <div class="credits-panel-link-title">{{ 'Credits.CostsCardTitle' | translate }}</div>
+                        <div class="credits-panel-link-hint">{{ 'Credits.CostsCardHint' | translate }}</div>
+                      </div>
+                      <svg class="credits-panel-link-arrow" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
                     </div>
                   </div>
-                  <div class="credits-usage-row">
-                    <span class="credits-usage-label">{{ 'Credits.ExtraCredits' | translate }}</span>
-                    <span>{{ credits.balance?.extra | credits }}
-                      <span *ngIf="credits.balance?.extraFrozen">({{ 'Credits.Frozen' | translate }})</span>
-                    </span>
-                  </div>
-                  <div *ngIf="credits.billing?.status !== 'active'" class="credits-usage-status">
-                    {{ ('Credits.Billing.' + credits.billing?.status) | translate }}
-                    <span *ngIf="credits.billing?.courtesyUntil">· {{ credits.billing.courtesyUntil | amDateFormat: 'LLL' }}</span>
-                  </div>
-                  <div class="quota-resets" *ngIf="credits.period">
-                    {{ 'Credits.IncludedResets' | translate }}: {{ credits.period.end | amDateFormat: 'LL' }}
-                  </div>
-                  <button class="btn credits-usage-btn" (click)="goToCredits()">
-                    {{ 'Credits.SeeCosts' | translate }}
-                  </button>
+
                 </div>
 
                 <div *ngIf="!credits" aria-label="Quotas usage" class="quotas-usage-container-wpr">
