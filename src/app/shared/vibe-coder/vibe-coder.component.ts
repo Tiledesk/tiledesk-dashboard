@@ -63,6 +63,9 @@ export class VibeCoderComponent implements OnDestroy {
    * then set true from Home / Create Agent templates (no env key).
    */
   @Input() enableAttachments = false;
+  /** Enter sends (Shift+Enter: new line), unless files are attached. Home turns it on when the box is the
+   *  dashboard assistant's input. */
+  @Input() submitOnEnter = false;
 
   @Output() start = new EventEmitter<VibeCoderStartPayload>();
 
@@ -162,6 +165,15 @@ export class VibeCoderComponent implements OnDestroy {
 
   onTextareaInput(textarea: HTMLTextAreaElement): void {
     this.resizeTextarea(textarea);
+  }
+
+  onTextareaKeydown(event: KeyboardEvent): void {
+    // With files attached the box keeps its old behaviour (Start button only): those go to the build path.
+    if (!this.submitOnEnter || event.key !== 'Enter' || event.shiftKey || event.isComposing || this.attachments.length) {
+      return;
+    }
+    event.preventDefault();
+    this.onStart();
   }
 
   applyExamplePrompt(example: VibeCoderExamplePrompt): void {

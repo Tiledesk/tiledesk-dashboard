@@ -3120,7 +3120,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (manuel)",
         "AuthOAuthHint": "Sunucu, MCP sunucusunun OAuth sağlayıcısını otomatik olarak bulur",
-        "Scopes": "Kapsamlar",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "Bir kapsam yazın ve Enter'a basın",
         "ScopeAddHint": "Her kapsamı eklemek için Enter'a basın. Eklenenler etiket olarak görünür.",
         "RemoveScope": "Kapsamı kaldır",
@@ -4170,9 +4170,159 @@
     "AIAgentNameOptionalHint": "Açıklama ile isteğe bağlı: yapay zeka ajanı buna göre adlandırır.",
     "VibeCoderUploadFilesTooltip": "En fazla {{max}} dosya. Her dosya {{file_size_limit}} MB’yi aşmamalıdır.",
     "VibeCoderMaxFilesReached": "En fazla {{max}} dosya ekleyebilirsiniz",
+    "VibeCoderMaxTotalSize": "Ekler toplamda {{max}} MB’yi aşamaz",
     "VibeCoderUploading": "Yükleniyor…",
     "VibeCoderUploadFailed": "Yükleme başarısız",
     "VibeCoderRemoveAttachment": "Dosyayı kaldır",
     "PaymentMethod": "Ödeme yöntemi",
-    "ContactUsToChangeYourPaymentMethod": "Ödeme yönteminizi değiştirmek için bizimle iletişime geçin"
+    "ContactUsToChangeYourPaymentMethod": "Ödeme yönteminizi değiştirmek için bizimle iletişime geçin",
+    "AgentRun": {
+        "Run": "Çalıştır",
+        "RunTooltip": "Ajanı şimdi çalıştır",
+        "RunTitle": "{{name}} çalıştır",
+        "RunText": "Ajanın yayınlanmış sürümünü, webhook çağrısı gibi bir kez çalıştırır. Gönderilecek veriyi girin.",
+        "Payload": "Veri (JSON)",
+        "InvalidJson": "Veri geçerli bir JSON değil",
+        "NotObject": "Veri bir JSON nesnesi olmalıdır",
+        "Cancel": "İptal",
+        "RunStarted": "{{name}} çalıştırıldı",
+        "RunFailed": "{{name}} çalıştırılamadı",
+        "Schedule": {
+            "running": "Zamanlama çalışıyor: durdur",
+            "stopped": "Zamanlama durmuş: başlat",
+            "error": "Zamanlama güncellenemedi: yeniden başlat",
+            "unpublished": "Zamanlamasını başlatmak için ajanı yayınla"
+        },
+        "ScheduleMenu": {
+            "running": "Zamanlamayı durdur",
+            "stopped": "Zamanlamayı başlat",
+            "error": "Zamanlamayı başlat",
+            "unpublished": "Zamanlamayı başlat (önce yayınla)"
+        },
+        "ScheduleStarted": "{{name}} zamanlaması çalışıyor",
+        "ScheduleStopped": "{{name}} zamanlaması durdu",
+        "ScheduleStartFailed": "{{name}} zamanlaması başlatılamadı",
+        "ScheduleStopFailed": "{{name}} zamanlaması durdurulamadı",
+        "ScheduleNotPublished": "Önce {{name}} yayınla: zamanlanmış başlangıcı hiç yayınlanmadı"
+    },
+    "Executions": {
+        "NotConfigured": "Yürütmeler bu ortam için yapılandırılmamış.",
+        "Executions": "Yürütmeler",
+        "AllExecutions": "Tüm yürütmeler",
+        "View": {
+            "Label": "Görünüm",
+            "list": "Liste",
+            "graph": "Graf"
+        },
+        "AllAgents": "Tüm ajanlar",
+        "SearchId": "Yürütme kimliği ara…",
+        "Trigger": "Tetikleyici",
+        "Triggers": {
+            "all": "Tüm tetikleyiciler",
+            "unattended": "Otomatik tetikleyiciler",
+            "scheduled": "zamanlanmış",
+            "webhook": "webhook",
+            "trigger": "bağlayıcı tetikleyicisi",
+            "automation": "otomasyon",
+            "widget": "widget",
+            "channel": "kanal"
+        },
+        "StatusLabel": "Durum",
+        "AnyStatus": "Herhangi bir durum",
+        "Status": {
+            "running": "çalışıyor",
+            "waiting": "bekliyor",
+            "stopping": "duraklatılıyor",
+            "stopped": "duraklatıldı",
+            "failed": "başarısız",
+            "completed": "tamamlandı",
+            "destroyed": "yok edildi"
+        },
+        "WithFailureConditions": "Hata koşullarıyla",
+        "TestRuns": "Test yürütmeleri",
+        "RangeLabel": "Dönem",
+        "Range": {
+            "now": "Şimdi",
+            "1h": "Son saat",
+            "24h": "Son 24 saat",
+            "7d": "Son 7 gün",
+            "30d": "Son 30 gün"
+        },
+        "Refresh": "Yenile",
+        "LoadError": "Yürütmeler yüklenemedi.",
+        "Retry": "Yeniden dene",
+        "TestBadge": "test",
+        "TraceIncomplete": "İz eksik",
+        "ErrorsMark": "hatalar",
+        "ErrorsMarkTooltip": "{{n}} eylem işlenmedi: akış bozuldu",
+        "EmptyFiltered": "Bu filtrelere uyan yürütme yok",
+        "ClearFilters": "Filtreleri temizle",
+        "EmptyNow": "Şu anda çalışan veya duraklatılmış bir şey yok. Tamamlanan yürütmeleri de görmek için daha uzun bir dönem seçin.",
+        "EmptyNone": "Bu ajan için henüz yürütme yok. Çalıştığında burada görünür.",
+        "ShowAllTriggers": "Tüm tetikleyicileri göster",
+        "Loading": "Yükleniyor…",
+        "LoadMore": "Daha fazla yükle",
+        "Columns": {
+            "Status": "Durum",
+            "Agent": "Ajan",
+            "Trigger": "Tetikleyici",
+            "Started": "Başlatıldı",
+            "Blocks": "Bloklar",
+            "FailureConditions": "Hata koş.",
+            "VarsChanged": "Değişen öznitelikler",
+            "Duration": "Süre",
+            "Actions": "İşlemler"
+        },
+        "UpdatedSeconds": "{{n}} sn önce güncellendi",
+        "UpdatedMinutes": "{{n}} dk önce güncellendi",
+        "Cards": {
+        "running": "Çalışan",
+        "waiting": "Bekleyen",
+        "stopped": "Duraklatılan",
+        "failed": "Başarısız",
+        "with_errors": "Hatalı",
+        "completed": "Tamamlanan",
+        "destroyed": "Yok edilen"
+        },
+        "OpenExecution": "Yürütmeyi görüntüle {{id}}",
+        "Detail": {
+            "Execution": "Yürütme",
+            "ViewConversation": "Görüşmeyi görüntüle"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Faaliyetleri aç"
+        },
+        "Bulk": {
+            "Selected": "{{n}} seçili",
+            "SelectAll": "Sayfadaki tüm yürütmeleri seç",
+            "SelectRow": "{{id}} yürütmesini seç",
+            "Pause": "Duraklat ({{n}})",
+            "Resume": "Sürdür ({{n}})",
+            "Destroy": "Yok et ({{n}})",
+            "Clear": "Seçimi temizle",
+            "Dismiss": "Kapat",
+            "DestroyTitleOne": "1 yürütmeyi yok et",
+            "DestroyTitle": "{{n}} yürütmeyi yok et",
+            "DestroyText": "Bunları sonlandırır, konuşmalarını kapatır ve canlı durumlarını kaldırır. Sürdürülemezler. İzler ve denetim saklanır.",
+            "DestroyType": "Onaylamak için {{n}} yazın",
+            "Result": {
+                "pause": "Duraklatıldı: {{done}}",
+                "resume": "Sürdürüldü: {{done}}",
+                "destroy": "Yok edildi: {{done}}"
+            },
+            "Failed": "yapılmadı: {{failed}} (durumları artık buna izin vermiyor veya hizmet reddetti)",
+            "NeedConfirm": "tek tek onaylanacak: {{confirm}} (dış bir sistemi çağırıyorlar: sürdürmek için açın)"
+        },
+        "RowActions": {
+            "Pause": "Duraklat",
+            "Resume": "Sürdür",
+            "Destroy": "Yok et"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "Yürütmeleri yalnızca proje sahibi veya bir yönetici yok edebilir"
+        },
+        "Retention": {
+            "ReadOnly": "Bu ayarları yalnızca proje sahibi veya bir yönetici ya da yürütme denetimini okuma yetkisi olan bir rol değiştirebilir."
+        }
+        }
 }

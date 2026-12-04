@@ -22,6 +22,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatInputModule } from '@angular/material/input';
 import { MatSortModule } from '@angular/material/sort';
 import { MomentModule } from 'ngx-moment';
+import { AssistantModule } from '../assistant/assistant.module';
 import { UnservedNotificationsComponent } from './unserved-notifications/unserved-notifications.component';
 import { CreditsPipe } from 'app/credits/credits.pipe';
 
@@ -46,6 +47,7 @@ import { CreditsPipe } from 'app/credits/credits.pipe';
     MatInputModule,
     MomentModule,
     CreditsPipe,
+    AssistantModule,
   ],
   declarations: [
     FooterComponent,

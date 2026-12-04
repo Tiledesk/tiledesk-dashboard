@@ -22,6 +22,11 @@ import { WidgetSetUpBaseComponent } from 'app/widget_components/widget-set-up/wi
 import { WidgetService } from 'app/services/widget.service';
 import { UsersService } from 'app/services/users.service';
 
+// Same rules as tiledesk-server utils/passwordPolicy.js (8-512 chars, lowercase, uppercase, digit, special).
+// Keep the special-character class identical to the server one.
+const PASSWORD_POLICY_REGEX = /^(?=[\s\S]*[a-z])(?=[\s\S]*[A-Z])(?=[\s\S]*[0-9])(?=[\s\S]*[$-/:-?{-~!"^@#`\[\]])[\s\S]{8,512}$/;
+const PASSWORD_POLICY_MESSAGE = 'Password must be 8 to 512 characters and include a lowercase letter, an uppercase letter, a number, and a special character.';
+
 type UserFields = 'email' | 'password' | 'firstName' | 'lastName' | 'terms';
 type FormErrors = { [u in UserFields]: string };
 
@@ -108,7 +113,7 @@ export class SignupComponent extends WidgetSetUpBaseComponent implements OnInit,
     },
     'password': {
       'required': 'Password is required.',
-      'pattern': 'Password must be include at one letter and one number.',
+      'pattern': PASSWORD_POLICY_MESSAGE,
       'minlength': 'Password must be at least 8 characters long.',
       'maxlength': 'Password is too long.',
 
@@ -223,6 +228,8 @@ export class SignupComponent extends WidgetSetUpBaseComponent implements OnInit,
         // Validators.pattern(/[$-/:-?{-~!"^@#`\[\]]/g),
         // Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[$-/:-?{-~!"^@#`\[\]]).{8,}$/),
 
+        // Same policy as tiledesk-server (utils/passwordPolicy.js): the server answers 403 otherwise
+        Validators.pattern(PASSWORD_POLICY_REGEX),
         Validators.maxLength(512),
         Validators.minLength(8),
         Validators.required,
@@ -673,6 +680,13 @@ export class SignupComponent extends WidgetSetUpBaseComponent implements OnInit,
 
         this.logger.error('[SIGN-UP] CREATE NEW USER - POST REQUEST ERROR ', error);
         this.showSpinnerInLoginBtn = false;
+
+        // 403 = the server refused the password: show the reason under the password field
+        if (error.status === 403 && error['error'] && error['error']['message']) {
+          this.formErrors.password = error['error']['message'];
+          return;
+        }
+
         this.display = 'block';
         this.logger.error('[SIGN-UP] CREATE NEW USER - POST REQUEST ERROR STATUS', error.status);
         this.notify.showToast(this.translate.instant('SomethingWentWrongCreatingYourAccount'), 4, 'report_problem')

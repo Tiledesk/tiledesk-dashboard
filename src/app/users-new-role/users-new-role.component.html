@@ -63,7 +63,7 @@
 
 
                                         <mat-accordion multi>
-                                            <mat-expansion-panel *ngFor="let section of sections" [expanded]="section.expanded"
+                                            <mat-expansion-panel *ngFor="let section of visibleSections" [expanded]="section.expanded"
                                                 (opened)="panelOpenState = true" (closed)="panelOpenState = false" style="margin-top: 6px;border-radius: 4px;box-shadow: unset;border: 1px solid #ddd;">
                                                 <mat-expansion-panel-header>
                                                     <mat-panel-title style="margin-top: 3px;">{{ section.title }}</mat-panel-title>

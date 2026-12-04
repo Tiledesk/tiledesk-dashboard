@@ -3119,7 +3119,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (يدوي)",
         "AuthOAuthHint": "يعثر الخادم تلقائيًا على مزوّد OAuth لخادم MCP",
-        "Scopes": "النطاقات",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "اكتب نطاقًا واضغط Enter",
         "ScopeAddHint": "اضغط Enter لإضافة كل نطاق. النطاقات المضافة تبقى ظاهرة كوسوم.",
         "RemoveScope": "إزالة النطاق",
@@ -4266,9 +4266,159 @@
     "AIAgentNameOptionalHint": "اختياري مع وصف: يسمي الذكاء الاصطناعي الوكيل بناءً عليه.",
     "VibeCoderUploadFilesTooltip": "بحد أقصى {{max}} ملفات. يجب ألا يتجاوز حجم كل ملف {{file_size_limit}} ميغابايت.",
     "VibeCoderMaxFilesReached": "يمكنك إرفاق حتى {{max}} ملفات",
+    "VibeCoderMaxTotalSize": "لا يمكن أن تتجاوز المرفقات {{max}} ميغابايت إجمالاً",
     "VibeCoderUploading": "جارٍ الرفع…",
     "VibeCoderUploadFailed": "فشل الرفع",
     "VibeCoderRemoveAttachment": "إزالة الملف",
     "PaymentMethod": "طريقة الدفع",
-    "ContactUsToChangeYourPaymentMethod": "تواصل معنا لتغيير طريقة الدفع"
+    "ContactUsToChangeYourPaymentMethod": "تواصل معنا لتغيير طريقة الدفع",
+    "AgentRun": {
+        "Run": "تشغيل",
+        "RunTooltip": "تشغيل الوكيل الآن",
+        "RunTitle": "تشغيل {{name}}",
+        "RunText": "يشغّل النسخة المنشورة من الوكيل مرة واحدة، كما تفعل الاستدعاءات إلى الـ webhook الخاص به. أدخل البيانات المراد إرسالها.",
+        "Payload": "البيانات (JSON)",
+        "InvalidJson": "البيانات ليست JSON صالحًا",
+        "NotObject": "يجب أن تكون البيانات كائن JSON",
+        "Cancel": "إلغاء",
+        "RunStarted": "تم تشغيل {{name}}",
+        "RunFailed": "تعذر تشغيل {{name}}",
+        "Schedule": {
+            "running": "الجدولة تعمل: أوقفها",
+            "stopped": "الجدولة متوقفة: ابدأها",
+            "error": "تعذر تحديث الجدولة: ابدأها من جديد",
+            "unpublished": "انشر الوكيل لبدء جدولته"
+        },
+        "ScheduleMenu": {
+            "running": "إيقاف الجدولة",
+            "stopped": "بدء الجدولة",
+            "error": "بدء الجدولة",
+            "unpublished": "بدء الجدولة (انشر أولًا)"
+        },
+        "ScheduleStarted": "جدولة {{name}} تعمل",
+        "ScheduleStopped": "جدولة {{name}} متوقفة",
+        "ScheduleStartFailed": "تعذر بدء جدولة {{name}}",
+        "ScheduleStopFailed": "تعذر إيقاف جدولة {{name}}",
+        "ScheduleNotPublished": "انشر {{name}} أولًا: لم يُنشر بدؤه المجدول أبدًا"
+    },
+    "Executions": {
+        "NotConfigured": "عمليات التنفيذ غير مهيأة لهذه البيئة.",
+        "Executions": "عمليات التنفيذ",
+        "AllExecutions": "كل عمليات التنفيذ",
+        "View": {
+            "Label": "عرض",
+            "list": "قائمة",
+            "graph": "رسم بياني"
+        },
+        "AllAgents": "كل الوكلاء",
+        "SearchId": "البحث عن معرّف التنفيذ…",
+        "Trigger": "المشغّل",
+        "Triggers": {
+            "all": "كل المشغّلات",
+            "unattended": "المشغّلات التلقائية",
+            "scheduled": "مجدول",
+            "webhook": "webhook",
+            "trigger": "مشغّل الموصل",
+            "automation": "أتمتة",
+            "widget": "widget",
+            "channel": "قناة"
+        },
+        "StatusLabel": "الحالة",
+        "AnyStatus": "أي حالة",
+        "Status": {
+            "running": "قيد التنفيذ",
+            "waiting": "قيد الانتظار",
+            "stopping": "جارٍ الإيقاف المؤقت",
+            "stopped": "متوقف مؤقتًا",
+            "failed": "فشلت",
+            "completed": "مكتملة",
+            "destroyed": "محذوفة"
+        },
+        "WithFailureConditions": "مع شروط الخطأ",
+        "TestRuns": "عمليات تنفيذ الاختبار",
+        "RangeLabel": "الفترة",
+        "Range": {
+            "now": "الآن",
+            "1h": "الساعة الأخيرة",
+            "24h": "آخر 24 ساعة",
+            "7d": "آخر 7 أيام",
+            "30d": "آخر 30 يومًا"
+        },
+        "Refresh": "تحديث",
+        "LoadError": "تعذر تحميل عمليات التنفيذ.",
+        "Retry": "إعادة المحاولة",
+        "TestBadge": "اختبار",
+        "TraceIncomplete": "التتبع غير مكتمل",
+        "ErrorsMark": "أخطاء",
+        "ErrorsMarkTooltip": "{{n}} إجراءات لم تُعالج: تعرّض التدفق للخطر",
+        "EmptyFiltered": "لا توجد عمليات تنفيذ تطابق عوامل التصفية هذه",
+        "ClearFilters": "مسح عوامل التصفية",
+        "EmptyNow": "لا شيء قيد التنفيذ أو الإيقاف المؤقت الآن. اختر فترة أطول لرؤية عمليات التنفيذ المنتهية أيضًا.",
+        "EmptyNone": "لا توجد عمليات تنفيذ لهذا الوكيل بعد. ستظهر هنا عند تشغيله.",
+        "ShowAllTriggers": "إظهار كل المشغّلات",
+        "Loading": "جارٍ التحميل…",
+        "LoadMore": "تحميل المزيد",
+        "Columns": {
+            "Status": "الحالة",
+            "Agent": "الوكيل",
+            "Trigger": "المشغّل",
+            "Started": "بدأت",
+            "Blocks": "الكتل",
+            "FailureConditions": "شرط خطأ",
+            "VarsChanged": "السمات المتغيرة",
+            "Duration": "المدة",
+            "Actions": "إجراءات"
+        },
+        "UpdatedSeconds": "تم التحديث قبل {{n}} ث",
+        "UpdatedMinutes": "تم التحديث قبل {{n}} د",
+        "Cards": {
+        "running": "قيد التنفيذ",
+        "waiting": "قيد الانتظار",
+        "stopped": "متوقفة مؤقتًا",
+        "failed": "فاشلة",
+        "with_errors": "بها أخطاء",
+        "completed": "مكتملة",
+        "destroyed": "محذوفة"
+        },
+        "OpenExecution": "عرض التنفيذ {{id}}",
+        "Detail": {
+            "Execution": "التنفيذ",
+            "ViewConversation": "عرض المحادثة"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "فتح الأنشطة"
+        },
+        "Bulk": {
+            "Selected": "تم تحديد {{n}}",
+            "SelectAll": "تحديد كل عمليات التنفيذ في الصفحة",
+            "SelectRow": "تحديد عملية التنفيذ {{id}}",
+            "Pause": "إيقاف مؤقت ({{n}})",
+            "Resume": "استئناف ({{n}})",
+            "Destroy": "إتلاف ({{n}})",
+            "Clear": "مسح التحديد",
+            "Dismiss": "إغلاق",
+            "DestroyTitleOne": "إتلاف عملية تنفيذ واحدة",
+            "DestroyTitle": "إتلاف {{n}} من عمليات التنفيذ",
+            "DestroyText": "ينهيها هذا ويغلق محادثاتها ويزيل حالتها المباشرة. لا يمكن استئنافها. تُحفظ التتبعات والتدقيق.",
+            "DestroyType": "اكتب {{n}} للتأكيد",
+            "Result": {
+                "pause": "أُوقفت مؤقتًا: {{done}}",
+                "resume": "استُؤنفت: {{done}}",
+                "destroy": "أُتلفت: {{done}}"
+            },
+            "Failed": "لم تُنفذ: {{failed}} (لم تعد حالتها تسمح بذلك، أو رفضت الخدمة)",
+            "NeedConfirm": "للتأكيد واحدة تلو الأخرى: {{confirm}} (تستدعي نظامًا خارجيًا: افتحها للاستئناف)"
+        },
+        "RowActions": {
+            "Pause": "إيقاف مؤقت",
+            "Resume": "استئناف",
+            "Destroy": "إتلاف"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "فقط مالك المشروع أو المسؤول يمكنه إتلاف عمليات التنفيذ"
+        },
+        "Retention": {
+            "ReadOnly": "فقط مالك المشروع أو المسؤول، أو دور مسموح له بقراءة تدقيق عمليات التنفيذ، يمكنه تغيير هذه الإعدادات."
+        }
+        }
 }

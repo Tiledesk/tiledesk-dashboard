@@ -584,6 +584,13 @@ export class HistoryAndNortConvsComponent extends WsSharedComponent implements O
           this.logger.log('[HISTORY & NORT-CONVS] - Project user has a default role ', status.role, 'PERMISSION_TO_READ_TEAMMATE_DETAILS ', this.PERMISSION_TO_READ_TEAMMATE_DETAILS);
         }
 
+        // PERMISSION_TO_VIEW_RATING_SECTION (same rule as the conversation details)
+        if (status.role !== 'owner' && status.role !== 'admin' && status.role !== 'agent') {
+          this.PERMISSION_TO_VIEW_RATING_SECTION = status.matchedPermissions.includes(PERMISSIONS.RATING_READ);
+        } else {
+          this.PERMISSION_TO_VIEW_RATING_SECTION = true;
+        }
+
         // PERMISSION_TO_VIEW_OPENED_CONV
         if (status.role === 'owner' || status.role === 'admin') {
           // Owner & Admin always has permission

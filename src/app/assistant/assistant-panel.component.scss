@@ -1,0 +1,98 @@
+// A column under the shared bar (the navbar, 61px) at the left of the window, holding a white card
+// with an 8px gap to the window edge, the bar and the sidebar rail. The rail and the content move right
+// by the column's width (see "Dashboard assistant" in assets/css/demo.scss); the bar does not move.
+// Hidden by moving it off screen and with visibility, never display:none, so the iframe stays mounted.
+$bar: 61px;
+$gap: 8px;
+
+.assistant-panel {
+  position: fixed;
+  top: $bar;
+  left: 0;
+  bottom: 0;
+  // Above the content, below .cdk-overlay-container (1050): dialogs and menus still paint above it.
+  z-index: 1040;
+  padding: $gap $gap $gap $gap;
+  box-sizing: border-box;
+  transform: translateX(-100%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
+
+  &.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.2s ease, visibility 0s;
+  }
+
+  // Expanded, or a window too narrow for a side column: the card fills the area under the bar.
+  &.full {
+    right: 0;
+  }
+
+  // The iframe must not swallow the pointer while the handle is dragged across it.
+  &.resizing .assistant-frame {
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &.open {
+      transition: none;
+    }
+  }
+}
+
+.assistant-card {
+  height: 100%;
+  background: #fff;
+  border: 1px solid #e3e6eb;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.assistant-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+// Fills the gap between the card and the rail (its left is the column's width); a slim grip in the
+// middle says it can be dragged. Above the rail (1052) so its edge can be grabbed too.
+.assistant-resize-handle {
+  position: fixed;
+  top: $bar;
+  bottom: 0;
+  width: $gap + 2px;
+  margin-left: -($gap + 1px);
+  z-index: 1053;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.assistant-resize-grip {
+  display: block;
+  flex: none;
+  width: 4px;
+  height: 24px;
+  border-radius: 2px;
+  background: #c3c8d1;
+  transition: background-color 0.15s ease, height 0.15s ease;
+  pointer-events: none;
+}
+
+.assistant-resize-handle:hover .assistant-resize-grip,
+.assistant-resize-handle.active .assistant-resize-grip {
+  background: var(--blue-20, #2196f3);
+}
+
+.assistant-resize-handle:focus-visible .assistant-resize-grip {
+  background: var(--blue-20, #2196f3);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--blue-20, #2196f3) 35%, transparent);
+}

@@ -3299,7 +3299,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (manuale)",
         "AuthOAuthHint": "Il server trova automaticamente il provider OAuth del server MCP",
-        "Scopes": "Scope",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "Scrivi uno scope e premi Invio",
         "ScopeAddHint": "Premi Invio per aggiungere ogni scope. Quelli già aggiunti restano visibili come etichette.",
         "RemoveScope": "Rimuovi scope",
@@ -4133,6 +4133,7 @@
         }
     },
     "HomeVibeCoderTitle": "Cosa vuoi creare?",
+    "AssistantCouldNotTakeMessage": "L'assistente non ha potuto ricevere il messaggio. Riprova.",
     "HomeVibeCoderBadge": "VIBE CODER - AI BUILDER",
     "HomeVibeCoderSubtitle": "Trasforma le tue idee in flussi conversazionali in pochi minuti — senza scrivere codice.",
     "NoPermissionToCreateAIAgents": "Non hai i permessi per creare AI agent.",
@@ -4233,7 +4234,7 @@
                 "gray": "Distrutte"
             }
         },
-        "OpenExecution": "Esecuzione ↗",
+        "OpenExecution": "Visualizza esecuzione {{id}}",
         "ViewExecutions": "Vedi esecuzioni",
         "Executions": "Esecuzioni",
         "AllExecutions": "Tutte le esecuzioni",

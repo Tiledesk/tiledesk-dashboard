@@ -13,6 +13,11 @@ import { NavigationService } from 'app/services/navigation.service';
 import { Subscription } from 'rxjs';
 
 const Swal = require('sweetalert2')
+
+// Same rules as tiledesk-server utils/passwordPolicy.js (8-512 chars, lowercase, uppercase, digit, special).
+// Keep the special-character class identical to the server one.
+const PASSWORD_POLICY_REGEX = /^(?=[\s\S]*[a-z])(?=[\s\S]*[A-Z])(?=[\s\S]*[0-9])(?=[\s\S]*[$-/:-?{-~!"^@#`\[\]])[\s\S]{8,512}$/;
+const PASSWORD_POLICY_MESSAGE = 'Password must be 8 to 512 characters and include a lowercase letter, an uppercase letter, a number, and a special character.';
 type UserFields = 'email' | 'password' | 'firstName' | 'lastName' | 'terms';
 type FormErrors = { [u in UserFields]: string };
 @Component({
@@ -59,7 +64,7 @@ export class ChangePasswordComponent implements OnInit, AfterViewInit {
     },
     'password': {
       'required': 'Password is required.',
-      'pattern': 'Password must be include at one letter and one number.',
+      'pattern': PASSWORD_POLICY_MESSAGE,
       'minlength': 'Password must be at least 8 characters long.',
       'maxlength': 'Password is too long.',
 
@@ -113,7 +118,8 @@ export class ChangePasswordComponent implements OnInit, AfterViewInit {
     this.pswForm = this.fb.group({
       'oldPassword': ['', Validators.required],
       'password': ['', [
-        // Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/),
+        // Same policy as tiledesk-server (utils/passwordPolicy.js): the server answers 403 otherwise
+        Validators.pattern(PASSWORD_POLICY_REGEX),
         Validators.minLength(8),
         Validators.maxLength(512),
       ]],
@@ -285,6 +291,15 @@ export class ChangePasswordComponent implements OnInit, AfterViewInit {
         this.logger.error('USER-PROFILE][CHANGE-PSW] - CHANGE PASSWORD - ERROR ', error);
         this.SHOW_CIRCULAR_SPINNER = false;
         this.CHANGE_PSW_NO_ERROR = false;
+
+        // 403 = the new password does not meet the policy: show the reason under the password field
+        if (error.status === 403 && error['error'] && error['error']['message']) {
+          this.displayModalChangingPsw = 'none';
+          this.CURRENT_PSW_INVALID_ERROR = false;
+          this.CHANGE_PSW_OTHER_ERROR = false;
+          this.formErrors.password = error['error']['message'];
+          return;
+        }
 
         const errorMsg = error['error']['msg'];
 

@@ -3118,7 +3118,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (qoʻlda)",
         "AuthOAuthHint": "Server MCP serverining OAuth provayderini avtomatik topadi",
-        "Scopes": "Ruxsat doiralari",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "Doira yozing va Enter bosing",
         "ScopeAddHint": "Har bir doirani qoʻshish uchun Enter bosing. Qoʻshilganlari yorliq sifatida koʻrinadi.",
         "RemoveScope": "Doirani olib tashlash",
@@ -4302,9 +4302,159 @@
     "AIAgentNameOptionalHint": "Tavsif bilan ixtiyoriy: AI agentni shunga qarab nomlaydi.",
     "VibeCoderUploadFilesTooltip": "Maksimal {{max}} fayl. Har bir fayl {{file_size_limit}} MB dan oshmasligi kerak.",
     "VibeCoderMaxFilesReached": "Eng ko‘pi {{max}} fayl biriktira olasiz",
+    "VibeCoderMaxTotalSize": "Ilovalar jami {{max}} MB dan oshmasligi kerak",
     "VibeCoderUploading": "Yuklanmoqda…",
     "VibeCoderUploadFailed": "Yuklash muvaffaqiyatsiz",
     "VibeCoderRemoveAttachment": "Faylni olib tashlash",
     "PaymentMethod": "To‘lov usuli",
-    "ContactUsToChangeYourPaymentMethod": "To‘lov usulini o‘zgartirish uchun biz bilan bog‘laning"
+    "ContactUsToChangeYourPaymentMethod": "To‘lov usulini o‘zgartirish uchun biz bilan bog‘laning",
+    "AgentRun": {
+        "Run": "Ishga tushirish",
+        "RunTooltip": "Agentni hozir ishga tushirish",
+        "RunTitle": "{{name}} ni ishga tushirish",
+        "RunText": "Agentning nashr qilingan versiyasini webhook chaqiruvi kabi bir marta ishga tushiradi. Yuboriladigan ma’lumotni kiriting.",
+        "Payload": "Ma’lumot (JSON)",
+        "InvalidJson": "Ma’lumot yaroqli JSON emas",
+        "NotObject": "Ma’lumot JSON obyekti bo‘lishi kerak",
+        "Cancel": "Bekor qilish",
+        "RunStarted": "{{name}} ishga tushirildi",
+        "RunFailed": "{{name}} ishga tushirilmadi",
+        "Schedule": {
+            "running": "Jadval ishlayapti: to‘xtating",
+            "stopped": "Jadval to‘xtagan: boshlang",
+            "error": "Jadval yangilanmadi: qayta boshlang",
+            "unpublished": "Jadvalini boshlash uchun agentni nashr qiling"
+        },
+        "ScheduleMenu": {
+            "running": "Jadvalni to‘xtatish",
+            "stopped": "Jadvalni boshlash",
+            "error": "Jadvalni boshlash",
+            "unpublished": "Jadvalni boshlash (avval nashr qiling)"
+        },
+        "ScheduleStarted": "{{name}} jadvali ishlayapti",
+        "ScheduleStopped": "{{name}} jadvali to‘xtatildi",
+        "ScheduleStartFailed": "{{name}} jadvali boshlanmadi",
+        "ScheduleStopFailed": "{{name}} jadvali to‘xtatilmadi",
+        "ScheduleNotPublished": "Avval {{name}} ni nashr qiling: uning rejalashtirilgan boshlanishi hech qachon nashr qilinmagan"
+    },
+    "Executions": {
+        "NotConfigured": "Bajarilishlar bu muhit uchun sozlanmagan.",
+        "Executions": "Bajarilishlar",
+        "AllExecutions": "Barcha bajarilishlar",
+        "View": {
+            "Label": "Ko‘rinish",
+            "list": "Ro‘yxat",
+            "graph": "Graf"
+        },
+        "AllAgents": "Barcha agentlar",
+        "SearchId": "Bajarilish identifikatorini qidirish…",
+        "Trigger": "Trigger",
+        "Triggers": {
+            "all": "Barcha triggerlar",
+            "unattended": "Avtomatik triggerlar",
+            "scheduled": "rejalashtirilgan",
+            "webhook": "webhook",
+            "trigger": "konnektor triggeri",
+            "automation": "avtomatlashtirish",
+            "widget": "widget",
+            "channel": "kanal"
+        },
+        "StatusLabel": "Holat",
+        "AnyStatus": "Istalgan holat",
+        "Status": {
+            "running": "bajarilmoqda",
+            "waiting": "kutilmoqda",
+            "stopping": "pauza qilinmoqda",
+            "stopped": "pauzada",
+            "failed": "muvaffaqiyatsiz",
+            "completed": "tugallangan",
+            "destroyed": "yo‘q qilingan"
+        },
+        "WithFailureConditions": "Xato shartlari bilan",
+        "TestRuns": "Test bajarilishlari",
+        "RangeLabel": "Davr",
+        "Range": {
+            "now": "Hozir",
+            "1h": "So‘nggi soat",
+            "24h": "So‘nggi 24 soat",
+            "7d": "So‘nggi 7 kun",
+            "30d": "So‘nggi 30 kun"
+        },
+        "Refresh": "Yangilash",
+        "LoadError": "Bajarilishlarni yuklab bo‘lmadi.",
+        "Retry": "Qayta urinish",
+        "TestBadge": "test",
+        "TraceIncomplete": "Iz to‘liq emas",
+        "ErrorsMark": "xatolar",
+        "ErrorsMarkTooltip": "{{n}} amal bajarilmadi: oqim buzildi",
+        "EmptyFiltered": "Bu filtrlarga mos bajarilish yo‘q",
+        "ClearFilters": "Filtrlarni tozalash",
+        "EmptyNow": "Hozir hech narsa bajarilmayapti va pauzada emas. Tugallanganlarini ham ko‘rish uchun uzoqroq davrni tanlang.",
+        "EmptyNone": "Bu agent uchun hali bajarilish yo‘q. Ishga tushganda shu yerda paydo bo‘ladi.",
+        "ShowAllTriggers": "Barcha triggerlarni ko‘rsatish",
+        "Loading": "Yuklanmoqda…",
+        "LoadMore": "Yana yuklash",
+        "Columns": {
+            "Status": "Holat",
+            "Agent": "Agent",
+            "Trigger": "Trigger",
+            "Started": "Boshlangan",
+            "Blocks": "Bloklar",
+            "FailureConditions": "Xato sharti",
+            "VarsChanged": "O‘zgargan atributlar",
+            "Duration": "Davomiyligi",
+            "Actions": "Amallar"
+        },
+        "UpdatedSeconds": "{{n}} s oldin yangilandi",
+        "UpdatedMinutes": "{{n}} daq oldin yangilandi",
+        "Cards": {
+        "running": "Bajarilmoqda",
+        "waiting": "Kutilmoqda",
+        "stopped": "Pauzada",
+        "failed": "Muvaffaqiyatsiz",
+        "with_errors": "Xatolik bilan",
+        "completed": "Tugallangan",
+        "destroyed": "Yo‘q qilingan"
+        },
+        "OpenExecution": "Bajarilishni ko‘rish {{id}}",
+        "Detail": {
+            "Execution": "Bajarilish",
+            "ViewConversation": "Suhbatni ko‘rish"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Faoliyatlarni ochish"
+        },
+        "Bulk": {
+            "Selected": "{{n}} tanlandi",
+            "SelectAll": "Sahifadagi barcha bajarilishlarni tanlash",
+            "SelectRow": "{{id}} bajarilishini tanlash",
+            "Pause": "Pauza ({{n}})",
+            "Resume": "Davom ettirish ({{n}})",
+            "Destroy": "Yo‘q qilish ({{n}})",
+            "Clear": "Tanlovni tozalash",
+            "Dismiss": "Yopish",
+            "DestroyTitleOne": "1 ta bajarilishni yo‘q qilish",
+            "DestroyTitle": "{{n}} ta bajarilishni yo‘q qilish",
+            "DestroyText": "Bu ularni tugatadi, suhbatlarini yopadi va jonli holatini olib tashlaydi. Ularni davom ettirib bo‘lmaydi. Izlar va audit saqlanadi.",
+            "DestroyType": "Tasdiqlash uchun {{n}} kiriting",
+            "Result": {
+                "pause": "Pauza qilindi: {{done}}",
+                "resume": "Davom ettirildi: {{done}}",
+                "destroy": "Yo‘q qilindi: {{done}}"
+            },
+            "Failed": "bajarilmadi: {{failed}} (holati bunga endi ruxsat bermaydi yoki xizmat rad etdi)",
+            "NeedConfirm": "bittadan tasdiqlash: {{confirm}} (tashqi tizimni chaqiradi: davom ettirish uchun oching)"
+        },
+        "RowActions": {
+            "Pause": "Pauza",
+            "Resume": "Davom ettirish",
+            "Destroy": "Yo‘q qilish"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "Bajarilishlarni faqat loyiha egasi yoki administrator yo‘q qila oladi"
+        },
+        "Retention": {
+            "ReadOnly": "Bu sozlamalarni faqat loyiha egasi yoki administrator, yoxud bajarilishlar auditini o‘qish huquqi bor rol o‘zgartira oladi."
+        }
+        }
 }

@@ -13,6 +13,7 @@ import { BrandService } from 'app/services/brand.service';
 import { ProjectPlanService } from 'app/services/project-plan.service';
 import { PLAN_NAME } from 'app/utils/util';
 import { AppStoreService } from 'app/services/app-store.service';
+import { AppLaunchService } from 'app/services/app-launch.service';
 import { environment } from 'environments/environment';
 import { AppConfigService } from 'app/services/app-config.service';
 
@@ -70,6 +71,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   showSpinner: boolean = true;
   showInIframe: boolean = false;
   renderUrl: string;
+  launchApp: string;
   availableApps = [];
 
   isVisibleTelegram: boolean;
@@ -207,6 +209,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Twilio Voice and ElevenLabs: the Voice integrations that depend on PAY (VXML Voice does not). */
+  isPaidVoiceIntegrationKey(key: string): boolean {
+    return key === INTEGRATIONS_KEYS.TWILIO_VOICE || key === INTEGRATIONS_KEYS.ELEVENLABS;
+  }
+
   getPayValue(): boolean {
     this.public_Key = this.appConfigService.getConfig().t2y12PruGU9wUtEGzBJfolMIgK;
     let keys = this.public_Key.split("-");
@@ -335,6 +342,12 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       this.logger.log("[INTEGRATION-COMP] getIntegrations this.INTEGRATIONS: ", this.INTEGRATIONS);
 
       if (this.intName) {
+        // PAY off or missing: Twilio Voice and ElevenLabs opened from the address bar are blocked
+        if (this.isPaidVoiceIntegrationKey(this.intName) && !this.getPayValue()) {
+          this.intName = null;
+          this.router.navigate(['project/' + this.projectID + '/integrations/'], { replaceUrl: true });
+          return;
+        }
         const matchedIntegration = this.INTEGRATIONS.find(i => i.key === this.intName);
         if (matchedIntegration) {
           this.onIntegrationSelect(matchedIntegration);
@@ -579,6 +592,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           this.integrationSelectedType = "external";
           this.showInIframe = true;
           this.renderUrl = app.runURL;
+          this.launchApp = AppLaunchService.appForChannel(integration.key);
           this.logger.log("[INTEGRATIONS]- onIntegrationSelect integrationSelectedType", this.integrationSelectedType, ' showInIframe ', this.showInIframe)
         } else {
           this.integrationSelectedType = "none";
@@ -1249,6 +1263,11 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
         if (twilio_voice_index != -1) { this.INTEGRATIONS.splice(twilio_voice_index, 1) };
         let elevenlabs_index = this.INTEGRATIONS.findIndex(i => i.key === this.INT_KEYS.ELEVENLABS);
         if (elevenlabs_index != -1) { this.INTEGRATIONS.splice(elevenlabs_index, 1) };
+      }
+
+      // No Voice integration left: the Voice section is hidden too
+      if (!this.INTEGRATIONS.some(i => i.category === INTEGRATIONS_CATEGORIES.VOICE)) {
+        this.CATEGORIES = this.CATEGORIES.filter(c => c.type !== INTEGRATIONS_CATEGORIES.VOICE);
       }
 
     }

@@ -1,5 +1,6 @@
 {
     "ChangeDashboardLanguage": "Change dashboard Language",
+    "AssistantPanelToggle": "Assistant",
     "ThisIsTheRealTimeConversationsMonitoringPanel": "This is the real time conversations monitoring panel. To manage your conversations use the",
     "chatTool": "chat tool",
     "UsersAndGroups": "Teammates & Groups",
@@ -4559,6 +4560,7 @@
         "LABEL_PREVIEW": "Preview",
         "SWITCH_TO": "Or switch to:"
     },
+    "AssistantCouldNotTakeMessage": "The assistant couldn't take your message. Try again.",
     "AIAgentPromptLabel": "Describe what it should do (optional)",
     "AIAgentPromptPlaceholder": "E.g. ask for the order number and answer whether it is shipped, in progress or cancelled",
     "AIAgentPromptHint": "Describe it and the AI builds the flow: you find it on the canvas, where you can refine it by chatting.",
@@ -4640,7 +4642,7 @@
                 "gray": "Destroyed"
             }
         },
-        "OpenExecution": "Execution ↗",
+        "OpenExecution": "View execution {{id}}",
         "ViewExecutions": "View executions",
         "Executions": "Executions",
         "AllExecutions": "All executions",

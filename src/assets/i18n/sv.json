@@ -4303,9 +4303,159 @@
     "AIAgentNameOptionalHint": "Valfritt med en beskrivning: AI:n namnger agenten utifrån den.",
     "VibeCoderUploadFilesTooltip": "Högst {{max}} filer. Varje fil får inte överstiga {{file_size_limit}} MB.",
     "VibeCoderMaxFilesReached": "Du kan bifoga högst {{max}} filer",
+    "VibeCoderMaxTotalSize": "Bilagorna får inte överstiga {{max}} MB totalt",
     "VibeCoderUploading": "Laddar upp…",
     "VibeCoderUploadFailed": "Uppladdningen misslyckades",
     "VibeCoderRemoveAttachment": "Ta bort fil",
     "PaymentMethod": "Betalningsmetod",
-    "ContactUsToChangeYourPaymentMethod": "Kontakta oss för att ändra din betalningsmetod"
+    "ContactUsToChangeYourPaymentMethod": "Kontakta oss för att ändra din betalningsmetod",
+    "AgentRun": {
+        "Run": "Kör",
+        "RunTooltip": "Kör agenten nu",
+        "RunTitle": "Kör {{name}}",
+        "RunText": "Kör den publicerade versionen av agenten en gång, som ett anrop till dess webhook. Ange data som ska skickas.",
+        "Payload": "Uppgifter (JSON)",
+        "InvalidJson": "Data är inte giltig JSON",
+        "NotObject": "Data måste vara ett JSON-objekt",
+        "Cancel": "Avbryt",
+        "RunStarted": "{{name}} kördes",
+        "RunFailed": "{{name}} kunde inte köras",
+        "Schedule": {
+            "running": "Schemat körs: stoppa det",
+            "stopped": "Schemat är stoppat: starta det",
+            "error": "Schemat kunde inte uppdateras: starta det igen",
+            "unpublished": "Publicera agenten för att starta dess schema"
+        },
+        "ScheduleMenu": {
+            "running": "Stoppa schema",
+            "stopped": "Starta schema",
+            "error": "Starta schema",
+            "unpublished": "Starta schema (publicera först)"
+        },
+        "ScheduleStarted": "Schemat för {{name}} körs",
+        "ScheduleStopped": "Schemat för {{name}} är stoppat",
+        "ScheduleStartFailed": "Schemat för {{name}} kunde inte startas",
+        "ScheduleStopFailed": "Schemat för {{name}} kunde inte stoppas",
+        "ScheduleNotPublished": "Publicera {{name}} först: dess schemalagda start har aldrig publicerats"
+    },
+    "Executions": {
+        "NotConfigured": "Körningar är inte konfigurerade för den här miljön.",
+        "Executions": "Körningar",
+        "AllExecutions": "Alla körningar",
+        "View": {
+            "Label": "Vy",
+            "list": "Lista",
+            "graph": "Graf"
+        },
+        "AllAgents": "Alla agenter",
+        "SearchId": "Sök körnings-id…",
+        "Trigger": "Trigger",
+        "Triggers": {
+            "all": "Alla triggers",
+            "unattended": "Automatiska triggers",
+            "scheduled": "schemalagd",
+            "webhook": "webhook",
+            "trigger": "anslutningstrigger",
+            "automation": "automatisering",
+            "widget": "widget",
+            "channel": "kanal"
+        },
+        "StatusLabel": "Status",
+        "AnyStatus": "Valfri status",
+        "Status": {
+            "running": "körs",
+            "waiting": "väntar",
+            "stopping": "pausas",
+            "stopped": "pausad",
+            "failed": "misslyckades",
+            "completed": "slutförd",
+            "destroyed": "förstörd"
+        },
+        "WithFailureConditions": "Med felförhållanden",
+        "TestRuns": "Testkörningar",
+        "RangeLabel": "Period",
+        "Range": {
+            "now": "Nu",
+            "1h": "Senaste timmen",
+            "24h": "Senaste 24 timmarna",
+            "7d": "Senaste 7 dagarna",
+            "30d": "Senaste 30 dagarna"
+        },
+        "Refresh": "Uppdatera",
+        "LoadError": "Kunde inte läsa in körningarna.",
+        "Retry": "Försök igen",
+        "TestBadge": "test",
+        "TraceIncomplete": "Ofullständig spårning",
+        "ErrorsMark": "fel",
+        "ErrorsMarkTooltip": "{{n}} åtgärder hanterades inte: flödet påverkades",
+        "EmptyFiltered": "Inga körningar matchar dessa filter",
+        "ClearFilters": "Rensa filter",
+        "EmptyNow": "Inget körs eller är pausat just nu. Välj ett längre tidsintervall för att se även avslutade körningar.",
+        "EmptyNone": "Inga körningar ännu för den här agenten. De visas här när den körs.",
+        "ShowAllTriggers": "Visa alla triggers",
+        "Loading": "Läser in…",
+        "LoadMore": "Läs in fler",
+        "Columns": {
+            "Status": "Status",
+            "Agent": "Agent",
+            "Trigger": "Trigger",
+            "Started": "Startad",
+            "Blocks": "Block",
+            "FailureConditions": "Felförh.",
+            "VarsChanged": "Ändrade attribut",
+            "Duration": "Varaktighet",
+            "Actions": "Åtgärder"
+        },
+        "UpdatedSeconds": "Uppdaterad för {{n}} s sedan",
+        "UpdatedMinutes": "Uppdaterad för {{n}} min sedan",
+        "Cards": {
+        "running": "Körs",
+        "waiting": "Väntar",
+        "stopped": "Pausade",
+        "failed": "Misslyckade",
+        "with_errors": "Med fel",
+        "completed": "Slutförda",
+        "destroyed": "Förstörda"
+        },
+        "OpenExecution": "Visa körning {{id}}",
+        "Detail": {
+            "Execution": "Körning",
+            "ViewConversation": "Visa konversation"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Öppna aktiviteter"
+        },
+        "Bulk": {
+            "Selected": "{{n}} valda",
+            "SelectAll": "Välj alla körningar på sidan",
+            "SelectRow": "Välj körning {{id}}",
+            "Pause": "Pausa ({{n}})",
+            "Resume": "Återuppta ({{n}})",
+            "Destroy": "Förstör ({{n}})",
+            "Clear": "Rensa val",
+            "Dismiss": "Stäng",
+            "DestroyTitleOne": "Förstör 1 körning",
+            "DestroyTitle": "Förstör {{n}} körningar",
+            "DestroyText": "Det avslutar dem, stänger deras konversationer och tar bort deras livestatus. De kan inte återupptas. Spår och granskning behålls.",
+            "DestroyType": "Skriv {{n}} för att bekräfta",
+            "Result": {
+                "pause": "Pausade: {{done}}",
+                "resume": "Återupptagna: {{done}}",
+                "destroy": "Förstörda: {{done}}"
+            },
+            "Failed": "inte utförda: {{failed}} (deras status tillåter det inte längre, eller tjänsten avvisade)",
+            "NeedConfirm": "att bekräfta en i taget: {{confirm}} (de anropar ett externt system: öppna dem för att återuppta)"
+        },
+        "RowActions": {
+            "Pause": "Pausa",
+            "Resume": "Återuppta",
+            "Destroy": "Förstör"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "Bara projektägaren eller en administratör kan förstöra körningar"
+        },
+        "Retention": {
+            "ReadOnly": "Bara projektägaren eller en administratör, eller en roll som får läsa körningsgranskningen, kan ändra de här inställningarna."
+        }
+        }
 }

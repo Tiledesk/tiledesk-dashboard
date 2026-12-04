@@ -3120,7 +3120,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (əl ilə)",
         "AuthOAuthHint": "Server MCP serverinin OAuth təminatçısını avtomatik tapır",
-        "Scopes": "Əhatə dairələri",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "Əhatə dairəsi yazın və Enter basın",
         "ScopeAddHint": "Hər əhatə dairəsini əlavə etmək üçün Enter basın. Əlavə olunanlar etiket kimi görünür.",
         "RemoveScope": "Əhatə dairəsini sil",
@@ -4303,9 +4303,159 @@
     "AIAgentNameOptionalHint": "Təsvirlə isteğe bağlı: AI agenti buna görə adlandırır.",
     "VibeCoderUploadFilesTooltip": "Maksimum {{max}} fayl. Hər fayl {{file_size_limit}} MB-dan artıq olmamalıdır.",
     "VibeCoderMaxFilesReached": "Ən çox {{max}} fayl əlavə edə bilərsiniz",
+    "VibeCoderMaxTotalSize": "Əlavələr cəmi {{max}} MB-ı keçə bilməz",
     "VibeCoderUploading": "Yüklənir…",
     "VibeCoderUploadFailed": "Yükləmə uğursuz oldu",
     "VibeCoderRemoveAttachment": "Faylı sil",
     "PaymentMethod": "Ödəniş üsulu",
-    "ContactUsToChangeYourPaymentMethod": "Ödəniş üsulunu dəyişmək üçün bizimlə əlaqə saxlayın"
+    "ContactUsToChangeYourPaymentMethod": "Ödəniş üsulunu dəyişmək üçün bizimlə əlaqə saxlayın",
+    "AgentRun": {
+        "Run": "İşə sal",
+        "RunTooltip": "Agenti indi işə sal",
+        "RunTitle": "{{name}} işə sal",
+        "RunText": "Agentin dərc olunmuş versiyasını webhook çağırışı kimi bir dəfə işə salır. Göndəriləcək məlumatı daxil edin.",
+        "Payload": "Məlumat (JSON)",
+        "InvalidJson": "Məlumat etibarlı JSON deyil",
+        "NotObject": "Məlumat JSON obyekti olmalıdır",
+        "Cancel": "Ləğv et",
+        "RunStarted": "{{name}} işə salındı",
+        "RunFailed": "{{name}} işə salınmadı",
+        "Schedule": {
+            "running": "Cədvəl işləyir: dayandır",
+            "stopped": "Cədvəl dayandırılıb: başlat",
+            "error": "Cədvəl yenilənmədi: yenidən başladın",
+            "unpublished": "Cədvəlini başlatmaq üçün agenti dərc edin"
+        },
+        "ScheduleMenu": {
+            "running": "Cədvəli dayandır",
+            "stopped": "Cədvəli başlat",
+            "error": "Cədvəli başlat",
+            "unpublished": "Cədvəli başlat (əvvəl dərc edin)"
+        },
+        "ScheduleStarted": "{{name}} cədvəli işləyir",
+        "ScheduleStopped": "{{name}} cədvəli dayandırılıb",
+        "ScheduleStartFailed": "{{name}} cədvəli başladıla bilmədi",
+        "ScheduleStopFailed": "{{name}} cədvəli dayandırıla bilmədi",
+        "ScheduleNotPublished": "Əvvəl {{name}} dərc edin: onun planlaşdırılmış başlanğıcı heç vaxt dərc olunmayıb"
+    },
+    "Executions": {
+        "NotConfigured": "İcralar bu mühit üçün qurulmayıb.",
+        "Executions": "İcralar",
+        "AllExecutions": "Bütün icralar",
+        "View": {
+            "Label": "Görünüş",
+            "list": "Siyahı",
+            "graph": "Qraf"
+        },
+        "AllAgents": "Bütün agentlər",
+        "SearchId": "İcra identifikatorunu axtar…",
+        "Trigger": "Trigger",
+        "Triggers": {
+            "all": "Bütün triggerlər",
+            "unattended": "Avtomatik triggerlər",
+            "scheduled": "planlaşdırılmış",
+            "webhook": "webhook",
+            "trigger": "konnektor triggeri",
+            "automation": "avtomatlaşdırma",
+            "widget": "widget",
+            "channel": "kanal"
+        },
+        "StatusLabel": "Status",
+        "AnyStatus": "İstənilən status",
+        "Status": {
+            "running": "icra olunur",
+            "waiting": "gözləyir",
+            "stopping": "fasilə verilir",
+            "stopped": "fasilədə",
+            "failed": "uğursuz",
+            "completed": "tamamlanıb",
+            "destroyed": "məhv edilib"
+        },
+        "WithFailureConditions": "Xəta şərtləri ilə",
+        "TestRuns": "Test icraları",
+        "RangeLabel": "Dövr",
+        "Range": {
+            "now": "İndi",
+            "1h": "Son saat",
+            "24h": "Son 24 saat",
+            "7d": "Son 7 gün",
+            "30d": "Son 30 gün"
+        },
+        "Refresh": "Yenilə",
+        "LoadError": "İcraları yükləmək mümkün olmadı.",
+        "Retry": "Yenidən cəhd et",
+        "TestBadge": "test",
+        "TraceIncomplete": "İz natamamdır",
+        "ErrorsMark": "xətalar",
+        "ErrorsMarkTooltip": "{{n}} əməliyyat emal olunmadı: axın pozuldu",
+        "EmptyFiltered": "Bu filtrlərə uyğun icra yoxdur",
+        "ClearFilters": "Filtrləri təmizlə",
+        "EmptyNow": "Hazırda heç nə icra olunmur və fasilədə deyil. Bitmiş icraları da görmək üçün daha uzun dövr seçin.",
+        "EmptyNone": "Bu agent üçün hələ icra yoxdur. İcra olunduqda burada görünəcək.",
+        "ShowAllTriggers": "Bütün triggerləri göstər",
+        "Loading": "Yüklənir…",
+        "LoadMore": "Daha çox yüklə",
+        "Columns": {
+            "Status": "Status",
+            "Agent": "Agent",
+            "Trigger": "Trigger",
+            "Started": "Başladılıb",
+            "Blocks": "Bloklar",
+            "FailureConditions": "Xəta şərti",
+            "VarsChanged": "Dəyişən atributlar",
+            "Duration": "Müddət",
+            "Actions": "Əməliyyatlar"
+        },
+        "UpdatedSeconds": "{{n}} san əvvəl yeniləndi",
+        "UpdatedMinutes": "{{n}} dəq əvvəl yeniləndi",
+        "Cards": {
+        "running": "İcra olunur",
+        "waiting": "Gözləyir",
+        "stopped": "Fasilədə",
+        "failed": "Uğursuz",
+        "with_errors": "Xətalı",
+        "completed": "Tamamlanıb",
+        "destroyed": "Məhv edilib"
+        },
+        "OpenExecution": "İcraya bax {{id}}",
+        "Detail": {
+            "Execution": "İcra",
+            "ViewConversation": "Söhbətə bax"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Fəaliyyətləri aç"
+        },
+        "Bulk": {
+            "Selected": "{{n}} seçildi",
+            "SelectAll": "Səhifədəki bütün icraları seç",
+            "SelectRow": "{{id}} icrasını seç",
+            "Pause": "Fasilə ({{n}})",
+            "Resume": "Davam et ({{n}})",
+            "Destroy": "Məhv et ({{n}})",
+            "Clear": "Seçimi təmizlə",
+            "Dismiss": "Bağla",
+            "DestroyTitleOne": "1 icranı məhv et",
+            "DestroyTitle": "{{n}} icranı məhv et",
+            "DestroyText": "Bu, onları bitirir, söhbətlərini bağlayır və canlı vəziyyətini silir. Onları davam etdirmək olmaz. İzlər və audit saxlanılır.",
+            "DestroyType": "Təsdiq üçün {{n}} yazın",
+            "Result": {
+                "pause": "Fasilə verildi: {{done}}",
+                "resume": "Davam etdirildi: {{done}}",
+                "destroy": "Məhv edildi: {{done}}"
+            },
+            "Failed": "edilmədi: {{failed}} (vəziyyəti buna artıq icazə vermir və ya xidmət rədd etdi)",
+            "NeedConfirm": "tək-tək təsdiq: {{confirm}} (xarici sistem çağırırlar: davam etdirmək üçün açın)"
+        },
+        "RowActions": {
+            "Pause": "Fasilə",
+            "Resume": "Davam et",
+            "Destroy": "Məhv et"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "İcraları yalnız layihə sahibi və ya administrator məhv edə bilər"
+        },
+        "Retention": {
+            "ReadOnly": "Bu ayarları yalnız layihə sahibi və ya administrator, yaxud icra auditini oxumağa icazəsi olan rol dəyişə bilər."
+        }
+        }
 }

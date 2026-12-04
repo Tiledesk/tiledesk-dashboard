@@ -4,7 +4,7 @@ import { PendingInvitation } from '../models/pending-invitation-model';
 import { ProjectUser } from '../models/project-user';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { AuthService } from '../core/auth.service';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpBackend, HttpClient, HttpHeaders } from '@angular/common/http';
 import { LocalDbService } from '../services/users-local-db.service';
 import { Router } from '@angular/router';
 import { Project } from '../models/project-model';
@@ -66,6 +66,7 @@ export class UsersService {
   storageBucket: string;
   baseUrl: string;
   eventlist: any;
+  private _rawHttpClient: HttpClient;
   constructor(
 
     private auth: AuthService,
@@ -77,8 +78,13 @@ export class UsersService {
     public webSocketJs: WebSocketJs,
     private logger: LoggerService,
     private _httpClient: HttpClient,
-    private cachePuService: CachePuService
+    private cachePuService: CachePuService,
+    handler: HttpBackend
   ) {
+
+    // Raw client without interceptors: used by changePassword(), where a 401
+    // means "wrong current password", not an expired session
+    this._rawHttpClient = new HttpClient(handler);
 
     // SUBSCRIBE TO USER BS
     this.user = auth.user_bs.value
@@ -1403,7 +1409,7 @@ export class UsersService {
     const body = { 'oldpsw': old_psw, 'newpsw': new_psw };
     this.logger.log('[USER-SERV] - PUT REQUEST BODY ', body);
 
-    return this._httpClient
+    return this._rawHttpClient
       .put(url, JSON.stringify(body), httpOptions)
   }
 

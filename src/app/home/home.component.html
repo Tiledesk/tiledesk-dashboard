@@ -174,11 +174,15 @@
 
         <ng-container *ngIf="homePermissionsReady">
 
-          <!-- VBC hero: .vibe-coder input shell at 340px from top; pickup 340px below it -->
+          <!-- VBC hero: .vibe-coder input shell at 340px from top; pickup 340px below it.
+               With the dashboard assistant here the box is its input, and steps aside while its panel is open:
+               hidden, not destroyed, so a draft and its attachments survive. -->
           <div
             class="home-vibe-hero"
+            [class.home-vibe-hero--assistant-open]="heroHiddenByAssistant"
+            [attr.aria-hidden]="heroHiddenByAssistant ? 'true' : null"
             *ngIf="isVisibleVBC && USER_ROLE !== 'agent' && PERMISSION_TO_ADD_FLOWS">
-            <div class="home-vibe-coder-box">
+            <div class="home-vibe-coder-box" #homeVibeCoderBox>
               <div class="home-vibe-coder-box__heading">
                 <!-- home-vibe-coder__badge (HomeVibeCoderBadge) removed -->
                 <div class="home-vibe-coder__title">
@@ -191,9 +195,16 @@
                   [busy]="vibeCoderBusy"
                   [error]="vibeCoderError"
                   [enableAttachments]="true"
+                  [submitOnEnter]="vibeCoderSubmitOnEnter"
                   (start)="onHomeVibeCoderStart($event)">
                 </appdashboard-vibe-coder>
               </div>
+            </div>
+          </div>
+
+          <div class="home-blocks-wpr" *ngIf="showVbcGoToChat">
+            <div class="home--blocks">
+              <appdashboard-home-go-to-chat></appdashboard-home-go-to-chat>
             </div>
           </div>
 

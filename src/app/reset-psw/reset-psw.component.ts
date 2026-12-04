@@ -9,6 +9,11 @@ import { PasswordValidation } from './password-validation';
 import { BrandService } from '../services/brand.service';
 import { LoggerService } from '../services/logger/logger.service';
 
+// Same rules as tiledesk-server utils/passwordPolicy.js (8-512 chars, lowercase, uppercase, digit, special).
+// Keep the special-character class identical to the server one.
+const PASSWORD_POLICY_REGEX = /^(?=[\s\S]*[a-z])(?=[\s\S]*[A-Z])(?=[\s\S]*[0-9])(?=[\s\S]*[$-/:-?{-~!"^@#`\[\]])[\s\S]{8,512}$/;
+const PASSWORD_POLICY_MESSAGE = 'Password must be 8 to 512 characters and include a lowercase letter, an uppercase letter, a number, and a special character.';
+
 
 type EmailField = 'email';
 type EmailFormErrors = { [u in EmailField]: string };
@@ -48,7 +53,7 @@ export class ResetPswComponent implements OnInit {
   paswvalidationMessages = {
     'password': {
       'required': 'Password is required.',
-      'pattern': 'Password must be include at one letter and one number.',
+      'pattern': PASSWORD_POLICY_MESSAGE,
       'minlength': 'Password must be at least 8 characters long.',
       'maxlength': 'Password cannot be more than 25 characters long.',
     },
@@ -185,7 +190,8 @@ export class ResetPswComponent implements OnInit {
   buildPswForm() {
     this.pswForm = this.fb.group({
       'password': ['', [
-        // Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/),
+        // Same policy as tiledesk-server (utils/passwordPolicy.js): the server answers 403 otherwise
+        Validators.pattern(PASSWORD_POLICY_REGEX),
         Validators.minLength(8),
         Validators.maxLength(512),
       ]],
@@ -339,6 +345,11 @@ export class ResetPswComponent implements OnInit {
     }, (error) => {
       this.logger.error('[RESET-PSW] - RESET-PSW - ERROR ', error);
       this.showSpinnerInResetPswBtn = false;
+
+      // 403 = the server refused the password: show the reason under the password field
+      if (error.status === 403 && error['error'] && error['error']['message']) {
+        this.pswformErrors.password = error['error']['message'];
+      }
     }, () => {
       this.logger.log('[RESET-PSW] - RESET-PSW - * COMPLETE *');
       setTimeout(() => {

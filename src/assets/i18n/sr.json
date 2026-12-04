@@ -3120,7 +3120,7 @@
         "AuthGoogle": "Google",
         "AuthManual": "OAuth (ручно)",
         "AuthOAuthHint": "Сервер аутоматски проналази OAuth провајдера MCP сервера",
-        "Scopes": "Опсези",
+        "Scopes": "Scopes",
         "ScopePlaceholder": "Унесите опсег и притисните Enter",
         "ScopeAddHint": "Притисните Enter да додате сваки опсег. Већ додати остају видљиви као ознаке.",
         "RemoveScope": "Уклони опсег",
@@ -4170,9 +4170,159 @@
     "AIAgentNameOptionalHint": "Опционо са описом: ВИ именује агента према њему.",
     "VibeCoderUploadFilesTooltip": "Највише {{max}} датотека. Свака датотека не сме прећи {{file_size_limit}} MB.",
     "VibeCoderMaxFilesReached": "Можете приложити највише {{max}} датотека",
+    "VibeCoderMaxTotalSize": "Прилози не могу прећи {{max}} MB укупно",
     "VibeCoderUploading": "Отпремање…",
     "VibeCoderUploadFailed": "Отпремање није успело",
     "VibeCoderRemoveAttachment": "Уклони датотеку",
     "PaymentMethod": "Начин плаћања",
-    "ContactUsToChangeYourPaymentMethod": "Контактирајте нас да промените начин плаћања"
+    "ContactUsToChangeYourPaymentMethod": "Контактирајте нас да промените начин плаћања",
+    "AgentRun": {
+        "Run": "Покрени",
+        "RunTooltip": "Покрени агента сада",
+        "RunTitle": "Покрени {{name}}",
+        "RunText": "Покреће објављену верзију агента једном, као позив његовог webhook-а. Унесите податке за слање.",
+        "Payload": "Подаци (JSON)",
+        "InvalidJson": "Подаци нису исправан JSON",
+        "NotObject": "Подаци морају бити JSON објекат",
+        "Cancel": "Откажи",
+        "RunStarted": "{{name}} је покренут",
+        "RunFailed": "{{name}} није могао да се покрене",
+        "Schedule": {
+            "running": "Распоред ради: заустави га",
+            "stopped": "Распоред је заустављен: покрени га",
+            "error": "Распоред није ажуриран: покрените га поново",
+            "unpublished": "Објавите агента да бисте покренули његов распоред"
+        },
+        "ScheduleMenu": {
+            "running": "Заустави распоред",
+            "stopped": "Покрени распоред",
+            "error": "Покрени распоред",
+            "unpublished": "Покрени распоред (прво објавите)"
+        },
+        "ScheduleStarted": "Распоред за {{name}} ради",
+        "ScheduleStopped": "Распоред за {{name}} је заустављен",
+        "ScheduleStartFailed": "Распоред за {{name}} није могао да се покрене",
+        "ScheduleStopFailed": "Распоред за {{name}} није могао да се заустави",
+        "ScheduleNotPublished": "Прво објавите {{name}}: његово заказано покретање никада није објављено"
+    },
+    "Executions": {
+        "NotConfigured": "Извршавања нису подешена за ово окружење.",
+        "Executions": "Извршавања",
+        "AllExecutions": "Сва извршавања",
+        "View": {
+            "Label": "Приказ",
+            "list": "Листа",
+            "graph": "Граф"
+        },
+        "AllAgents": "Сви агенти",
+        "SearchId": "Претрага ид извршавања…",
+        "Trigger": "Окидач",
+        "Triggers": {
+            "all": "Сви окидачи",
+            "unattended": "Аутоматски окидачи",
+            "scheduled": "заказано",
+            "webhook": "webhook",
+            "trigger": "окидач конектора",
+            "automation": "аутоматизација",
+            "widget": "widget",
+            "channel": "канал"
+        },
+        "StatusLabel": "Статус",
+        "AnyStatus": "Било који статус",
+        "Status": {
+            "running": "у току",
+            "waiting": "на чекању",
+            "stopping": "паузирање",
+            "stopped": "паузирано",
+            "failed": "неуспело",
+            "completed": "завршено",
+            "destroyed": "уништено"
+        },
+        "WithFailureConditions": "Са условима грешке",
+        "TestRuns": "Тест извршавања",
+        "RangeLabel": "Период",
+        "Range": {
+            "now": "Сада",
+            "1h": "Последњи сат",
+            "24h": "Последња 24 сата",
+            "7d": "Последњих 7 дана",
+            "30d": "Последњих 30 дана"
+        },
+        "Refresh": "Освежи",
+        "LoadError": "Није могуће учитати извршавања.",
+        "Retry": "Покушај поново",
+        "TestBadge": "тест",
+        "TraceIncomplete": "Праћење непотпуно",
+        "ErrorsMark": "грешке",
+        "ErrorsMarkTooltip": "{{n}} радњи није обрађено: ток је угрожен",
+        "EmptyFiltered": "Ниједно извршавање не одговара овим филтерима",
+        "ClearFilters": "Уклони филтере",
+        "EmptyNow": "Тренутно ништа није у току нити на паузи. Изаберите дужи период да видите и завршена извршавања.",
+        "EmptyNone": "Још нема извршавања за овог агента. Појавиће се овде када буде покренут.",
+        "ShowAllTriggers": "Прикажи све окидаче",
+        "Loading": "Учитавање…",
+        "LoadMore": "Учитај још",
+        "Columns": {
+            "Status": "Статус",
+            "Agent": "Агент",
+            "Trigger": "Окидач",
+            "Started": "Покренуто",
+            "Blocks": "Блокови",
+            "FailureConditions": "Усл. грешке",
+            "VarsChanged": "Измењени атрибути",
+            "Duration": "Трајање",
+            "Actions": "Радње"
+        },
+        "UpdatedSeconds": "Ажурирано пре {{n}} с",
+        "UpdatedMinutes": "Ажурирано пре {{n}} мин",
+        "Cards": {
+        "running": "У току",
+        "waiting": "На чекању",
+        "stopped": "Паузирана",
+        "failed": "Неуспела",
+        "with_errors": "Са грешкама",
+        "completed": "Завршена",
+        "destroyed": "Уништена"
+        },
+        "OpenExecution": "Прикажи извршавање {{id}}",
+        "Detail": {
+            "Execution": "Извршавање",
+            "ViewConversation": "Прикажи разговор"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Отвори активности"
+        },
+        "Bulk": {
+            "Selected": "Изабрано: {{n}}",
+            "SelectAll": "Изабери сва извршавања на страници",
+            "SelectRow": "Изабери извршавање {{id}}",
+            "Pause": "Пауза ({{n}})",
+            "Resume": "Настави ({{n}})",
+            "Destroy": "Уништи ({{n}})",
+            "Clear": "Поништи избор",
+            "Dismiss": "Затвори",
+            "DestroyTitleOne": "Уништи 1 извршавање",
+            "DestroyTitle": "Уништи {{n}} извршавања",
+            "DestroyText": "Овим се завршавају, затварају њихови разговори и уклања њихово тренутно стање. Не могу се наставити. Трагови и ревизија се чувају.",
+            "DestroyType": "Унесите {{n}} за потврду",
+            "Result": {
+                "pause": "Паузирано: {{done}}",
+                "resume": "Настављено: {{done}}",
+                "destroy": "Уништено: {{done}}"
+            },
+            "Failed": "није урађено: {{failed}} (статус то више не дозвољава, или је сервис одбио)",
+            "NeedConfirm": "потврдити једно по једно: {{confirm}} (позивају спољни систем: отворите их да бисте наставили)"
+        },
+        "RowActions": {
+            "Pause": "Пауза",
+            "Resume": "Настави",
+            "Destroy": "Уништи"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "Извршавања може да уништи само власник пројекта или администратор"
+        },
+        "Retention": {
+            "ReadOnly": "Ова подешавања може да мења само власник пројекта или администратор, или улога са правом читања ревизије извршавања."
+        }
+        }
 }

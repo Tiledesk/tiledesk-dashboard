@@ -4169,9 +4169,159 @@
     "AIAgentNameOptionalHint": "Facultatif avec une description : l’IA nomme l’agent d’après celle-ci.",
     "VibeCoderUploadFilesTooltip": "Maximum {{max}} fichiers. Chaque fichier ne doit pas dépasser {{file_size_limit}} Mo.",
     "VibeCoderMaxFilesReached": "Vous pouvez joindre jusqu’à {{max}} fichiers",
+    "VibeCoderMaxTotalSize": "Les pièces jointes ne peuvent pas dépasser {{max}} Mo au total",
     "VibeCoderUploading": "Téléversement…",
     "VibeCoderUploadFailed": "Échec du téléversement",
     "VibeCoderRemoveAttachment": "Supprimer le fichier",
     "PaymentMethod": "Moyen de paiement",
-    "ContactUsToChangeYourPaymentMethod": "Contactez-nous pour modifier votre moyen de paiement"
+    "ContactUsToChangeYourPaymentMethod": "Contactez-nous pour modifier votre moyen de paiement",
+    "AgentRun": {
+        "Run": "Exécuter",
+        "RunTooltip": "Exécuter l'agent maintenant",
+        "RunTitle": "Exécuter {{name}}",
+        "RunText": "Exécute une fois la version publiée de l'agent, comme le ferait un appel à son webhook. Saisissez les données à envoyer.",
+        "Payload": "Données (JSON)",
+        "InvalidJson": "Les données ne sont pas un JSON valide",
+        "NotObject": "Les données doivent être un objet JSON",
+        "Cancel": "Annuler",
+        "RunStarted": "{{name}} a été exécuté",
+        "RunFailed": "Impossible d'exécuter {{name}}",
+        "Schedule": {
+            "running": "La planification est active : l'arrêter",
+            "stopped": "La planification est arrêtée : la démarrer",
+            "error": "La planification n'a pas pu être mise à jour : redémarrez-la",
+            "unpublished": "Publiez l'agent pour démarrer sa planification"
+        },
+        "ScheduleMenu": {
+            "running": "Arrêter la planification",
+            "stopped": "Démarrer la planification",
+            "error": "Démarrer la planification",
+            "unpublished": "Démarrer la planification (publier d'abord)"
+        },
+        "ScheduleStarted": "La planification de {{name}} est active",
+        "ScheduleStopped": "La planification de {{name}} est arrêtée",
+        "ScheduleStartFailed": "Impossible de démarrer la planification de {{name}}",
+        "ScheduleStopFailed": "Impossible d'arrêter la planification de {{name}}",
+        "ScheduleNotPublished": "Publiez d'abord {{name}} : son démarrage planifié n'a jamais été publié"
+    },
+    "Executions": {
+        "NotConfigured": "Les exécutions ne sont pas configurées pour cet environnement.",
+        "Executions": "Exécutions",
+        "AllExecutions": "Toutes les exécutions",
+        "View": {
+            "Label": "Vue",
+            "list": "Liste",
+            "graph": "Graphe"
+        },
+        "AllAgents": "Tous les agents",
+        "SearchId": "Rechercher l’id d’exécution…",
+        "Trigger": "Trigger",
+        "Triggers": {
+            "all": "Tous les triggers",
+            "unattended": "Triggers automatiques",
+            "scheduled": "planifié",
+            "webhook": "webhook",
+            "trigger": "trigger connecteur",
+            "automation": "automatisation",
+            "widget": "widget",
+            "channel": "canal"
+        },
+        "StatusLabel": "Statut",
+        "AnyStatus": "Tous les statuts",
+        "Status": {
+            "running": "en cours",
+            "waiting": "en attente",
+            "stopping": "mise en pause",
+            "stopped": "en pause",
+            "failed": "échouée",
+            "completed": "terminée",
+            "destroyed": "détruite"
+        },
+        "WithFailureConditions": "Avec conditions d’erreur",
+        "TestRuns": "Exécutions de test",
+        "RangeLabel": "Période",
+        "Range": {
+            "now": "Maintenant",
+            "1h": "Dernière heure",
+            "24h": "Dernières 24 heures",
+            "7d": "7 derniers jours",
+            "30d": "30 derniers jours"
+        },
+        "Refresh": "Actualiser",
+        "LoadError": "Impossible de charger les exécutions.",
+        "Retry": "Réessayer",
+        "TestBadge": "test",
+        "TraceIncomplete": "Trace incomplète",
+        "ErrorsMark": "erreurs",
+        "ErrorsMarkTooltip": "{{n}} actions non gérées : le flux a été compromis",
+        "EmptyFiltered": "Aucune exécution ne correspond à ces filtres",
+        "ClearFilters": "Effacer les filtres",
+        "EmptyNow": "Rien n’est en cours ni en pause pour le moment. Choisissez une période plus longue pour voir aussi les exécutions terminées.",
+        "EmptyNone": "Aucune exécution pour cet agent. Elles apparaîtront ici lorsqu’il sera exécuté.",
+        "ShowAllTriggers": "Afficher tous les triggers",
+        "Loading": "Chargement…",
+        "LoadMore": "Charger plus",
+        "Columns": {
+            "Status": "Statut",
+            "Agent": "Agent",
+            "Trigger": "Trigger",
+            "Started": "Démarrée",
+            "Blocks": "Blocs",
+            "FailureConditions": "Cond. erreur",
+            "VarsChanged": "Attributs modifiés",
+            "Duration": "Durée",
+            "Actions": "Actions"
+        },
+        "UpdatedSeconds": "Mis à jour il y a {{n}} s",
+        "UpdatedMinutes": "Mis à jour il y a {{n}} min",
+        "Cards": {
+        "running": "En cours",
+        "waiting": "En attente",
+        "stopped": "En pause",
+        "failed": "Échouées",
+        "with_errors": "Avec erreurs",
+        "completed": "Terminées",
+        "destroyed": "Détruites"
+        },
+        "OpenExecution": "Voir l’exécution {{id}}",
+        "Detail": {
+            "Execution": "Exécution",
+            "ViewConversation": "Voir la conversation"
+        },
+        "Audit": {
+            "OpenActivitiesPage": "Ouvrir Activités"
+        },
+        "Bulk": {
+            "Selected": "{{n}} sélectionnées",
+            "SelectAll": "Sélectionner toutes les exécutions de la page",
+            "SelectRow": "Sélectionner l'exécution {{id}}",
+            "Pause": "Mettre en pause ({{n}})",
+            "Resume": "Reprendre ({{n}})",
+            "Destroy": "Détruire ({{n}})",
+            "Clear": "Effacer la sélection",
+            "Dismiss": "Fermer",
+            "DestroyTitleOne": "Détruire 1 exécution",
+            "DestroyTitle": "Détruire {{n}} exécutions",
+            "DestroyText": "Cela les termine, ferme leurs conversations et supprime leur état en direct. Elles ne peuvent pas être reprises. Les traces et l'audit sont conservés.",
+            "DestroyType": "Saisissez {{n}} pour confirmer",
+            "Result": {
+                "pause": "En pause : {{done}}",
+                "resume": "Reprises : {{done}}",
+                "destroy": "Détruites : {{done}}"
+            },
+            "Failed": "non effectuées : {{failed}} (leur état ne le permet plus, ou le service a refusé)",
+            "NeedConfirm": "à confirmer une par une : {{confirm}} (elles appellent un système externe : ouvrez-les pour reprendre)"
+        },
+        "RowActions": {
+            "Pause": "Mettre en pause",
+            "Resume": "Reprendre",
+            "Destroy": "Détruire"
+        },
+        "Controls": {
+            "NoPermissionDestroy": "Seul le propriétaire du projet ou un administrateur peut détruire des exécutions"
+        },
+        "Retention": {
+            "ReadOnly": "Seul le propriétaire du projet ou un administrateur, ou un rôle autorisé à lire l'audit des exécutions, peut modifier ces paramètres."
+        }
+        }
 }

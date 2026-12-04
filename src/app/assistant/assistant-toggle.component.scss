@@ -1,0 +1,57 @@
+// No box of its own: disabled leaves no flex item in the navbar (its spacing stays as today).
+:host {
+  display: contents;
+}
+
+.assistant-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: #647491;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  .material-icons {
+    font-size: 22px;
+  }
+
+  &:hover {
+    background: #eff2f6;
+    color: #1e2129;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--blue-20, #2196f3);
+    outline-offset: 1px;
+  }
+
+  // Open: the toggle shows it. The toggle is a dark brand tint with a brand outline and a light brand
+  // icon (>= 7:1 on the tint); the plain brand blue is only ~3:1 against white.
+  &.active {
+    background: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-header-background, #2d323e));
+    border-color: var(--blue-20, #2196f3);
+    color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
+  }
+}
+
+// On the dark bar (open or closed) the rest states read as light-on-dark.
+:host-context(html.td-assistant-enabled) .assistant-toggle {
+  &:not(.active) {
+    color: #fff;
+  }
+
+  &:not(.active):hover {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline-color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
+  }
+}
