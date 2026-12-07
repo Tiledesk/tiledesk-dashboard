@@ -410,7 +410,7 @@ export class KnowledgeBaseService {
 
   getAnwseredUnansweredQuestionsForCharts(from: string, to: string, namespaceid: string) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for analytics charts'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for analytics charts'));
     }
 
     return this.analyticsEmbedService.getEmbedToken(this.project_id, this.TOKEN).pipe(
@@ -438,10 +438,10 @@ export class KnowledgeBaseService {
   /** AI model usage over time for a chatbot agent (Home flow charts). */
   tokenUsagePerAgentOverTime(agentId: string, range?: { from: string; to: string }) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for AI model usage chart'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for AI model usage chart'));
     }
     if (!agentId) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing agent id for AI model usage chart'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing agent id for AI model usage chart'));
     }
 
     const { from, to } = range ?? this.getLast10DaysChartRange();
@@ -468,10 +468,10 @@ export class KnowledgeBaseService {
   /** AI model call counts and token totals KPI for a chatbot agent (Home flow). */
   aiModelCallCountsAndTokenTotals(agentId: string) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for AI model KPI'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for AI model KPI'));
     }
     if (!agentId) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing agent id for AI model KPI'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing agent id for AI model KPI'));
     }
 
     const { from, to } = this.getLast10DaysChartRange();
@@ -503,7 +503,7 @@ export class KnowledgeBaseService {
    */
   agentDistribution(range?: { from: string; to: string }) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for agent ops ranking'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for agent ops ranking'));
     }
 
     const { from, to } = range ?? this.getLast10DaysChartRange();
@@ -531,7 +531,7 @@ export class KnowledgeBaseService {
   /** Agent conversations ops over time (Home flow charts). */
   agentConversazionsOverTime(agentId?: string, range?: { from: string; to: string }) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for agent ops chart'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for agent ops chart'));
     }
 
     const { from, to } = range ?? this.getLast10DaysChartRange();
@@ -559,7 +559,7 @@ export class KnowledgeBaseService {
   /** Project-level conversations over time (Home overview). */
   projectConversationsOverTime(range?: { from: string; to: string }) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for conversations chart'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for conversations chart'));
     }
 
     const { from, to } = range ?? this.getLast10DaysChartRange();
@@ -586,7 +586,7 @@ export class KnowledgeBaseService {
   /** Project-level AI token consumption over time (Home overview). */
   projectTokensOverTime(range?: { from: string; to: string }) {
     if (!this.project_id || !this.TOKEN) {
-      return throwError(() => new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for tokens chart'));
+      return throwError(new Error('[KNOWLEDGE BASE SERVICE] Missing project_id or auth token for tokens chart'));
     }
 
     const { from, to } = range ?? this.getLast10DaysChartRange();

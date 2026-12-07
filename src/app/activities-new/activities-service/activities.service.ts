@@ -46,7 +46,7 @@ export class ActivitiesService {
     const activitiesUrl = this.resolveActivitiesBaseUrl();
     const httpHeaders = this.resolveAuthHeaders();
     if (!activitiesUrl || !httpHeaders) {
-      return throwError(() => new Error('Activities request prerequisites not ready'));
+      return throwError(new Error('Activities request prerequisites not ready'));
     }
 
     let _querystring = '&' + querystring;
@@ -63,7 +63,7 @@ export class ActivitiesService {
     const activitiesUrl = this.resolveActivitiesBaseUrl();
     const httpHeaders = this.resolveAuthHeaders();
     if (!activitiesUrl || !httpHeaders) {
-      return throwError(() => new Error('Activities CSV request prerequisites not ready'));
+      return throwError(new Error('Activities CSV request prerequisites not ready'));
     }
 
     let _querystring = '&' + querystring;

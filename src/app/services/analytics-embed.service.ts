@@ -122,7 +122,7 @@ export class AnalyticsEmbedService {
   getEmbedToken(projectId: string, tiledeskJwt: string): Observable<EmbedTokenResponse> {
     const base = this.analyticsApiBase;
     if (!base) {
-      return throwError(() => new Error('analyticsApiBase is not configured'));
+      return throwError(new Error('analyticsApiBase is not configured'));
     }
 
     const key = this.embedTokenCacheKey(projectId, tiledeskJwt);
@@ -164,7 +164,7 @@ export class AnalyticsEmbedService {
       }),
       catchError((err) => {
         this.embedTokenInflight.delete(key);
-        return throwError(() => err);
+        return throwError(err);
       }),
       shareReplay(1),
     );

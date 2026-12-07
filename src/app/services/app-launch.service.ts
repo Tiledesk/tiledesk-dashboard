@@ -13,7 +13,17 @@ export interface AppLaunchCode {
 
 // Apps that exchange a one-time launch code with tiledesk-server instead of reading the user token from the url.
 const LAUNCH_CODE_APPS = {
-  [INTEGRATIONS_KEYS.WHATSAPP]: 'whatsapp'
+  [INTEGRATIONS_KEYS.WHATSAPP]: 'whatsapp',
+  [INTEGRATIONS_KEYS.TELEGRAM]: 'telegram',
+  [INTEGRATIONS_KEYS.MESSENGER]: 'messenger',
+  [INTEGRATIONS_KEYS.TWILIO_SMS]: 'sms'
+};
+
+const LAUNCH_CODE_STORE_APPS = {
+  [APPS_TITLE.WHATSAPP]: INTEGRATIONS_KEYS.WHATSAPP,
+  [APPS_TITLE.TELEGRAM]: INTEGRATIONS_KEYS.TELEGRAM,
+  [APPS_TITLE.MESSENGER]: INTEGRATIONS_KEYS.MESSENGER,
+  [APPS_TITLE.TWILIO_SMS]: INTEGRATIONS_KEYS.TWILIO_SMS
 };
 
 @Injectable({
@@ -32,8 +42,8 @@ export class AppLaunchService {
   }
 
   static appForStoreApp(app: any): string | undefined {
-    if (app && app.version === 'v2' && app.title === APPS_TITLE.WHATSAPP) {
-      return LAUNCH_CODE_APPS[INTEGRATIONS_KEYS.WHATSAPP];
+    if (app && app.version === 'v2' && LAUNCH_CODE_STORE_APPS.hasOwnProperty(app.title)) {
+      return LAUNCH_CODE_APPS[LAUNCH_CODE_STORE_APPS[app.title]];
     }
     return undefined;
   }

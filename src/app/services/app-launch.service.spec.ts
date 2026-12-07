@@ -27,10 +27,17 @@ describe('AppLaunchService', () => {
 
   it('knows which apps use launch codes', () => {
     expect(AppLaunchService.appForChannel('whatsapp')).toBe('whatsapp');
-    expect(AppLaunchService.appForChannel('telegram')).toBeUndefined();
+    expect(AppLaunchService.appForChannel('telegram')).toBe('telegram');
+    expect(AppLaunchService.appForChannel('messenger')).toBe('messenger');
+    expect(AppLaunchService.appForChannel('sms')).toBe('sms');
+    expect(AppLaunchService.appForChannel('voice')).toBeUndefined();
     expect(AppLaunchService.appForStoreApp({ version: 'v2', title: APPS_TITLE.WHATSAPP })).toBe('whatsapp');
+    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: APPS_TITLE.TELEGRAM })).toBe('telegram');
+    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: APPS_TITLE.MESSENGER })).toBe('messenger');
+    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: APPS_TITLE.TWILIO_SMS })).toBe('sms');
     expect(AppLaunchService.appForStoreApp({ version: 'v1', title: APPS_TITLE.WHATSAPP })).toBeUndefined();
-    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: 'Telegram' })).toBeUndefined();
+    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: APPS_TITLE.VXML_VOICE })).toBeUndefined();
+    expect(AppLaunchService.appForStoreApp({ version: 'v2', title: 'toString' })).toBeUndefined();
   });
 
   it('passes the token to apps without launch codes', () => {
