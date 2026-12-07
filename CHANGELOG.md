@@ -1,5 +1,7 @@
 # tiledesk-dashboard
 
+### 2.10.10
+- Fixes the bug: on a Knowledge Base opened in the CDS iframe, changing namespace no longer shows the navbar and the sidebar again
 
 ### 2.10.9
 - Fixes the bug: changing the password with a wrong current password no longer signs the user out
