@@ -5104,3 +5104,8 @@ body.td-embed-mode .main-panel {
 body.td-embed-mode .main-panel .main-content {
   margin-top: 0 !important;
 }
+
+/* In the CDS iframe the list of chatbots using the KB would only link back to the CDS: hidden */
+body.td-embed-mode .chatbot-using-current-namespace-wpr {
+  display: none !important;
+}
