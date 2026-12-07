@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.10.11
+- Hides the block that lists the chatbots using the namespace on the Knowledge Bases page in embed mode
+
 ### 2.10.10
 - Fixes the bug: on a Knowledge Base opened in the CDS iframe, changing namespace no longer shows the navbar and the sidebar again
 
