@@ -35,7 +35,7 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
         if (error instanceof HttpErrorResponse && error.status === 401 && this.isStoredSessionRejected(request)) {
           this.signOut();
         }
-        return throwError(() => error);
+        return throwError(error);
       })
     );
   }

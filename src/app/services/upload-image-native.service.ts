@@ -119,7 +119,7 @@ export class UploadImageNativeService {
         this.manageUploadError(error)
 
         // Return an observable with an error message
-        return throwError(() => new Error('File upload failed. Please try again.'));
+        return throwError(new Error('File upload failed. Please try again.'));
       })
     );
   }
@@ -207,7 +207,7 @@ export class UploadImageNativeService {
         this.manageUploadError(error)
 
         // Return an observable with an error message
-        return throwError(() => new Error('File upload failed. Please try again.'));
+        return throwError(new Error('File upload failed. Please try again.'));
       })
     );
   }
