@@ -1165,6 +1165,11 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     return Object.keys(qp).length ? { queryParams: qp } : undefined;
   }
 
+  /** Solo `embed`: cambiando namespace non va perso, altrimenti navbar e sidebar tornano visibili nell'iframe di CDS. */
+  private buildEmbedNavExtras(): { queryParams: Record<string, string> } | undefined {
+    return this.isEmbedMode ? { queryParams: { embed: 'true' } } : undefined;
+  }
+
   selectLastUsedNamespaceAndGetKbList(namespaces) {
     const qpmInit = this.route.snapshot.queryParamMap;
     const deepTab = qpmInit.get('tab');
@@ -1508,7 +1513,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     this.logger.log('[KNOWLEDGE-BASES-COMP] onSelectNamespace namespace', namespace)
 
     if (namespace) {
-      this.router.navigate(['project/' + this.project._id + '/knowledge-bases/' + namespace.id]);
+      this.router.navigate(['project/' + this.project._id + '/knowledge-bases/' + namespace.id], this.buildEmbedNavExtras());
       // this.getDeptsByProjectId()
       this.hasChangedNameSpace = true;
       this.selectedNamespace = namespace
@@ -4067,7 +4072,7 @@ _presentDialogImportContents() {
             return el.default === true
           });
           // this.hasRemovednNamespace
-          this.router.navigate(['project/' + this.project._id + '/knowledge-bases/' + this.selectedNamespace.id]);
+          this.router.navigate(['project/' + this.project._id + '/knowledge-bases/' + this.selectedNamespace.id], this.buildEmbedNavExtras());
 
           let paramsDefault = "?limit=" + KB_DEFAULT_PARAMS.LIMIT + "&page=" + KB_DEFAULT_PARAMS.NUMBER_PAGE + "&sortField=" + KB_DEFAULT_PARAMS.SORT_FIELD + "&direction=" + KB_DEFAULT_PARAMS.DIRECTION + "&namespace=" + this.selectedNamespace.id;
 
