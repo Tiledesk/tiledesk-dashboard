@@ -255,6 +255,8 @@
                     </div>
                   </div>
       
+                  <!-- In the CDS iframe (?embed) the links to the chatbots and the "create your AI agent" prompt make no sense -->
+                  <ng-container *ngIf="!isEmbedMode">
                   <!-- --------------------------------------- -->
                   <!-- Chatbots that used current KB -->
                   <!-- --------------------------------------- -->
@@ -329,6 +331,7 @@
                       </button>
                     </div>
                   </div>
+                  </ng-container>
 
                   <!-- <div class="kb-stats-cards" *ngIf="selectedNamespace">
                     <div class="kb-stats-card kb-stats-card--clickable" role="button" tabindex="0"
