@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.11.1
+- Disable self-service signup
+
 ### 2.11.0
 - Improves security for Telegram, Messenger and Twilio SMS: like WhatsApp, the apps open with a one-time launch code instead of the user token in the url (the token is still used when the server does not enable launch codes for the app), and the App Store no longer sends them the token
 - Fixes the bug: since 2.10.8 the HTTP errors reached the pages without their status and body, so WhatsApp in Integrations stayed on a blank page when the server does not enable launch codes, and the pages that handle specific errors (e.g. 404 or 503) showed them as unknown errors
