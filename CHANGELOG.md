@@ -1,7 +1,7 @@
 # tiledesk-dashboard
 
 ### 2.7.192-AR
-- Improved security for WhatsApp, Telegram, Messenger and Twilio SMS: the apps open with a one-time launch code instead of the user token in the url (the token is still used when the server does not enable launch codes for the app), and the App Store no longer sends them the token
+- Improves security for WhatsApp, Telegram, Messenger and Twilio SMS: the apps open with a one-time launch code instead of the user token in the url (the token is still used when the server does not enable launch codes for the app), and the App Store no longer sends them the token
 - The requests to the WhatsApp connector send the user token in the Authorization header
 - Fixes the bug: some Knowledge Base, file upload and analytics errors reached the pages as functions instead of errors, without their message
 
