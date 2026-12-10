@@ -400,9 +400,9 @@ export class AuthGuard implements CanActivate {
         if (URLtoStore !== '/projects') {
           this.localDbService.setInStorage('wannago', URLtoStore);
         }
-        if (URLtoStore.indexOf('/activate-product') !== -1) {
-          this.router.navigate(['/signup']);
-        }
+        // if (URLtoStore.indexOf('/activate-product') !== -1) {
+        //   this.router.navigate(['/signup']);
+        // }
       }
     } else {
       // JWT presente -> naviga autologin
@@ -497,9 +497,9 @@ export class AuthGuard implements CanActivate {
           if (URLtoStore !== '/projects') {
             this.localDbService.setInStorage('wannago', URLtoStore);
           }
-          if (URLtoStore.indexOf('/activate-product') !== -1) {
-            this.router.navigate(['/signup']);
-          }
+          // if (URLtoStore.indexOf('/activate-product') !== -1) {
+          //   this.router.navigate(['/signup']);
+          // }
         }
       } else {
         this.logger.log('[AUTH-GUARD] SSO - CAN ACTIVATE queryParams HAS_JWT: YES HAS  navigate to autologin ');

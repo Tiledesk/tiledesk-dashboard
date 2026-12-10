@@ -185,10 +185,10 @@ export const appRoutes: Routes = [
   // { path: 'login', component: SigninComponent }, // now lazy
 
   // Signup
-  {
-    path: 'signup',
-    loadChildren: () => import('app/auth/signup/signup.module').then(m => m.SignupModule)
-  },
+  // {
+  //   path: 'signup',
+  //   loadChildren: () => import('app/auth/signup/signup.module').then(m => m.SignupModule)
+  // },
   // { path: 'signup', component: SignupComponent },// now lazy
 
   // RESET PASSORD (i.e. page forgot psw & reset psw )
