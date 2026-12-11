@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.7.288-stage
+- Restyle sidebar and replace user profile drawer with new user menu panel
+
 ### 2.7.287-stage
 - Refactors the Credits and costs page: new layout with a back arrow to return to the callig page
 - Limits the purchase of extra credits to the project owner, other roles are told to ask the owner
