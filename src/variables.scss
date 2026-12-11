@@ -23,7 +23,7 @@
    --sidebar-inactive-icon: #647491;
    --sidebar-icon-color: #fff; // #647491;
    --sidebar-hover-icon-color: #a9afbb;
-   --sidebar-active-icon: var(--blue-light); //defined in sidebar.component.ts
+   --sidebar-active-icon: #3ea9f5; //defined in sidebar.component.ts
    --sidebar-background-color: #1e2129;
    --sidebar-header-background: #2d323e;
    --sidebar-color: #fff;
@@ -309,6 +309,19 @@
    --tooltip-bckground: #2d323e;
    --tooltip-color: white;
 
+  /* Sidebar + sidebar-user-menu (porting da X-dashboard-restiling) */
+  --navbar-border-color: #27272a;
+  --navbar-menu-check-color: #64b5f6;
+  --sidebar-user-background: #1e2129;
+  --sidebar-badge-background: rgb(244, 67, 54);
+  --sidebar-badge-color: #ffffff;
+  --sidebar-change-badge-background: #fff;
+  --sidebar-change-badge-color: rgba(0, 0, 0, 0.87);
+  --sidebar-progress-color: #fff;
+  --sidebar-user-detail-background: #27272a;
+  --sidebar-user-detail-border: #3f3f46;
+  --sidebar-user-detail-text: #f4f4f5;
+  --sidebar-user-detail-section-background: #18181b;
  }
 
  body.dark {
@@ -596,4 +609,17 @@
    --btn-hover-background-color: #cfd2d7;
    --tooltip-bckground: #2d323e;
    --tooltip-color: white;
+  /* Sidebar + sidebar-user-menu (porting da X-dashboard-restiling) */
+  --navbar-border-color: #27272a;
+  --navbar-menu-check-color: #64b5f6;
+  --sidebar-user-background: #1e2129;
+  --sidebar-badge-background: rgb(244, 67, 54);
+  --sidebar-badge-color: #ffffff;
+  --sidebar-change-badge-background: #fff;
+  --sidebar-change-badge-color: rgba(0, 0, 0, 0.87);
+  --sidebar-progress-color: #fff;
+  --sidebar-user-detail-background: #27272a;
+  --sidebar-user-detail-border: #3f3f46;
+  --sidebar-user-detail-text: #f4f4f5;
+  --sidebar-user-detail-section-background: #18181b;
  }

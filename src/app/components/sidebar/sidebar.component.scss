@@ -2,7 +2,8 @@
 
 :host {
   display: block;
-  background-color: var(--sidebar-background-color, #1e2129);
+  background-color: var(--sidebar-background-color);
+  border-right: 1px solid var(--navbar-border-color);
   overflow: hidden;
 }
 .nav-container {
@@ -28,7 +29,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 70px;
+  width: 52px;
   z-index: 4;
   transition-property: top, bottom, width;
   transition-duration: 0.2s, 0.2s, 0.35s;
@@ -76,8 +77,8 @@
       &:hover {
         background-color: var(--sidebar-bckgrnd-item-hover); 
       }
-      height: 50px;
-      width: 50px;
+      height: 36px;
+      width: 36px;
       border-radius: var(--sidebar-bckgrnd-item-border-radius);
       display: flex;
       justify-content: center;
@@ -88,8 +89,8 @@
       display: flex;
 
       svg {
-        width: 24px;
-        height: 24px;
+        width: 20px;
+        height: 20px;
       }
       
     }
@@ -381,8 +382,8 @@ button.close {
 }
 
 .tiledesk-nav-user {
-  background-color: #1e2129 !important;
-  color: #fff !important;
+  background-color: var(--sidebar-user-background) !important;
+  color: var(--sidebar-color) !important;
 }
 
 .user {
@@ -419,8 +420,8 @@ button.close {
 }
 
 .tiledesk-nav-avatar {
-  background-color: #2d323e !important;
-  color: #fff !important;
+  background-color: var(--sidebar-header-background) !important;
+  color: var(--sidebar-color) !important;
 }
 
 .avatar-container .avatar {
@@ -437,7 +438,7 @@ button.close {
   height: 14px;
   bottom: 8px;
   left: 61px;
-  border: 2px solid #2d323e;
+  border: 2px solid var(--sidebar-header-background);
   border-radius: 50%;
   background-color: #4caf50;
 }
@@ -537,10 +538,10 @@ button.close {
 }
 
 .logo {
-  background-color: #2d323e !important;
+  background-color: var(--sidebar-header-background) !important;
   padding-bottom: 5px;
   min-height: 60px;
-  width: 70px; // for SMALL SIDEBAR
+  width: 52px; // for SMALL SIDEBAR (52px, Tidio reference)
 }
 
 .logo-img-wpr {
@@ -606,7 +607,7 @@ button.close {
   // font-size: 12px;
   font-size: 16px;
   color: #feb92c;
-  background-color: #2d323e;
+  background-color: var(--sidebar-header-background);
   border-radius: 50%;
   width: 16px;
   height: 16px;
@@ -638,7 +639,7 @@ button.close {
 }
 
 #sidebar_wrapper>div>ul>li:hover>a>i {
-  color: #a9afbb;
+  color: var(--sidebar-hover-icon-color);
   background-color: transparent !important;
 }
 
@@ -659,12 +660,12 @@ button.close {
 .menu_item_active {
   height: 40px;
   // background-color: $brand-sidebar-active-item-bckgrnd;
-  color: #fff !important;
+  color: var(--sidebar-color) !important;
 }
 
 
 .menu_item_active>a>i {
-  color: #ffffff;
+  color: var(--sidebar-color);
 }
 
 // No more used
@@ -742,8 +743,8 @@ button.close {
   // left: 185px;
   left: 181px;
   font-size: 11px;
-  background: rgb(244, 67, 54);
-  color: #ffffff;
+  background: var(--sidebar-badge-background);
+  color: var(--sidebar-badge-color);
   padding: 0px 7px;
   border-radius: 20px;
   text-align: center;
@@ -757,14 +758,14 @@ button.close {
 }
 
 .change-badge-bckgrnd {
-  background: #fff !important;
-  color: rgba(0, 0, 0, 0.87) !important;
+  background: var(--sidebar-change-badge-background) !important;
+  color: var(--sidebar-change-badge-color) !important;
 }
 
 .sidebar-footer {
   position: relative;
   z-index: 1050;
-  background-color: #1e2129 !important;
+  background-color: var(--sidebar-user-background) !important;
 
   /* bottom: 85px;
     height: 85px; */
@@ -775,7 +776,7 @@ button.close {
 }
 
 .upgrade-btn {
-  color: #fff;
+  color: var(--sidebar-color);
   font-size: 12px;
   cursor: pointer;
 }
@@ -1226,7 +1227,7 @@ button.close {
   fill: none;
   stroke-width: 25;
   stroke-dasharray: 629;
-  stroke: #fff;
+  stroke: var(--sidebar-progress-color);
   opacity: 0.9;
   animation: load 10s;
 }
@@ -1254,7 +1255,7 @@ button.close {
   position: relative;
   right: 3px;
   top: -25px;
-  color: #fff;
+  color: var(--sidebar-color);
   font-size: 7px;
   font-family: arial;
   text-align: center;
@@ -1576,11 +1577,11 @@ button.close {
 #data-tables-anchor-wpr {
   .sidebar-beta-badge-icon {
     position: absolute;
-    top: 2px;
-    left: 16px;
+    top: -2px;
+    left: 9px;
     font-weight: 500;
     font-size: 8px;
-    color: var(--sidebar-icon-color, #fff);
+    color: var(--sidebar-icon-color);
     pointer-events: none;
   }
 
@@ -1592,4 +1593,53 @@ button.close {
   &.item-active:hover .sidebar-beta-badge-icon {
     color: var(--sidebar-active-icon);
   }
+}
+
+// ---------------------------------------------------------------
+// LUCIDE ICONS (stroke icons, inline SVG)
+// The generic `svg path { fill }` rules above would fill the outlines,
+// so Lucide icons are forced to stroke-only here.
+// Colour comes from `color` on the svg (stroke="currentColor").
+// ---------------------------------------------------------------
+svg.lucide {
+  color: var(--sidebar-icon-color);
+  fill: none !important;
+  overflow: visible;
+  flex-shrink: 0;
+
+  * {
+    fill: none !important;
+    stroke: currentColor !important;
+  }
+
+  // small dots (e.g. brain-circuit, life-buoy centre dots) are filled
+  circle[fill="currentColor"] {
+    fill: currentColor !important;
+  }
+}
+
+.nav-custom > div:hover > a svg.lucide,
+.sidebar-up > div:hover > a svg.lucide,
+.sidebar-bottom > div:hover > a svg.lucide,
+.sb-last-item:hover > a svg.lucide {
+  color: var(--sidebar-hover-icon-color);
+}
+
+.item-active svg.lucide,
+.is-active svg.lucide,
+div.item-active > a svg.lucide,
+div.is-active > a svg.lucide {
+  color: var(--sidebar-active-icon) !important;
+}
+
+// active items: the generic rules `.item-active svg path` and
+// `div.is-active a span svg path` (both !important, fill) would fill the
+// outlines again. Angular's emulated encapsulation adds [_ngcontent] attributes
+// to every compound, so these selectors mirror the same structure
+// (div > a > span > svg) to get at least equal specificity.
+div.is-active a span svg.lucide *,
+div.item-active a span svg.lucide *,
+.item-active svg.lucide * {
+  fill: none !important;
+  stroke: currentColor !important;
 }

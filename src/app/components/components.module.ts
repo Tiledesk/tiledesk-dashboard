@@ -11,6 +11,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { SidebarUserDetailsComponent } from './sidebar-user-details/sidebar-user-details.component';
+import { SidebarUserMenuComponent } from './sidebar-user-menu/sidebar-user-menu.component';
 import {FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MatMenuModule } from '@angular/material/menu';
@@ -55,6 +56,7 @@ import { CreditsPipe } from 'app/credits/credits.pipe';
     SidebarComponent,
     SmallSidebarComponent,
     SidebarUserDetailsComponent,
+    SidebarUserMenuComponent,
     UnservedNotificationsComponent,
   ],
   exports: [
@@ -62,6 +64,7 @@ import { CreditsPipe } from 'app/credits/credits.pipe';
     NavbarComponent,
     SidebarComponent,
     SidebarUserDetailsComponent,
+    SidebarUserMenuComponent,
     SmallSidebarComponent,
     UnservedNotificationsComponent,
     TranslateModule

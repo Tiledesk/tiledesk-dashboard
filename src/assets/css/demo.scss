@@ -5151,9 +5151,9 @@ html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
   z-index: 1045;
 }
 
-/* Its left 70px is the avatar slot (the rail's .logo, below); then the assistant toggle and the title. */
+/* Its left 52px is the avatar slot (the rail's .logo, below); then the assistant toggle and the title. */
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar > .container-fluid {
-  padding-left: 74px;
+  padding-left: 56px;
 }
 
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar .navbar-assistant-toggle + .navbar-brand {
@@ -5166,7 +5166,7 @@ html.td-assistant-enabled .wrapper > .sidebar .logo {
   position: fixed;
   top: 0;
   left: 0;
-  width: 70px;
+  width: 52px;
   height: 61px;
   min-height: 61px;
   box-sizing: border-box;
