@@ -117,11 +117,9 @@
                                                               matTooltipHideDelay="100"
                                                               [matTooltip]="!PERMISSION_TO_COPY_WEBHOOK_URL ? ('YouDoNotHavePermissions' | translate) : ''"
                                                               [matTooltipDisabled]="PERMISSION_TO_COPY_WEBHOOK_URL">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" height="14px"
-                                                                    viewBox="0 0 24 24" width="14px" fill="#e8eaed">
-                                                                    <path d="M0 0h24v24H0V0z" fill="none" />
-                                                                    <path
-                                                                        d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z" />
+                                                                <svg class="lucide lucide-copy" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <rect width="14" height="14" x="8" y="8" rx="2" ry="2"/>
+                                                                    <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>
                                                                 </svg>
                                                             </span>
                                                             <span class="copied-tooltip"
@@ -170,11 +168,12 @@
                                                         [matTooltip]="!PERMISSION_TO_DELETE_WEBHOOK ? ('YouDoNotHavePermissions' | translate) : ''"
                                                         [matTooltipDisabled]="PERMISSION_TO_DELETE_WEBHOOK">
                                                         <span>
-                                                            <svg xmlns="http://www.w3.org/2000/svg" height="22px"
-                                                                viewBox="0 -960 960 960" width="22px" fill="none">
-                                                                <path
-                                                                    d="m376-300 104-104 104 104 56-56-104-104 104-104-56-56-104 104-104-104-56 56 104 104-104 104 56 56Zm-96 180q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520Zm-400 0v520-520Z">
-                                                                </path>
+                                                            <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                <path d="M10 11v6"></path>
+                                                                <path d="M14 11v6"></path>
+                                                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                                <path d="M3 6h18"></path>
+                                                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                             </svg>
                                                         </span>
                                                     </button>

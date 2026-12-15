@@ -73,9 +73,10 @@
       </ng-select>
       <span class="exec-filters-end">
         <span class="exec-updated" *ngIf="updatedLabel">{{ updatedLabel }}</span>
-        <button type="button" class="exec-btn exec-refresh" [disabled]="refreshBusy" (click)="refreshNow()">
+        <button type="button" class="exec-btn exec-refresh" [disabled]="refreshBusy" (click)="refreshNow()"
+          [matTooltip]="'Executions.Refresh' | translate" matTooltipClass="custom-mat-tooltip"
+          [attr.aria-label]="'Executions.Refresh' | translate">
           <mat-icon aria-hidden="true" [class.spin]="refreshBusy">refresh</mat-icon>
-          <span>{{ "Executions.Refresh" | translate }}</span>
         </button>
       </span>
     </div>

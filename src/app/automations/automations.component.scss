@@ -1,7 +1,7 @@
 @import "../../assets/sass/md/_variables.scss";
 
 .automations-content {
-    font-family: var(--header-font-family) !important;
+    font-family: var(--font-family) !important;
     // padding: 0px 25px;
 }
 
@@ -16,8 +16,11 @@ p {
 
 
 .subtitle {
-    font-size: 16px;
-    font-weight: 400;
+    font-family: var(--font-family);
+    font-size: var(--subtitle-size);
+    line-height: var(--subtitle-leading);
+    font-weight: var(--subtitle-weight);
+    color: var(--text-secondary);
     margin-bottom: 10px;
 }
 
@@ -34,8 +37,12 @@ p {
     margin-right: 25px;
 
     p {
-        font-weight: 500;
-        font-size: 22px;
+        font-family: var(--font-family);
+        font-size: var(--page-title-size);
+        line-height: var(--page-title-leading);
+        font-weight: var(--page-title-weight);
+        letter-spacing: var(--page-title-tracking);
+        color: var(--text-primary);
     }
 
     button>span {
@@ -45,7 +52,7 @@ p {
 }
 
 .automation-header>p {
-    font-family: var(--header-font-family)
+    font-family: var(--font-family);
 }
 
 .no-automations {
@@ -62,8 +69,11 @@ p {
     }
 
     p {
-        font-size: 18px;
-        color: var(--secondary-text-color);
+        font-family: var(--font-family);
+        font-size: 16px;
+        line-height: 24px;
+        font-weight: var(--label-weight);
+        color: var(--text-primary);
     }
 
 }
@@ -129,15 +139,16 @@ p {
     flex-direction: column;
 
     .automation-title {
-        font-size: 16px;
-        font-weight: 500;
+        font-size: 15px;
+        font-weight: var(--label-weight);
+        color: var(--text-primary);
     }
 
     .automation-id {
         margin-top: -4px;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 400;
-        color: #00000052;
+        color: var(--text-secondary);
         //letter-spacing: 1px;
     }
 }
@@ -146,6 +157,7 @@ p {
     display: flex;
     flex-direction: row;
     align-items: center;
+    gap: 6px;
     font-size: 12px;
 
     p {
@@ -153,10 +165,24 @@ p {
     }
 
     .circle {
-        margin-right: 4px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        margin-right: 0;
         font-size: 12px;
-        position: relative;
-        top: 1px;
+        line-height: 1;
+        position: static;
+        top: 0;
+        flex-shrink: 0;
+    }
+
+    p {
+        margin: 0;
+        font-family: var(--font-family);
+        font-size: 13px;
+        line-height: 20px;
     }
 
 
@@ -268,6 +294,7 @@ p {
 // }
 
 .automation-stats {
+    font-family: var(--font-family);
     background-color: aliceblue;
     margin-top: 20px;
     margin-bottom: 20px;
@@ -276,12 +303,21 @@ p {
 }
 
 .stats {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    color: var(--text-primary);
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
 
     label {
+        font-family: var(--font-family);
+        font-size: var(--label-size);
+        line-height: var(--label-leading);
+        font-weight: var(--label-weight);
+        letter-spacing: var(--label-tracking);
+        color: var(--text-secondary);
         margin-bottom: 1px;
         margin-right: 4px;
     }
@@ -321,6 +357,15 @@ p {
     }
 }
 
+.logs-count-title {
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
+    margin: 0;
+}
+
 .logs-list {
     max-height: 570px;
     overflow: scroll;
@@ -333,13 +378,16 @@ p {
 }
 
 .status-chip {
+    font-family: var(--font-family);
     background-color: aliceblue;
     border: dashed 1px #abc6dd;
     border-radius: 8px;
     padding: 0px 6px;
     font-size: 11px;
+    line-height: 18px;
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
     display: flex;
     align-items: center;
 
@@ -350,17 +398,41 @@ p {
     }
 }
 
+.broadcast-logs-accordion ::ng-deep {
+    .mat-expansion-panel-header-title,
+    .mat-expansion-panel-header-description,
+    .mat-expansion-panel-content,
+    .mat-expansion-panel-body {
+        font-family: var(--font-family);
+        font-size: var(--body-size);
+        color: var(--text-primary);
+    }
+
+    .mat-expansion-panel-header-title label,
+    .mat-expansion-panel-content label {
+        font-family: var(--font-family);
+        font-size: var(--label-size);
+        line-height: var(--label-leading);
+        font-weight: var(--label-weight);
+        letter-spacing: var(--label-tracking);
+        color: var(--text-secondary);
+    }
+}
+
 .error-box {
     background-color: rgba(255, 0, 0, 0.21);
     padding: 4px 8px;
     border-radius: 6px;
     box-shadow: 0px 0px 3px 0 red;
     margin: 8px 2px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
 
     .error-label {
         margin-bottom: 2px;
-        font-weight: 400;
-        font-size: 15px;
+        font-family: var(--font-family);
+        font-weight: var(--label-weight);
+        font-size: var(--body-size);
         color: red;
     }
 }
@@ -369,7 +441,9 @@ p {
     width: 100%;
     text-align: center;
     margin-top: 10px;
-    color: #00000054;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    color: var(--text-secondary);
 }
 
 
@@ -389,9 +463,11 @@ p {
 }
 
 .automation-list-title {
-    font-size: 18px;
-    font-weight: 400;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
     // padding-bottom: 8px;
 }
 
@@ -399,16 +475,35 @@ p {
 
 .wa-only-icon-btn {
     cursor: pointer;
-    // margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     border: unset;
-    border-radius: 9999px;
-    padding-right: 9px;
-    background-color: transparent;
-    font-size: 14px;
+    border-radius: var(--btn-border-radius);
+    padding: 6px 12px;
+    background-color: var(--navbar-menu-hover-background);
+    color: var(--text-primary);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    font-weight: var(--label-weight);
+    transition: background-color 0.15s ease;
 }
 
 .wa-only-icon-btn:hover {
-    background: var(--only-text-btn-hover-background);
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.wa-only-icon-btn .button-icon.is-spinning {
+    animation: wa-reload-spin 0.8s linear infinite;
+}
+
+@keyframes wa-reload-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(-360deg);
+    }
 }
 
 
@@ -419,7 +514,7 @@ p {
     text-overflow: ellipsis;
     overflow: hidden;
     margin-left: 24px;
-    color: #00000052;
+    color: var(--text-secondary);
     font-size: 12px;
 }
 
@@ -472,25 +567,23 @@ p {
 }
 
 .grid-left-column {
-    // padding: 20px;
-    // background: #3498db;
-    color: #3c4858;
-    // border-radius: 10px 0 0 10px;
+    color: var(--text-secondary);
     text-align: right;
-    // font-weight: bold;
     white-space: nowrap;
     height: fit-content;
-    font-size: 16px;
-    font-family: 'Poppins';
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
 }
 
 .grid-right-column {
-    // padding: 20px;
-    // background: #ecf0f1;
-    // border-radius: 0 10px 10px 0;
     height: fit-content;
-    font-family: 'Poppins';
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     font-weight: 400;
+    color: var(--text-primary);
 }
 
 
@@ -501,13 +594,18 @@ p {
 }
 
 .automation-detail-header > .automation-name {
-    font-size: 21px;
-    font-weight: 500;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
+    font-weight: var(--page-title-weight);
+    letter-spacing: var(--page-title-tracking);
+    color: var(--text-primary);
 }
 
 .automation-detail-header > .automation-sent-date {
-    font-size: 13px;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    color: var(--text-secondary);
     padding-top: 4px;
 }
 
