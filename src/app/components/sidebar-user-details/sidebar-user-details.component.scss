@@ -1,6 +1,7 @@
 #user-details {
-    background-color: #1e2129;
-    color: #fff;
+    background-color: var(--sidebar-user-detail-background);
+    color: var(--sidebar-user-detail-text);
+    border-right: 1px solid var(--sidebar-user-detail-border);
     // height: calc(100% - 60px);
     height: 100%;
     overflow-y: auto;
@@ -33,7 +34,7 @@
     transform: translate(0);
     display: block;
     // left: 60px;
-    left: 70px; // increased for the new sidebar width
+    left: 52px; // follows the sidebar width (52px)
 }
 
 #user-details .user-details-btn-close svg {
@@ -58,18 +59,18 @@ button.user-details-btn-close {
 }
 
 .user-details-btn-close {
-    color: #000;
+    color: var(--sidebar-user-detail-color);
     float: right;
     font-size: 21px;
     font-weight: 700;
     line-height: 1;
-    opacity: 0.2;
+    opacity: 0.7;
 }
 
 .user-details-btn-close:hover {
-    color: #000;
+    color: var(--sidebar-user-detail-text);
     cursor: pointer;
-    opacity: 0.5 !important;
+    opacity: 1 !important;
     text-decoration: none;
 }
 
@@ -98,7 +99,7 @@ button.user-details-btn-close {
     -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
     left: 50%;
-    background: #2d323e;
+    background: var(--sidebar-user-detail-section-background);
 }
 
 .user-img-in-sidebar-user-details {
@@ -179,7 +180,7 @@ button.user-details-btn-close {
 
 .user-details-view-profile {
     font-size: 14px;
-    color: #00d5ff;
+    color: var(--sidebar-user-detail-profile-color);
     cursor: pointer;
     // -webkit-font-smoothing: antialiased;
 
@@ -191,8 +192,9 @@ button.user-details-btn-close {
 
 .availability-section {
     text-align: center;
-    background-color: #2d323e;
-    border-radius: 4px;
+    background-color: var(--sidebar-user-detail-section-background);
+    border: 1px solid var(--sidebar-user-detail-border);
+    border-radius: 8px;
     // width: 192px;
     -webkit-transform: translateX(-50%);
     transform: translateX(-50%);
@@ -541,7 +543,7 @@ button.user-details-btn-close {
 }
 .user-details-user-isbusy {
     color: #feb92c;
-    background-color: #2d323e;
+    background-color: var(--sidebar-user-detail-section-background);
     border-radius: 50%;
     position: absolute;
     top: 96px;
@@ -563,7 +565,7 @@ button.user-details-btn-close {
 .user-details-plan-info {
     font-size: 13px;
     text-transform: capitalize;
-    color: #a9afbb;
+    color: var(--sidebar-user-detail-color);
     font-weight: 500;
     -webkit-font-smoothing: antialiased;
     height: 100px;
@@ -582,7 +584,7 @@ button.user-details-btn-close {
     cursor: pointer;
 
     &:hover {
-        color: #fff;
+        color: var(--sidebar-user-detail-text);
         text-decoration: underline;
     }
 }
@@ -590,7 +592,7 @@ button.user-details-btn-close {
 
 
 .user-details-help-center-icon {
-    color: #a9afbb;
+    color: var(--sidebar-user-detail-color);
     font-size: 20px;
     vertical-align: middle;
     margin-right: 3px;
@@ -600,14 +602,14 @@ button.user-details-btn-close {
     margin-top: 6px;
     font-size: 13px;
     font-weight: 500;
-    color: #a9afbb;
+    color: var(--sidebar-user-detail-color);
     -webkit-font-smoothing: antialiased;
     vertical-align: middle;
     cursor: pointer;
 }
 
 .user-details-help-center:hover { 
-    color: #fff;
+    color: var(--sidebar-user-detail-text);
     text-decoration: underline;
 }
 
@@ -638,13 +640,13 @@ button.user-details-btn-close {
     padding-top: 49px;
 }
 .user-details-logout-icon {
-    color: #a9afbb;
+    color: var(--sidebar-user-detail-color);
     font-size: 30px;
     // margin-top: 30px;
 }
 
 .user-details-logout-icon:hover {
-    color: #fff;
+    color: var(--sidebar-user-detail-text);
 }
 
 // mat-slide-toggle: rimosso dal template (era su sezione notification-sound, ora commentata).
