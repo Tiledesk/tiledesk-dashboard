@@ -1,5 +1,9 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
 .flex---container {
   display: flex;
   width: 100%;
@@ -162,15 +166,15 @@
 }
 
 .messageText {
-  font-family: Tahoma, Verdana, Segoe, sans-serif;
+  font-family: var(--font-family);
 }
 
 .messageTime {
-  font-family: Tahoma, Verdana, Segoe, sans-serif;
+  font-family: var(--font-family);
 }
 
 .senderFullname {
-  font-family: Tahoma, Verdana, Segoe, sans-serif;
+  font-family: var(--font-family);
 }
 
 #fixed-button {
@@ -216,6 +220,46 @@
 
 .child {
   margin-left: auto;
+  max-width: 75%;
+
+  > .speech-wrapper {
+    padding-top: 24px;
+  }
+}
+
+.chat-day-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 55px 4px;
+
+  .chat-day-separator-line {
+    flex: 1;
+    height: 1px;
+    background-color: var(--kb-border, #e4e4e7);
+  }
+
+  .chat-day-separator-label {
+    font-family: var(--font-family);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--kb-text-muted);
+    white-space: nowrap;
+  }
+}
+
+// Raggruppamento messaggi consecutivi dello stesso mittente (vedi isSameGroupAsPrevious / isSameGroupAsNext)
+.parent.grouped-prev .speech-wrapper {
+  padding-top: 2px;
+}
+
+.parent.grouped-next .speech-wrapper {
+  padding-bottom: 2px;
+}
+
+// Solo l'ultima bolla del gruppo mantiene la "coda" (angolo squadrato dal lato del mittente); le altre sono arrotondate
+.parent.grouped-next .speech-wrapper .bubble {
+  border-radius: 16px;
 }
 
 .speech-wrapper {
@@ -224,19 +268,26 @@
 
   .bubble {
     // width: 240px;
-    width: 350px;
+    width: auto;
+    max-width: 400px;
     height: auto;
     display: block;
-    background: #f5f5f5;
+    background: #EEEEEE;
     // border-radius: 4px;
-    border-radius: 12px;
+    border-radius: 16px 16px 16px 4px;
     // box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.14);
     position: relative;
 
     // margin: 0 0 25px;
     &.alt {
       // background: #75d5fd !important;
-      background: #0099ff;
+      background: #2A91FD;
+      border-radius: 16px 16px 4px 16px;
+
+      // Avatar agente: 15px a destra del bordo della bolla (il template ha left: 365px fisso, pensato per i 350px)
+      .avatar {
+        left: calc(100% + 15px) !important;
+      }
     }
 
     &.internal-note {
@@ -245,14 +296,22 @@
 
     .txt {
       // padding: 8px 55px 8px 14px;
-      padding: 10px 14px 10px 14px;
+      padding: 8px 12px 5px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: flex-end;
+      column-gap: 8px;
+      row-gap: 2px;
 
       .name {
-        font-weight: 400;
-        font-size: 11px;
+        font-weight: 500;
+        font-size: 12px;
         margin: 0 0 4px;
         position: absolute;
-        top: -17px;
+        top: -19px;
+        left: 9px;
+        white-space: nowrap;
 
         // color: #3498db;
         span {
@@ -265,17 +324,49 @@
           // color: #fff;
           // position: absolute;
           // top: -17px;
-          color: #aaa;
+          color: var(--kb-text-muted);
+          left: auto;
           right: 9px;
         }
       }
 
       .message {
-        font-size: 12px;
-        font-weight: 300;
-        margin: 0;
-        color: #2b2b2b;
-        line-height: 1.5;
+        font-size: 14px;
+        font-weight: 400;
+        margin: 0 auto 0 0;
+        color: #0a0a0a;
+        line-height: 20px;
+        min-width: 0;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+
+        &.alt {
+          color: #fff;
+        }
+
+        &.audio {
+          margin: -4px -8px -2px -10px;
+          line-height: 0;
+
+          audio {
+            display: block;
+            height: 36px;
+            max-width: 100%;
+            background-color: #EEEEEE;
+            border-radius: 18px;
+
+            &::-webkit-media-controls-enclosure {
+              background-color: #EEEEEE;
+              border-radius: 18px;
+            }
+
+            &::-webkit-media-controls-panel {
+              background-color: #EEEEEE;
+              padding: 0 4px;
+            }
+          }
+        }
       }
 
       .ow {
@@ -285,19 +376,76 @@
       }
 
       .timestamp {
-        font-size: 10px;
+        font-size: 11px;
         position: absolute;
         // bottom: 8px;
         bottom: -20px;
-        right: 10px;
+        left: 10px;
+        white-space: nowrap;
         text-transform: uppercase;
         // color: #999;
-        color: #7695a5;
+        color: var(--kb-text-muted);
         font-weight: 400;
+      }
+      .timestamp-inline {
+        font-size: 10.5px;
+        line-height: 1;
+        margin-left: auto;
+        margin-bottom: 0;
+        color: #0009;
+        font-weight: 400;
+        white-space: nowrap;
+        user-select: none;
       }
     }
 
+    &.alt:not(.internal-note) .txt .timestamp-inline {
+      color: #fffc;
+    }
+
+    // Tema dark: colori e tipografia precedenti, invariati (i valori sopra sono quelli light WhatsApp)
+    body.dark & {
+      background: #f5f5f5;
+
+      &.alt {
+        background: var(--kb-accent);
+      }
+
+      .txt .message {
+        font-size: var(--body-size);
+        line-height: 1.45;
+        color: #2b2b2b;
+
+        &.alt {
+          color: #fff;
+        }
+      }
+
+      .txt .timestamp-inline {
+        color: var(--kb-text-muted);
+      }
+
+      &.alt:not(.internal-note) .txt .timestamp-inline {
+        color: rgba(255, 255, 255, 0.65);
+      }
+
+      .txt .message.audio audio {
+        background-color: #f5f5f5;
+
+        &::-webkit-media-controls-enclosure,
+        &::-webkit-media-controls-panel {
+          background-color: #f5f5f5;
+        }
+      }
+    }
+
+    &.alt .txt .timestamp {
+      left: auto;
+      right: 10px;
+    }
+
     .bubble-arrow {
+      display: none;
       position: absolute;
       width: 0;
       bottom: 42px;
@@ -553,7 +701,7 @@ button.close {
   justify-content: center !important; // Center the title
   align-items: center !important;
   position: relative !important;
-  min-height: 50px !important; // Ensure minimum height
+  min-height: 60px !important; // Ensure minimum height
   padding: 6px 12px !important; // Restore original padding
   padding-right: 50px !important; // Make space for close button
   overflow: visible !important; // Ensure button is not clipped
@@ -1122,7 +1270,7 @@ and also iPads specifically.
 }
 
 .request-category {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   // font-weight: 500;
   font-size: 16px;
   position: relative;
@@ -1136,7 +1284,7 @@ span .conv-svg-icon {
 }
 
 .row-header {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   color: #394f5a;
   font-weight: 500;
   margin-bottom: 0px;
@@ -1302,7 +1450,8 @@ span .conv-svg-icon {
   padding: 3px 10px !important;
   box-shadow: none !important;
   -webkit-box-shadow: none !important;
-  font-size: 12px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   // box-shadow: 0 2px 2px 0 rgba(3, 155, 229, 0.14), 0 3px 1px -2px rgba(3, 155, 229, 0.2), 0 1px 5px 0 rgba(3, 155, 229, 0.12) !important;
 }
 
@@ -1324,7 +1473,8 @@ span .conv-svg-icon {
   padding: 3px 10px !important;
   box-shadow: none !important;
   -webkit-box-shadow: none !important;
-  font-size: 12px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 }
 
 @media (max-width: 767px) {
@@ -2373,7 +2523,7 @@ span .conv-svg-icon {
 
 .contact-fullname-in-right-sidebar {
   font-weight: 700;
-  font-family: "Helvetica Neue", sans-serif;
+  font-family: var(--font-family);
   display: block;
   font-size: 18px;
   white-space: nowrap;
@@ -2673,7 +2823,7 @@ span .conv-svg-icon {
 }
 
 .altenative-avatar-conv-detail {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   font-weight: 400;
   position: absolute;
   color: #fff;
@@ -2947,7 +3097,7 @@ span .conv-svg-icon {
 }
 
 .users-list-modal-margin-left-on-desktop {
-  left: 70px;
+  left: 52px;
 }
 
 .row-height-chat-panel-mode {
@@ -3226,9 +3376,9 @@ span .conv-svg-icon {
   margin-top: 5px;
 }
 
-.upload-btn>span {
-  color:  var(--icon-btn);
-  font-size: 22px;
+.upload-btn > .upload-btn-icon {
+  color: var(--kb-accent);
+  flex-shrink: 0;
 }
 
 .upload-btn:hover {
@@ -3476,7 +3626,7 @@ span .conv-svg-icon {
 
 .sat-popover-agent-fullname {
   font-size: 13px;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   font-weight: 400;
   margin-bottom: 3px;
   letter-spacing: -0.6px;
@@ -4413,7 +4563,7 @@ label {
   position: relative;
   cursor: pointer;
   text-align: center;
-  color: var(--tab-text-color);
+  color: var(--kb-text-muted);
   font-size: 14px;
   line-height: 18px;
   letter-spacing: -0.01em;
@@ -4421,7 +4571,7 @@ label {
 }
 
 .sidebar-select-tab {
-  color: var(--active-tab-text-color);
+  color: var(--kb-accent);
   border-bottom: var(--conv-details-sidebar-active-tab-border-bottom);
   transition: transform 0.2s ease-in-out 0s, width 0.05s ease-in-out 0.1s;
 }
@@ -4429,7 +4579,7 @@ label {
 .sidebar-select-tab > span { 
   position: relative;
   top: 1px;
-  color: var(--blue-20);
+  color: var(--kb-accent);
 }
 
 .sidebar-tabs>*+* {
@@ -4476,33 +4626,58 @@ label {
 
  .assign-reassign-tabs-dashboard-mode {
     flex: unset;
-    justify-content:center;
+    justify-content: center;
     width: 100%;
-    gap: 18px;
+    gap: 0;
  }
 
 .assign-reassign-tab {
-  padding: 8px 8px 12px;
+  padding: 8px 16px 12px;
   position: relative;
   cursor: pointer;
   text-align: center;
-  color: var(--tab-text-color);
+  color: var(--kb-text-muted);
   font-size: 14px;
   line-height: 18px;
   letter-spacing: -0.01em;
   font-weight: 400;
+  transition: color 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--kb-accent);
+    transform: scale3d(0, 1, 1);
+    transform-origin: center;
+    transition: transform 0.5s;
+  }
+
+  &:hover {
+    color: var(--kb-accent);
+
+    &::after {
+      transform: scale3d(1, 1, 1);
+    }
+  }
 }
 
 .assign-reassign-select-tab {
-  color: var(--active-tab-text-color);
-  border-bottom: var(--conv-details-sidebar-active-tab-border-bottom);
-  transition: transform 0.2s ease-in-out 0s, width 0.05s ease-in-out 0.1s;
+  color: var(--kb-accent);
+  border-bottom: none;
+
+  &::after {
+    transform: scale3d(1, 1, 1);
+  }
 }
 
 .assign-reassign-select-tab > span { 
   position: relative;
   top: 1px;
-  color: var(--blue-20);
+  color: var(--kb-accent);
 }
 
 .assign-reassign-tabs > * + * {
@@ -4534,6 +4709,18 @@ label {
   position: relative;
   display: flex;
   align-items: center;
+}
+
+// Linea grigia di base, stesso schema di .more-options-dropdown-wpr::before (sidebar tab)
+.assign-reassign-tabs-container::before {
+  display: block;
+  content: "";
+  position: absolute;
+  left: 0px;
+  bottom: 0px;
+  height: 1px;
+  width: 100%;
+  background: var(--kb-border);
 }
 
 // Assign/Reassign tabs scroll styles for CHAT_PANEL_MODE
@@ -6191,7 +6378,7 @@ label {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   background-color: var(--card-background-color);
 }
 
