@@ -323,7 +323,14 @@
                         class="dt-filter-condition-delete"
                         (click)="removeFilterCondition(condition.localId)"
                         [attr.aria-label]="('Delete' | translate)">
-                  <mat-icon>delete</mat-icon>
+                  <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
                 </button>
 
                 <div class="dt-filter-condition-body">
@@ -704,7 +711,14 @@
                               [disabled]="isDeletingRow(row) || isDeletingRows"
                               (click)="onDeleteRow(row)"
                               [attr.aria-label]="('DataTables.DeleteRow' | translate)">
-                        <mat-icon class="dt-delete-row-icon">delete</mat-icon>
+                        <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M10 11v6"></path>
+                          <path d="M14 11v6"></path>
+                          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                          <path d="M3 6h18"></path>
+                          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
                       </button>
                     </td>
                   </tr>
@@ -744,19 +758,19 @@
             <button class="btn"
                     type="button"
                     (click)="prevRowsPage()"
-                    style="border-bottom-right-radius: 0px !important; border-top-right-radius: 0px !important; border-top-left-radius: 9999px !important; border-bottom-left-radius: 9999px !important; box-shadow: unset; background-color: var(--blue-20);"
+                    style="border-bottom-right-radius: 0px !important; border-top-right-radius: 0px !important; border-top-left-radius: 9999px !important; border-bottom-left-radius: 9999px !important; box-shadow: unset; background-color: var(--kb-accent);"
                     [disabled]="currentRowsPage === 1">
               <span class="material-icons">keyboard_arrow_left</span>
             </button>
             <button class="btn"
                     type="button"
-                    style="border-radius: 0px !important; pointer-events: none; box-shadow: unset; background-color: var(--blue-20);">
+                    style="border-radius: 0px !important; pointer-events: none; box-shadow: unset; background-color: var(--kb-accent);">
               {{ currentRowsPage }} / {{ totalRowsPages }}
             </button>
             <button class="btn"
                     type="button"
                     (click)="nextRowsPage()"
-                    style="border-bottom-left-radius: 0px !important; border-top-left-radius: 0px !important; border-bottom-right-radius: 9999px !important; box-shadow: unset; background-color: var(--blue-20); border-top-right-radius: 9999px !important;"
+                    style="border-bottom-left-radius: 0px !important; border-top-left-radius: 0px !important; border-bottom-right-radius: 9999px !important; box-shadow: unset; background-color: var(--kb-accent); border-top-right-radius: 9999px !important;"
                     [disabled]="currentRowsPage * rowsPageSize >= rows.length">
               <span class="material-icons">keyboard_arrow_right</span>
             </button>

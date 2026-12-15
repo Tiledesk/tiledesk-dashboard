@@ -18,7 +18,6 @@
     width: 100%;
     grid-template-columns: 1fr 0.6fr;
     grid-template-columns: 1fr 1fr;
-    margin-top: 40px;
 }
 
 .support-card {
@@ -89,28 +88,29 @@
 }
 
 .title-label {
-    font-size: 23px;
-    font-weight: 600;
-    margin: 10px 15px;
+    font-family: var(--font-family);
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
     margin: 10px 0px;
-    color: var(--text-color);
-    font-family: var(--header-font-family);
+    color: var(--text-primary);
     position: absolute;
     top: 25px;
 }
 
 .support-title {
-    font-size: 18px;
     position: relative;
-    color: var(--text-color);
-    font-weight: 400;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
 }
 
 .support-description {
-    font-weight: 400;
-    font-size: 14px;
-    font-family: var(--header-font-family);
-    color: var(--secondary-text-color);
-
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
 }
