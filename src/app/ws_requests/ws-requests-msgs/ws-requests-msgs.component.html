@@ -128,7 +128,12 @@
               <div *ngIf="!showSpinner" class="chat-body" style="vertical-align:baseline;">
 
                 <!-- style="padding-bottom: 3px;" class="answer left" -->
-                <div *ngFor="let message of messagesList">
+                <div *ngFor="let message of messagesList; let i = index">
+                  <div class="chat-day-separator" *ngIf="isNewDay(i)">
+                    <span class="chat-day-separator-line"></span>
+                    <span class="chat-day-separator-label">{{ message?.createdAt | amDateFormat: 'LL' }}</span>
+                    <span class="chat-day-separator-line"></span>
+                  </div>
                   <!-- message type {{ message?.type }} - message metadata type {{ message.metadata?.type}} -->
 
                   <!-- ////// INFO MSG -->
@@ -164,7 +169,7 @@
                   </div>
 
 
-                  <div class="parent"
+                  <div class="parent" [class.grouped-prev]="isSameGroupAsPrevious(i)" [class.grouped-next]="isSameGroupAsNext(i)"
                     *ngIf="message?.attributes?.subtype !== 'info' && message?.attributes?.subtype !== 'info/support'">
                     <div [ngClass]="{'child' : requester_id !== message.sender}">
                       <div class="speech-wrapper">
@@ -174,7 +179,7 @@
                         <!-- [ngStyle]="{'background-color': fillColour }" -->
                         <div *ngIf="requester_id === message.sender && message?.attributes?.subtype !== 'info'"
                           class="bubble">
-                          <div class="avatar"
+                          <div class="avatar" *ngIf="!isSameGroupAsNext(i)"
                             style="  width: 35px; height: 35px; position: absolute; left: -50px; bottom: 36px;">
                             <div class="requester-avatar-wrapper"
                               style="display: block;border-radius: 50%; height: 100%; margin-top: 35px;"
@@ -187,7 +192,7 @@
 
                           <div class="txt">
 
-                            <p class="name" [ngStyle]="{'color': fillColour }">
+                            <p class="name" *ngIf="!isSameGroupAsPrevious(i)" [ngStyle]="{'color': fillColour }">
                               {{ message.senderFullname }}
                             </p>
 
@@ -205,7 +210,7 @@
                             <!-- -------------------------------------------------------------- -->
                             <!--  -->
                             <p *ngIf="(message?.type === 'text' || message?.type === 'file') && (!message?.metadata?.type?.includes('audio'))"
-                              class="message ow" [innerHTML]="message?.text | cleanEmailBody:request?.channel?.name:cleanEmailModeFor(message) | htmlEntitiesEncode | marked ">
+                              class="message ow" [innerHTML]="message?.text?.trim() | cleanEmailBody:request?.channel?.name:cleanEmailModeFor(message) | htmlEntitiesEncode | marked ">
                             </p>
 
                             <div
@@ -237,10 +242,8 @@
                               {{ (isMessageExpanded(message) ? 'RequestMsgsPage.HideQuotedText' : 'RequestMsgsPage.ShowOriginalMessage') | translate }}
                             </button>
 
-                            <span class="timestamp">
-                              {{ message?.createdAt | amDateFormat: 'LL LTS'}}
-                              <!-- {{browserLang === 'en' ? (message?.createdAt | amDateFormat:'MMM DD YYYY (HH:mm:ss)') : (
-                              message?.createdAt | amDateFormat:'DD MMM YYYY (HH:mm:ss)')}} -->
+                            <span class="timestamp-inline">
+                              {{ message?.createdAt | amDateFormat: 'HH:mm' }}
                             </span>
                           </div>
                           <div class="bubble-arrow"></div>
@@ -252,7 +255,7 @@
                         <div *ngIf="requester_id !== message.sender && message?.attributes?.subtype !== 'info'"
                           class="bubble alt" [ngClass]="{'internal-note': message?.attributes?.subtype === 'private'}">
                           <!-- left: 254px; -->
-                          <div class="avatar"
+                          <div class="avatar" *ngIf="!isSameGroupAsNext(i)"
                             style="width: 35px; height: 35px; position: absolute; left: 365px; bottom: 36px;">
                             <div
                               style="display: block;border-radius: 50%; height: 100%; margin-top: 35px; background-color: #fff; border:1px solid #ebebeb;">
@@ -306,7 +309,7 @@
                             </div>
                           </div>
                           <div class="txt">
-                            <p class="name alt"
+                            <p class="name alt" *ngIf="!isSameGroupAsPrevious(i)"
                               [ngClass]="{'internal-note-': message?.attributes?.subtype === 'private'}">
                               {{ message?.senderFullname }}
                             </p>
@@ -318,7 +321,7 @@
                             <p *ngIf="(message?.type === 'text' || message?.type === 'file') && (!message?.metadata?.type?.includes('audio')) "
                               class="message ow alt"
                               [ngClass]="{'internal-note-text-color': message?.attributes?.subtype === 'private'}"
-                              [innerHTML]="message?.text | htmlEntitiesEncode | marked">
+                              [innerHTML]="message?.text?.trim() | htmlEntitiesEncode | marked">
                             </p>
 
                             <div
@@ -328,7 +331,7 @@
                                 id="audio_msg">
                                 <source [src]="message.metadata?.src" [type]="message.metadata?.type">
                               </audio>
-                              <p [innerHTML]="message?.text | htmlEntitiesEncode | marked"
+                              <p [innerHTML]="message?.text?.trim() | htmlEntitiesEncode | marked"
                                 style="font-size: 12px; margin-bottom: 0px;"></p>
                             </div>
 
@@ -338,7 +341,7 @@
                                 (click)="openImageViewerModal(message?.metadata)">
                                 <img src={{message.metadata.src}} class="message-img" />
 
-                                <p *ngIf="message?.text" [innerHTML]="message?.text | htmlEntitiesEncode | marked"></p>
+                                <p *ngIf="message?.text" [innerHTML]="message?.text?.trim() | htmlEntitiesEncode | marked"></p>
 
                                 <div *ngIf="message?.metadata?.type && !message?.metadata?.type?.startsWith('image')">
                                   <!-- -------------------------------------------------------------- -->
@@ -346,7 +349,7 @@
                                   <!-- 2nd combination: | htmlEntitiesEncode | autolinker -->
                                   <!-- 3rd combination (as in chat): | htmlEntitiesEncode  | marked -->
                                   <!-- -------------------------------------------------------------- -->
-                                  <p [innerHTML]="message?.text | htmlEntitiesEncode | marked"></p>
+                                  <p [innerHTML]="message?.text?.trim() | htmlEntitiesEncode | marked"></p>
                                 </div>
 
                               </div>
@@ -365,17 +368,14 @@
                                 <!-- 2nd combination: | htmlEntitiesEncode | autolinker -->
                                 <!-- 3rd combination (as in chat): | htmlEntitiesEncode  | marked -->
                                 <!-- -------------------------------------------------------------- -->
-                                <p [innerHTML]="message?.text | htmlEntitiesEncode | marked"></p>
+                                <p [innerHTML]="message?.text?.trim() | htmlEntitiesEncode | marked"></p>
 
 
                               </div>
                             </div>
 
-                            <span class="timestamp">
-                              {{ message?.createdAt | amDateFormat: 'LL LTS'}}
-                              <!-- {{ message?.createdAt | date: 'd/M/y HH:mm:ss'}}
-                              {{browserLang === 'en' ? (message?.createdAt | amDateFormat:'MMM DD YYYY (HH:mm:ss)') : (
-                              message?.createdAt | amDateFormat:'DD MMM YYYY (HH:mm:ss)')}}-->
+                            <span class="timestamp-inline">
+                              {{ message?.createdAt | amDateFormat: 'HH:mm' }}
                             </span>
                           </div>
                           <div class="bubble-arrow alt"
@@ -617,9 +617,9 @@
                               #tooltip="matTooltip" [matTooltipDisabled]="!PERMISSION_TO_SEND_REQUEST"
                               matTooltipPosition='right' matTooltipHideDelay="100"
                               [disabled]="!PERMISSION_TO_SEND_REQUEST">
-                              <span class="material-icons">
-                                attach_file
-                              </span>
+                              <svg class="lucide lucide-paperclip upload-btn-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                              </svg>
                             </button>
                           </div>
                         </div>
