@@ -117,9 +117,13 @@
                   matTooltip="{{ 'Search' | translate}}"
                   matTooltipClass="mat-white-tooltip"
                   matTooltipPosition="above">
-                  <i class="fa fa-search fa-search-btn" 
-                  (click)="search('fiter-central-section')"
-                  style="font-size: 18px;"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+                    fill="currentColor" class="fa-search-btn"
+                    (click)="search('fiter-central-section')"
+                    style="min-width: 24px; min-height: 24px; color: var(--text-secondary); display: block;">
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                    <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"></path>
+                  </svg>
                   <!-- <span class="bottom" style="min-width: fit-content; padding: 5px 10px;border-radius: 4px;">
                     {{ 'Search' | translate}}
                     <i></i>
@@ -142,8 +146,13 @@
                   #tooltip="matTooltip"
                   matTooltipPosition='below' 
                   matTooltipHideDelay="100">
-                  <i class="fa fa-times fa-clear-search-btn" (click)="clearFullText()"
-                    style="color:grey; font-size: 18px;"></i>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                    aria-label="Clear and close" fill="currentColor" class="fa-clear-search-btn"
+                    (click)="clearFullText()"
+                    style="min-width: 18px; min-height: 18px; color: var(--text-secondary); display: block;">
+                    <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+                    <path fill="none" d="M0 0h24v24H0z"></path>
+                  </svg>
 
                   <!-- <span class="bottom" style="min-width: fit-content; padding: 5px 10px;border-radius: 4px;">
                     {{ 'HistoryPage.ClearSearch' | translate }}
@@ -160,10 +169,21 @@
                   #tooltip="matTooltip"
                   matTooltipPosition='above' 
                   matTooltipHideDelay="100">
-                  <i class="fa" 
-                    [ngClass]="showAdvancedSearchOption ? 'fa-caret-up' : 'fa-caret-down'"
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" class="lucide lucide-sliders-horizontal fa-advanced-option-btn"
                     (click)="toggle()"
-                    style="color:grey; font-size: 18px; vertical-align: middle;"></i>
+                    style="min-width: 18px; min-height: 18px; color: var(--text-secondary); display: block;">
+                    <line x1="21" x2="14" y1="4" y2="4"></line>
+                    <line x1="10" x2="3" y1="4" y2="4"></line>
+                    <line x1="21" x2="12" y1="12" y2="12"></line>
+                    <line x1="8" x2="3" y1="12" y2="12"></line>
+                    <line x1="21" x2="16" y1="20" y2="20"></line>
+                    <line x1="12" x2="3" y1="20" y2="20"></line>
+                    <line x1="14" x2="14" y1="2" y2="6"></line>
+                    <line x1="8" x2="8" y1="10" y2="14"></line>
+                    <line x1="16" x2="16" y1="18" y2="22"></line>
+                  </svg>
 
                   <!-- <span class="bottom" style="min-width: fit-content; padding: 5px 10px;border-radius: 4px;">
                     {{ 'AdvancedSearch' | translate }}
@@ -1110,8 +1130,12 @@
                   <span class="material-icons no-request-icon" style="vertical-align: middle;" *ngIf="!has_searched">
                     search
                   </span>
-                  <span class="material-icons no-request-icon" style="vertical-align: middle;" *ngIf="has_searched && requestList && requestList?.length === 0">
-                    sms_failed
+                  <span class="no-request-icon" style="vertical-align: middle;" *ngIf="has_searched && requestList && requestList?.length === 0">
+                    <svg class="lucide lucide-message-square-exclamation-point" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+                      <path d="M12 15h.01" />
+                      <path d="M12 7v4" />
+                    </svg>
                   </span>
 
                   <p class="no-request-text" *ngIf="!has_searched">
@@ -2246,7 +2270,11 @@
 
                 <!-- ===== PUBLISHED ===== -->
                 <td (click)='goToRequestMsgs(request?.request_id)' style="cursor:pointer">
-                  <p class="column-td">
+                  <p class="column-td"
+                    matTooltipClass="mat-white-tooltip"
+                    [matTooltip]="(IS_HERE_FOR_HISTORY && request?.closed_at) ? (('ClosedAt' | translate) + ': ' + (request?.closed_at | date: 'd/M/y HH:mm:ss')) : null"
+                    matTooltipPosition="above"
+                    matTooltipHideDelay="100">
 
                     <span>
                       <!-- {{ request?.createdAt | amTimeAgo }}  -->
@@ -2289,7 +2317,7 @@
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100">
                    
-                    <i class="material-icons">delete_forever</i>
+                    <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
                   </button>
 
                   <!-- ------------------ -->
@@ -2303,7 +2331,7 @@
                     #tooltip="matTooltip"
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100">
-                   <i class="material-icons" style="transform: rotate(180deg);">archive</i>
+                   <svg class="lucide lucide-archive-arrow-down" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(180deg);"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 0 1-2 2h-.343" /><path d="M4 8v11a2 2 0 0 0 2 2h.343" /><path d="m9 18 3 3 3-3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
                   </button>
 
                    
@@ -2320,7 +2348,7 @@
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100"
                     [disabled]="(request?.currentUserIsJoined === false && ROLE_IS_AGENT === true) || !PERMISSION_TO_ARCHIVE_REQUEST">
-                    <i class="material-icons">archive</i>
+                    <svg class="lucide lucide-archive-arrow-down" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 0 1-2 2h-.343" /><path d="M4 8v11a2 2 0 0 0 2 2h.343" /><path d="m9 18 3 3 3-3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
                   </button>
 
 
@@ -2334,7 +2362,7 @@
                     #tooltip="matTooltip"
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100">
-                    <i class="material-icons">archive</i>
+                    <svg class="lucide lucide-archive-arrow-down" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 0 1-2 2h-.343" /><path d="M4 8v11a2 2 0 0 0 2 2h.343" /><path d="m9 18 3 3 3-3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
                   </button>
                 </td>
 
@@ -2357,7 +2385,7 @@
                     #tooltip="matTooltip"
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100">
-                    <i class="material-icons">person_add</i>
+                    <svg class="lucide lucide-user-round-plus" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6" /><circle cx="10" cy="8" r="5" /><path d="M19 16v6" /><path d="M22 19h-6" /></svg>
                     <!-- ------------------------------------------------------------------------------------------------------ -->
                     <!-- SVG font-awesome link icon -->
                     <!-- ------------------------------------------------------------------------------------------------------ -->
@@ -2381,7 +2409,7 @@
                     #tooltip="matTooltip"
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100">
-                    <i class="material-icons">forum</i>
+                    <svg class="lucide lucide-messages-square" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>
 
 
                     <!-- ------------------------------------------------------------------------------------------------------ -->
@@ -2411,7 +2439,7 @@
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100"
                     [disabled]="(request?.currentUserIsJoined === false && ROLE_IS_AGENT === true) || !PERMISSION_TO_ARCHIVE_REQUEST">
-                    <i class="material-icons">archive</i>
+                    <svg class="lucide lucide-archive-arrow-down" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 0 1-2 2h-.343" /><path d="M4 8v11a2 2 0 0 0 2 2h.343" /><path d="m9 18 3 3 3-3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
                   </button>
 
                   <!-- --------------------------- -->
@@ -2428,7 +2456,7 @@
                     matTooltipPosition='above' 
                     matTooltipHideDelay="100"
                     [disabled]="USER_ROLE === 'agent' || !PERMISSION_TO_ARCHIVE_REQUEST">
-                    <i class="material-icons">archive</i>
+                    <svg class="lucide lucide-archive-arrow-down" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 0 1-2 2h-.343" /><path d="M4 8v11a2 2 0 0 0 2 2h.343" /><path d="m9 18 3 3 3-3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
            
                   </button>
                 </td>
