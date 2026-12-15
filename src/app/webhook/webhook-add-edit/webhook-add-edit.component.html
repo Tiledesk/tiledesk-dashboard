@@ -15,7 +15,7 @@
 
           </span>
         </button> -->
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
 
           <section *ngIf="modalMode === 'add'">
             <span style="vertical-align: middle;">
@@ -34,7 +34,7 @@
       </div>
 
       <!-- Controllare se è possibile eliminare qualcosa -->
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
 
         <div *ngIf="showSkeleton === true" class="edit-response_view" style="min-height: 133px;">
           <div class="stretchspinner">
@@ -53,14 +53,14 @@
               {{ "Webhook.SelectEvent" | translate }}
             </label>
             <div class="col-12">
-              <div class="select-webhook-event-wpr" style="font-size: 14px;"> 
+              <div class="select-webhook-event-wpr"> 
                 <ng-select placeholder="{{'Webhook.SelectEvent' | translate}}" [(ngModel)]="subscriptionEvent">
                   <ng-option [value]="webhook.id" *ngFor="let webhook of webHookEvents">{{webhook.name}}</ng-option>
                 </ng-select>
               </div>
             </div>
 
-            <span *ngIf="eventIsEmpty === true" class="error-message" style="color: #f6303a;font-size: 14px;">
+            <span *ngIf="eventIsEmpty === true" class="error-message">
               {{ "Webhook.RequiredFiled" | translate }}
             </span>
 
@@ -71,7 +71,7 @@
               <div class="form-group" style="margin-top: 20px;">
                 <input id="webhook-title" name="webhook-title" [(ngModel)]="webhookTarget" value=""
                   placeholder='Enter Webhook Target (example: "https://www.yourwebsite.com/")' class="form-control" />
-                <span *ngIf="targetIsEmpty === true" class="error-message" style="color: #f6303a;font-size: 14px;">
+                <span *ngIf="targetIsEmpty === true" class="error-message">
                   {{ "Webhook.RequiredFiled" | translate }}
                 </span>
               </div>

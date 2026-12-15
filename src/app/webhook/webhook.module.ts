@@ -9,6 +9,7 @@ import { WebhookAddEditComponent } from './webhook-add-edit/webhook-add-edit.com
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SettingsSidebarModule } from 'app/components/settings-sidebar/settings-sidebar.module';
 import { UnauthorizedForSettingsModule } from 'app/auth/unauthorized-for-settings/unauthorized-for-settings.module';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 const routes: Routes = [
   { path: "", component: WebhookComponent},
@@ -28,7 +29,8 @@ const routes: Routes = [
     FormsModule,
     NgSelectModule,
     SettingsSidebarModule,
-    UnauthorizedForSettingsModule
+    UnauthorizedForSettingsModule,
+    MatTooltipModule
   ]
 })
 export class WebhookModule { }

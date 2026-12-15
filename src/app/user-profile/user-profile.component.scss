@@ -1,31 +1,38 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
 input[type="text"] {
   /* min-width: 307px !important; */
   height: 36px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   width: 100%;
   margin-bottom: 10px;
   -webkit-appearance: none;
   appearance: none;
   background: #fff;
   border: 1px solid #d9d9d9;
-  // border-top: 1px solid #c0c0c0;
-  /* border-radius: 2px; */
   padding: 0 8px;
   box-sizing: border-box;
   -moz-box-sizing: border-box;
-  border-radius: 5px;
+  border-radius: var(--btn-border-radius, 8px);
   background-color: #fff !important;
   border: solid 1px #ddd;
-  color: #000000de;
-  font-weight: 300;
+  color: var(--text-primary);
+  font-weight: var(--body-weight);
 }
 
 select {
   height: 36px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  color: var(--text-primary);
   background: #fff;
-  border-radius: 0px;
+  border-radius: var(--btn-border-radius, 8px);
   border-color: #d9d9d9;
 }
 
@@ -72,7 +79,19 @@ select {
 
 .modal-title {
   margin: 0;
-  line-height: 1.42857143;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
+}
+
+.custom--modal-content > .modal-header > h4.modal-title {
+  font-family: var(--font-family) !important;
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight) !important;
+  color: var(--text-primary);
 }
 
 button.close {
@@ -171,7 +190,11 @@ button.close {
 
 /* height: 36px; padding-top: 7px; padding-left: 16px; padding-right: 16px; text-align: right; */
 .custom-label {
-  color: #7695a5;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
   height: 36px !important;
   padding-top: 7px !important;
   padding-left: 16px !important;
@@ -232,8 +255,8 @@ button.close {
 .user-profile-altenative-user-avatar {
   display: block;
   font-size: 25px;
-  font-family: var(--header-font-family); // 'Poppins','Roboto', 'Arial', sans-serif;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
   position: absolute;
   color: #fff;
   left: 50%;
@@ -248,31 +271,51 @@ button.close {
   padding-right: 16px;
   text-align: right;
   margin-top: 12px;
-  color: #7695a5;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
 }
 
 .delete-user-image-btn {
-  margin-left: 12px;
-  width: 40px;
-}
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--red-color);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 
-
-.delete-user-image-btn>span>svg {
-  fill: var(--red-btn-color);
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(244, 67, 54, 0.08);
+    outline: none;
+  }
 }
 
 .upload-user-photo-tips {
-  color: var(--secondary-text-color); // #7695a5;
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
   width: fit-content;
-  font-weight: 400;
 }
 
 
 .resend-verification-email {
   cursor: pointer;
-  color: var(--blue-light);
-  font-size: 14px;
+  color: var(--kb-accent);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   text-decoration: none;
 }
 
@@ -284,43 +327,85 @@ button.close {
 .browser-lang-wpr {
   margin-left: 35px;
   color: #85ae52;
-  font-weight: 400;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-weight: var(--body-weight);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
 }
 
 .browser-lang-disabled-wpr {
-  font-weight: 200 !important;
-  color: #7695a5 !important;
+  font-weight: var(--body-weight) !important;
+  color: var(--text-secondary) !important;
 }
 
 .language-not-selected {
   margin-left: 35px;
-  font-size: 12px;
-  font-weight: 300;
-  color: #f44336;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--red-color);
 }
 
 .preferred-lang-selection-wpr {
   margin-left: 35px;
   max-width: 365px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 }
 
 .refresh-page {
   color: #ffc107;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   margin-left: 35px;
   margin-top: 8px;
 }
 
 .not-available-language {
-  color: #f44336;
+  color: var(--red-color);
   text-transform: uppercase;
 }
 
 .not-available-language-string {
-  color: #7695a5;
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+}
+
+.automatic-dshbrd-lang,
+.preferred-dshbrd-lang {
+  .radio label {
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    color: var(--text-secondary);
+
+    input[type="radio"] {
+      accent-color: var(--kb-accent);
+    }
+
+    input[type="radio"]:checked ~ ::ng-deep .circle,
+    ::ng-deep input[type="radio"]:checked ~ .circle {
+      border-color: var(--kb-accent) !important;
+    }
+
+    input[type="radio"]:checked ~ ::ng-deep .check,
+    ::ng-deep input[type="radio"]:checked ~ .check {
+      background-color: var(--kb-accent) !important;
+    }
+  }
+}
+
+.browser-lang {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
 }
 
 

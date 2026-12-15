@@ -423,7 +423,7 @@
                               <!-- -------------------------------------------------------------------------------------  -->
                               <span style="display: flex; align-items: center;" *ngIf="prjct_profile_type !== 'payment'">
                                 <i class="material-icons"
-                                  style="color:#3ea9f5; vertical-align: middle; padding-right: 8px">
+                                  style="color: var(--kb-accent); vertical-align: middle; padding-right: 8px">
                                   info
                                 </i>
                                 <!-- -------------------------------------------------------------------------------------  -->
@@ -903,7 +903,13 @@
                           <div class="col-sm-8">
                             <div class="c-alert">
 
-                              <i class="material-icons">info</i>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-info" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                              </svg>
 
                               <span>
                                 {{ "ProjectEditPage.EnableVisitorAuthentication" | translate }}.
@@ -948,7 +954,13 @@
                         <div class="row">
                           <div class="col-sm-8">
                             <div class="c-alert">
-                              <i class="material-icons">info</i>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-info" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                              </svg>
                               <span>
                                 {{ "ProjectEditPage.EnableWebhook" | translate }}.
                                 <span *ngIf="hideHelpLink" class="link-to-widget-auth" (click)="goToWebhookDocs()">
@@ -1012,7 +1024,13 @@
                         <div class="row">
                           <div class="col-sm-8">
                             <div class="c-alert">
-                              <i class="material-icons"> info </i>
+                              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round" class="lucide lucide-info" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M12 16v-4"></path>
+                                <path d="M12 8h.01"></path>
+                              </svg>
                               <span>
                                 {{ "UseTheWidgetTestPageToTestTheWidgetAPI" | translate }}
                               </span>
@@ -1336,8 +1354,8 @@
                     <ng-container *ngIf="isAuthorizedSecurity; else unauthorizedTplSecurity">
                       <div class="row">
                         <div class="col-md-12">
-                          <div class="security-section-title"
-                            style="width: calc((100% / 3) + 372px); margin-bottom: 32px;margin-left: 0px;line-height: 1.3;">
+                          <div class="security-description"
+                            style="width: calc((100% / 3) + 372px); margin-bottom: 24px;">
                             {{'ProjectEditPage.Security.SecurityDescription' | translate:tparams }}
                           </div>
 
@@ -1403,9 +1421,9 @@
                             <span style="font-weight: 500;"> n.n.n.n </span> {{ 'Or' | translate }}<span
                               style="font-weight: 500;">
                               n.n.n/n </span>
-                            <span style="display: block; margin-top: 12px; color: #aaa;font-weight: 400;">
+                            <span class="security-input-label">
                               {{'ProjectEditPage.Security.AllowedIpRanges' | translate }}
-                          </span>
+                            </span>
 
                             <!--[disabled]="!ip_restrictions_on" -->
                             <input style="margin-top: 6px;" [(ngModel)]="allowedIPs"
@@ -1501,9 +1519,16 @@
 
                                   <tr
                                     *ngIf="projectObject?.bannedVisitors && projectObject?.bannedVisitors?.length === 0 || !projectObject?.bannedVisitors">
-                                    <td colspan="3" style="text-align: center; padding-top: 16px; cursor: pointer">
-
-                                      <p style="font-size:14px; color:#7695a5; font-weight: 400; margin-top: 10px;font-size: 14px;">
+                                    <td colspan="3" class="banned-visitors-empty-cell">
+                                      <span class="banned-visitors-empty-icon">
+                                        <svg class="lucide lucide-user-lock" xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                          <circle cx="10" cy="7" r="4" />
+                                          <path d="M10.3 15H7a4 4 0 0 0-4 4v2" />
+                                          <path d="M15 15.5V14a2 2 0 0 1 4 0v1.5" />
+                                          <rect width="8" height="5" x="13" y="16" rx=".899" />
+                                        </svg>
+                                      </span>
+                                      <p class="banned-visitors-empty-state">
                                         {{ 'NoBannedVisitors' | translate }}
                                       </p>
                                     </td>
@@ -1587,39 +1612,37 @@
                 <ng-container *ngIf="PROJECT_SETTINGS_SMARTASSIGNMENT_ROUTE">
                   <ng-container *ngIf="permissionCheckedSmartAssign">
                     <ng-container *ngIf="isAuthorizedSmartAssign; else unauthorizedTplSmartAssign">
-                      <div *ngIf="hideHelpLink" class="row link-to-automatic-assignment-doc-wpr">
-                        <div class="col-12 link-to-automatic-assignment-doc">
-                          <div class="link-to-doc-icon-wpr">
-                            <span>
-                              <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
-                                width="24px" fill="none">
-                                <path
-                                  d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z" />
-                              </svg>
-                            </span>
-
-                            <span class="project-edit-add-link-to-doc"
-                              (click)="goToKBDocsSettingUpAutomaticAssignment()">
-                              {{'SettingUpAutomaticAssignment' | translate}}
-                            </span>
-
-                            <span *ngIf="!isTier3Plans" class="c-plan--only--badge">
-                              {{'OnlyWithPlan'| translate: tParamsFeatureAvailableWith}}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
                       <!-- -------------------------------------------------------- -->
                       <!-- Automatic Assignment -->
                       <!-- -------------------------------------------------------- -->
                       <div class="row">
-                        <div class="col-md-6">
-                          <h3 class="card_title__underlined">
-                            <span class="card_title__underline">
-                              {{ "ProjectEditPage.AutomaticAssignment" | translate }}
-                            </span>
-                          </h3>
+                        <div class="col-md-12">
+                          <div class="automatic-assignment-header" style="width: calc((100% / 3) + 372px); max-width: 100%;">
+                            <h3 class="card_title__underlined">
+                              <span class="card_title__underline">
+                                {{ "ProjectEditPage.AutomaticAssignment" | translate }}
+                              </span>
+                            </h3>
+                            <div class="automatic-assignment-header__right">
+                              <span *ngIf="!isTier3Plans" class="c-plan--only--badge">
+                                {{'OnlyWithPlan'| translate: tParamsFeatureAvailableWith}}
+                              </span>
+                              <a *ngIf="hideHelpLink" class="custom-anchor-to-docs"
+                                (click)="goToKBDocsSettingUpAutomaticAssignment()"
+                                matTooltip="{{ 'SettingUpAutomaticAssignment' | translate }}"
+                                matTooltipClass="custom-mat-tooltip"
+                                matTooltipPosition="above"
+                                matTooltipHideDelay="100">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                  stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true">
+                                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                                </svg>
+                                <span>{{ 'LearnMore' | translate }}</span>
+                              </a>
+                            </div>
+                          </div>
                         </div>
 
                         <div class="col-md-12">
@@ -1637,7 +1660,7 @@
                         <!-- Automatic Assignment On / Off switch -->
                         <!-- ------------------------------------ -->
                         <div class="row">
-                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:7px">
+                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:4px">
                             {{ 'Enable' | translate}}
                           </label>
                           <div class="col-12 col-sm-10">
@@ -1685,7 +1708,7 @@
 
                         <span class="span-12"></span>
                         <div class="row">
-                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:7px">
+                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:0px">
                             {{ 'ProjectEditPage.MaximumChats' | translate}}
                           </label>
                           <div class="col-12 col-sm-10">
@@ -1750,7 +1773,7 @@
                         <span class="span-12"></span>
 
                         <div class="row">
-                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:7px">
+                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:4px">
                             {{ 'Enable' | translate}}
                           </label>
                           <div class="col-12 col-sm-10">
@@ -1827,7 +1850,7 @@
                         <span class="span-12"></span>
 
                         <div class="row">
-                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:7px">
+                          <label class="col-12 col-sm-2 custom-label custom-label-left" style="padding-top:4px">
                             {{ 'Enable' | translate}}
                           </label>
 
@@ -2166,7 +2189,7 @@
 
                           <div *ngIf="isEnabledAllowedURLs" class="configure-urls-whitelist-btn-wpr">
 
-                            <button class="btn configure-urls-whitelist-btn" (click)="onOpenUrlsWhitelist()">
+                            <button class="btn btn-tdblu-no-boxshadow" (click)="onOpenUrlsWhitelist()">
                                 {{'ConfigureWhitelist' | translate}}
                             </button>
                           </div>
@@ -2425,7 +2448,7 @@
 <!-- -----------------------------------------------------------  -->
 <!-- CONFIRM THE CREATION OF THE SHARED SECRET MODAL INFO -->
 <!-- -----------------------------------------------------------  -->
-<div class="modal" tabindex="-1" role="dialog" [ngStyle]="{'display':displayConfirmJwtSecretCreationModal}"
+<div class="modal shared-secret-modal" tabindex="-1" role="dialog" [ngStyle]="{'display':displayConfirmJwtSecretCreationModal}"
   style="background-color: rgba(90,90,90,0.5);">
   <div class="modal-dialog" role="document">
     <div class="modal-content custom--modal-content">
@@ -2433,7 +2456,7 @@
         <!-- <button type="button" class="close" aria-label="Close" (click)="closeConfirmJwtSecretCreationModal()">
           <span aria-hidden="true">&times;</span>
         </button> -->
-        <h4 class="modal-title warning" style="font-size: 14px;">
+        <h4 class="modal-title warning">
           
           <span class="modal-header-icon-wpr">
             <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="none">
@@ -2448,7 +2471,7 @@
         </h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="closeConfirmJwtSecretCreationModal()"></button>
       </div>
-      <div class="modal-body"  style="font-size: 14px;">
+      <div class="modal-body">
         <p class="modal-body--content">
           {{ "ProjectEditPage.NoteThatWillBeSubscribed" | translate }}!
         </p>
@@ -2469,7 +2492,7 @@
 <!-- -----------------------------------------------------------  -->
 <!-- SHARED SECRET GENERATED MODAL INFO -->
 <!-- -----------------------------------------------------------  -->
-<div class="modal" tabindex="-1" role="dialog" [ngStyle]="{'display':displayJwtSecretGeneratedModal}"
+<div class="modal shared-secret-modal" tabindex="-1" role="dialog" [ngStyle]="{'display':displayJwtSecretGeneratedModal}"
   style="background-color: rgba(90,90,90,0.5);">
   <div class="modal-dialog" role="document">
     <div class="modal-content custom--modal-content">
@@ -2477,12 +2500,12 @@
         <!-- <button type="button" class="close" aria-label="Close" (click)="closeJwtSecretGeneratedModal()">
           <span aria-hidden="true">&times;</span>
         </button> -->
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
           {{ "ProjectEditPage.SharedSecretGenerated" | translate }}
         </h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="closeJwtSecretGeneratedModal()"></button>
       </div>
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
         <p class="modal-body--content col-sm-12">
           {{ "ProjectEditPage.ThisIsYourSharedSecret" | translate }}:
         </p>
@@ -2502,7 +2525,7 @@
            
           </div>
         </div>
-        <label style="color:#f44336; text-align: left; margin-top: 5px; margin-bottom: 24px;" class="col-sm-10 ">
+        <label class="col-sm-10 shared-secret-note">
           {{ "ProjectEditPage.NoteThatWillBeDisplayedOnce" | translate }}.
         </label>
       </div>

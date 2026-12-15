@@ -1,5 +1,25 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
+.card_title__underlined {
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
+}
+
+.section-subtitle-paragraph {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
+}
+
 // - start - BOTTOM NAVBAR  //
 
 
@@ -11,10 +31,10 @@
 
 
 
-// start SWITCH BTN
+// start SWITCH BTN (aligned to appdashboard-flow-webhooks)
 .onoffswitch {
   position: relative;
-  width: 90px;
+  width: 60px;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
@@ -22,16 +42,18 @@
 }
 
 .onoffswitch-checkbox {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .onoffswitch-label {
   display: block;
   overflow: hidden;
   cursor: pointer;
-  // border: 2px solid #999999;
-  border: 1px solid #d9d9d9 !important;
-  border-radius: 22px;
+  border: 2px solid #FFFFFF;
+  border-radius: 20px;
+  margin-bottom: 0px;
 }
 
 .onoffswitch-inner {
@@ -46,43 +68,43 @@
   display: block;
   float: left;
   width: 50%;
-  height: 30px;
+  height: 24px;
   padding: 0;
-  line-height: 30px;
-  font-size: 14px;
+  line-height: 24px;
+  font-size: 11px;
   color: white;
-  font-family: Trebuchet, Arial, sans-serif;
-  font-weight: bold;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
   box-sizing: border-box;
 }
 
 .onoffswitch-inner:before {
   content: "ON";
-  padding-left: 10px;
-  // background-color: #EEEEEE;
-  color: #4caf50;
+  padding-left: 8px;
+  background-color: var(--kb-accent);
+  color: #FFFFFF;
 }
 
 .onoffswitch-inner:after {
   content: "OFF";
-  padding-right: 10px;
-  // background-color: #EEEEEE;
-  color: #f44336;
+  padding-right: 8px;
+  background-color: #EEEEEE;
+  color: #999;
   text-align: right;
 }
 
 .onoffswitch-switch {
   display: block;
-  width: 22px;
+  width: 18px;
+  height: 18px;
   margin: 5px;
-  background: #f44336;
+  background: #FFFFFF;
   position: absolute;
   top: 0;
   bottom: 0;
-  right: 56px;
-  // border: 2px solid #999999;
-  border: 1px solid #d9d9d9 !important;
-  border-radius: 22px;
+  right: 32px;
+  border: 2px solid #FFFFFF;
+  border-radius: 20px;
   transition: all 0.3s ease-in 0s;
 }
 
@@ -92,7 +114,6 @@
 
 .onoffswitch-checkbox:checked+.onoffswitch-label .onoffswitch-switch {
   right: 0px;
-  background-color: #4caf50;
 }
 
 .onoffswitch-checkbox:disabled+.onoffswitch-label .onoffswitch-switch {

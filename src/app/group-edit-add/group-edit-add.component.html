@@ -73,7 +73,7 @@
                     <!-- // RIGHT SIDEBAR CREATE VIEW -->
                     <div class="col-md-4">
                       <div class="card card--no-border" style="margin-top:5px">
-                        <div class="card-content" style="font-size: 14px;">
+                        <div class="card-content">
                           <!-- <h4 class="card-title"
                         style="text-transform: none; color: #566787; font-weight:400; margin-bottom: 15px">
                         {{ "QuickTips" | translate }}
@@ -91,7 +91,7 @@
                             </div>
                           </div>
 
-                          <p style="color:#7695a5; line-height: 1.3;">
+                          <p class="group-quick-tips-p">
                             <!-- Use groups to organize support teams. -->
                             {{ "GroupsQuickTips1" | translate }}
                             <br>
@@ -118,18 +118,12 @@
                       <!-- style="margin-top: 16px" -->
                       <div class="card-content">
 
-                        <label class="col-sm-2 custom-label-edit-group">
+                        <label class="col-sm-12 custom-label-edit-group">
                           {{ "GroupsAddEditPage.GroupName" | translate }}
                         </label>
-                        <div class="col-12 col-sm-6 col-md-6 col-lg-6">
-                          <input [(ngModel)]="groupNameToUpdate" class="input" type="text">
-                        </div>
-
-                        <!-- SPACER -->
-                        <!-- <div class="col-sm-12 spacer_div" style="height:15px"></div> -->
-                          <!-- offset-sm-2 -->
-                        <div class="col-sm-10">
-                          <button class="btn btn-tdblu-no-boxshadow" (click)="editGroupName()">
+                        <div class="group-name-edit-row">
+                          <input [(ngModel)]="groupNameToUpdate" class="input group-name-input" type="text">
+                          <button class="btn btn-tdblu-no-boxshadow group-name-update-btn" (click)="editGroupName()">
                             {{ "GroupsAddEditPage.UpdateGroupName" | translate }}
                           </button>
                         </div>
@@ -142,7 +136,7 @@
                       <div class="card" style="padding-top:0px; padding-bottom:0px; margin-top: 5px;">
 
                         <div class="card-header card-header-custom-bkgrnd card-header-flex">
-                          <h4 class="card-header-title" style="margin-bottom: 9px;">
+                          <h4 class="card-header-title">
 
                             {{ "GroupsAddEditPage.Members" | translate }}
                             <span style="font-weight: 500">
@@ -152,8 +146,18 @@
                         
                           </h4>
                         
-                          <button class="btn btn-tdblu-no-boxshadow" (click)="open_users_list_modal()" style="margin-top: 0px;">
-                            {{ 'GroupsAddEditPage.AddMembers' | translate }}
+                          <button type="button" class="btn btn-tdblu-no-boxshadow add-members-icon-btn"
+                            (click)="open_users_list_modal()"
+                            [matTooltip]="'GroupsAddEditPage.AddMembers' | translate"
+                            matTooltipClass="custom-mat-tooltip"
+                            matTooltipPosition="above"
+                            matTooltipHideDelay="100"
+                            [attr.aria-label]="'GroupsAddEditPage.AddMembers' | translate">
+                            <svg class="lucide lucide-plus" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                              <path d="M5 12h14"></path>
+                              <path d="M12 5v14"></path>
+                            </svg>
                           </button>
                         </div>
 
@@ -198,7 +202,7 @@
                               <tr *ngIf="group_members?.length === 0">
                                 <td colspan="5" style="text-align: center; padding-top: 16px;">
 
-                                  <p style="font-size:14px; color:#7695a5; font-weight: 400; padding-top: 6px;">
+                                  <p class="group-empty-members-p">
                                     {{ "GroupsAddEditPage.NoMembers" | translate }}
                                   </p>
                                 </td>
@@ -251,7 +255,7 @@
 
                                 </td>
                                 <td *ngIf="projectUser?.is_group_member" (click)="goToMemberProfile(projectUser?._id)"
-                                  style="cursor:pointer;font-size:13px"
+                                  style="cursor:pointer;"
                                   matTooltipClass="custom-mat-tooltip"
                                   matTooltip="{{'ViewDetails' | translate}}" 
                                   #tooltip="matTooltip" 
@@ -262,7 +266,7 @@
 
                               
                                 <td *ngIf="projectUser?.is_group_member" (click)="goToMemberProfile(projectUser?._id)"
-                                  style="cursor:pointer; font-size:13px"
+                                  style="cursor:pointer;"
                                   matTooltipClass="custom-mat-tooltip"
                                   matTooltip="{{'ViewDetails' | translate}}" 
                                   #tooltip="matTooltip" 
@@ -277,7 +281,14 @@
                                   <button type="button" rel="tooltip" title="{{ 'UsersPage.tootipDeleteUser' | translate }}"
                                     class="btn btn-danger"
                                     (click)='openDeleteModal(projectUser?.id_user?._id, projectUser?.id_user?.email)'>
-                                    <i class="material-icons" style="padding-top: 3px;">delete</i>
+                                    <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <path d="M10 11v6"></path>
+                                      <path d="M14 11v6"></path>
+                                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                      <path d="M3 6h18"></path>
+                                      <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                    </svg>
                                   </button>
                       
                                 </td>
@@ -296,7 +307,7 @@
                   <!--  -------------------------------------------- -->
                   <div class="col-md-4">
                     <div class="card card--no-border" style="margin-bottom: 5px; margin-top: 5px;">
-                      <div class="card-content" style="font-size: 14px;">
+                      <div class="card-content">
                   
 
                         <div class="row">
@@ -387,7 +398,7 @@
         <!-- <button type="button" class="close" aria-label="Close" (click)="onCloseModal()">
           <span aria-hidden="true">&times;</span>
         </button> -->
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
           {{ "GroupsAddEditPage.AddMembersToTheGroup" | translate }}
         </h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onCloseModal()"></button>
@@ -472,14 +483,14 @@
                         </div>
 
                         <div style="display: flex; flex-direction: column; min-width: 0;">
-                          <span style="font-size:13px">{{ project_user?.id_user?.firstname }}</span>
-                          <span style="font-size:13px">{{ project_user?.id_user?.lastname }}</span>
+                          <span>{{ project_user?.id_user?.firstname }}</span>
+                          <span>{{ project_user?.id_user?.lastname }}</span>
                         </div>
                       </td>
-                      <td *ngIf="project_user.status === 'active'" style="padding-left:10px; max-width: 150px; font-size:13px">
+                      <td *ngIf="project_user.status === 'active'" style="padding-left:10px; max-width: 150px;">
                         {{ project_user?.role | translate }}
                       </td>
-                      <td *ngIf="project_user.status === 'active'" style="padding-left:10px;font-size:13px">
+                      <td *ngIf="project_user.status === 'active'" style="padding-left:10px;">
                         {{project_user?.id_user?.email}}
                       </td>
                     </tr>
@@ -519,13 +530,13 @@
           <span aria-hidden="true">&times;</span>
         </button> -->
 
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
           {{ "GroupsAddEditPage.UpdateGroup" | translate }}
         </h4>
          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onCloseAddingMembersModal()"></button>
       </div>
 
-      <div class="modal-body" style="padding-right: 15px; padding-top:15px; padding-bottom:15px" style="font-size: 14px;">
+      <div class="modal-body" style="padding-right: 15px; padding-top:15px; padding-bottom:15px">
         <span *ngIf="SHOW_CIRCULAR_SPINNER">
           <div class="loader" style="top:25%">
             <svg class="circular" viewBox="25 25 50 50">
@@ -600,13 +611,13 @@
           <span aria-hidden="true">&times;</span>
         </button> -->
 
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
           {{ "GroupsAddEditPage.CreateGroup" | translate }}
         </h4>
          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onCloseCreateGroupModal()"></button>
       </div>
 
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
         <span class="modal-loader-wpr" *ngIf="SHOW_CIRCULAR_SPINNER">
           <div class="loader" style="top:25%">
             <svg class="circular" viewBox="25 25 50 50">
@@ -680,7 +691,7 @@
         <!-- <button type="button" class="close" aria-label="Close" (click)="onCloseDeleteModal()">
           <span aria-hidden="true">&times;</span>
         </button> -->
-        <h4 class="modal-title warning" style="font-size: 14px;">
+        <h4 class="modal-title warning">
           <!-- <i class="material-icons" style="vertical-align: middle">report_problem</i> -->
           <span class="modal-header-icon-wpr"> 
             <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="none">
@@ -694,7 +705,7 @@
         </h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onCloseDeleteModal()"></button>
       </div>
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
         <p class="modal-body--content">
           {{ "GroupsAddEditPage.AreYouSureRemoveMember" | translate }}?
         </p>

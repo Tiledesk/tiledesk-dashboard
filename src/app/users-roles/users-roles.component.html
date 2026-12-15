@@ -46,17 +46,20 @@
 
                                 <div class="page-title--wrapper-link-to-doc">
                                     <div class="title--header-link-to-docs" *ngIf="hideHelpLink">
-                                        <span>
-                                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                                                fill="none" style="vertical-align: middle;">
-                                            <path
-                                                d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z" />
+                                        <a class="custom-anchor-to-docs"
+                                            href="{{CUSTOM_ROLES_AND_PERMISSIONS_DOCS_URL}}"
+                                            target="_blank"
+                                            [matTooltip]="'LearnMoreAboutPermissionsAndCustomRoles' | translate"
+                                            matTooltipClass="custom-mat-tooltip"
+                                            matTooltipPosition="above">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" aria-hidden="true">
+                                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
                                             </svg>
-                                        </span>
-                                        <a style="margin-left: 4px;" href="{{CUSTOM_ROLES_AND_PERMISSIONS_DOCS_URL}}" target="_blank">
-                                             {{'LearnMoreAboutPermissionsAndCustomRoles' | translate}}
+                                            <span>{{ 'LearnMore' | translate }}</span>
                                         </a>
-                                       
                                     </div>
                                     <button class="btn btn-tdblu-no-boxshadow pull-right" *ngIf="PERMISSION_TO_CREATE_NEW_ROLE"
                                         style="padding: 8px 16px;margin:0px;" (click)="goToCreateNewRole()">
@@ -68,12 +71,11 @@
                                         <loading-spinner *ngIf="showSpinner"></loading-spinner>
 
                                         <div *ngIf="!showSpinner" class="card-content table-responsive">
-                                            <table class="table table-hover" style="font-size: 14px;">
+                                            <table class="table table-hover roles-table">
 
                                                 <thead class="text">
                                                     <tr>
-                                                        <th
-                                                            style="font-family: var(--header-font-family);color: #647491;">
+                                                        <th>
                                                             <!-- Role -->
                                                             {{ "Role" | translate }}
                                                         </th>
@@ -84,7 +86,7 @@
                                                 </thead>
                                                 <tbody>
                                                     <tr>
-                                                        <td style="font-family: var(--header-font-family);">
+                                                        <td>
                                                             {{'owner' | translate }}
                                                         </td>
                                                         <td class="td--actions" style="text-align: right;">
@@ -95,8 +97,11 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed; opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">edit</i>
+                                                                <svg class="lucide lucide-pencil" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+                                                                    <path d="m15 5 4 4"></path>
+                                                                </svg>
                                                             </button>
                                                             <button type="button"
                                                                 class="btn btn-danger" disabled
@@ -105,15 +110,21 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed;  opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">delete</i>
+                                                                <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M10 11v6"></path>
+                                                                    <path d="M14 11v6"></path>
+                                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                                    <path d="M3 6h18"></path>
+                                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                                </svg>
                                                             </button>
 
 
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="font-family: var(--header-font-family);">
+                                                        <td>
                                                             {{'admin' | translate }}
                                                         </td>
                                                         <td class="td--actions" style="text-align: right;">
@@ -124,8 +135,11 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed; opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">edit</i>
+                                                                <svg class="lucide lucide-pencil" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+                                                                    <path d="m15 5 4 4"></path>
+                                                                </svg>
                                                             </button>
                                                             <button type="button"
                                                                 class="btn btn-danger" disabled
@@ -134,14 +148,20 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed;opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">delete</i>
+                                                                <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M10 11v6"></path>
+                                                                    <path d="M14 11v6"></path>
+                                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                                    <path d="M3 6h18"></path>
+                                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                                </svg>
                                                             </button>
 
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td style="font-family: var(--header-font-family);">
+                                                        <td>
                                                             {{'agent' | translate }}
                                                         </td>
 
@@ -153,8 +173,11 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed;opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">edit</i>
+                                                                <svg class="lucide lucide-pencil" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+                                                                    <path d="m15 5 4 4"></path>
+                                                                </svg>
                                                             </button>
                                                             <button type="button"
                                                                 class="btn btn-danger" disabled
@@ -163,31 +186,47 @@
                                                                 #tooltip="matTooltip" matTooltipPosition='below'
                                                                 matTooltipHideDelay="100"
                                                                 style="cursor: not-allowed;opacity: 1;">
-                                                                <i class="material-icons"
-                                                                    style="color: #acb8cb;">delete</i>
+                                                                <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M10 11v6"></path>
+                                                                    <path d="M14 11v6"></path>
+                                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                                    <path d="M3 6h18"></path>
+                                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                                </svg>
                                                             </button>
                                                         </td>
                                                     </tr>
 
                                                     <tr *ngFor="let role of roles">
                                                         <td>
-                                                            <span
-                                                                style="font-family: var(--header-font-family);">
+                                                            <span>
                                                                 {{role.name}}
                                                             </span>
                                                         </td>
                                                         <td  class="td--actions" style="text-align: right;">
                                                             <button type="button"
-                                                                class="btn btn btn-tdblu"
+                                                                class="btn btn-tdblu"
                                                                 (click)="goToRoleDetail(role._id)"
                                                                 [disabled]="!PERMISSION_TO_UPDATE_ROLE">
-                                                                <i class="material-icons">edit</i>
+                                                                <svg class="lucide lucide-pencil" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path>
+                                                                    <path d="m15 5 4 4"></path>
+                                                                </svg>
                                                             </button>
                                                             <button type="button"
                                                                 class="btn btn-danger"
                                                                 (click)="deleteRole(role._id, role.name)"
                                                                 [disabled]="!PERMISSION_TO_DELETE_ROLE">
-                                                                <i class="material-icons">delete</i>
+                                                                <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                    <path d="M10 11v6"></path>
+                                                                    <path d="M14 11v6"></path>
+                                                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                                                    <path d="M3 6h18"></path>
+                                                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                                </svg>
                                                             </button>
 
                                                         </td>

@@ -1,5 +1,15 @@
 :host {
   display: block;
+  font-family: var(--font-family);
+}
+
+[mat-dialog-title],
+.dialog-title {
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
 }
 
 .full-width {
@@ -8,7 +18,9 @@
 
 .url-add-form {
   display: block;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   width: 100%;
 }
 
@@ -21,14 +33,49 @@
 .url-add-form__row .url-input {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 14px;
+}
+
+.url-input.mat-mdc-form-field,
+.url-list-field.mat-mdc-form-field {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+
+  ::ng-deep .mdc-notched-outline--notched .mdc-notched-outline__notch {
+    width: auto !important;
+    padding-right: 6px;
+  }
+
+  .mat-mdc-floating-label,
+  .mdc-floating-label,
+  input.mat-mdc-input-element,
+  .mat-mdc-form-field-input-control {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+  }
+
+  input.mat-mdc-input-element {
+    color: var(--text-primary);
+  }
+
+  .mat-mdc-form-field-error {
+    font-family: var(--font-family);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--helper-weight);
+    color: var(--red-color);
+  }
 }
 
 .url-add-btn {
   height: 40px;
   margin-left: 3px;
   margin-top: 2px;
-  color: var(--blue-20);
+  color: var(--kb-accent);
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  border-radius: var(--btn-border-radius, 8px);
   flex-shrink: 0;
 }
 
@@ -40,7 +87,7 @@
 
 .url-list-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 28px;
+  grid-template-columns: minmax(0, 1fr) 32px;
   align-items: center;
   column-gap: 4px;
   width: 100%;
@@ -50,25 +97,25 @@
   margin-top: 2px;
 }
 
-.url-list-item__delete.mat-mdc-icon-button,
-.url-list-item__delete.mat-icon-button {
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
+.url-list-item__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--red-color);
+  cursor: pointer;
   justify-self: end;
+  transition: background-color 0.15s ease;
 
-  .delete-url-icon,
-  mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
-    color: #647491;
-  }
-
-  &:hover .delete-url-icon,
-  &:hover mat-icon {
-    color: var(--red-color) !important;
+  &:hover,
+  &:focus-visible {
+    background-color: rgba(244, 67, 54, 0.08);
+    outline: none;
   }
 }
 
@@ -79,7 +126,11 @@
 
 .no-urls-message {
   text-align: center;
-  color: #888;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
   margin-top: 1rem;
   font-style: italic;
 }
@@ -95,20 +146,24 @@
 
 .custom-panel--popover-content-wpr > .custom-panel--popover-title {
   color: #fff;
-  font-size: 14px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
   margin-bottom: 6px;
 }
 
 .custom-panel--popover-content-wpr > .custom-panel--popover-description {
   color: #fff;
-  font-size: 12px;
-  line-height: 16px;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
 }
 
 .dialog-title i {
   font-size: 18px;
-  color: #566787;
+  color: var(--text-secondary);
   cursor: pointer;
   vertical-align: middle;
 }

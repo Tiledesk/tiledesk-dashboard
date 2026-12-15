@@ -9,6 +9,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { MomentModule } from 'ngx-moment';
 import { UnauthorizedForSettingsModule } from 'app/auth/unauthorized-for-settings/unauthorized-for-settings.module';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 const routes: Routes = [
   { path: "", component: UserEditAddComponent},
@@ -27,7 +28,8 @@ const routes: Routes = [
     NgSelectModule,
     FormsModule,
     MomentModule,
-    UnauthorizedForSettingsModule
+    UnauthorizedForSettingsModule,
+    MatTooltipModule
   ]
 })
 export class UserEditAddModule { }
