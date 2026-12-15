@@ -250,6 +250,10 @@
    --search-bar-border-radius: 9999px;
    --card-border-radius: 12px;
    --dialog-border-radius: 12px;
+   --dialog-background-color: #ffffff; // dialog and SweetAlert surface
+   --dialog-text-color: #09090b; // dialog title and text
+   --dialog-text-secondary: #334155; // dialog body text
+   --dialog-border-color: #e4e4e7; // dialog border
    --sidebar-bckgrnd-bottom-section-lgt: #ffff;
    --brand-color: #f0806f;
    --conv-details-header-background: #ffffff;
@@ -731,6 +735,10 @@ body.dark {
    --search-bar-border-radius: 9999px;
    --card-border-radius: 12px;
    --dialog-border-radius: 16px;
+   --dialog-background-color: #27272a; // dialog and SweetAlert surface
+   --dialog-text-color: #e2e8f0; // dialog title and text
+   --dialog-text-secondary: #e2e8f0; // dialog body text
+   --dialog-border-color: #3f3f46; // dialog border
    --sidebar-bckgrnd-bottom-section-lgt: #ffff;
    --brand-color: #f0806f;
    --conv-details-header-background: #ffffff;
