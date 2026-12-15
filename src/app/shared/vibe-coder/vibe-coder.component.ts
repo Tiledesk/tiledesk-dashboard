@@ -66,6 +66,8 @@ export class VibeCoderComponent implements OnDestroy {
   /** Enter sends (Shift+Enter: new line), unless files are attached. Home turns it on when the box is the
    *  dashboard assistant's input. */
   @Input() submitOnEnter = false;
+  /** Home VBC: show the example prompt (one line) under each example title. */
+  @Input() examplePromptPreview = false;
 
   @Output() start = new EventEmitter<VibeCoderStartPayload>();
 
@@ -82,8 +84,10 @@ export class VibeCoderComponent implements OnDestroy {
   /** i18n params for white-label company name in `VibeCoderPlaceholder`. */
   brandParams: { BRAND_NAME: string } = { BRAND_NAME: 'Tiledesk' };
 
-  /** How many example chips to show per page. */
-  private readonly examplesPageSize = 3;
+  /** How many example chips to show per page (Home: 6 = all, no paging). */
+  @Input() examplesPageSize = 3;
+  /** Show the "Try an example" label row with the refresh button (Home: false). */
+  @Input() showExamplesLabel = true;
   examplesPageIndex = 0;
 
   /** Example chips — labels and prompts stay in English. */

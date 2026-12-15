@@ -68,7 +68,7 @@
           (click)="openFilePicker()"
           matTooltipClass="custom-mat-tooltip"
           [matTooltip]="'VibeCoderUploadFilesTooltip' | translate:{ max: maxAttachments, file_size_limit: maxFileMb, total_size_limit: maxTotalMb }"
-          matTooltipPosition="above"
+          matTooltipPosition="right"
           matTooltipHideDelay="100"
           [attr.aria-label]="'VibeCoderUploadFilesTooltip' | translate:{ max: maxAttachments, file_size_limit: maxFileMb, total_size_limit: maxTotalMb }">
           <span class="material-icons" aria-hidden="true">add</span>
@@ -93,7 +93,7 @@
   </div>
 
   <div class="vibe-coder__examples" *ngIf="!busy">
-    <div class="vibe-coder__examples-label-row">
+    <div class="vibe-coder__examples-label-row" *ngIf="showExamplesLabel">
       <button
         type="button"
         class="vibe-coder__examples-label"
@@ -119,6 +119,7 @@
         *ngFor="let example of visibleExamplePrompts"
         (click)="applyExamplePrompt(example)">
         <span class="vibe-coder__example-card-text">{{ example.label }}</span>
+        <span class="vibe-coder__example-card-prompt" *ngIf="examplePromptPreview">{{ example.prompt }}</span>
       </button>
     </div>
   </div>
