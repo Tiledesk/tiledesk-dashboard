@@ -1,26 +1,44 @@
 @import "../../../assets/sass/md/_variables.scss";
 
+:host {
+    font-family: var(--font-family);
+    color: var(--text-primary);
+}
+
 .cnp-project-name{
     h1.title {
-        font-size: 36px;
-        font-weight: 500;
-        line-height: 1.3em;
-        margin-top: 0px;
-        margin-bottom: 0.5em;
-        font-family: var(--header-font-family);
+        font-family: var(--font-family);
+        font-size: var(--page-title-size);
+        line-height: var(--page-title-leading);
+        font-weight: var(--page-title-weight);
+        letter-spacing: var(--page-title-tracking);
+        color: var(--text-primary);
+        margin-top: 0;
+        margin-bottom: 8px;
     }
     h4.title {
-        color: #566787;
-        position: relative;
-        line-height: normal;
-        margin-bottom: 1em;
-        font-size: 24px;
-        font-weight: 300;
+        font-family: var(--font-family);
+        font-size: var(--body-size);
+        line-height: var(--body-leading);
+        font-weight: var(--body-weight);
         font-style: normal;
+        color: var(--text-secondary);
+        position: relative;
+        margin-top: 0;
+        margin-bottom: 24px;
+    }
+    .control-label {
+        font-family: var(--font-family);
+        font-size: var(--label-size);
+        font-weight: var(--label-weight);
+        color: var(--text-secondary);
     }
     input {
         max-width: 450px;
         padding: 0 10px;
+        font-family: var(--font-family);
+        font-size: var(--body-size);
+        color: var(--text-primary);
     }
 
     .second-row {
@@ -29,12 +47,15 @@
         margin-top: 25px;
     }
     .msg {
-        height:31px;
-        font-size: 12px;
+        height: 31px;
+        font-family: var(--font-family);
+        font-size: var(--helper-size);
+        line-height: var(--helper-leading);
+        color: var(--text-secondary);
         span.error {
-            padding-left: 5px; 
-            font-size: 12px; 
-            color:#da491c;
+            padding-left: 5px;
+            font-size: var(--helper-size);
+            color: var(--red-color);
         }
     }
 
@@ -44,7 +65,6 @@
 }
 
 #create-project-btn {
-    height: 55px;
-    padding: 9px 35px !important;
-    font-size: 16px;
+    font-family: var(--font-family);
+    border-radius: var(--btn-border-radius);
 }
