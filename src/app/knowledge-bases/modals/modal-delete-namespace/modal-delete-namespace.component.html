@@ -23,7 +23,7 @@
                 </label>
             </div>
             <div class="delete-namespace-input-wpr">
-                <label for="delete-namespace-input"  [ngStyle]="{'color':deleteAlsoNamespace === true ? '#3c4858' : '#00000042' }">
+                <label for="delete-namespace-input" [class.delete-namespace-label--disabled]="!deleteAlsoNamespace">
                   
              
                     {{ 'ToDeleteTheKBaseTypeItsId' | translate }}

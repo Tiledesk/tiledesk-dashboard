@@ -1,7 +1,13 @@
+:host {
+    font-family: var(--font-family);
+}
+
 input[type="text"] {
     // min-width: 307px !important;
     height: 36px;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    font-weight: 400;
     width: 100%;
     margin-bottom: 10px;
     -webkit-appearance: none;
@@ -13,17 +19,18 @@ input[type="text"] {
     padding: 0 8px;
     box-sizing: border-box;
     -moz-box-sizing: border-box;
-    border-radius: 5px !important;
+    border-radius: var(--btn-border-radius) !important;
     background-color: #fff !important;
     background-image: none !important;
-    color: #3c4858 !important;
+    color: var(--text-primary) !important;
     // border: solid 1px #ddd;
 }
 
 input[type="email"] {
     // min-width: 307px !important;
     height: 36px;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     width: 100%;
     margin-bottom: 10px;
     -webkit-appearance: none;
@@ -35,10 +42,10 @@ input[type="email"] {
     padding: 0 8px;
     box-sizing: border-box;
     -moz-box-sizing: border-box;
-    border-radius: 5px;
+    border-radius: var(--btn-border-radius);
     background-color: #fff !important;
-    color: #3c4858 !important;
-    font-weight: 300; 
+    color: var(--text-primary) !important;
+    font-weight: 400;
 }
 
 /* Remove input background colour from Chrome autocomplete */
@@ -64,6 +71,11 @@ input:-webkit-autofill:active {
 // .search-form > div > div > .full-text-input {
 //     border-radius: var(--search-bar-border-radius)
 // }
+
+// Stesso offset verticale di History (.filter-row, padding 7px): allinea la search box
+.search-filter-row {
+    padding-top: 7px;
+}
 
 .full-text-input {
     border-radius: var(--search-bar-border-radius) !important
@@ -216,13 +228,13 @@ input:-webkit-autofill:active {
 }
 
 .lead-applied-filter-title {
-    color: #353f45;
+    color: var(--text-primary);
     padding: 6px 12px;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
     border-radius: 10px;
-    font-weight: 500;
+    font-weight: var(--label-weight);
     height: 32px;
-    font-size: 14px;
+    font-size: var(--body-size);
     line-height: 1.4;
 }
 
@@ -231,12 +243,12 @@ input:-webkit-autofill:active {
     background-color: #e8f0fe;
     color: #1a73e8;
     padding: 6px 12px;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
     border-radius: 10px;
-    font-weight: 500;
+    font-weight: var(--label-weight);
     height: 32px;
     margin-right: 12px;
-    font-size: 14px;
+    font-size: var(--body-size);
 }
 
 .lead-filter-icon-and-text-wpr {
@@ -268,15 +280,18 @@ input:-webkit-autofill:active {
 // }
 
 .column-th-span {
-    font-size: 14px;
-    font-weight: 500;
-    color: #353f45;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
     // color: #566787;
 }
 
 .column-td {
-    font-size: 0.9em;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     font-weight: 400;
+    color: var(--text-primary);
 }
 
 // test as Googlr search
@@ -318,7 +333,23 @@ input:-webkit-autofill:active {
     background: transparent;
     border: none;
     border-radius: 50%;
-    padding: 3px 4px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.custom-input-group---btn:hover {
+    background-color: rgba(60, 64, 67, 0.08);
+    transition: background-color 300ms linear;
+
+    .fa-search-btn,
+    .fa-clear-search-btn,
+    .fa-advanced-option-btn {
+        color: black !important;
+    }
 }
 
 #lead-advanced-search-dropdown-menu.show {
@@ -349,7 +380,7 @@ input:-webkit-autofill:active {
     cursor: pointer;
     -webkit-border-radius: 50%;
     border-radius: 50%;
-    padding: 4px 4px;
+    padding: 0;
 }
 
 .fa-advanced-option-btn {
@@ -358,7 +389,7 @@ input:-webkit-autofill:active {
     -webkit-border-radius: 50%;
     border-radius: 50%;
     // padding: 5px 9px;
-    padding: 4px 7px;
+    padding: 0;
 }
 
 .fa-clear-search-btn {
@@ -367,7 +398,7 @@ input:-webkit-autofill:active {
     -webkit-border-radius: 50%;
     border-radius: 50%;
     // padding: 5px 7px;
-    padding: 5px 6px;
+    padding: 0;
 }
 
 .search-field:focus {
@@ -376,13 +407,34 @@ input:-webkit-autofill:active {
 }
 
 .input-group:focus-within {
-    // background: white;
-    // box-shadow: 1px 3px 20px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
-    border: 0.1px solid white;
+    border: 1px solid #d9d9d9;
     background: rgba(255, 255, 255, 1);
-    // border: 1px solid transparent;
-    -webkit-box-shadow: 0 1px 1px 0 rgba(65, 69, 73, 0.3), 0 1px 3px 1px rgba(65, 69, 73, 0.15);
-    box-shadow: 0 1px 1px 0 rgba(65, 69, 73, 0.3), 0 1px 3px 1px rgba(65, 69, 73, 0.15);
+}
+
+// Barra di ricerca centrale (filters-on-center): stesso stile di history-and-nort-convs
+.full-text-input {
+    background: #64749114;
+    border: 0.1px solid #ffffff;
+    border-radius: var(--search-bar-border-radius);
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+
+    .input-group-text {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .search-field {
+        height: 36px;
+        font-family: var(--font-family);
+        color: var(--text-primary);
+        font-weight: 400;
+    }
+
+    .search-field,
+    .search-field::placeholder {
+        font-size: 14px !important;
+    }
 }
 
 // Position buttons after search_field_wrap to the right of the search box
@@ -432,7 +484,8 @@ input:-webkit-autofill:active {
     cursor: pointer;
     border-top-right-radius: 9999px;
     border-bottom-right-radius: 9999px;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
 }
 
 .nav-contacts-li > i { 
@@ -457,7 +510,8 @@ input:-webkit-autofill:active {
     color: #001d35 !important;
 }
 
-.nav-contacts-li-active i {
+.nav-contacts-li-active i,
+.nav-contacts-li-active svg {
     // color: #fff !important;
      color: #001d35 !important;
 }
@@ -592,17 +646,17 @@ input:-webkit-autofill:active {
 
 .lead-list--lead-tag {
     font-size: 11px;
-    color: #757575;
+    color: var(--text-secondary);
     position: relative;
     top: 0px;
     left: -2px;
-    font-weight: 300;
+    font-weight: 400;
 }
 
 .display-more-tags-btn {
     font-size: 11px;
     // color: var(--blue-light); // #3ea9f5;
-    color: #757575;
+    color: var(--text-secondary);
     position: relative;
     text-decoration: none;
     // top: -2px;
@@ -649,6 +703,41 @@ input:-webkit-autofill:active {
     margin-left: 22px;
   }
 
+  // "Learn more" a sinistra della search box (filters-on-left)
+  .filters-on-left .wa-messages-link-to-docs-wpr {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: var(--btn-border-radius);
+    font-family: var(--font-family);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--kb-accent);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .filters-on-left .wa-messages-link-to-docs-wpr:hover {
+    background-color: rgba(21, 101, 192, 0.08);
+  }
+
+  .filters-on-left .wa-messages-link-to-docs-wpr > svg {
+    flex-shrink: 0;
+    color: var(--kb-accent);
+  }
+
+  .filters-on-left .wa-messages-link-to-docs {
+    color: var(--kb-accent);
+    margin-left: 0;
+  }
+
+  .filters-on-left .wa-messages-link-to-docs:hover {
+    text-decoration: none;
+  }
+
   .wa-messages-link-to-docs-wpr > span > svg {
     fill: var(--blue-light);
   }
@@ -669,3 +758,49 @@ input:-webkit-autofill:active {
     // position: relative;
     // top: 2px;
   }
+
+.td--actions .btn-tdblu,
+.td--actions .btn-tdblu:focus,
+.td--actions .btn-tdblu:active {
+  color: var(--kb-accent);
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.td--actions .btn-tdblu:hover {
+  color: var(--kb-accent);
+  background-color: var(--kb-accent-subtle) !important;
+}
+
+/* Icone azioni centrate sulla stessa linea (Lucide e WhatsApp) */
+.td--actions .btn-tdblu,
+.td--actions .wa-broadcast {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.td--actions .btn-tdblu > svg,
+.td--actions .wa-broadcast > svg {
+  display: block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.td--actions .wa-broadcast > svg {
+  margin: 0;
+}
+
+.td--actions .btn-danger,
+.td--actions .btn-danger:focus,
+.td--actions .btn-danger:active {
+  color: var(--red-color);
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.td--actions .btn-danger:hover {
+  color: var(--red-color);
+  background-color: rgba(244, 67, 54, 0.08) !important;
+}

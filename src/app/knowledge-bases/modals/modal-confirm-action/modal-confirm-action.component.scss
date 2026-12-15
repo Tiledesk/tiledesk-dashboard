@@ -1,18 +1,17 @@
 /** Uniforma la grafica a modal-delete-namespace **/
 
 :host {
-  font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
+  font-family: var(--font-family);
 }
 
-
-
-// h1[mat-dialog-title] {
-//   font-size: 24px;
-//   font-weight: 600;
-//   color: #3c4858;
-//   margin-bottom: 8px;
-//   font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
-// }
+h1[mat-dialog-title] {
+  font-family: var(--font-family) !important;
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
+  color: var(--text-primary);
+}
 
 .form-container {
   margin-top: 12px;
@@ -21,9 +20,12 @@
   width: 100%;
 
   p {
-    font-size: 16px;
-    color: #000000de;
-    line-height: 21px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-primary);
+    margin: 0;
   }
 }
 
@@ -52,20 +54,19 @@
   font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
 }
 
-::ng-deep .mat-dialog-actions {
-  font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
-  padding: 8px 0;
+:host ::ng-deep .mat-dialog-actions {
+  font-family: var(--font-family);
+  padding: 8px 8px 16px;
   display: flex;
   flex-wrap: wrap;
   min-height: 52px;
   align-items: center;
-  box-sizing: content-box;
-  margin-bottom: -24px;
+  box-sizing: border-box;
+  margin-bottom: 0;
   justify-content: center;
   gap: 10px;
   button {
     text-transform: none;
-    font-weight: 500;
     box-sizing: border-box;
     position: relative;
     -webkit-user-select: none;
@@ -81,45 +82,48 @@
     text-align: center;
     margin: 0;
     min-width: 64px;
+    height: 36px;
     line-height: 36px;
     padding: 0 16px;
     overflow: visible;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: var(--btn-border-radius);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    font-weight: var(--label-weight);
+    border-radius: 8px;
   }
 }
 
-::ng-deep button.mat-button {
+:host ::ng-deep button.mat-button {
   text-transform: none;
-  font-weight: 500;
+  font-weight: var(--label-weight);
   box-sizing: border-box;
   position: relative;
 }
 
-::ng-deep .mat-dialog-close-btn {
+:host ::ng-deep .mat-dialog-close-btn {
   background-color: #647491;
   color: #fff;
   margin-right: 8px;
   min-width: 110px;
-  height: 40px;
-  font-size: 15px;
-  border-radius: 6px;
-  font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
+  height: 36px;
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  border-radius: 8px;
+  font-family: var(--font-family);
 }
 
-::ng-deep .mat-dialog-ko-btn {
+:host ::ng-deep .mat-dialog-ko-btn {
   background-color: #e53935;
   color: #fff;
   min-width: 110px;
-  height: 40px;
-  font-size: 15px;
-  border-radius: 6px;
-  font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
+  height: 36px;
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  border-radius: 8px;
+  font-family: var(--font-family);
 }
 
-::ng-deep .mat-dialog-ko-btn:hover {
+:host ::ng-deep .mat-dialog-ko-btn:hover {
   background: #b71c1c;
 }
 

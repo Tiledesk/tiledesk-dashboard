@@ -1,26 +1,58 @@
+:host {
+  font-family: var(--font-family);
+}
+
+[mat-dialog-title] {
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
+}
+
 .percentage-row {
-  margin-bottom: 16px;
-  font-size: 14px;
+  margin-bottom: 12px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+:host ::ng-deep .mat-mdc-floating-label {
+  font-family: var(--font-family);
+}
+
+:host ::ng-deep .mdc-notched-outline--notched .mdc-notched-outline__notch {
+  width: auto !important;
+  padding-right: 6px;
+}
+
+:host ::ng-deep input.mat-mdc-input-element {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  color: var(--text-primary);
 }
 
 .total--display {
-    margin-top: -70px;
-    font-size: 12px;
-    margin-bottom: 12px;
-    position: fixed;
-    background: #fff;
-    width: 353px;
-    height: 25px;
-    display: flex;
-    align-items: center;
+  font-family: var(--font-family);
+  font-size: 13px;
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
+  padding: 2px 24px 4px;
+  display: flex;
+  align-items: center;
 }
 
 .error-text {
-  color: #f44336; /* Material red */
+  color: var(--red-color);
 }
 
 .error-message {
   margin-left: 2px;
+  font-weight: var(--label-weight);
 }
 
 // Invalid outline/label: material-mdc-overrides.scss (.mat-mdc-form-field.mat-form-field-invalid)

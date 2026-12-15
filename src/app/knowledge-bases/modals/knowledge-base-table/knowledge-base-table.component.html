@@ -15,7 +15,6 @@
                             {{'KbPage.NoContentAdded' | translate }}
                             <!-- You don't have any contents yet -->
                         </div>
-                        <span class="span-6"> </span>
                         <div class="upgrade-subtitle">
                             {{'KbPage.NoKbAddedText' | translate }}
                             <!-- <span *ngIf="hideHelpLink" class="upgrade-subtitle-learn-how" >{{'LearnHow' | translate }} </span> -->
@@ -37,12 +36,10 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    <span class="span-6"> </span>
                                     <p class="add-content-card-content-title"> 
                                         <!-- {{'KbPage.AddKbURL' | translate }} -->
                                           {{'KbPage.Websites' | translate }} 
                                     </p>
-                                    <span class="span-8"> </span>
                                     <p class="add-content-card-content-subtitle">
                                         <!-- {{'KbPage.AddsURLSDescription' | translate }} -->
                                          {{'KbPage.AddsURLSAndSitemapDescription' | translate }}
@@ -61,12 +58,10 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    <span class="span-6"> </span>
                                     <p class="add-content-card-content-title"> 
                                         <!-- {{'KbPage.AddKbSitemap' | translate }} -->
                                         {{'KbPage.SynchronizedSitemap' | translate }}
                                     </p>
-                                    <span class="span-8"> </span>
                                     <p class="add-content-card-content-subtitle">
                                         <!-- Provide your sitemap to feed AI assistant with the information it contains. -->
                                         {{'KbPage.AddsSitemapDescription' | translate }}
@@ -85,9 +80,7 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    <span class="span-6"> </span>
                                     <p class="add-content-card-content-title"> FAQs </p>
-                                    <span class="span-8"> </span>
                                     <p class="add-content-card-content-subtitle">
                                         <!-- Manually write your own specific FAQ or add multiple FAQs from .CSV file at once. -->
                                         {{'KbPage.AddsFAQsDescription' | translate }}
@@ -106,9 +99,7 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    <span class="span-6"> </span>
                                     <p class="add-content-card-content-title">  {{'KbPage.AddKbText' | translate }} </p>
-                                    <span class="span-8"> </span>
                                     <p class="add-content-card-content-subtitle">
                                         {{'KbPage.AddsPlainTextDescription' | translate }}
                                     </p>
@@ -127,9 +118,7 @@
                                             </svg>
                                         </span>
                                     </div>
-                                    <span class="span-6"> </span>
                                     <p class="add-content-card-content-title"> {{'KbPage.UploadFile' | translate }} </p>
-                                    <span class="span-8"> </span>
                                     <p class="add-content-card-content-subtitle">
                                         <!-- Upload detailed documentation, technical guides, user manuals, and other extensive documents -->
                                         {{'KbPage.UploadFileDescription' | translate }}
@@ -272,7 +261,7 @@
 
                 </div>
 
-                <div class="fake-input" style="border-radius: 5px;">
+                <div class="fake-input">
                     <!-- <label for="search">{{ 'KbPage.TextSearch' | translate }}</label> -->
                     <!-- <input (keyup)="onLoadByFilter($event.target.value, 'name')" placeholder="{{ 'KbPage.PlaceholderTextFilter' | translate }}"> -->
                     <input (keyup)="onLoadByFilter($event.target.value, 'name')"
@@ -288,7 +277,8 @@
             <div class="form-group preview-count-n">
                 <div class="preview-count-left">
                     <div>
-                        <button mat-icon-button aria-label="Refresh" style="color: grey;" (click)="onLoadByFilter()">
+                        <button mat-icon-button aria-label="Refresh" class="kb-refresh-btn"
+                            [class.is-spinning]="refreshSpinning" (click)="onRefreshClick()">
                             <mat-icon>refresh</mat-icon>
                         </button>
                     </div>
@@ -333,19 +323,16 @@
                         <!-- AI Settings -->
                         <!-- ---------------------------------------- -->
                         <!-- custom--button preview-settings btn-outlined-round-blu-->
-                        <button id="ai-settings" class="btn custom--button preview-settings" style="padding: 7px 8px !important"
+                        <button id="ai-settings" class="btn custom--button preview-settings"
                             (click)="$event.stopPropagation(); onOpenBaseModalPreviewSettings()"
                             matTooltipClass="kb-custom-mat-tooltip" matTooltip="AI settings" #tooltip="matTooltip"
                             matTooltipPosition='above' matTooltipHideDelay="100">
                             <span>
-                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
-                                    width="24px" fill="#fff" style="vertical-align: middle;">
-                                    <path
-                                        d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm70-80h79l14-106q31-8 57.5-23.5T639-327l99 41 39-68-86-65q5-14 7-29.5t2-31.5q0-16-2-31.5t-7-29.5l86-65-39-68-99 42q-22-23-48.5-38.5T533-694l-13-106h-79l-14 106q-31 8-57.5 23.5T321-633l-99-41-39 68 86 64q-5 15-7 30t-2 32q0 16 2 31t7 30l-86 65 39 68 99-42q22 23 48.5 38.5T427-266l13 106Zm42-180q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Zm-2-140Z" />
+                                <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+                                    <circle cx="12" cy="12" r="3" />
                                 </svg>
-
                             </span>
-                            <!-- <span class="material-icons-round">settings</span> -->
                         </button>
 
                         <!-- ---------------------------------------- -->
@@ -355,11 +342,9 @@
                             (click)="$event.stopPropagation(); onOpenBaseModalPreview()"
                             matTooltipClass="kb-custom-mat-tooltip" matTooltip="{{'KbPage.KBpreview' | translate}}"
                             #tooltip="matTooltip" matTooltipPosition='above' matTooltipHideDelay="100">
-                            <!-- <span class="material-icons-round">play_arrow</span> -->
                             <span class="preview-icon">
-                                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960"
-                                    width="24px" fill="none" style="vertical-align: middle;">
-                                    <path d="M320-200v-560l440 280-440 280Zm80-280Zm0 134 210-134-210-134v268Z" />
+                                <svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
                                 </svg>
                             </span>
                             <span class="preview-text"> {{'Preview' | translate}} </span>

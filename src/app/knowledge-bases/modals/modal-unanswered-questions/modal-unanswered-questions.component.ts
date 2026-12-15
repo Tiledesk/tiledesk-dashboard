@@ -58,6 +58,8 @@ export class ModalUnansweredQuestionsComponent implements OnInit, OnChanges, OnD
 
   /** Domanda in fase di lavorazione */
   pendingQuestion: UnansweredQuestion | null = null;
+  /** Rotazione one-shot dell'icona refresh al click */
+  refreshSpinning = false;
   hideHelpLink: boolean;
 
   constructor(
@@ -163,6 +165,8 @@ export class ModalUnansweredQuestionsComponent implements OnInit, OnChanges, OnD
   }
 
   refreshList() {
+    this.refreshSpinning = true;
+    setTimeout(() => this.refreshSpinning = false, 500);
     this.refresh.emit();
   }
 

@@ -41,6 +41,7 @@ export class KnowledgeBaseTableComponent implements OnInit {
   @Input() payIsVisible: boolean;
   @Input() t_params: string;
   @Input() showKBTableSpinner: boolean = false;
+  refreshSpinning: boolean = false;
   @Input() currentSortParams: any = null;
   @Output() openBaseModalDetail = new EventEmitter();
   @Output() openBaseModalDelete = new EventEmitter();
@@ -527,6 +528,12 @@ export class KnowledgeBaseTableComponent implements OnInit {
     this.isLoading = true;
     this.loadByFilter.next(this.searchParams);
     this.logger.log('[KB TABLE] onOrderBy loadByFilter searchParams ', this.searchParams)
+  }
+
+  onRefreshClick() {
+    this.refreshSpinning = true;
+    setTimeout(() => this.refreshSpinning = false, 500);
+    this.onLoadByFilter();
   }
 
    onLoadByFilter(filterValue?: string, column?: string) {

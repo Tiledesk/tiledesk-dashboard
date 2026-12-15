@@ -34,7 +34,8 @@
   display: flex;
   border-bottom: 1px solid #ddd;
   margin-bottom: 20px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 }
 
 .contact-details-tabs>.contact-details-tab {
@@ -43,7 +44,15 @@
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   transition: all 0.3s;
-  font-family: var(--header-font-family);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.contact-details-tabs>.contact-details-tab.active {
+  color: var(--kb-accent);
+  border-bottom-color: var(--kb-accent);
 }
 
 .table-sent-messages-header {
@@ -54,8 +63,12 @@
 }
 
 .table-sent-messages-header>h4 {
-  font-weight: 400;
-  font-family: var(--header-font-family);
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
 }
 
 // HOVER ON THE MEMBER LIST OF THE COLUMN SERVED BY
@@ -66,34 +79,42 @@ p.member:hover {
 }
 
 .title-attribute {
-  font-family: var(--header-font-family);
-  color: #394f5a;
-  font-weight: 500;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
 }
 
 .attribute {
-  color: #7695a5;
-  font-weight: 500;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: 400;
+  color: var(--text-primary);
 }
 
 .ws_requets_msgs__attributes {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  color: #394f5a;
-  font-weight: 500;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
 }
 
 .attribute_cutted_text {
-  font-family: "Roboto", "Helvetica", "Arial", sans-serif !important;
+  font-family: var(--font-family) !important;
 }
 
 .attribute_full_text {
-  font-family: "Roboto", "Helvetica", "Arial", sans-serif !important;
+  font-family: var(--font-family) !important;
 }
 
 .row-header {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  color: #394f5a;
-  font-weight: 500;
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-primary);
+  font-weight: var(--label-weight);
   margin-bottom: 5px;
   margin-top: 5px;
 }
@@ -180,8 +201,7 @@ p.member:hover {
   font-size: 18px;
   font-weight: 400;
   display: block;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  font-weight: 400;
+  font-family: var(--font-family);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -301,10 +321,10 @@ p.member:hover {
 
 .chat-with-fullname {
   text-transform: none;
-  color: #394f5a;
-  font-size: 12px;
-  font-weight: 500;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  color: var(--text-primary);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  font-family: var(--font-family);
   position: relative;
   top: 8px;
 }
@@ -313,14 +333,15 @@ p.member:hover {
 
 .attributes-accordion {
   // background-color: #eee;
-  color: #444;
+  color: var(--text-primary);
   cursor: pointer;
   padding: 8px 0px;
   width: 100%;
   border: none;
   text-align: left;
   outline: none;
-  font-size: 15px;
+  font-family: var(--font-family);
+  font-size: 16px;
   transition: 0.4s;
 }
 
@@ -423,10 +444,11 @@ p.member:hover {
 .decoded-jwt-accordion-title-cnct {
   position: relative;
   top: -3px;
-  font-weight: 500;
-  color: var(--text-color);
-  font-family: var(--header-font-family);
-  font-size: 14px
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
 }
 
 .attributes-decoded-jwt-panel {
@@ -545,8 +567,8 @@ p.member:hover {
 .lead-assigned-tag {
   margin-right: 6px;
   font-weight: 400;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  font-size: 12px;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
   color: #757575;
 }
 
@@ -666,7 +688,8 @@ label {
 .form-input {
   display: block;
   width: 100%;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   height: 38px;
   border: 2px solid rgb(211, 219, 229);
   border-radius: 4px;
@@ -690,7 +713,8 @@ label {
   border-image: initial;
   border-top: 1px solid rgb(211, 219, 229);
   outline: none;
-  font-size: 16px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   line-height: 20px;
   letter-spacing: -0.01em;
   color: var(--only-text-btn-color); // rgb(5, 102, 255);
@@ -702,12 +726,15 @@ label {
 
 .contact-details-fullname {
   display: block;
-  font-size: 18px;
+  font-family: var(--font-family);
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
+  letter-spacing: var(--page-title-tracking);
   white-space: nowrap;
   position: relative;
   top: 4px;
-  font-weight: 400;
-  color: #080f1a;
+  font-weight: var(--page-title-weight);
+  color: var(--text-primary);
   margin-left: 45px;
   // margin-right: 12px;
   margin-right: 24px;
@@ -734,26 +761,28 @@ label {
 
 // WhatsApp Sent Messages Styles
 .reload-sent-wa-messages-button {
-  background-color: white;
-  color: var(--blue-20);
-  border: solid 1px var(--blue-20);
-  border-radius: 20px;
-  height: 32px;
-  font-weight: 400;
+  background-color: var(--navbar-menu-hover-background);
+  color: var(--text-primary);
+  border: unset;
+  border-radius: var(--btn-border-radius);
+  height: auto;
+  min-height: 32px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
   display: flex;
   align-items: center;
-  padding: 0 12px;
+  gap: 6px;
+  padding: 6px 12px;
   cursor: pointer;
-  font-size: 12px;
+  transition: background-color 0.15s ease;
 
   .button-icon {
-    font-size: 18px;
-    margin-right: 8px;
+    font-size: 20px;
   }
 
   &:hover:not(:disabled) {
-    color: white;
-    background-color: var(--blue-20);
+    background-color: rgba(0, 0, 0, 0.08);
   }
 
   &:disabled {
@@ -762,10 +791,43 @@ label {
   }
 }
 
+.empty-state-text {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
+}
+
+.request-first-text {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: 20px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
+}
+
+.request-meta {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
 .no-sent-messages {
   padding: 40px 20px;
   text-align: center;
-  font-size: 14px;
+}
+
+.sent-to-time {
+  margin-left: 8px;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  font-weight: 400;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .logs-list {
@@ -780,13 +842,16 @@ label {
 }
 
 .status-chip {
+  font-family: var(--font-family);
   background-color: aliceblue;
   border: dashed 1px #abc6dd;
   border-radius: 8px;
   padding: 0px 6px;
   font-size: 11px;
+  line-height: 18px;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   display: flex;
   align-items: center;
 
@@ -803,17 +868,41 @@ label {
   border-radius: 6px;
   box-shadow: 0px 0px 3px 0 red;
   margin: 8px 2px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 
   .error-label {
     margin-bottom: 2px;
-    font-weight: 400;
-    font-size: 15px;
+    font-family: var(--font-family);
+    font-weight: var(--label-weight);
+    font-size: var(--body-size);
     color: red;
   }
 }
 
 .broadcast-logs-accordion ::ng-deep .mat-expansion-panel-content .mat-expansion-panel-body {
   padding: 16px 24px;
+}
+
+.broadcast-logs-accordion ::ng-deep {
+  .mat-expansion-panel-header-title,
+  .mat-expansion-panel-header-description,
+  .mat-expansion-panel-content,
+  .mat-expansion-panel-body {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    color: var(--text-primary);
+  }
+
+  .mat-expansion-panel-header-title label,
+  .mat-expansion-panel-content label {
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-secondary);
+  }
 }
 
 /* Template Preview Styles */
@@ -823,12 +912,16 @@ label {
 
 .preview-template-header {
   padding: 8px;
-  font-family: var(--header-font-family);
+  font-family: var(--font-family);
   background-color: rgb(241, 244, 247);
   height: 40px;
   display: flex;
   align-items: center;
-  font-weight: 400;
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
   border-top-left-radius: var(--cl-card-border-radius);
   border-top-right-radius: var(--cl-card-border-radius);
   // margin-bottom: 12px;
@@ -1057,14 +1150,31 @@ label {
 }
 
 .restricted-access-title {
-  font-family: var(--header-font-family);
-  color: var(--text-color);
-  font-weight: 400;
-  font-size: 24px;
-
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  font-weight: var(--page-title-weight);
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
 }
 
 .restricted-access-subtitle {
-  color: var(--secondary-text-color);
-  font-size: 20px;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
+  font-size: var(--subtitle-size);
+  line-height: var(--subtitle-leading);
+}
+
+.contact-avatar-row .btn-round-red,
+.contact-avatar-row .btn-round-red:active {
+  background-color: transparent !important;
+  color: var(--red-color) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.contact-avatar-row .btn-round-red:hover,
+.contact-avatar-row .btn-round-red:focus {
+  background-color: rgba(244, 67, 54, 0.08) !important;
+  color: var(--red-color) !important;
+  box-shadow: none !important;
 }

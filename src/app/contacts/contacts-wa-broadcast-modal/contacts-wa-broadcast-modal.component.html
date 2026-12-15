@@ -4,7 +4,7 @@
   
 </h1>
 
-<h2 mat-dialog-subtitle *ngIf="wa_is_installed === true && data?.contact?.fullname" style="margin-top: 0; margin-bottom: 0px; font-size: 14px; font-weight: 400; color: #666;margin-left: 40px;">
+<h2 mat-dialog-subtitle *ngIf="wa_is_installed === true && data?.contact?.fullname" style="margin-top: 0; margin-bottom: 0px; font-family: var(--font-family); font-size: 14px; font-weight: 400; color: var(--text-secondary); margin-left: 40px;">
   {{ 'MessageWillBeSentTo' | translate: { contactFullname: data.contact.fullname } }}
 </h2>
 
@@ -80,7 +80,7 @@
             WhatsApp phone id: {{phone_number_id}}
           </div>
 
-            <div class="template-select-label" style="font-size: 14px;">{{ 'ChooseTemplate' | translate }}</div>
+            <div class="template-select-label">{{ 'ChooseTemplate' | translate }}</div>
             
             <div class="select-and-btn-wpr" style="font-size: 14px;">
               <ng-select id="template-select" class="select-wa-template custom-panel-height"
@@ -344,12 +344,12 @@
       <!-- Template Preview -->
       <!-- -------------------------------------------------- -->
       <div class="b-right-column">
-        <div class="preview-template-header" style="font-size: 14px;">
+        <div class="preview-template-header">
           {{ 'TemplatePreview' | translate }}
         </div>
         
         <div class="no-template-selected-container" *ngIf="!selected_template">
-          <div class="no-template-selected" style="font-size: 14px;">
+          <div class="no-template-selected">
             {{ 'NoTemplateSelected' | translate }}
           </div>
         </div>

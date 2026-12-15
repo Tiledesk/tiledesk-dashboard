@@ -15,6 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { NewSlotModalComponent } from './modals/new-slot-modal/new-slot-modal.component';
 import { MatDialogModule } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { UnauthorizedForSettingsModule } from 'app/auth/unauthorized-for-settings/unauthorized-for-settings.module';
 
 const routes: Routes = [
@@ -42,6 +43,7 @@ const routes: Routes = [
     MatIconModule,
     MatButtonModule,
     MatDialogModule,
+    MatTooltipModule,
     UnauthorizedForSettingsModule
   ]
 })

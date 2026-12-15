@@ -15,7 +15,7 @@
         color="primary">
         {{ 'KbPage.SituatedContext' | translate }}
     </mat-slide-toggle>
-    <p class="situated-context-row__desc" style="margin: 0; font-size: 13px; line-height: 1.4; color: rgba(0,0,0,0.65);">
+    <p class="situated-context-row__desc">
         {{ 'KbPage.SituatedContextDescription' | translate }}
     </p>
 </div>
@@ -99,7 +99,7 @@
                                 </button>
                             </mat-chip-row>
                         </mat-chip-grid>
-                        <input style="font-size: 13px; background-color: white; border: none;"
+                        <input style="font-size: 13px; background-color: transparent; border: none;"
                             [matChipInputFor]="extractTags"
                             placeholder="{{ 'KbPage.TypeAndPressEnter' | translate }}"
                             [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
@@ -123,7 +123,7 @@
                                 </button>
                             </mat-chip-row>
                         </mat-chip-grid>
-                        <input style="font-size: 13px; background-color: white; border: none;"
+                        <input style="font-size: 13px; background-color: transparent; border: none;"
                             [matChipInputFor]="unwantedTags"
                             placeholder="{{ 'KbPage.TypeAndPressEnter' | translate }}"
                             [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
@@ -146,7 +146,7 @@
                                 </button>
                             </mat-chip-row>
                         </mat-chip-grid>
-                        <input style="font-size: 13px; background-color: white; border: none;"
+                        <input style="font-size: 13px; background-color: transparent; border: none;"
                             [matChipInputFor]="unwantedClassnames"
                             placeholder="{{ 'KbPage.TypeAndPressEnter' | translate }}"
                             [matChipInputSeparatorKeyCodes]="separatorKeysCodes"

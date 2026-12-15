@@ -25,28 +25,25 @@
           <ng-container *ngIf="isAuthorized; else unauthorizedTpl">
 
 
-            <div *ngIf="hideHelpLink" class="link-to-docs-wpr">
-              <div class="row link-to-docs">
-                <div class="col-md-12">
-                  <span>
-
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                      fill="none">
-                      <path
-                        d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z" />
-                    </svg>
-                  </span>
-                  <a class="custom-anchor-to-docs" (click)="goTagsDocs()">
-                    {{'Tags.HowTagsWork' | translate}}
-                  </a>
-                </div>
-              </div>
-            </div>
-
             <div class="row">
               <div class="col-md-9 col-lg-8"> 
                 <div class="tag-input-wrapper">
+                  <div *ngIf="hideHelpLink" class="custom-anchor-to-docs"
+                    matTooltipClass="mat-white-tooltip"
+                    matTooltip="{{ 'Tags.HowTagsWork' | translate }}"
+                    matTooltipPosition="right"
+                    matTooltipHideDelay="100"
+                    (click)="goTagsDocs()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true">
+                      <path d="M12 7v14"></path>
+                      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"></path>
+                    </svg>
+                    <span>{{ 'LearnMore' | translate }}</span>
+                  </div>
 
+                  <div class="tag-input-controls">
                       <!-- ------------------------------------------------------- -->
                       <!-- Dropdown select tag color -->
                       <!-- ------------------------------------------------------- -->
@@ -97,7 +94,8 @@
                           </span>
                         </button>
                       </form>
-                    </div>
+                  </div>
+                </div>
                     <div *ngIf="hasError === true" class="tag-error-message">
                           {{'CannedResponses.PleaseFillOutThisField' | translate }}
                     </div>
@@ -196,11 +194,7 @@
                         <!-- IF THERE ARE NOT TAGS -->
                         <tr *ngIf="tagsList && tagsList.length === 0">
                           <td colspan="4" style="text-align: center; padding-top: 24px;">
-                            <p style="font-size:14px; margin-bottom: 0px; color:#7695a5; font-weight: 400">
-                              <i class="material-icons"
-                                style="vertical-align: middle; margin-bottom: 2px;color: #00bcd4;">
-                                info
-                              </i>
+                            <p class="tags-empty-state">
                               {{ 'Tags.YouHaveNotAddedAnyTags' | translate }}
                             </p>
                           </td>
@@ -311,7 +305,12 @@
 
                             <button type="button" rel="tooltip" title="" class="btn btn-danger"
                               (click)='presentModalDeleteTag(tag?._id, tag?.tag)'>
-                              <i class="material-icons">delete_forever</i>
+                              <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                                <path d="M3 6h18"></path>
+                                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                              </svg>
                             </button>
                           </td>
 
@@ -343,7 +342,7 @@
                       </div>
                     </div>
 
-                    <p style="color:#7695a5; line-height: 1.3;">
+                    <p class="tags-quick-tips-p">
                       {{'Tags.TagsAreLabelsThatYouCanAddToConversationsAndTicket' | translate}}
                     </p>
 

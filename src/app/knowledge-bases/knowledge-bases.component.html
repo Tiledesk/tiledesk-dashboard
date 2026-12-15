@@ -55,8 +55,8 @@
           <!-- SKELETON LOADER -->
           <ul *ngIf="isLoadingNamespaces" class="kb-list">
             <li *ngFor="let skeleton of [1]" >
-              <div class="skeleton-item" style="display: flex; align-items: center; gap: 3px;">
-                <div class="skeleton-text" style="flex: 1; height: 42px; background: #eee;"></div>
+              <div class="skeleton-item">
+                <div class="skeleton-text"></div>
               </div>
             </li>
           </ul>
@@ -67,13 +67,10 @@
                 [matTooltip]="ns.name"
                 matTooltipClass="kb-custom-mat-tooltip"
                 matTooltipPosition="right"
-                [ngClass]="{'active': ns === selectedNamespace}"
-                [style.background]="ns === selectedNamespace ? '#e3e9f6' : 'transparent'"
-                [style.borderLeftColor]="ns === selectedNamespace ? '#0f62ff' : 'transparent'"
-                [style.fontWeight]="ns === selectedNamespace ? '400' : '300'">
-              <div style="display: flex; align-items: center; width: 100%;">
+                [ngClass]="{'active': ns === selectedNamespace}">
+              <div class="kb-list-item-inner">
 
-                <div style="display: flex; align-items: center; justify-content: flex-end; min-width: 0; margin-bottom: 2px;">
+                <div class="kb-list-item-badges">
                   
                   <span *ngIf="ns?.hybrid === true" 
                     class="hybrid-search-icon" 
@@ -95,19 +92,18 @@
                     S
                   </span>
                   <span *ngIf="ns?.default" 
-                    class="material-icons-round" 
+                    class="material-icons-round kb-default-star" 
                     matTooltipClass="kb-custom-mat-tooltip"
                     matTooltip="{{ 'KbPage.ThisIsTheDefaultKB' | translate }}" 
                     #tooltip="matTooltip" 
                     matTooltipPosition='after'
                     matTooltipShowDelay="600"
-                    matTooltipHideDelay="100"
-                    style="font-size: 18px; color: #d9b100; margin-right: 6px;">
+                    matTooltipHideDelay="100">
                     grade
                   </span>
                 </div>
 
-                <div style="flex: 1 1 0; font-size: 14px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;font-family: var(--header-font-family)">
+                <div class="kb-list-item-name">
                   {{ ns.name }}
                 </div>
                 
@@ -115,8 +111,8 @@
                 <div *ngIf="ns.count" class="counter-badge">{{ns.count}}</div>
                 <div *ngIf="!ns.count" class="counter-badge">0</div>
 
-                <div style="flex: 0 0 32px; display: flex; align-items: center; justify-content: center; margin-left: 12px;">
-                  <mat-icon *ngIf="ns === selectedNamespace" style="color: #0f62ff;">chevron_right</mat-icon>
+                <div class="kb-list-item-chevron-wpr">
+                  <mat-icon *ngIf="ns === selectedNamespace" class="kb-list-item-chevron">chevron_right</mat-icon>
                 </div>
               </div>
             </li>
@@ -127,7 +123,7 @@
           </ul>
 
 
-          <div  *ngIf="!isLoadingNamespaces" class="sidebar-title" style="text-transform: none; font-weight: 400; font-size: 13px; margin-top: 30px;">
+          <div *ngIf="!isLoadingNamespaces" class="sidebar-title kb-sidebar-total">
             {{'KbPage.TotalContents' | translate }}: {{totalCount}}/{{quotas?.kbs}}
           </div>
           
@@ -508,23 +504,21 @@
                         </div>
                       </div>
                       <div class="kb-questions-subtabs__search">
-                        <div class="fake-input" style="border-radius: 5px;">
+                        <div class="fake-input">
                           <input *ngIf="questionsSubTab === 'answered'"
                             type="text"
                             [(ngModel)]="answeredQuestionsSearch"
                             (ngModelChange)="onAnsweredQuestionsSearchChange()"
                             [placeholder]="'KbPage.QuestionsTextSearchPlaceholder' | translate"
                             [attr.aria-label]="'KbPage.QuestionsTextSearchPlaceholder' | translate"
-                            autocomplete="off"
-                            style="font-size: 14px;">
+                            autocomplete="off">
                           <input *ngIf="questionsSubTab === 'unanswered'"
                             type="text"
                             [(ngModel)]="unansweredQuestionsSearch"
                             (ngModelChange)="onUnansweredQuestionsSearchChange()"
                             [placeholder]="'KbPage.QuestionsTextSearchPlaceholder' | translate"
                             [attr.aria-label]="'KbPage.QuestionsTextSearchPlaceholder' | translate"
-                            autocomplete="off"
-                            style="font-size: 14px;">
+                            autocomplete="off">
                           <span class="material-icons-outlined">search</span>
                         </div>
                       </div>

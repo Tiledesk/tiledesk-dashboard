@@ -1,26 +1,36 @@
 @import "./src/assets/sass/md/_variables.scss";
 
-
+:host {
+  font-family: var(--font-family);
+}
 
 .column-th-span {
-  font-size: 14px;
-  font-weight: 500;
-  color: #353f45;
-  // color: #566787;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
 }
 
 .tag-input-wrapper {
-  // height: 36px;
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   margin: 10px 0px;
+}
+
+.tag-input-controls {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
 }
 
 .tag-input-wrapper input[type="text"] {
   height: 36px;
-  font-size: 14px;
-  //   width: 100%;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   margin-bottom: 10px;
   -webkit-appearance: none;
   appearance: none;
@@ -30,15 +40,12 @@
   padding-left: 26px;
   box-sizing: border-box;
   -moz-box-sizing: border-box;
-  //   border-radius: 5px;
-  // float: left;
-  // margin-right: 15px;
   border-top-right-radius: 0px;
   border-bottom-right-radius: 0px;
   margin-bottom: 0px;
   position: relative;
-  color: #000000de;
-  font-weight: 300;
+  color: var(--text-primary);
+  font-weight: 400;
 }
 
 .tag-input-wrapper .dropdown .tag-dropdown-toggle {
@@ -51,8 +58,8 @@
   padding: 8px 10px 8px 4px;
   border-top-right-radius: 0px;
   border-bottom-right-radius: 0px;
-  border-top-left-radius: 9999px;
-  border-bottom-left-radius: 9999px;
+  border-top-left-radius: var(--btn-border-radius, 8px);
+  border-bottom-left-radius: var(--btn-border-radius, 8px);
   height: 36px;
 }
 
@@ -111,9 +118,11 @@
 }
 
 .td-tag-table {
+  font-family: var(--font-family);
   font-weight: 400;
-  font-size: 14px;
-  color: #333;
+  font-size: var(--body-size);
+  line-height: 20px;
+  color: var(--text-primary);
 }
 
 ::placeholder {
@@ -185,8 +194,10 @@
 }
 
 .tag-error-message {
-  color: #f6303a;
-  font-size: 12px;
+  font-family: var(--font-family);
+  color: var(--red-color);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
   position: relative;
   top: -6px;
   text-align: end;
@@ -214,36 +225,74 @@
   }
 }
 
-.link-to-docs-wpr {
-  margin-bottom: 16px;
-}
-.link-to-docs-wpr > div > div > span > svg {
-  fill: var(--blue-light);
-  vertical-align: middle;
-} 
-
-.link-to-docs {
-  // background-color: rgb(241, 241, 241);
-  margin-right: 0px;
-  margin-left: 0px;
-  margin-left: -14px;
-  // padding-bottom: 12px;
-  // padding-top: 12px;
-  padding: 10px 0px;
-}
-
 .custom-anchor-to-docs {
-  color: var(--blue-light); // #0f62ff !important;
-  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -8px;
+  padding: 4px 8px;
+  border-radius: var(--btn-border-radius, 8px);
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
+  line-height: 20px;
+  color: var(--kb-accent);
   cursor: pointer;
-  margin-left: 8px;
   text-decoration: none;
+  transition: background-color 0.15s ease;
+
+  svg {
+    flex-shrink: 0;
+    color: var(--kb-accent);
+  }
+
+  &:hover,
+  &:focus {
+    color: var(--kb-accent);
+    background-color: rgba(21, 101, 192, 0.08);
+    text-decoration: none;
+  }
 }
 
-.custom-anchor-to-docs:hover {
-  text-decoration: underline;
+.tags-empty-state {
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-secondary);
+  margin-bottom: 0px;
+}
+
+.tags-quick-tips-p {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: 20px;
+  color: var(--text-secondary);
+}
+
+.td--actions .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.td--actions .btn-danger > svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.td--actions .btn-danger,
+.td--actions .btn-danger:focus,
+.td--actions .btn-danger:active {
+  color: var(--red-color);
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.td--actions .btn-danger:hover {
+  color: var(--red-color);
+  background-color: rgba(244, 67, 54, 0.08) !important;
 }
 
 .table .td-actions .btn {
