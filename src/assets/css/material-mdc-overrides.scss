@@ -6,6 +6,48 @@
  * no longer apply; use this file instead of scattering ::ng-deep copies.
  */
 
+// ─── Global typography default (Geist) for Angular Material MDC ──────────────
+:root {
+  --mdc-typography-font-family: var(--font-family, Geist, system-ui, sans-serif);
+}
+
+.mat-typography,
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-outlined-button,
+.mat-mdc-unelevated-button,
+.mat-mdc-menu-item,
+.mat-mdc-dialog-container,
+.mat-mdc-option,
+.mat-mdc-select,
+.mat-mdc-tooltip,
+.mat-mdc-tab,
+.mat-mdc-table,
+.mat-mdc-header-cell,
+.mat-mdc-cell {
+  font-family: var(--font-family, Geist, system-ui, sans-serif);
+}
+
+.material-icons {
+  font-family: 'Material Icons' !important;
+}
+
+.material-icons-outlined {
+  font-family: 'Material Icons Outlined' !important;
+}
+
+.material-icons-round {
+  font-family: 'Material Icons Round' !important;
+}
+
+.material-icons-sharp {
+  font-family: 'Material Icons Sharp' !important;
+}
+
+.material-icons-two-tone {
+  font-family: 'Material Icons Two Tone' !important;
+}
+
 // ─── mat-form-field (outline) — baseline ─────────────────────────────────────
 
 .mat-mdc-form-field.mat-form-field-appearance-outline:not(.td-date-range-picker) {
@@ -294,7 +336,7 @@
   padding-right: 4px;
   background-color: #fff;
   border: 1px solid #ccc;
-  border-radius: 4px;
+  border-radius: var(--btn-border-radius);
   box-sizing: border-box;
 }
 
@@ -784,17 +826,17 @@ $td-slide-toggle-thumb-shadow:
 
 @mixin td-mdc-checkbox-blue-20-selected() {
   --mdc-checkbox-selected-checkmark-color: #fff;
-  --mdc-checkbox-selected-focus-icon-color: var(--blue-20);
-  --mdc-checkbox-selected-hover-icon-color: var(--blue-20);
-  --mdc-checkbox-selected-icon-color: var(--blue-20);
-  --mdc-checkbox-selected-pressed-icon-color: var(--blue-20);
-  --mdc-checkbox-selected-focus-state-layer-color: var(--blue-20);
-  --mdc-checkbox-selected-hover-state-layer-color: var(--blue-20);
-  --mdc-checkbox-selected-pressed-state-layer-color: var(--blue-20);
+  --mdc-checkbox-selected-focus-icon-color: var(--kb-accent);
+  --mdc-checkbox-selected-hover-icon-color: var(--kb-accent);
+  --mdc-checkbox-selected-icon-color: var(--kb-accent);
+  --mdc-checkbox-selected-pressed-icon-color: var(--kb-accent);
+  --mdc-checkbox-selected-focus-state-layer-color: var(--kb-accent);
+  --mdc-checkbox-selected-hover-state-layer-color: var(--kb-accent);
+  --mdc-checkbox-selected-pressed-state-layer-color: var(--kb-accent);
 
   &.mat-mdc-checkbox-checked .mdc-checkbox__background {
-    background-color: var(--blue-20) !important;
-    border-color: var(--blue-20) !important;
+    background-color: var(--kb-accent) !important;
+    border-color: var(--kb-accent) !important;
   }
 
   &.mat-mdc-checkbox-checked .mdc-checkbox__checkmark-path {
@@ -868,19 +910,19 @@ $td-slide-toggle-thumb-shadow:
 // Focus halo / state layer hidden (same as checkbox): avoids persistent blue ring after click.
 
 .mat-mdc-radio-button.mat-accent {
-  --mdc-radio-selected-focus-icon-color: var(--blue-20);
-  --mdc-radio-selected-hover-icon-color: var(--blue-20);
-  --mdc-radio-selected-icon-color: var(--blue-20);
-  --mdc-radio-selected-pressed-icon-color: var(--blue-20);
-  --mat-mdc-radio-checked-ripple-color: var(--blue-20);
+  --mdc-radio-selected-focus-icon-color: var(--kb-accent);
+  --mdc-radio-selected-hover-icon-color: var(--kb-accent);
+  --mdc-radio-selected-icon-color: var(--kb-accent);
+  --mdc-radio-selected-pressed-icon-color: var(--kb-accent);
+  --mat-mdc-radio-checked-ripple-color: var(--kb-accent);
 
   .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__outer-circle {
-    border-color: var(--blue-20) !important;
+    border-color: var(--kb-accent) !important;
   }
 
   .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__inner-circle {
-    border-color: var(--blue-20) !important;
-    background-color: var(--blue-20) !important;
+    border-color: var(--kb-accent) !important;
+    background-color: var(--kb-accent) !important;
   }
 }
 
@@ -914,12 +956,24 @@ $td-slide-toggle-thumb-shadow:
 
 .new-role-page-content {
   .mat-mdc-checkbox {
-    @include td-mdc-checkbox-blue-20-selected();
+    --mdc-checkbox-selected-checkmark-color: #fff;
+    --mdc-checkbox-selected-focus-icon-color: var(--kb-accent);
+    --mdc-checkbox-selected-hover-icon-color: var(--kb-accent);
+    --mdc-checkbox-selected-icon-color: var(--kb-accent);
+    --mdc-checkbox-selected-pressed-icon-color: var(--kb-accent);
+    --mdc-checkbox-selected-focus-state-layer-color: var(--kb-accent);
+    --mdc-checkbox-selected-hover-state-layer-color: var(--kb-accent);
+    --mdc-checkbox-selected-pressed-state-layer-color: var(--kb-accent);
     --mdc-checkbox-state-layer-size: 18px;
 
+    &.mat-mdc-checkbox-checked .mdc-checkbox__background,
     &.mat-mdc-checkbox-indeterminate .mdc-checkbox__background {
-      background-color: var(--blue-20) !important;
-      border-color: var(--blue-20) !important;
+      background-color: var(--kb-accent) !important;
+      border-color: var(--kb-accent) !important;
+    }
+
+    &.mat-mdc-checkbox-checked .mdc-checkbox__checkmark-path {
+      stroke: #fff !important;
     }
 
     .mdc-checkbox {
@@ -951,10 +1005,11 @@ $td-slide-toggle-thumb-shadow:
 
   .mat-mdc-radio-button {
     --mdc-radio-state-layer-size: 20px;
-    --mdc-radio-selected-focus-icon-color: var(--blue-20);
-    --mdc-radio-selected-hover-icon-color: var(--blue-20);
-    --mdc-radio-selected-icon-color: var(--blue-20);
-    --mdc-radio-selected-pressed-icon-color: var(--blue-20);
+    --mdc-radio-selected-focus-icon-color: var(--kb-accent);
+    --mdc-radio-selected-hover-icon-color: var(--kb-accent);
+    --mdc-radio-selected-icon-color: var(--kb-accent);
+    --mdc-radio-selected-pressed-icon-color: var(--kb-accent);
+    --mat-mdc-radio-checked-ripple-color: var(--kb-accent);
 
     .mdc-radio {
       padding: 0 !important;
@@ -975,11 +1030,12 @@ $td-slide-toggle-thumb-shadow:
     }
 
     .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__outer-circle {
-      border-color: var(--blue-20) !important;
+      border-color: var(--kb-accent) !important;
     }
 
     .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__inner-circle {
-      border-color: var(--blue-20) !important;
+      border-color: var(--kb-accent) !important;
+      background-color: var(--kb-accent) !important;
     }
 
     margin: 2px 0;
@@ -1051,22 +1107,24 @@ $td-slide-toggle-thumb-shadow:
 
 .mat-mdc-tab-group,
 .mat-mdc-tab-nav-bar {
-  --mat-tab-header-active-label-text-color: var(--blue-20);
-  --mat-tab-header-active-ripple-color: var(--blue-20);
-  --mat-tab-header-inactive-ripple-color: var(--blue-20);
-  --mat-tab-header-active-focus-indicator-color: var(--blue-20);
-  --mat-tab-header-inactive-focus-indicator-color: var(--blue-20);
-  --mdc-tab-indicator-active-indicator-color: var(--blue-20);
+  --mat-tab-header-active-label-text-color: var(--kb-accent);
+  --mat-tab-header-active-ripple-color: var(--kb-accent);
+  --mat-tab-header-inactive-ripple-color: var(--kb-accent);
+  --mat-tab-header-active-focus-indicator-color: var(--kb-accent);
+  --mat-tab-header-inactive-focus-indicator-color: var(--kb-accent);
+  --mdc-tab-indicator-active-indicator-color: var(--kb-accent);
 }
 
 .mat-mdc-tab-group .mdc-tab__text-label,
 .mat-mdc-tab-nav-bar .mdc-tab__text-label {
+  font-family: var(--font-family);
+  color: var(--text-secondary);
   letter-spacing: normal;
 }
 
 .mat-mdc-tab-group .mdc-tab--active .mdc-tab__text-label,
 .mat-mdc-tab-nav-bar .mdc-tab--active .mdc-tab__text-label {
-  color: var(--blue-20) !important;
+  color: var(--kb-accent) !important;
   font-weight: 500;
 }
 
@@ -1075,12 +1133,12 @@ $td-slide-toggle-thumb-shadow:
 .mat-mdc-tab-group .mdc-tab .mdc-tab__ripple::before,
 .mat-mdc-tab-nav-bar .mat-mdc-tab-link .mat-ripple-element,
 .mat-mdc-tab-nav-bar .mdc-tab .mdc-tab__ripple::before {
-  background-color: var(--blue-20) !important;
+  background-color: var(--kb-accent) !important;
 }
 
 .mat-mdc-tab-group .mdc-tab-indicator__content--underline,
 .mat-mdc-tab-nav-bar .mdc-tab-indicator__content--underline {
-  border-color: var(--blue-20) !important;
+  border-color: var(--kb-accent) !important;
 }
 
 // ─── mat-mdc-button — letter-spacing + horizontal padding (AM14 mat-button look) ─
@@ -1115,6 +1173,275 @@ $td-slide-toggle-thumb-shadow:
 .mat-mdc-dialog-container .mat-mdc-dialog-surface {
   border-radius: var(--dialog-border-radius) !important;
   overflow: hidden;
+}
+
+body.dark .mat-mdc-dialog-container,
+body.dark .mat-dialog-container {
+  --mdc-dialog-container-color: var(--kb-page-background);
+  --mdc-dialog-subhead-color: var(--kb-text);
+  --mdc-dialog-supporting-text-color: var(--kb-text-secondary);
+}
+
+body.dark .mat-mdc-dialog-container .mdc-dialog__surface,
+body.dark .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  background-color: var(--kb-page-background) !important;
+  color: var(--kb-text) !important;
+  border: 1px solid var(--kb-border);
+}
+
+// Dark mode: shared KB modal controls (header icons, inputs, textareas, tag input, info boxes)
+body.dark .mat-mdc-dialog-container {
+  #settings,
+  #close {
+    background: var(--kb-surface-subtle) !important;
+    color: var(--kb-text-muted) !important;
+
+    &:hover {
+      background-color: var(--navbar-menu-hover-background) !important;
+      color: var(--kb-text) !important;
+    }
+  }
+
+  .custom-input,
+  .custom-textarea,
+  textarea {
+    background-color: var(--kb-input-background) !important;
+    border-color: var(--kb-input-border) !important;
+    color: var(--kb-text) !important;
+
+    &::placeholder {
+      color: var(--kb-text-muted) !important;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--kb-input-focus-border) !important;
+    }
+  }
+
+  .adds-kb-input {
+    background-color: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid var(--kb-input-border) !important;
+    border-radius: 0 !important;
+    color: var(--kb-text) !important;
+
+    &::placeholder {
+      color: var(--kb-text-muted) !important;
+    }
+
+    &:focus {
+      outline: none;
+      border-bottom-color: var(--kb-input-focus-border) !important;
+    }
+  }
+
+  .info-container {
+    background-color: var(--kb-info-box-bg) !important;
+    border: 1px solid var(--kb-info-box-border);
+    color: var(--kb-info-box-color) !important;
+
+    p,
+    .info-icon {
+      color: var(--kb-info-box-color) !important;
+    }
+  }
+
+  .input-label,
+  .scrape-options-title {
+    color: var(--kb-text) !important;
+  }
+}
+
+body.dark .mat-mdc-slide-toggle {
+  .mdc-label,
+  .mdc-form-field > label,
+  label {
+    color: var(--kb-text) !important;
+  }
+
+  .mdc-switch .mdc-switch__track::before {
+    background: var(--kb-border) !important;
+  }
+
+  &.mat-mdc-slide-toggle-disabled {
+    .mdc-label,
+    .mdc-form-field > label,
+    label {
+      color: var(--kb-text-muted) !important;
+      opacity: 0.55;
+    }
+
+    .mdc-switch .mdc-switch__track::before {
+      background: var(--kb-border) !important;
+      opacity: 0.45;
+    }
+
+    .mdc-switch .mdc-switch__handle::after {
+      background: var(--kb-text-muted) !important;
+      opacity: 0.55;
+    }
+  }
+}
+
+// Switch disabilitato: maniglia (pallino) scura invece del bianco di default
+body.dark .mat-mdc-slide-toggle {
+  --mdc-switch-disabled-unselected-handle-color: var(--kb-text-muted);
+  --mdc-switch-disabled-selected-handle-color: var(--kb-text-muted);
+  --mdc-switch-disabled-unselected-track-color: var(--kb-border);
+  --mdc-switch-disabled-selected-track-color: var(--kb-border);
+}
+
+body.dark .mat-mdc-slide-toggle .mdc-switch:disabled .mdc-switch__handle::after,
+body.dark .mat-mdc-slide-toggle .mdc-switch:disabled .mdc-switch__handle::before {
+  background-color: var(--kb-text-muted) !important;
+  opacity: 0.55;
+}
+
+body.dark .mat-mdc-slide-toggle .mdc-switch:disabled .mdc-switch__track::before {
+  background-color: var(--kb-border) !important;
+  opacity: 0.45;
+}
+
+// Dark mode: mat-chip (MDC) — readable label, border & remove icon
+body.dark .mat-mdc-chip,
+body.dark .mat-mdc-standard-chip {
+  --mdc-chip-elevated-container-color: var(--kb-surface-subtle);
+  --mdc-chip-label-text-color: var(--kb-text);
+  --mdc-chip-with-trailing-icon-trailing-icon-color: var(--kb-text-muted);
+  background-color: var(--kb-surface-subtle) !important;
+  border: 1px solid var(--kb-border) !important;
+  color: var(--kb-text) !important;
+
+  .mdc-evolution-chip__text-label {
+    color: var(--kb-text) !important;
+  }
+
+  .mat-mdc-chip-remove,
+  .mat-mdc-chip-remove mat-icon,
+  mat-icon {
+    color: var(--kb-text-muted) !important;
+  }
+
+  .mat-mdc-chip-remove:hover mat-icon {
+    color: var(--kb-text) !important;
+  }
+}
+
+body.dark .mat-mdc-checkbox {
+  --mdc-checkbox-unselected-icon-color: var(--kb-text-muted);
+  --mdc-checkbox-unselected-hover-icon-color: var(--kb-text);
+  --mdc-checkbox-unselected-focus-icon-color: var(--kb-text);
+
+  .mdc-label,
+  .mdc-form-field > label,
+  label {
+    color: var(--kb-text) !important;
+  }
+
+  .mdc-checkbox__native-control:not(:checked) ~ .mdc-checkbox__background {
+    border-color: var(--kb-text-muted) !important;
+  }
+}
+
+// Legacy Material Dashboard & native checkboxes (.checkbox)
+body.dark .checkbox .checkbox-material .check,
+body.dark .checkbox label .check {
+  border-color: var(--kb-text-muted) !important;
+}
+
+body.dark .checkbox input[type="checkbox"] {
+  accent-color: var(--blue-20);
+  color-scheme: dark;
+
+  &:not(:checked) {
+    border-color: var(--kb-text-muted) !important;
+  }
+}
+
+// Dark mode: mat-slider (MDC) — bright handle & active track for contrast on dark surfaces
+body.dark .mat-mdc-slider {
+  --mdc-slider-handle-color: var(--kb-accent);
+  --mdc-slider-focus-handle-color: var(--kb-accent);
+  --mdc-slider-hover-handle-color: var(--kb-accent);
+  --mdc-slider-active-track-color: var(--kb-accent);
+  --mdc-slider-inactive-track-color: var(--kb-text-muted);
+  --mdc-slider-with-tick-marks-active-container-color: var(--kb-accent);
+  --mdc-slider-with-tick-marks-inactive-container-color: var(--kb-text-muted);
+
+  .mdc-slider__thumb-knob {
+    background-color: var(--kb-accent) !important;
+    border-color: var(--kb-accent) !important;
+  }
+
+  .mdc-slider__track--active_fill {
+    border-color: var(--kb-accent) !important;
+  }
+
+  .mdc-slider__track--inactive {
+    background-color: var(--kb-text-muted) !important;
+    opacity: 0.45;
+  }
+}
+
+// Dark mode: replace default light MDC hover circle on all mat-icon-button with subtle dark hover
+body.dark .mat-mdc-icon-button,
+.kb-refresh-btn.mat-mdc-icon-button,
+.uq-refresh-btn.mat-mdc-icon-button {
+  background-color: transparent !important;
+  transition: background-color 0.15s ease;
+
+  .mat-mdc-button-persistent-ripple::before,
+  .mdc-icon-button__ripple::before {
+    background-color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  &:hover {
+    background-color: var(--navbar-menu-hover-background) !important;
+  }
+}
+
+body.dark .mat-mdc-dialog-container [mat-dialog-title],
+body.dark .mat-mdc-dialog-container .mat-mdc-dialog-title,
+body.dark .mat-mdc-dialog-container h1[mat-dialog-title],
+body.dark .mat-mdc-dialog-container h2[mat-dialog-title] {
+  color: var(--navbar-menu-text-color) !important;
+}
+
+body.dark .mat-mdc-dialog-container .mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--kb-input-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--kb-outline-btn-hover-border);
+  --mdc-outlined-text-field-focus-outline-color: var(--kb-input-focus-border);
+  --mdc-outlined-text-field-label-text-color: var(--kb-text-muted);
+  --mdc-outlined-text-field-hover-label-text-color: var(--kb-text-secondary);
+  --mdc-outlined-text-field-focus-label-text-color: var(--kb-input-focus-border);
+  --mdc-outlined-text-field-input-text-color: var(--kb-text);
+  --mdc-outlined-text-field-caret-color: var(--kb-input-focus-border);
+
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: var(--kb-input-border) !important;
+  }
+
+  &.mat-focused .mdc-notched-outline__leading,
+  &.mat-focused .mdc-notched-outline__notch,
+  &.mat-focused .mdc-notched-outline__trailing {
+    border-color: var(--kb-input-focus-border) !important;
+  }
+
+  .mat-mdc-input-element {
+    color: var(--kb-text) !important;
+  }
+
+  .mdc-floating-label {
+    color: var(--kb-text-muted) !important;
+  }
+
+  &.mat-focused .mdc-floating-label {
+    color: var(--kb-input-focus-border) !important;
+  }
 }
 
 // AM14 dialog actions had more bottom breathing room; MDC default padding is tighter.
@@ -1152,7 +1479,7 @@ $td-slide-toggle-thumb-shadow:
 .mat-mdc-dialog-actions .mat-dialog-ok-btn,
 .mat-mdc-dialog-actions .mat-dialog-ok-btn.mat-mdc-button,
 .mat-dialog-actions .mat-dialog-ok-btn {
-  background-color: var(--blue-20) !important;
+  background-color: var(--kb-accent) !important;
   color: #fff !important;
   border-radius: var(--btn-border-radius) !important;
 
@@ -1196,6 +1523,36 @@ $td-slide-toggle-thumb-shadow:
 
   .mdc-button__label {
     color: rgba(48, 55, 63, 0.55) !important;
+  }
+}
+
+body.dark .mat-mdc-dialog-actions .mat-dialog-reuse-last-question-btn,
+body.dark .mat-mdc-dialog-actions .mat-dialog-reuse-last-question-btn.mat-mdc-button,
+body.dark .mat-dialog-actions .mat-dialog-reuse-last-question-btn {
+  color: var(--kb-text) !important;
+  background-color: var(--kb-surface-subtle) !important;
+  border: none !important;
+  --mdc-text-button-label-text-color: var(--kb-text);
+  --mdc-text-button-disabled-label-text-color: var(--kb-text-muted);
+
+  .mdc-button__label {
+    color: var(--kb-text) !important;
+  }
+
+  &:hover:not([disabled]) {
+    background-color: var(--navbar-menu-hover-background) !important;
+  }
+}
+
+body.dark .mat-mdc-dialog-actions .mat-dialog-reuse-last-question-btn.mat-mdc-button-disabled,
+body.dark .mat-mdc-dialog-actions .mat-dialog-reuse-last-question-btn.mat-button-disabled,
+body.dark .mat-mdc-dialog-actions .mat-dialog-reuse-last-question-btn[disabled],
+body.dark .mat-dialog-actions .mat-dialog-reuse-last-question-btn[disabled] {
+  color: var(--kb-text-muted) !important;
+  background-color: var(--kb-surface-subtle) !important;
+
+  .mdc-button__label {
+    color: var(--kb-text-muted) !important;
   }
 }
 
@@ -1677,5 +2034,227 @@ mat-progress-spinner circle,
 
   .mdc-linear-progress__bar-inner {
     border-color: #f55a4e;
+  }
+}
+
+// ─── mat-menu — dark mode (token navbar-menu) ────────────────────────────────
+// Pannelli dei mat-menu generici (es. menu azioni della tabella Knowledge Base).
+body.dark .sitemap-popover {
+  background: var(--kb-surface) !important;
+  border-color: var(--kb-border) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55) !important;
+
+  .mat-mdc-form-field {
+    .mdc-text-field--outlined {
+      background-color: var(--kb-input-background) !important;
+    }
+
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--kb-input-border) !important;
+    }
+
+    &.mat-focused {
+      .mdc-notched-outline__leading,
+      .mdc-notched-outline__notch,
+      .mdc-notched-outline__trailing {
+        border-color: var(--kb-input-focus-border) !important;
+      }
+    }
+
+    .mat-mdc-input-element,
+    input {
+      color: var(--kb-text) !important;
+      caret-color: var(--kb-text);
+
+      &::placeholder {
+        color: var(--kb-text-muted) !important;
+      }
+    }
+  }
+}
+
+body.dark .mat-mdc-menu-panel {
+  --mat-menu-container-color: var(--navbar-menu-background);
+  --mat-menu-item-label-text-color: var(--navbar-menu-text-color);
+  --mat-menu-item-icon-color: var(--navbar-menu-text-color);
+  --mat-menu-item-disabled-label-text-color: var(--kb-text-muted);
+  background-color: var(--navbar-menu-background) !important;
+  border: 1px solid var(--navbar-menu-border-color);
+  border-radius: var(--btn-border-radius) !important;
+  color: var(--navbar-menu-text-color) !important;
+  box-shadow: var(--card-deep-elevation);
+}
+
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item,
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item .mat-mdc-menu-item-text,
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item .mdc-list-item__primary-text {
+  color: var(--navbar-menu-text-color) !important;
+}
+
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item mat-icon,
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item .mat-icon {
+  color: var(--navbar-menu-text-color) !important;
+}
+
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item[disabled],
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item[disabled] .mat-mdc-menu-item-text,
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item[disabled] .mdc-list-item__primary-text,
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item[disabled] mat-icon {
+  color: var(--kb-text-muted) !important;
+}
+
+body.dark .mat-mdc-menu-panel .mat-mdc-menu-item:hover:not([disabled]) {
+  background-color: var(--navbar-menu-hover-background) !important;
+}
+
+// ─── ng-select — dark mode globale ───────────────────────────────────────────
+// Copre tutti gli ng-select dell'app in dark mode (escluso .sum-status-select
+// che ha già i propri token in sidebar-user-menu).
+body.dark ng-select:not(.sum-status-select) {
+  .ng-select-container {
+    background-color: var(--kb-input-background) !important;
+    border-color: var(--kb-input-border) !important;
+    color: var(--kb-text) !important;
+
+    .ng-value-container {
+      color: var(--kb-text) !important;
+
+      .ng-placeholder {
+        color: var(--kb-text-muted) !important;
+      }
+
+      .ng-value {
+        color: var(--kb-text) !important;
+      }
+
+      .ng-input > input {
+        color: var(--kb-text) !important;
+      }
+    }
+
+    .ng-arrow-wrapper .ng-arrow {
+      border-color: var(--kb-text-muted) transparent transparent !important;
+    }
+
+    .ng-clear-wrapper {
+      color: var(--kb-text-muted) !important;
+    }
+  }
+
+  &.ng-select-opened > .ng-select-container {
+    border-color: var(--kb-input-focus-border) !important;
+
+    .ng-arrow-wrapper .ng-arrow {
+      border-color: transparent transparent var(--kb-text-muted) !important;
+    }
+  }
+
+  &.ng-select-disabled > .ng-select-container {
+    background-color: var(--kb-surface-subtle) !important;
+    opacity: 0.6;
+  }
+
+  .ng-dropdown-panel {
+    background-color: var(--navbar-menu-background) !important;
+    border-color: var(--navbar-menu-border-color) !important;
+    box-shadow: var(--card-deep-elevation);
+
+    .ng-dropdown-panel-items .ng-option {
+      background-color: transparent !important;
+      color: var(--navbar-menu-text-color) !important;
+
+      &.ng-option-marked {
+        background-color: var(--navbar-menu-hover-background) !important;
+      }
+
+      &.ng-option-selected {
+        color: var(--navbar-menu-check-color) !important;
+        font-weight: 500;
+      }
+
+      &.ng-option-disabled {
+        color: var(--kb-text-muted) !important;
+      }
+    }
+  }
+}
+
+// Copre anche i pannelli ng-select montati con appendTo="body"
+body.dark > .ng-dropdown-panel {
+  background-color: var(--navbar-menu-background) !important;
+  border-color: var(--navbar-menu-border-color) !important;
+  box-shadow: var(--card-deep-elevation);
+
+  .ng-dropdown-panel-items .ng-option {
+    background-color: transparent !important;
+    color: var(--navbar-menu-text-color) !important;
+
+    &.ng-option-marked {
+      background-color: var(--navbar-menu-hover-background) !important;
+    }
+
+    &.ng-option-selected {
+      color: var(--navbar-menu-check-color) !important;
+      font-weight: 500;
+    }
+
+    &.ng-option-disabled {
+      color: var(--kb-text-muted) !important;
+    }
+  }
+}
+
+// ─── mat-menu — selezione tema (navbar) ──────────────────────────────────────
+// Il class="navbar-theme-menu" sul mat-menu finisce sul pannello .mat-mdc-menu-panel
+.mat-mdc-menu-panel.navbar-theme-menu {
+  min-width: 140px !important;
+  border-radius: 8px !important;
+  background-color: var(--navbar-menu-background) !important;
+  border: 1px solid var(--navbar-menu-border-color);
+
+  .mat-mdc-menu-item {
+    min-height: 40px;
+  }
+
+  .theme-menu-item {
+    color: var(--navbar-menu-text-color) !important;
+
+    .mdc-list-item__primary-text {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--navbar-menu-text-color) !important;
+    }
+
+    &:hover {
+      background-color: var(--navbar-menu-hover-background) !important;
+    }
+  }
+
+  .theme-check-icon {
+    width: 16px;
+    height: 16px;
+    color: var(--navbar-menu-check-color);
+    flex-shrink: 0;
+  }
+}
+
+.mat-mdc-menu-panel .mat-mdc-menu-item.mat-menu-custom-btn {
+  color: var(--kb-accent) !important;
+
+  .mat-icon {
+    color: var(--kb-accent) !important;
+    // Non impostare font-family: il ligature di Material Icons deve restare su "Material Icons"
+  }
+
+  .mat-mdc-menu-item-text,
+  span:not(.mat-icon) {
+    color: var(--kb-accent) !important;
+    font-family: var(--font-family);
   }
 }

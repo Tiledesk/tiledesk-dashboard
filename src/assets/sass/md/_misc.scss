@@ -116,8 +116,8 @@ blockquote{
 }
 
 body, h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4 {
-  font-family: $font-family-sans-serif;
-  font-weight: 300;
+  font-family: var(--font-family, Geist, system-ui, sans-serif);
+  font-weight: var(--body-weight, 400);
   line-height: 1.5em;
 }
 
