@@ -1,5 +1,43 @@
+:host {
+  font-family: var(--font-family);
+}
+
 .multilanguage-card {
   border-radius: var(--card-border-radius);
+}
+
+.bottom-nav-widget-translations li a {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
+}
+
+.bottom-nav-widget-translations li.li-active a,
+.bottom-nav-widget-translations li.border-from-center:hover a {
+  color: var(--kb-accent) !important;
+}
+
+.languages-header-title {
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
+}
+
+.language_option-select-wpr {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+}
+
+#add-language-btn,
+.btn_delete_lang,
+.btn_edit_lang,
+.btn-make-default {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
 }
 
 #add-language-btn {
@@ -35,30 +73,32 @@
 }
 
 .tab-active {
-  color: #039be5;
-  border-bottom: 3px solid #039be5;
+  color: var(--kb-accent);
+  border-bottom: 3px solid var(--kb-accent);
   // margin-top:6px !important;
   // padding-bottom: 11px !important;
 }
 
 .ml__label_name {
-  font-size: 12px;
-  line-height: 1.42857143;
-  color: #262f3c;
-  font-weight: 500;
-  font-family: var(--header-font-family)
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+  font-weight: var(--label-weight);
 }
 
 .ml__label_value {
   padding: 8px;
-  font-size: 12px;
-  line-height: 1.42857143;
-  color: #262f3c;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: 20px;
+  color: var(--text-primary);
   background-color: #fff;
   background-image: none;
   border: 1px solid #e6e9ed;
   border-radius: 4px;
-  font-weight: 300;
+  font-weight: 400;
   width: 100%;
 }
 
@@ -125,11 +165,12 @@
 
 
 .default-lang-badge {
-  background: var(--blue-20); // #039be5;
+  background: var(--kb-accent);
   color: #fff;
   text-transform: capitalize;
+  font-family: var(--font-family);
   font-size: 10px;
-  font-weight: 400;
+  font-weight: var(--label-weight);
   padding: 3px 6px;
   border-radius: var(--badge-border-radius);
 }
