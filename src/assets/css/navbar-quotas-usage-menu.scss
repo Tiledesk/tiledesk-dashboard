@@ -16,53 +16,54 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background-color: #fff;
+  background-color: var(--navbar-background-color, #fff);
   box-shadow: unset;
   border-radius: 9999px;
   overflow: visible;
   text-decoration: none;
   cursor: pointer;
-  color: rgb(85, 85, 85);
+  color: var(--navbar-text-color, rgb(85, 85, 85));
 
   > span {
     font-weight: 400;
     text-transform: none;
+    color: var(--navbar-text-color, rgb(85, 85, 85));
   }
 }
 
-// Menu open — pill azzurro, icona donut blu, caret su (come pre–Material 15)
+// Menu open — pill attivo tramite variabile in variables.scss
 .navbar-nav > li#usage-stats > a.quote-modal-btn.quote-modal-btn-active {
-  background-color: rgb(220, 233, 255);
+  background-color: var(--navbar-usage-active-background);
 }
 
 .quote-modal-btn .data-usage-icon {
-  font-size: 20px !important;
-  width: 20px !important;
-  height: 20px !important;
-  line-height: 20px !important;
+  font-size: 14px !important;
+  width: 14px !important;
+  height: 14px !important;
+  line-height: 14px !important;
   overflow: visible !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0;
-  color: #555555;
+  color: var(--navbar-text-color, #555555);
 }
 
 .quote-modal-btn .data-usage-icon.data-usage-icon-active {
-  color: var(--blue-20);
+  color: var(--kb-accent);
 }
 
 .quote-modal-btn .quote-caret-icon {
-  font-size: 20px !important;
-  width: 20px !important;
-  height: 20px !important;
-  line-height: 20px !important;
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  line-height: 18px !important;
   overflow: visible !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   flex-shrink: 0;
-  color: #555555;
+  color: var(--navbar-text-color, #555555);
   transform: rotate(0deg);
   transition: transform 0.15s ease;
 }
@@ -90,6 +91,8 @@
   border-radius: 16px !important;
   margin-top: 8px !important;
   overflow: visible !important;
+  background-color: var(--navbar-menu-background) !important;
+  border: 1px solid var(--navbar-menu-border-color);
 }
 
 .mat-mdc-menu-panel.quotas-usage-menu .mat-mdc-menu-content,
@@ -111,7 +114,7 @@
     box-sizing: border-box;
     width: 412px;
     max-width: 100%;
-    background: #fff;
+    background: transparent;
     overflow: visible;
   }
 
@@ -127,7 +130,7 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: normal;
-    border-bottom: 1px solid rgb(226, 232, 239);
+    border-bottom: 1px solid var(--navbar-menu-border-color);
     padding-bottom: 16px;
     padding-top: 16px;
   }
@@ -168,19 +171,20 @@
 
   .quota-title {
     margin: 0;
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 20px;
-    letter-spacing: -0.01em;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
+    letter-spacing: var(--section-title-tracking);
+    color: var(--navbar-menu-text-color);
   }
 
   .quota-plan-badge {
     text-transform: none;
     font-size: 9px;
     line-height: 11px;
-    background-color: rgba(100, 116, 145, 0.08);
-    color: rgb(100, 116, 145);
+    background-color: var(--navbar-menu-hover-background);
+    color: var(--home-vbc-text-muted);
     padding: 3px 4px;
     border-radius: 4px;
     font-weight: 400;
@@ -188,10 +192,11 @@
 
   .quota-partial-count-link {
     margin: 0;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    color: var(--blue-light);
+    font-family: var(--font-family);
+    font-weight: var(--helper-weight);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    color: var(--kb-accent);
     cursor: pointer;
 
     &:hover {
@@ -217,16 +222,17 @@
 
   .quota-right-title {
     margin: 0;
-    font-weight: 400;
-    font-size: 12px;
-    line-height: 16px;
-    letter-spacing: -0.01em;
+    font-family: var(--font-family);
+    font-weight: var(--helper-weight);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    letter-spacing: var(--label-tracking);
     text-align: right;
-    color: rgb(100, 116, 145);
+    color: var(--home-vbc-text-muted);
     white-space: nowrap;
 
     &.link {
-      color: var(--blue-20) !important;
+      color: var(--kb-accent) !important;
       cursor: pointer !important;
 
       &:hover {
@@ -294,12 +300,13 @@
 
   .quota-limit {
     margin: 0;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 18px;
-    letter-spacing: -0.01em;
+    font-weight: var(--label-weight);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    letter-spacing: var(--label-tracking);
     text-align: right;
-    font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--font-family);
+    color: var(--navbar-menu-text-color);
   }
 
   .quota-progress-row {
@@ -316,7 +323,7 @@
     min-width: 0;
     height: 4px;
     border-radius: 2px;
-    background-color: #e8e9ed;
+    background-color: var(--navbar-menu-border-color);
     overflow: hidden;
   }
 
@@ -338,9 +345,11 @@
 
   .quota-progress-percentage {
     flex: 0 0 auto;
-    font-size: 12px;
-    font-weight: 500;
-    color: #64748b;
+    font-family: var(--font-family);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--label-weight);
+    color: var(--home-vbc-text-muted);
     min-width: 32px;
     text-align: right;
   }
@@ -350,10 +359,11 @@
   }
 
   .quota-resets {
-    font-family: var(--header-font-family);
-    font-size: 13px;
-    font-weight: 400;
-    color: #566787;
+    font-family: var(--font-family);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--helper-weight);
+    color: var(--home-vbc-text-muted);
     padding-bottom: 3px;
     letter-spacing: normal;
     text-align: center;
@@ -363,7 +373,25 @@
     text-align: center;
     margin-bottom: 8px;
     .btn {
-      height: 40px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      height: 36px !important;
+      max-height: 36px !important;
+      padding: 0 16px !important;
+      font-family: var(--font-family) !important;
+      font-size: var(--label-size) !important;
+      font-weight: var(--label-weight) !important;
+      background-color: var(--kb-accent) !important;
+      color: var(--primary-btn-color) !important;
+      border: none !important;
+      border-radius: var(--btn-border-radius) !important;
+
+      &:hover {
+        opacity: 0.92;
+      }
     }
   }
 
