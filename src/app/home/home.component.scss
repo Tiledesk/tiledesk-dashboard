@@ -2919,6 +2919,8 @@ img {
   &:has(.home-dashboard-inset--vbc) {
     margin-top: 0;
     padding-top: 0;
+    min-height: 100vh !important;
+    background-color: var(--home-vbc-background);
   }
   // background: rgb(241, 245, 249);
   background: #fff;
@@ -3016,26 +3018,6 @@ img {
   position: relative;
   z-index: 1;
   overflow: visible;
-
-  // Blue wash centered on the vibe coder input shell
-  &::before {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: calc(#{$home-vibe-anchor-offset} + #{$home-vibe-shell-height} / 2);
-    width: min(880px, 145%);
-    height: min(340px, 160%);
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(
-      ellipse at center,
-      color-mix(in srgb, #bee4ff 28%, transparent) 0%,
-      color-mix(in srgb, #bee4ff 12%, transparent) 40%,
-      transparent 72%
-    );
-    pointer-events: none;
-    z-index: 0;
-  }
 
   > .home-vibe-coder {
     position: relative;
@@ -3171,7 +3153,7 @@ img {
 }
 
 .home-vibe-coder__title {
-  color: var(--text-color, #1e293b);
+  color: var(--home-vbc-text);
   font-family: var(--header-font-family, inherit);
   font-size: 30px;
   font-weight: 500;
@@ -3231,9 +3213,9 @@ img {
 
 .home-pickup-section__title {
   margin: 0;
-  color: #334155;
+  color: var(--home-vbc-text);
   font-family: var(--header-font-family, inherit);
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
   line-height: 1.3;
   text-align: center;
@@ -4197,4 +4179,104 @@ img {
   font-size: 28px;
   line-height: 33px;
   letter-spacing: -0.01em;
+}
+
+
+// ─── Home VBC: restyling (2026-12-09) ──────────────────────────────────────
+// Solo modalità VBC. Colori e forme da variables.scss (--home-vbc-*).
+// ::ng-deep necessario: il Vibe Coder è un componente condiviso (vedi shared/vibe-coder).
+.home-vibe-coder-box {
+  ::ng-deep div.vibe-coder {
+    border: 1px solid var(--home-vbc-border);
+    border-radius: 12px;
+    background: var(--home-vbc-surface);
+    box-shadow: none;
+    outline: none;
+
+    &:focus-within {
+      outline: none;
+      border-color: var(--home-vbc-focus-border);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--home-vbc-focus-border) 20%, transparent);
+    }
+  }
+
+  ::ng-deep textarea.vibe-coder__input {
+    color: var(--home-vbc-text);
+  }
+
+  ::ng-deep textarea.vibe-coder__input::placeholder {
+    color: var(--home-vbc-text-muted);
+  }
+
+  ::ng-deep button.vibe-coder__examples-label {
+    color: var(--home-vbc-text-muted);
+  }
+
+  // Card a 3 per riga, centrate (anche l'ultima riga incompleta): titolo + una riga di prompt
+  ::ng-deep .vibe-coder__examples-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  ::ng-deep button.vibe-coder__example-card {
+    flex: 0 0 calc((100% - 20px) / 3);
+    width: calc((100% - 20px) / 3);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    background: var(--home-vbc-surface);
+    border: 1px solid var(--home-vbc-border);
+    color: var(--home-vbc-text-secondary);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+
+    &:hover,
+    &:active {
+      background: var(--home-vbc-surface-hover);
+      border-color: var(--home-vbc-border);
+      box-shadow: none;
+    }
+  }
+
+  ::ng-deep .vibe-coder__example-card-text {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--home-vbc-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  ::ng-deep .vibe-coder__example-card-prompt {
+    display: block;
+    max-width: 100%;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--home-vbc-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 668px) {
+  .home-vibe-coder-box ::ng-deep button.vibe-coder__example-card {
+    flex: 0 0 100%;
+    width: 100%;
+  }
 }
