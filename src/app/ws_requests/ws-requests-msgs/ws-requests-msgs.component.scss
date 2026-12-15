@@ -3098,6 +3098,10 @@ span .conv-svg-icon {
 
 .users-list-modal-margin-left-on-desktop {
   left: 52px;
+
+  .assign-reassign-modal-content {
+    border-left: 1px solid var(--navbar-border-color) !important;
+  }
 }
 
 .row-height-chat-panel-mode {
