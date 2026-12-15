@@ -134,7 +134,7 @@ p {
   padding: 3px 5px 4px;
   word-break: break-word;
   cursor: default;
-  font-family: var(--content-font-family);
+  font-family: var(--font-family);
 }
 
 .vllm-model-tag-delete-btn {
@@ -212,7 +212,7 @@ p {
     text-align: center;
     border-radius: 5px;
     color: #fff;
-    background: var(--blue-20);
+    background: var(--kb-accent);
   }
 
   @keyframes fadein {

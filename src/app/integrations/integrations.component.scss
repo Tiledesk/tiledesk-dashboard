@@ -1,13 +1,10 @@
 @import "./src/assets/sass/md/_variables.scss";
 
 .integrations-content {
-    font-family: 'Poppins', 'Roboto', 'Arial', sans-serif !important;
+    font-family: var(--font-family) !important;
     display: flex;
     flex-direction: row;
     align-items: flex-start;
-    // margin-top: 60px; // nk commented
-    // background-color: #f7f8fa; // nk commented
-    // padding: 8px 16px; // nk commented
 }
 
 .spinner-container {
@@ -55,6 +52,10 @@
 
         p {
             margin-bottom: 0px;
+            font-family: var(--font-family);
+            font-size: var(--body-size);
+            line-height: 20px;
+            color: var(--text-primary);
         }
 
         img {
@@ -88,8 +89,7 @@
 mat-expansion-panel ::ng-deep {
     background-color: transparent;
     box-shadow: none;
-    font-family: 'Poppins' !important;
-    //color: var(--text-color);
+    font-family: var(--font-family) !important;
 
     .mat-expansion-panel-header {
         padding: 0;
@@ -100,9 +100,10 @@ mat-expansion-panel ::ng-deep {
     }
 
     .mat-expansion-panel-header-title {
-        //color: var(--text-color);
-        font-weight: 500;
-        font-size: 14px;
+        font-family: var(--font-family);
+        font-weight: var(--label-weight);
+        font-size: var(--label-size);
+        color: var(--text-primary);
     }
 
     // .mat-expansion-indicator::after {
@@ -154,7 +155,10 @@ mat-expansion-panel ::ng-deep {
     margin-top: 60px;
 
     p.no-integration-selected {
-        font-size: 16px;
+        font-family: var(--font-family);
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--text-secondary);
         margin-bottom: 30px;
         max-width: 800px;
         text-align: center;
@@ -162,11 +166,47 @@ mat-expansion-panel ::ng-deep {
 }
 
 .integration-outer-container {
+    font-family: var(--font-family);
+    color: var(--text-primary);
     background-color: white;
     border-radius: 8px;
     border: solid 1px #e9e9e9;
     width: 100%;
     min-height: 150px;
+}
+
+:host ::ng-deep .integration-outer-container {
+    .signup {
+        font-family: var(--font-family);
+        font-size: 14px;
+        color: var(--text-primary);
+
+        p {
+            font-family: var(--font-family);
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        a,
+        a:hover,
+        a:focus,
+        a:visited {
+            color: var(--kb-accent) !important;
+            font-family: var(--font-family);
+            font-size: 14px;
+        }
+    }
+
+    .input-field label,
+    .integration-api-key-field label,
+    label {
+        font-family: var(--font-family) !important;
+        font-size: var(--label-size) !important;
+        line-height: var(--label-leading) !important;
+        font-weight: var(--label-weight) !important;
+        letter-spacing: var(--label-tracking) !important;
+        color: var(--text-secondary) !important;
+    }
 }
 
 .pro-badge {

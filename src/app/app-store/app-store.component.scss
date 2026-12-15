@@ -1,6 +1,14 @@
+:host {
+    font-family: var(--font-family);
+}
+
 .card-app-store>.card-content>.card-title {
-    font-family: var(--header-font-family);
-    font-size: 18px;
+    font-family: var(--font-family);
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
+    letter-spacing: var(--section-title-tracking);
+    color: var(--text-primary);
 }
 
 .app-icon img {
@@ -46,11 +54,13 @@
 // }
 
 .card-content-app-store {
-    color: #7695a5;
+    font-family: var(--font-family);
+    color: var(--text-secondary);
     height: 72px;
     overflow: hidden;
-    font-size: 14px;
-    line-height: 1.3;
+    font-size: var(--body-size);
+    line-height: 20px;
+    font-weight: 400;
 }
 
 .app-store-right-col-btn {
@@ -62,17 +72,17 @@
 }
 
 .app-store-right-col-btn>a {
-    color: var(--blue-20);
-    font-weight: 400;
-    font-family: var(--header-font-family);
+    color: var(--kb-accent);
+    font-weight: var(--label-weight);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     text-decoration: none;
 }
 
-
-
 .app-store-right-col-btn:hover {
+    background-color: var(--kb-accent-subtle);
     a {
-        color: var(--blue-40);
+        color: var(--kb-accent);
     }
 }
 
@@ -86,14 +96,17 @@
 }
 
 .app-store-left-col-btn>a {
-    color: var(--blue-20);
-    font-weight: 400;
-    font-family: var(--header-font-family);
+    color: var(--kb-accent);
+    font-weight: var(--label-weight);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    text-decoration: none;
 }
 
 .app-store-left-col-btn:hover {
+    background-color: var(--kb-accent-subtle);
     a {
-        color: var(--blue-40);
+        color: var(--kb-accent);
     }
 }
 
@@ -102,7 +115,8 @@
     padding: 0;
     border-top: 1px solid #e5effe;
     background: #fff;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     height: 36px;
     max-height: 36px;
     overflow: hidden;
@@ -222,10 +236,10 @@
     color: #f0806f;
     text-align: center;
     margin-bottom: 15px;
-    font-family: var(--header-font-family);
-    font-weight: 400;
-    font-size: 24px;
-    line-height: 1.3;
+    font-family: var(--font-family);
+    font-weight: var(--section-title-weight);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
 }
 
 .create-app-card {
@@ -251,12 +265,13 @@
     margin-bottom: 0px;
     padding-top: 0px;
     padding-bottom: 18px;
-    font-size: 18px;
-    line-height: 23px;
-    letter-spacing: -0.01em;
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
+    letter-spacing: var(--section-title-tracking);
     border-bottom: 1px solid rgb(239, 242, 246);
-    color: #080f1a;
-    font-family: var(--header-font-family);
+    color: var(--text-primary);
+    font-family: var(--font-family);
 }
 
 .hide-paid-app {
@@ -271,7 +286,7 @@
     top: 60px;
     padding: 15px;
     font-size: 16px;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
 }
 
 .app-alert>div>.link-to-integrations {
@@ -291,8 +306,10 @@
     width: fit-content;
     padding: 0px 3px;
     border-radius: 4px;
+    font-family: var(--font-family);
     font-weight: 400;
-    font-size: 12px;
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
     position: absolute;
     top: -23px;
 }

@@ -5,6 +5,7 @@ import { RouterModule ,Routes} from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SharedModule } from 'app/shared/shared.module';
 import { FormsModule } from '@angular/forms';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 const routes: Routes = [
   { path: "", component: AppCreateComponent},
@@ -19,7 +20,8 @@ const routes: Routes = [
     CommonModule,
     TranslateModule,
     SharedModule,
-    FormsModule
+    FormsModule,
+    MatTooltipModule
   ],
   exports: [
     RouterModule
