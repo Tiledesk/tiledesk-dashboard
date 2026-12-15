@@ -14,8 +14,27 @@
   left: 0;
   right: 0;
   z-index: 1029;
-  background-color: #fff; // Ensure navbar has background
+  background-color: var(--navbar-background-color, #fff); // Ensure navbar has background (same as sidebar)
+  border-bottom: 1px solid var(--navbar-border-color, #e7e7e7);
+  border-radius: 0; // Bootstrap .navbar sets 3px: square corners
   //  width: 100%;
+
+  // Dark bar: title, icons and labels become light.
+  // Excluded: the usage pill (white background, dark text) and the bootstrap dropdown menus.
+  .navbar-brand {
+    color: var(--navbar-text-color, #e2e8f0) !important;
+  }
+
+  .navbar-nav li:not(#usage-stats):not(#upgrade-plan-btn-wpr) :is(a, button, i, span, mat-icon, svg.lucide):not(.dropdown-menu *):not(.changelog-count *) {
+    color: var(--navbar-text-color, #e2e8f0) !important;
+  }
+
+  svg.navbar-lucide-icon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
 }
 
 
@@ -1170,11 +1189,31 @@ button.close.custom-hover:hover {
 }
 
 .project-dropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   max-width: 180px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-family: var(--header-font-family);
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  &::after {
+    display: none;
+  }
+
+  .project-caret-icon {
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  &[aria-expanded="true"] .project-caret-icon {
+    transform: rotate(180deg);
+  }
 }
 
 .navbar-test-site-btn-wpr {
@@ -1312,29 +1351,35 @@ button.close.custom-hover:hover {
   color: var(--primary-btn-color);
 }
 
-.give-feedback {
+.give-feedback,
+.theme-selector-btn {
   background: unset;
   border: unset;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
-
 
 .changelog-count {
   position: absolute;
-  right: 31px;
+  right: -5px;
+  top: -5px;
   background: red;
   font-size: 11px;
   color: #fff;
-  width: 18px;
-  height: 18px;
+  width: 12px;
+  height: 12px;
   text-align: center;
   border-radius: 9999px;
-  top: 12px;
-  border: 1px solid #fff;
-  font-weight: bold;
+  border: none;
+  font-weight: 500;
   font-family: arial;
-  line-height: 18px;
+  line-height: 14px;
   letter-spacing: 0;
   opacity: 1;
+  pointer-events: none;
 }
 
 #upgrade-plan-btn-wpr>a {
@@ -1343,7 +1388,16 @@ button.close.custom-hover:hover {
 }
 
 .upgrade-plan-btn {
-  padding: 6px 15px !important;
+  padding: 2px 12px !important;
+}
+
+// Testo bianco anche in hover/focus e sui figli: specificità alta per vincere le regole globali di .btn
+#upgrade-plan-btn-wpr .upgrade-plan-btn.btn-success-no-boxshadow,
+#upgrade-plan-btn-wpr .upgrade-plan-btn.btn-success-no-boxshadow:hover,
+#upgrade-plan-btn-wpr .upgrade-plan-btn.btn-success-no-boxshadow:focus,
+#upgrade-plan-btn-wpr .upgrade-plan-btn.btn-success-no-boxshadow:active,
+#upgrade-plan-btn-wpr .upgrade-plan-btn.btn-success-no-boxshadow * {
+  color: #ffffff !important;
 }
 
 .simulate-visitor-btn {
@@ -1572,5 +1626,98 @@ button.close.custom-hover:hover {
   }
   to {
     opacity: 1;
+  }
+}
+
+
+// ─── Restyling navbar (2026-12-09) ──────────────────────────────────────────
+// Controlli uniformi: icone 16px in contenitori 36×36, pill «Utilizzo» e dropdown progetto 36px,
+// divisore verticale tra gruppo progetto e icone, titolo 16px / 600.
+// Altezza della navbar invariata (61px). Colori solo da variables.scss.
+.navbar-absolute {
+  .navbar-brand {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .navbar-nav {
+    gap: 4px;
+  }
+
+  // Icone 36×36 (glifo 16px): play, volume, tema, campanella
+  .navbar-nav > li.navbar-icon-item > a {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+
+  .navbar-nav > li.navbar-icon-item > a:hover {
+    background-color: var(--navbar-menu-hover-background);
+  }
+
+  // Pill «Utilizzo attuale» e dropdown progetto: 36px, raggio 8px, 13px / 500
+  .navbar-nav > li#usage-stats > a.quote-modal-btn,
+  .navbar-nav > li > a.project-dropdown {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .navbar-nav > li > a.project-dropdown:hover,
+  .navbar-nav > li#usage-stats > a.quote-modal-btn:not(.quote-modal-btn-active):hover {
+    background-color: var(--navbar-menu-hover-background);
+  }
+
+  // Divisore verticale tra progetto/utilizzo e icone di utilità
+  .navbar-nav > li.navbar-divider {
+    width: 1px;
+    height: 20px;
+    margin: 0 6px;
+    background-color: var(--navbar-border-color);
+  }
+
+  // Pannello dropdown progetti: coerente con tema light/dark e font di sistema
+  #navbarProjectsDropdown + .dropdown-menu {
+    background-color: var(--navbar-menu-background);
+    border: 1px solid var(--navbar-menu-border-color);
+    border-radius: 8px;
+    font-family: var(--content-font-family);
+
+    li > a.dropdown-item {
+      color: var(--navbar-menu-text-color);
+      font-family: var(--content-font-family);
+      font-size: 13px;
+
+      &:hover,
+      &:focus,
+      &:active {
+        background-color: var(--navbar-menu-hover-background) !important;
+        color: var(--navbar-menu-check-color) !important;
+        box-shadow: none;
+      }
+
+      &.li-selected {
+        background-color: var(--navbar-menu-hover-background);
+        color: var(--navbar-menu-check-color);
+        font-weight: 500;
+      }
+    }
+
+    .dropdown-item-text {
+      color: var(--home-vbc-text-muted) !important;
+      font-family: var(--content-font-family);
+    }
+
+    .dropdown-divider {
+      border-top-color: var(--navbar-menu-border-color);
+      opacity: 1;
+    }
   }
 }

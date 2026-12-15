@@ -16,6 +16,7 @@ import {FormsModule} from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
+import { MatRippleModule } from '@angular/material/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
@@ -37,6 +38,7 @@ import { CreditsPipe } from 'app/credits/credits.pipe';
     MatSlideToggleModule,
     MatMenuModule,
     MatButtonModule,
+    MatRippleModule,
     MatIconModule,
     MatProgressBarModule,
     OverlayModule,
