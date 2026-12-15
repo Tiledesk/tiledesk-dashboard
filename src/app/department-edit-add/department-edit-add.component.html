@@ -35,19 +35,6 @@
         <ng-container *ngIf="permissionChecked">
             <ng-container *ngIf="isAuthorized; else unauthorizedTpl">
 
-              <!-- For this department, you can assign multiple groups and determine the load percentage. -->
-              <div *ngIf="allowMultipleGroups" class="link-to-docs-wpr">
-                <div class="row link-to-docs">
-                  <div  class="col-md-12">
-                    <span>
-                      <svg  xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="none">
-                        <path  d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z"></path>
-                      </svg>
-                    </span>
-                    <a  class="custom-anchor-to-docs" (click)="goGroupAssignmentDocs()"> Learn more about group assignment and load balancing </a>
-                  </div>
-                </div>
-              </div>
               <!-- Right column -->
               <div class="row">
                 <div class="col-sm-8 col-md-8 no_padding_left_col">
@@ -146,7 +133,7 @@
                             </div>
 
                             <div class="col-7 col-sm-7 col-md-7">
-                              <div class="onoffswitch" style="margin-top: 6px;">
+                              <div class="onoffswitch">
                                 <input (click)="has_clicked_bot(has_selected_bot = !has_selected_bot)"
                                   [checked]="has_selected_bot" type="checkbox" name="activate_bot_on_onoffswitch"
                                   class="onoffswitch-checkbox" id="activate_bot_on_onoffswitch">
@@ -460,10 +447,35 @@
                                   </span>
                                 </h3>
 
-                                <div class="edit-load-distribution-btn-wpr" style="margin-top: 8px;">
-                                  <button class="trasparent-btn" (click)="openEditGroupsLoadDistributionDialog()"> 
-                                    {{'EditLoadDistribution' | translate}}
-                                  </button> 
+                                <div class="edit-load-distribution-actions">
+                                  <a class="custom-anchor-to-docs" *ngIf="allowMultipleGroups"
+                                    (click)="goGroupAssignmentDocs()"
+                                    matTooltip="{{ 'DeptsAddEditPage.LearnMoreAboutGroupAssignment' | translate }}"
+                                    matTooltipClass="custom-mat-tooltip"
+                                    matTooltipPosition="above"
+                                    matTooltipHideDelay="100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                      stroke-linejoin="round" class="lucide lucide-book-open" aria-hidden="true">
+                                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                                    </svg>
+                                    <span>{{ 'LearnMore' | translate }}</span>
+                                  </a>
+                                  <button type="button" class="edit-load-distribution-btn"
+                                    (click)="openEditGroupsLoadDistributionDialog()"
+                                    matTooltip="{{ 'EditLoadDistribution' | translate }}"
+                                    matTooltipClass="custom-mat-tooltip"
+                                    matTooltipPosition="above"
+                                    matTooltipHideDelay="100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                      stroke-linejoin="round" class="lucide lucide-pencil" aria-hidden="true">
+                                      <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>
+                                      <path d="m15 5 4 4"/>
+                                    </svg>
+                                    <span>{{ 'Edit' | translate }}</span>
+                                  </button>
                                 </div>
 
                               </div>
@@ -718,7 +730,7 @@
                                 <i style="top: 88%;"></i>
                               </span>
                             </span>
-                            <span style="color: #7695a5; font-weight: 400; font-size: 12px;">
+                            <span style="color: var(--text-secondary); font-weight: 400; font-size: 12px;">
                               {{ dept_created_at | amTimeAgo }}
 
                               <span>({{ dept_created_at | date: 'd/M/y HH:mm:ss' }})
@@ -745,7 +757,7 @@
                                 <i style="top: 88%;"></i>
                               </span>
                             </span>
-                            <span style="color: #7695a5; font-weight: 400; font-size: 12px;">
+                            <span style="color: var(--text-secondary); font-weight: 400; font-size: 12px;">
                               {{ dept_ID }}
                             </span>
                           </p>
@@ -852,13 +864,13 @@
                               <i class="material-icons"
                                 style="vertical-align: middle; color: #394f5a;font-size:14px;  margin-left: 1px;">subject</i>
 
-                              <span style="font-size: 12px; color: #394f5a; font-weight: 400;font-family: 'Poppins';">
+                              <span style="font-size: 12px; color: #394f5a; font-weight: 400;font-family: var(--font-family);">
                                 {{'DeptsAddEditPage.Description' | translate}}
                               </span>
 
                               <!-- </span>
                       </span> -->
-                              <span class="bot_description" style="color: #7695a5; font-weight: 400; font-size: 12px;">
+                              <span class="bot_description" style="color: var(--text-secondary); font-weight: 400; font-size: 12px;">
                                 {{ bot_description }}
 
                               </span>
@@ -970,7 +982,7 @@
                             <div class="dept___served_by_group">
 
                               <div *ngIf="projectUsersInGroup?.length === 0">
-                                <p style="font-size:1em; margin-bottom: 0px; color:#7695a5; font-weight: 400">
+                                <p style="font-size:1em; margin-bottom: 0px; color:var(--text-secondary); font-weight: 400">
                                   <i class="material-icons"
                                     style="vertical-align: middle; margin-bottom: 2px;color: #00bcd4;font-size: 18px;">
                                     info </i>

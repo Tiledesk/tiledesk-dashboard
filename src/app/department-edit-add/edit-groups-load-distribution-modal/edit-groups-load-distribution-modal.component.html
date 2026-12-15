@@ -2,7 +2,7 @@
 <mat-dialog-content style="max-height: 300px;">
   <form [formGroup]="distributionForm">
     <div *ngFor="let group of data.groups; let i = index" class="percentage-row">
-      <mat-form-field appearance="outline" [class.mat-form-field-invalid]="isTotalExceeded && percentages.at(i).value">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" [class.mat-form-field-invalid]="isTotalExceeded && percentages.at(i).value">
         <mat-label> 
           {{group.name}} 
           <!-- {{ 'PercentageGroupName' | translate:{ group_name: group.name}  }}  -->
@@ -51,13 +51,12 @@
   </form>
 </mat-dialog-content>
 
+<div class="total--display" [class.error-text]="isTotalExceeded">
+  {{'CurrentTotal' | translate }}: {{ currentTotal }}%
+  <span *ngIf="isTotalExceeded" class="error-message">({{'Exceeds100' | translate}})</span>
+</div>
+
 <mat-dialog-actions align="center">
-
-    <div class="total--display" [class.error-text]="isTotalExceeded">
-      {{'CurrentTotal' | translate }}: {{ currentTotal }}%
-      <span *ngIf="isTotalExceeded" class="error-message">({{'Exceeds100' | translate}})</span>
-    </div>
-
     <button mat-button class="mat-dialog-close-btn" (click)="onCancel()">
         {{ 'Cancel' | translate}}
     </button>

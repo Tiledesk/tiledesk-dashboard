@@ -415,16 +415,21 @@ export class DepartmentsComponent extends PricingBaseComponent implements OnInit
         this.logger.log('[DEPTS] - UPDATE DEPT STATUS - UPDATED DEPT ', department)
 
       }, error => {
+        $event.target.checked = !checkModel;
         this.notify.showWidgetStyleUpdateNotification(this.updateErrorMsg, 4, 'report_problem');
         this.logger.error('[DEPTS] - UPDATE DEPT STATUS - ERROR', error);
       }, () => {
         this.notify.showWidgetStyleUpdateNotification(this.updateSuccessMsg, 2, 'done');
         this.logger.log('[DEPTS] - UPDATE DEPT STATUS - COMPLETE')
 
-        // ------------------------
-        // GET  DEPTS BY PROJECT ID
-        // ------------------------
-        this.getDeptsByProjectId();
+        const targetDept = this.departments?.find(d => d._id === dept_id);
+        if (targetDept) {
+          targetDept.status = this.deptStatus;
+        }
+        if (this.isVisibleDEP && this.departments) {
+          this.COUNT_OF_VISIBLE_DEPT = this.departments.filter(d => d.default === false && d.status === 1).length;
+        }
+        this.deptService.clearDepartmentsCache();
 
         this.logger.log('[DEPTS] - UPDATE DEPT STATUS - COMPLETE DEPTS - ', this.departments)
       });

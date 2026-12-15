@@ -1,8 +1,11 @@
 .kb-scrape-settings-title {
     margin-bottom: 6px;
-    font-family: var(--header-font-family);
-    font-size: 18px;
-    font-weight: 500;
+    font-family: var(--font-family);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
+    font-weight: var(--page-title-weight);
+    letter-spacing: var(--page-title-tracking);
+    color: var(--text-primary);
 }
 
 .kb-scrape-settings-content {

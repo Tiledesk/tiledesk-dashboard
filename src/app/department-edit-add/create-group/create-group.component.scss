@@ -1,7 +1,12 @@
+:host {
+    font-family: var(--font-family);
+}
+
 .group-name-input-wrap > input[type="text"] {
     // min-width: 307px !important;
     height: 36px;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     width: 100%;
     margin-bottom: 10px;
     -webkit-appearance: none;
@@ -13,8 +18,8 @@
     -moz-box-sizing: border-box;
     border-radius: 5px;
     background-color: #fff !important;
-    color: #000000de;
-    font-weight: 300;
+    color: var(--text-primary);
+    font-weight: 400;
 }
 
 .create-group-right-side-bar {
@@ -46,7 +51,8 @@
     padding-right: 10px;
 }
 .create-group-right-side-bar-title {
-    font-weight: 400;
+    font-family: var(--font-family);
+    font-weight: var(--label-weight);
     text-transform: none;
     margin-top: 0px;
     font-size: 16px;
@@ -71,9 +77,12 @@
 }
 
 .th-right-sidebar-col-title {
-    font-family:'Poppins','Roboto', 'Arial', sans-serif;
-    font-size: 12px;
-    font-weight: 500;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-secondary);
 }
 
 // .add-teammates-to-group-wrap {
@@ -93,15 +102,26 @@
     padding-bottom: 6px !important;
 }
 
+.teammates-list-table > tbody > tr > td {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    color: var(--text-primary);
+}
+
 .custom-label-in-sidebar {
-    color: #303f9f;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-secondary);
     padding-top: 16px;
 }
 
 .warning-msg {
-    color: #f44336;
+    font-family: var(--font-family);
+    color: var(--red-color);
     font-size: 12px;
-    // font-weight: 400;
 }
 
 .create-new-group-note {

@@ -9,10 +9,10 @@
     </h5>
   </div>
 
-  <div lass="create-new-group-note-wpr" style="margin-top: 6px;">
+  <div class="create-new-group-note-wpr" style="margin-top: 6px;">
     <div class="create-new-group-note">
-      <span class="material-icons" style="color: #3ea9f5;font-size: 18px;position: relative;top: 4px;"> info </span>
-      <h5 style="font-size: 13px; font-weight:400;color: rgba(0,0,0,0.5);">{{ "TheNewGroupCreatedCanAlso" | translate }}
+      <span class="material-icons" style="color: var(--kb-accent); font-size: 18px; position: relative; top: 4px; padding-right: 6px;"> info </span>
+      <h5 style="font-family: var(--font-family); font-size: var(--body-size); line-height: 20px; font-weight: 400; color: var(--text-secondary);">{{ "TheNewGroupCreatedCanAlso" | translate }}
       </h5>
     </div>
   </div>
@@ -102,7 +102,7 @@
 
                   <span class="teammate-fullname" style="font-size:12px">
                     <span> {{ project_user?.id_user?.firstname }} </span>
-                    <span style="text-transform: uppercase">
+                    <span>
                       {{project_user?.id_user?.lastname}}
                     </span>
                   </span>

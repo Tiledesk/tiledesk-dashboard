@@ -27,19 +27,13 @@
                 <div class="contact-details-tabs">
                   <div  class="contact-details-tab" 
                     [ngClass]="{'active': selectedTab === 'requests'}"
-                    (click)="selectedTab = 'requests'"
-                    [style.border-bottom-color]="selectedTab === 'requests' ? 'var(--primary-color, #2196F3)' : 'transparent'"
-                    [style.color]="selectedTab === 'requests' ? 'var(--primary-color, #2196F3)' : '#666'"
-                    [style.font-weight]="selectedTab === 'requests' ? '400' : '400'">
+                    (click)="selectedTab = 'requests'">
                     {{ "Requests" | translate }}
                   </div>
                   <div 
                     class="contact-details-tab" 
                     [ngClass]="{'active': selectedTab === 'sent-messages'}"
-                    (click)="onTabChange('sent-messages')"
-                    [style.border-bottom-color]="selectedTab === 'sent-messages' ? 'var(--primary-color, #2196F3)' : 'transparent'"
-                    [style.color]="selectedTab === 'sent-messages' ? 'var(--primary-color, #2196F3)' : '#666'"
-                    [style.font-weight]="selectedTab === 'sent-messages' ? '400' : '400'">
+                    (click)="onTabChange('sent-messages')">
                     {{ "SentMessages" | translate }}
                   </div>
                 </div>
@@ -60,7 +54,7 @@
                 <!-- ===== IF THERE ISN'T CONTACT REQUEST ===== -->
                 <tr *ngIf="requests_list && requests_list?.length === 0">
                   <td colspan="2" style="text-align: center; padding-top: 16px !important;padding-bottom: 16px !important;">
-                    <p style="font-size:14px; color:#7695a5; font-weight: 400">
+                    <p class="empty-state-text">
                       {{ 'HistoryPage.NoRequests' | translate }}
                     </p>
                   </td>
@@ -318,10 +312,10 @@
 
                   <!-- ===== REQUEST FIRST TEXT ===== -->
                   <td (click)='goToRequestMsgs(request?.request_id)' style="cursor:pointer">
-                    <p style="font-size:14px; line-height:21px; font-weight: 500;"
+                    <p class="request-first-text"
                       [innerHTML]="getRequestText(request?.first_text)"> </p>
 
-                    <span style="color: #7695a5; font-weight: 400; line-height:18px; font-size:12px">
+                    <span class="request-meta">
                       {{ 'SentThe' | translate}} {{ request?.createdAt | date: 'dd/MM/yyyy' }}
                       <span *ngIf="request?.department?.name">
                         <span>{{ 'ToTheDepartment' | translate}} </span>
@@ -337,8 +331,8 @@
             <!-- Tab Sent messages" -->
             <!-- ------------------------------ -->
             <div *ngIf="selectedTab === 'sent-messages'">
-              <div class="table-sent-messages-header" style="">
-                <h4 style="">
+              <div class="table-sent-messages-header">
+                <h4>
                   {{ waSentMessages.length }} {{'RequestMsgsPage.Messages' | translate }}
                 </h4>
                 <button class="reload-sent-wa-messages-button" (click)="getWaSentMessages()" [disabled]="loadingWaMessages">
@@ -349,8 +343,8 @@
 
               <loading-spinner *ngIf="loadingWaMessages"></loading-spinner>
 
-              <div class="no-sent-messages" *ngIf="!loadingWaMessages && waSentMessages.length === 0" style="">
-                <p style="font-size: 1em; color: #7695a5; font-weight: 400;">
+              <div class="no-sent-messages" *ngIf="!loadingWaMessages && waSentMessages.length === 0">
+                <p class="empty-state-text">
                   {{ 'NoSentMessages' | translate }}
                 </p>
               </div>
@@ -363,7 +357,7 @@
                         {{'SentTo' | translate}}:
                       </label> 
                       {{contact_details?.fullname || 'N/A'}}
-                      <span style="margin-left: 8px; color: #7695a5; white-space: nowrap;">
+                      <span class="sent-to-time">
                         {{log.timestamp | amTimeAgo}}
                       </span>
                     </mat-panel-title>
@@ -631,9 +625,15 @@
                   style="height: 32px !important;padding: 4px 7px 7px 7px !important;"
                   [disabled]="USER_ROLE === 'agent' || PERMISSION_TO_TRASH_LEAD === false">
 
-                  <span class="material-icons-round" style="vertical-align: middle; font-size: 18px;">
-                    delete
-                  </span>
+                  <svg class="lucide lucide-trash" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                    style="vertical-align: middle;">
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
 
                   </button>
 
@@ -708,7 +708,7 @@
                 <div class="col-sm-12" style="padding-left: 0px; padding-right: 0px;">
 
                   <p class="row-header attributes-accordion" (click)="toggleAttributes()"
-                    style="padding-left: 0px; padding-right: 0px;font-size: 14px;">
+                    style="padding-left: 0px; padding-right: 0px;">
 
                     <span>
                       <svg version="1.1" id="Livello_1" xmlns="http://www.w3.org/2000/svg"
@@ -751,7 +751,7 @@
                   <div class="contatct-attributes-accordion-panel" style="padding-left: 3px;padding-right: 10px;"
                     *ngIf="showAttributes">
                     <div *ngFor="let attribute of attributesArray; let i = index">
-                      <div class="title-attribute" style="margin-bottom: 3px; font-size: 12px">
+                      <div class="title-attribute" style="margin-bottom: 3px;">
 
                         <div class="row">
                           <div class="col-10" style="padding-right: 1px;;padding-bottom: 5px;">
@@ -805,7 +805,7 @@
                 style="padding-left: 0px; padding-right: 0px;">
                 <p class="row-header  attributes-decoded-jwt-accordion cnct-jwt-accordion"
                   (click)="openAttributesDecodedJWTAccordion()"
-                  style="padding-left: 0px; padding-right: 0px;font-size: 14px;">
+                  style="padding-left: 0px; padding-right: 0px;">
                   <!-- <i class="material-icons" style="vertical-align: middle; color: #8796af;margin-left: 6px;"> gpp_good </i> -->
                   <svg xmlns="http://www.w3.org/2000/svg" enable-background="new 0 0 24 24" height="22px"
                     viewBox="0 0 24 24" width="22px" fill="none" style="min-width: 22px; min-height: 22px;position: relative;
@@ -829,7 +829,7 @@
                 <!-- attributesDecodedJWTArray -->
                 <div class="attributes-decoded-jwt-panel" style="padding: 0px 5px !important;">
                   <div *ngFor="let attribute of  attributesDecodedJWTArrayMerged; let i = index">
-                    <div class="title-attribute" style="margin-bottom: 3px; font-size: 12px">
+                      <div class="title-attribute" style="margin-bottom: 3px;">
 
                       <div class="row">
                         <div class="col-10" style="padding-right: 1px;padding-bottom: 5px;">

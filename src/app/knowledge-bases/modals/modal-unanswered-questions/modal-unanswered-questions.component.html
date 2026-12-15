@@ -3,12 +3,13 @@
   <div class="preview-count-left" style="margin-bottom: 12px;">
     <div class="left-side-wpr" style="display: flex;align-items: center;"> 
       <div class="refresh-btn-wpr">
-          <button mat-icon-button aria-label="Refresh" style="color: grey;" (click)="refreshList()">
+          <button mat-icon-button aria-label="Refresh" class="uq-refresh-btn"
+            [class.is-spinning]="refreshSpinning" (click)="refreshList()">
               <mat-icon>refresh</mat-icon>
           </button>
       </div>
-      <div class="contents-count" style="font-size: 14px;"> {{'KbPage.TotalQuestions' | translate }}: 
-        <span class="contents-count-num" style="font-weight: 500;" >
+      <div class="contents-count"> {{'KbPage.TotalQuestions' | translate }}: 
+        <span class="contents-count-num">
           {{ unansweredQuestionsCount }}
         </span>
       </div>
@@ -115,7 +116,7 @@
           </div>
           <span class="uq-date-text" *ngIf="q.createdAt">
             <div>{{ q.createdAt | amTimeAgo }}</div>
-            <div style="font-size: 0.85em; color: #666;margin-top: 3px;">{{ q.createdAt | date: 'd/M/y HH:mm:ss' }}</div>
+            <div class="uq-date-sub">{{ q.createdAt | date: 'd/M/y HH:mm:ss' }}</div>
           </span>
           <span class="uq-date-text" *ngIf="!q.createdAt">-</span>
           <span class="uq-actions" *ngIf="listMode === 'unanswered'">
@@ -187,7 +188,6 @@
         </ng-container>
         <ng-template #answeredInitialEmpty>
           <div class="upgrade-title">{{'KbPage.AnsweredQuestionsEmptyTitle' | translate }}</div>
-          <span class="span-6"></span>
           <div class="upgrade-subtitle">{{'KbPage.AnsweredQuestionsEmptyDesc' | translate }}</div>
           <span class="span-32"></span>
         </ng-template>
@@ -198,7 +198,6 @@
         </ng-container>
         <ng-template #unansweredInitialEmpty>
           <div class="upgrade-title">{{'KbPage.UnansweredQuestions' | translate }}</div>
-          <span class="span-6"></span>
           <div class="upgrade-subtitle">{{'KbPage.UnansweredQuestionsDesc' | translate }}</div>
           <span class="span-32"></span>
         </ng-template>
