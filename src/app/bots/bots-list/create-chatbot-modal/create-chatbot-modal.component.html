@@ -15,8 +15,8 @@
     </span>
 </h1>
 
-<div class="m-header" *ngIf="automationCopilotIsAvailable !== undefined" style="margin-bottom: 12px;">
-    <h1 mat-dialog-title style="margin-bottom: 6px">
+<div class="m-header" *ngIf="automationCopilotIsAvailable !== undefined">
+    <h1 mat-dialog-title>
         <span *ngIf="botSubType === 'copilot'">
             {{'CreateACopilot' | translate}}
         </span>
@@ -44,7 +44,7 @@
         {{ 'AIVoiceAgentDesc' | translate }}
     </p>
 
-    <mat-form-field appearance="outline" class="cc-mat-form-field" style="font-size: 14px;">
+    <mat-form-field appearance="outline" class="cc-mat-form-field">
         <mat-label>
             <span *ngIf="botSubType === 'chatbot'">
                 {{'ChatbotName' | translate}}
@@ -105,7 +105,7 @@
 
 <div class="feature-available-from" *ngIf="automationCopilotIsAvailable !== undefined && automationCopilotIsAvailable === false">
 
-    <div style="font-weight: 400;font-size: 14px;"> {{'FeatureAvailableFromThe'| translate: t_params}} </div>
+    <div class="feature-available-from-text"> {{'FeatureAvailableFromThe'| translate: t_params}} </div>
     <button class="btn btn--get-feature-no-boxshadow"  (click)="goToPricing()">
         <span class="material-icons-outlined get--feature-upgrade-plan-icon">
             upgrade
@@ -120,7 +120,7 @@
     <div *ngIf="automationCopilotIsAvailable === true && !automationCopilotIsEnabled">
         <div class="contact--sales-to-enable-feature">
             <!-- <div style="font-weight: 400;"> {{'ThisFeatureIsInBeta' | translate}}. </div> -->
-            <div class="contact-sales-to-enable-feature-link" style="font-size: 14px; margin-bottom: 12px;" (click)="contacUsViaEmail()">
+            <div class="contact-sales-to-enable-feature-link" (click)="contacUsViaEmail()">
                 {{'ContactUsToEnableIt' | translate}}
             </div>
         </div>

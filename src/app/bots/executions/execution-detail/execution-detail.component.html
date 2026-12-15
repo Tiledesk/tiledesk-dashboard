@@ -68,7 +68,13 @@
             <div *ngIf="primaryControl as c" class="ex-controls">
               <span class="ex-ctl-wrap" [matTooltip]="c.allowed ? '' : (noPermissionKey(c) | translate)" [matTooltipDisabled]="c.allowed">
                 <button type="button" mat-flat-button color="primary" class="ex-primary" [ngClass]="'ex-ctl-' + c.name"
-                  [disabled]="!c.allowed || controlBusy || !!pending" (click)="runControl(c)">{{ ("Executions.Controls." + c.name) | translate }}</button>
+                  [disabled]="!c.allowed || controlBusy || !!pending" (click)="runControl(c)">
+                  <svg *ngIf="c.name === 'stop' || c.name === 'stop_hard_now'" class="ex-btn-svg" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="14" y="4" width="4" height="16" rx="1"/>
+                    <rect x="6" y="4" width="4" height="16" rx="1"/>
+                  </svg>
+                  <span>{{ ("Executions.Controls." + c.name) | translate }}</span>
+                </button>
               </span>
             </div>
             <button type="button" mat-stroked-button class="ex-more" [matMenuTriggerFor]="moreMenu"

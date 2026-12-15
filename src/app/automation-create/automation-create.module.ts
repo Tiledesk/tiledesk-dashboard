@@ -11,6 +11,7 @@ import { AutomationUploadCsvComponent } from 'app/automation-upload-csv/automati
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 const routes: Routes = [
   { path: "", component: AutomationCreateComponent},
@@ -33,7 +34,8 @@ const routes: Routes = [
     FormsModule,
     MatDialogModule,
     MatButtonModule,
-    MatTableModule
+    MatTableModule,
+    MatTooltipModule
   ]
 })
 export class AutomationCreateModule { }

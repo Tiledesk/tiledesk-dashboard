@@ -33,10 +33,10 @@
 
         <!-- <div class="teplate-content" style="flex: 1 1 auto; margin: 0 20px;"> -->
 
-        <loading-spinner *ngIf="showSpinner"></loading-spinner>
+        <loading-spinner *ngIf="showSpinner && !showAutomationsList"></loading-spinner>
 
         <!-- style="padding-top: 10px;" -->
-        <div class="automations-content" *ngIf="!showSpinner && showAutomationsList">
+        <div class="automations-content" *ngIf="showAutomationsList">
 
           <div class="fixed-items">
 
@@ -66,14 +66,16 @@
               </div>
 
               <button class="wa-only-icon-btn" (click)="reload('automations')">
-                <span class="material-icons-round button-icon"
+                <span class="material-icons-round button-icon" [class.is-spinning]="showSpinner"
                   style="vertical-align: middle; font-size: 20px;">sync</span>
                 <span style="vertical-align: middle; font-weight: 400; ">{{'Reload' | translate}} </span>
               </button>
             </div>
           </div>
 
-          <div class="card-list-wpr"> 
+          <loading-spinner *ngIf="showSpinner"></loading-spinner>
+
+          <div class="card-list-wpr" *ngIf="!showSpinner"> 
             <div class="card-list"
               *ngFor="let transaction of transactions; let i = index; trackBy: trackByTransactionId; let isLast = last">
 
@@ -153,7 +155,7 @@
           </div>
 
 
-          <div *ngIf="transactions.length === 0" class="no-automations">
+          <div *ngIf="!showSpinner && transactions.length === 0" class="no-automations">
             
             <p>
               {{'YouHaveNotCreatedAnyBroadcastsYet' | translate }}
@@ -284,10 +286,11 @@
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h4 style="font-weight: 400; font-family: var(--header-font-family); font-size:14px">{{ logs.length }} {{'RequestMsgsPage.Messages' | translate }}</h4>
-            <button class="custom-button" (click)="reload('logs')">
-              <span class="material-icons-round button-icon">sync</span>
-              {{'Reload' | translate}}
+            <h4 class="logs-count-title">{{ logs.length }} {{'RequestMsgsPage.Messages' | translate }}</h4>
+            <button class="wa-only-icon-btn" (click)="reload('logs')">
+              <span class="material-icons-round button-icon" [class.is-spinning]="showSpinner"
+                style="vertical-align: middle; font-size: 20px;">sync</span>
+              <span style="vertical-align: middle; font-weight: 400;">{{'Reload' | translate}}</span>
             </button>
           </div>
 
@@ -309,7 +312,7 @@
                   </div>
                 </mat-panel-description>
               </mat-expansion-panel-header>
-              <label style="font-family:var(--header-font-family);">
+              <label style="font-family: var(--font-family);">
                 {{'SentDate' | translate}}:
               </label>
               <!-- {{ log.timestamp | date:'E, d MMM, HH:mm:ss'}} -->

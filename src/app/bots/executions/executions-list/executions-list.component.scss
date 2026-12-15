@@ -8,6 +8,7 @@
   --exec-bad: #c62f2f;
   --exec-warn: #a15c00;
   display: block;
+  font-family: var(--font-family);
   color: var(--exec-fg);
 
   // The page padding is 30px 15px. Pull the tab bar up to the navbar. On the left it lines up with the content (title and cards), not with the edge.
@@ -19,32 +20,45 @@
 
 /* List | Graph: the dashboard's segmented switch (as the knowledge bases' kb-switch-field) */
 .exec-view-switch {
-  display: inline-flex; align-items: center; padding: 4px; gap: 0;
-  background: #fff; border: 1px solid #e3e8ee; border-radius: 10px;
+  display: inline-flex; align-items: center; padding: 1px; gap: 0; box-sizing: border-box;
+  height: 36px; background: #fff; border: 1px solid #ccc; border-radius: 4px;
   button {
-    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; margin: 0;
-    border: 0; border-radius: 8px; background: transparent; color: #3c4858; font-size: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 14px; margin: 0;
+    border: 0; border-radius: 3px; background: transparent; color: #3c4858;
+    font-family: var(--font-family); font-size: var(--body-size); font-weight: var(--body-weight); cursor: pointer;
     transition: background .2s, color .2s;
     mat-icon { font-size: 20px; width: 20px; height: 20px; }
     &:hover:not(.active) { background: #f4f6fa; }
-    &.active { background: #e3e9f6; color: #1b1919; font-weight: bold; }
+    &.active { background: #e3e9f6; color: var(--kb-accent); }
     &:focus-visible { outline: 2px solid var(--exec-accent); outline-offset: 1px; }
   }
 }
-.exec-title { font-size: 22px; font-weight: 500; margin: 0; }
+.exec-title {
+  font-family: var(--font-family);
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
+  color: var(--text-primary);
+  margin: 0;
+}
 .exec-period {
   display: inline-flex; align-items: center; gap: 4px; margin: 4px 0 0;
-  color: var(--exec-muted); font-size: 13px; font-weight: 400; line-height: 16px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--subtitle-size);
+  font-weight: var(--subtitle-weight);
+  line-height: var(--subtitle-leading);
   .material-icons-outlined { font-size: 16px; width: 16px; height: 16px; line-height: 16px; }
 }
 
 .exec-input {
   height: 36px; border: 1px solid var(--exec-line-strong); border-radius: 8px; background: #fff;
-  padding: 0 10px; font-size: 13px; color: var(--exec-fg);
+  padding: 0 10px; font-family: var(--font-family); font-size: var(--body-size); color: var(--exec-fg);
 }
 .exec-filter-q { min-width: 220px; }
 
-.exec-select-ng { font-size: 13px; }
+.exec-select-ng { font-family: var(--font-family); font-size: var(--body-size); }
 .exec-agent-switcher { width: 240px; }
 .exec-filter-trigger, .exec-filter-range { width: 180px; }
 .exec-filter-status { width: 170px; }
@@ -52,12 +66,12 @@
 .exec-cards { margin-bottom: 14px; }
 
 .exec-filters { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-.exec-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; }
+.exec-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-family: var(--font-family); font-size: var(--body-size); font-weight: var(--body-weight); color: var(--text-secondary); }
 /* Refresh and the updated note, at the end of the toolbar; they serve both views */
 .exec-filters-end { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
-.exec-updated { font-size: 12px; color: var(--exec-muted); white-space: nowrap; }
-.exec-refresh {
-  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; font-weight: 500; color: #3b4250;
+.exec-updated { font-family: var(--font-family); font-size: var(--body-size); line-height: var(--body-leading); font-weight: var(--body-weight); color: var(--text-secondary); white-space: nowrap; }
+.exec-btn.exec-refresh {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; font-weight: var(--label-weight); color: #3b4250;
   mat-icon { font-size: 18px; width: 18px; height: 18px; }
   &:hover:not(:disabled) { background: #f4f6f8; }
   &:disabled { cursor: default; color: #9aa4b2; }
@@ -68,14 +82,14 @@
 
 .exec-card { background: #fff; border: 1px solid var(--exec-line); border-radius: 10px; overflow-x: auto; }
 .exec-table {
-  width: 100%; border-collapse: collapse; font-size: 13px;
-  th { text-align: left; font-weight: 500; color: var(--exec-muted); padding: 10px 12px; border-bottom: 1px solid var(--exec-line); white-space: nowrap; }
-  td { padding: 10px 12px; border-bottom: 1px solid var(--exec-line); vertical-align: middle; }
+  width: 100%; border-collapse: collapse; font-family: var(--font-family); font-size: var(--body-size);
+  th { text-align: left; font-size: var(--label-size); line-height: var(--label-leading); font-weight: var(--label-weight); color: var(--exec-muted); padding: 10px 12px; border-bottom: 1px solid var(--exec-line); white-space: nowrap; }
+  td { font-size: var(--body-size); line-height: var(--body-leading); padding: 10px 12px; border-bottom: 1px solid var(--exec-line); vertical-align: middle; }
 }
 /* sortable headers: the whole label is the button; the arrow shows the active column and its direction */
 .exec-sort {
   display: inline-flex; align-items: center; gap: 2px; border: 0; background: none; padding: 2px 4px; margin: -2px -4px;
-  font: inherit; font-weight: 500; color: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap;
+  font: inherit; font-weight: var(--label-weight); color: inherit; cursor: pointer; border-radius: 4px; white-space: nowrap;
   &:hover { color: var(--exec-fg); }
   &:focus-visible { outline: 2px solid var(--exec-accent); outline-offset: 1px; }
 }
@@ -83,28 +97,28 @@
 .exec-sort-arrow { font-size: 15px; width: 15px; height: 15px; }
 .exec-row { cursor: pointer; &:hover, &:focus { background: #f8f9fc; outline: none; } }
 .exec-muted { color: var(--exec-muted); }
-.exec-fail { color: var(--exec-bad); font-weight: 500; }
-.exec-agent { font-weight: 500; }
+.exec-fail { color: var(--exec-bad); font-weight: var(--label-weight); }
+.exec-agent { font-weight: var(--label-weight); }
 .exec-warn-icon { color: var(--exec-warn); font-size: 16px; width: 16px; height: 16px; margin-left: 4px; vertical-align: middle; }
 .exec-chevron { color: var(--exec-muted); text-align: right; }
 
-.exec-empty { padding: 40px 16px; text-align: center; color: var(--exec-muted); font-size: 14px; }
-.exec-link { border: 0; background: none; color: var(--exec-accent); cursor: pointer; padding: 0 4px; }
+.exec-empty { padding: 40px 16px; text-align: center; color: var(--exec-muted); font-family: var(--font-family); font-size: var(--body-size); line-height: var(--body-leading); }
+.exec-link { border: 0; background: none; color: var(--exec-accent); cursor: pointer; padding: 0 4px; font-family: var(--font-family); }
 .exec-more { text-align: center; padding: 12px; }
-.exec-btn { border: 1px solid var(--exec-line-strong); background: #fff; border-radius: 8px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.exec-btn { border: 1px solid var(--exec-line-strong); background: #fff; border-radius: 8px; padding: 7px 14px; font-family: var(--font-family); font-size: var(--body-size); font-weight: var(--label-weight); cursor: pointer; }
 
 .unauthorized-message-container-in-page { text-align: center; padding: 80px 16px; }
 
 // a test run (Design Studio, draft agent): listed with the real ones, marked
 .exec-test-badge {
   display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px;
-  font-size: 11px; line-height: 18px; color: #6b5b00; background: #fff4c2; vertical-align: middle;
+  font-family: var(--font-family); font-size: var(--helper-size); font-weight: var(--label-weight); line-height: 18px; color: #6b5b00; background: #fff4c2; vertical-align: middle;
 }
 .exec-fc-cell { white-space: nowrap; }
 /* the run had an unhandled action (errors > 0): a small red mark beside its failure conditions */
 .exec-errors-mark {
   display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px;
-  font-size: 11px; line-height: 18px; color: #fff; background: var(--exec-bad); vertical-align: middle;
+  font-family: var(--font-family); font-size: var(--helper-size); font-weight: var(--label-weight); line-height: 18px; color: #fff; background: var(--exec-bad); vertical-align: middle;
 }
 
 /* selection (checkbox column), actions column and the bar of actions on the selected rows */
@@ -123,16 +137,16 @@
 .exec-icon-danger:hover:not(:disabled) { color: var(--exec-bad); background: #fdecec; }
 .exec-bulk-bar {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px 12px;
-  background: var(--exec-accent-weak); border: 1px solid #c6d8fb; border-radius: 10px; font-size: 13px;
-  .exec-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font-weight: 500; color: #3b4250;
+  background: var(--exec-accent-weak); border: 1px solid #c6d8fb; border-radius: 10px; font-family: var(--font-family); font-size: var(--body-size); line-height: var(--body-leading);
+  .exec-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; font-weight: var(--label-weight); color: #3b4250;
     mat-icon { font-size: 18px; width: 18px; height: 18px; }
     &:disabled { cursor: default; color: #9aa4b2; } }
   .exec-btn-danger:not(:disabled) { color: var(--exec-bad); border-color: #f0b8b8; }
 }
-.exec-bulk-count { font-weight: 500; margin-right: 6px; }
+.exec-bulk-count { font-weight: var(--label-weight); margin-right: 6px; }
 .exec-bulk-clear { margin-left: auto; }
 .exec-action-message {
-  display: flex; align-items: center; gap: 4px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; font-size: 13px;
+  display: flex; align-items: center; gap: 4px; margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; font-family: var(--font-family); font-size: var(--body-size); line-height: var(--body-leading);
   background: #e8f5e9; color: #1e5e24; border: 1px solid #bfe0c2;
   &.exec-action-error { background: #fff4e5; color: #7a4100; border-color: #f3d2a2; }
   .exec-action-dismiss { margin-left: auto; color: inherit; mat-icon { font-size: 18px; width: 18px; height: 18px; } }
