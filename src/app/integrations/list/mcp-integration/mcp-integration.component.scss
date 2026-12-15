@@ -694,7 +694,7 @@ p {
   padding: 3px 5px 4px;
   word-break: break-word;
   cursor: default;
-  font-family: var(--content-font-family);
+  font-family: var(--font-family);
 }
 
 .delete-model {
@@ -768,7 +768,7 @@ p {
       color: rgb(98, 119, 140);
       background: linear-gradient(rgba(239, 245, 246, 0.64) 0%, rgb(238, 244, 246) 100%), rgb(255, 255, 255);
       color: #fff;
-      background: var(--blue-20);
+      background: var(--kb-accent);
       // box-shadow: rgb(212, 217, 230) 0px 1px 0px;
   }
 
