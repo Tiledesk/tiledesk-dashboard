@@ -55,7 +55,7 @@
                   <button *ngIf="PERMISSION_TO_VIEW_OP" id="adjust-operating-hours-btn" #editOperatingHoursBtn mat-mini-fab
                     aria-label="date_range icon" [satPopoverAnchor]="editOperatingHours"
                     (click)="editOperatingHours.toggle();" matTooltipClass="custom-mat-tooltip"
-                    matTooltip="Adjust operating hours" #tooltip="matTooltip" matTooltipPosition='below'
+                    [matTooltip]="'AdjustOperatingHours' | translate" #tooltip="matTooltip" matTooltipPosition='below'
                     matTooltipHideDelay="100">
                     <mat-icon style="position: relative;top: -2px;"
                       [ngClass]="{'oph-disabled': !OPERATING_HOURS_ACTIVE || DISPLAY_OPH_AS_DISABLED, 'oph-enabled': OPERATING_HOURS_ACTIVE && !DISPLAY_OPH_AS_DISABLED }">
@@ -196,6 +196,9 @@
                   [error]="vibeCoderError"
                   [enableAttachments]="true"
                   [submitOnEnter]="vibeCoderSubmitOnEnter"
+                  [examplePromptPreview]="true"
+                  [showExamplesLabel]="false"
+                  [examplesPageSize]="6"
                   (start)="onHomeVibeCoderStart($event)">
                 </appdashboard-vibe-coder>
               </div>

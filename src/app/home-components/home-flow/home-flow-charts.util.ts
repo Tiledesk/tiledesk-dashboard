@@ -52,11 +52,20 @@ function buildSparklineTooltip(
   };
 }
 
+function readCssVar(name: string, fallback: string): string {
+  if (typeof document === 'undefined' || typeof getComputedStyle === 'undefined') {
+    return fallback;
+  }
+  const value = getComputedStyle(document.body).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
 function buildLineSparklineChartOption(
   points: HomeFlowTimeSeriesPoint[],
   lineColor: string,
   label: string,
   formatValue?: (value: number) => string,
+  pointBorderColor: string = '#fff',
 ): EChartsOption {
   const values = points.map((point) => point.value ?? 0);
   const yAxisMax = computeAxisMax(points);
@@ -88,7 +97,7 @@ function buildLineSparklineChartOption(
         lineStyle: { width: LINE_SPARKLINE_LINE_WIDTH, color: lineColor },
         itemStyle: {
           color: lineColor,
-          borderColor: '#fff',
+          borderColor: pointBorderColor,
           borderWidth: 1.5,
         },
         areaStyle: { color: lineColor, opacity: 0.08 },
@@ -111,7 +120,9 @@ export function buildConversationsLineChartOption(
   points: HomeFlowTimeSeriesPoint[],
   label: string,
 ): EChartsOption {
-  return buildLineSparklineChartOption(points, CONVERSATIONS_LINE_COLOR, label);
+  const lineColor = readCssVar('--home-vbc-chart-line', CONVERSATIONS_LINE_COLOR);
+  const pointBorderColor = readCssVar('--home-vbc-chart-point-border', '#fff');
+  return buildLineSparklineChartOption(points, lineColor, label, undefined, pointBorderColor);
 }
 
 export function sumHomeFlowSeriesValues(points: HomeFlowTimeSeriesPoint[]): number {
