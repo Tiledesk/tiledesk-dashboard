@@ -1,7 +1,23 @@
+:host {
+  font-family: var(--font-family);
+}
+
 .column-th-span {
-  font-size: 14px;
-  font-weight: 500;
-  color: #353f45;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+}
+
+.filter-card label {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
 }
 
 .fontawesome-icon {
@@ -87,13 +103,17 @@
   border-bottom: 1px solid #e4e9ed;
 }
 
+.activities-new-list-header .dt-refresh-btn {
+  color: var(--kb-accent);
+}
+
 .activities-new-list-header__content {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
-  font-family: var(--header-font-family);
+  font-family: var(--font-family);
 }
 
 .activities-new-list-header__title-row {
@@ -106,33 +126,38 @@
 .activities-new-sort-by-date {
   cursor: pointer;
   flex-shrink: 0;
-  font-size: 14px;
-  color: #7695a5;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
 .activities-new-expiration-notice {
   margin: 0;
-  font-size: 13px;
-  color: #7695a5;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  color: var(--text-secondary);
   font-weight: 400;
 }
 
 .activities-new-message {
   margin-bottom: 0;
+  font-family: var(--font-family);
   font-weight: 400;
-  font-size: 13px;
-  color: var(--text-color, #2b2b2b);
+  font-size: var(--body-size);
+  color: var(--text-primary);
 
   .activities-new-pending-invitee {
-    font-weight: 500;
+    font-weight: var(--label-weight);
     font-style: italic;
   }
 }
 
 .activities-new-system-actor {
-  font-weight: 500;
+  font-weight: var(--label-weight);
 }
 
 .activities-new-removed-teammate {
@@ -142,21 +167,24 @@
 }
 
 .activities-new-removed-teammate__label {
-  font-weight: 500;
+  font-weight: var(--label-weight);
   vertical-align: baseline;
 }
 
 .activities-new-date {
-  color: #7695a5;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
   font-weight: 400;
   line-height: 18px;
   font-size: 12px;
 }
 
 .activities-new-empty {
-  font-size: 14px;
-  color: var(--secondary-text-color, #7695a5);
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -169,20 +197,21 @@
 }
 
 .activities-new .link-to-user-profile {
-  color: #03a5e8;
+  color: var(--kb-accent);
   text-decoration: underline;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: var(--label-weight);
 }
 
 .activities-teammate-menu .mat-menu-item {
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 }
 
 .activities-new .activities-new-message:not(.link-to-user-profile) {
   cursor: default;
   text-decoration: none;
-  color: var(--text-color, #2b2b2b);
+  color: var(--text-primary);
 }
 
 .actvity-btn-wpr {

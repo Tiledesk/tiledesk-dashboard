@@ -1133,10 +1133,10 @@ export class ActivitiesNewComponent implements OnInit, OnDestroy {
 
   private getActivitiesChartDialogConfig() {
     return {
-      width: 'calc(100vw - 70px - 48px)',
-      maxWidth: 'calc(100vw - 70px - 32px)',
+      width: 'calc(100vw - 52px - 48px)',
+      maxWidth: 'calc(100vw - 52px - 32px)',
       position: {
-        left: 'calc(70px + 24px)',
+        left: 'calc(52px + 24px)',
       },
       backdropClass: 'cdk-overlay-transparent-backdrop',
       hasBackdrop: true,
