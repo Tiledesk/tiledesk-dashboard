@@ -89,16 +89,16 @@
                                         </span>
                                     </label>
 
-                                    <button class="btn btn-round-red delete-user-image-btn"
-                                        (click)="deleteUserProfileImage()">
-
-                                        <span>
-                                            <svg xmlns="http://www.w3.org/2000/svg" height="24px"
-                                                viewBox="0 -960 960 960" width="24px" fill="none">
-                                                <path
-                                                    d="m376-300 104-104 104 104 56-56-104-104 104-104-56-56-104 104-104-104-56 56 104 104-104 104 56 56Zm-96 180q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Zm400-600H280v520h400v-520Zm-400 0v520-520Z" />
-                                            </svg>
-                                        </span>
+                                    <button type="button" class="delete-user-image-btn"
+                                        (click)="deleteUserProfileImage()"
+                                        aria-label="Delete image">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round" class="lucide lucide-trash" aria-hidden="true">
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                            <path d="M3 6h18"/>
+                                            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        </svg>
                                     </button>
                                 </div>
                             </div>
@@ -237,7 +237,7 @@
                                     <img [src]="flag_url"
                                         style="width: 18px;height: 18px; position: relative;top: -1px;">
 
-                                    <span class="browser-lang" style="font-weight: 300; color: #333;"
+                                    <span class="browser-lang"
                                         [ngClass]="{'not-available-language': !i18n_for_this_brower_language_is_available}">
                                         {{ browser_lang | translate}}
                                     </span>
@@ -332,13 +332,13 @@
     <div class="modal-dialog modal-sm" role="document">
         <div class="modal-content custom--modal-content">
             <div class="modal-header">
-                <h4 class="modal-title" style="font-size: 14px;">
+                <h4 class="modal-title">
                     {{ "UserProfile.UpdateProfile" | translate }}
                 </h4>
                  <button type="button" class="btn-close" aria-label="Close" (click)="closeModalUpdatingUser()"></button>
             </div>
 
-            <div class="modal-body" style="padding-right: 15px; padding-top:15px; padding-bottom:15px; font-size: 14px;">
+            <div class="modal-body" style="padding-right: 15px; padding-top:15px; padding-bottom:15px;">
 
                 <span *ngIf="SHOW_CIRCULAR_SPINNER">
                     <div class="loader" style="top:25%;">

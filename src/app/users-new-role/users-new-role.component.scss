@@ -1,79 +1,129 @@
-    .new-role-page-content {
-        display: flex;
-        width: 100%;
-        padding: 10px 30px;
-        flex-direction: column;
-    }
+:host {
+    font-family: var(--font-family);
+}
 
-    .new-role-name-wpr {
-        margin-bottom: 16px;
-    }
+.new-role-page-content {
+    display: flex;
+    width: 100%;
+    padding: 10px 30px;
+    flex-direction: column;
+    font-family: var(--font-family);
+}
 
-    .go--back {
-        cursor: pointer;
-        color: #6a6a6a;
-    }
+.new-role-name-wpr {
+    margin-bottom: 16px;
+}
 
-    .go--back:hover {
-        color: var(--accent-text-color); //#3c4858;
-        // font-weight: 400;
-    }
+.go--back {
+    cursor: pointer;
+    color: var(--text-secondary);
+}
 
-    .active-breadcrumb {
-        font-weight: 400;
-    }
+.go--back:hover {
+    color: var(--text-primary);
+}
 
-    .role-name-error {
-        position: relative;
-        top: -20px;
-        color: #f44336;
-        font-size: 12px;
-        line-height: 14px;
-        font-weight: 400;
+.active-breadcrumb {
+    font-family: var(--font-family);
+    font-weight: var(--label-weight);
+}
 
-    }
+.role-name-field {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+}
 
+:host ::ng-deep .role-name-field .mat-mdc-floating-label {
+    font-family: var(--font-family);
+}
 
-    .permission-child-row {
-        display: flex;
-        align-items: center;
-    }
+:host ::ng-deep .role-name-field .mdc-notched-outline--notched .mdc-notched-outline__notch {
+    width: auto !important;
+    padding-right: 6px;
+}
 
-    .permission-info-icon {
-        font-size: 16px;
-        margin-left: 6px;
-        color: var(--icon-color, #8796af);
-        cursor: help;
-    }
+:host ::ng-deep .role-name-field input.mat-mdc-input-element {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+}
 
-    .permission-info-icon:hover {
-        color: var(--icon-hover-color, rgb(5, 102, 255));
-    }
+.role-name-error {
+    position: relative;
+    top: -20px;
+    font-family: var(--font-family);
+    color: var(--red-color);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--helper-weight);
+}
 
-    .label-gray {
-        background-color: rgba(0, 0, 0, .1);
-        font-weight: 500;
-    }
+:host ::ng-deep .mat-expansion-panel-header-title {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
+}
 
-    .label-green {
-        background-color: rgba(46, 125, 50, .2);
-        color: rgba(46, 125, 50, 1);
-        font-weight: 500;
-    }
+:host ::ng-deep .mat-expansion-panel-body {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+}
 
-    .label-blue {
-        background-color: rgba(25, 118, 210, .2);
-        color: rgba(25, 118, 210, 1);
-        font-weight: 500;
-    }
+:host ::ng-deep .mat-mdc-checkbox .mdc-label,
+:host ::ng-deep .mat-mdc-radio-button .mdc-label {
+    font-family: var(--font-family) !important;
+    font-size: var(--body-size) !important;
+    line-height: var(--body-leading) !important;
+    font-weight: var(--body-weight) !important;
+    color: var(--text-primary);
+}
 
-    .label-orange {
-        background-color: #fff3cd;
-        color: #856404;
-        font-weight: 500;
-    }
+.status-label {
+    font-family: var(--font-family);
+}
 
-    .label-default {
-        background-color: rgba(0, 0, 0, .1);
-        font-weight: 500;
-    }
+.permission-child-row {
+    display: flex;
+    align-items: center;
+}
+
+.permission-info-icon {
+    font-size: 16px;
+    margin-left: 6px;
+    color: var(--text-secondary);
+    cursor: help;
+}
+
+.permission-info-icon:hover {
+    color: var(--kb-accent);
+}
+
+.label-gray {
+    background-color: rgba(0, 0, 0, .1);
+    font-weight: var(--label-weight);
+}
+
+.label-green {
+    background-color: rgba(46, 125, 50, .2);
+    color: rgba(46, 125, 50, 1);
+    font-weight: var(--label-weight);
+}
+
+.label-blue {
+    background-color: rgba(25, 118, 210, .2);
+    color: rgba(25, 118, 210, 1);
+    font-weight: var(--label-weight);
+}
+
+.label-orange {
+    background-color: #fff3cd;
+    color: #856404;
+    font-weight: var(--label-weight);
+}
+
+.label-default {
+    background-color: rgba(0, 0, 0, .1);
+    font-weight: var(--label-weight);
+}

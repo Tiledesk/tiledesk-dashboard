@@ -1,5 +1,9 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+    font-family: var(--font-family);
+}
+
 .card-custom-margin {
     margin-top: 5px;
 }
@@ -55,7 +59,37 @@
 
 .modal-title {
     margin: 0;
-    line-height: 1.42857143;
+    font-family: var(--font-family);
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+}
+
+// demo.scss forza font-weight: 400 !important sugli h4 dei modali custom
+.custom--modal-content>.modal-header>h4.modal-title {
+    font-family: var(--font-family) !important;
+    font-weight: var(--section-title-weight) !important;
+}
+
+.modal-body,
+.modal-body--content {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+}
+
+.webhook-secret-note {
+    font-family: var(--font-family);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--helper-weight);
+    color: var(--red-color);
+    margin-bottom: 24px;
 }
 
 .modal-footer {
@@ -70,7 +104,9 @@
 input[type="text"] {
     // min-width: 307px !important;
     height: 36px;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
     width: 100%;
     margin-bottom: 10px;
     -webkit-appearance: none;
@@ -80,10 +116,10 @@ input[type="text"] {
     padding: 0 8px;
     box-sizing: border-box;
     -moz-box-sizing: border-box;
-    border-radius: 5px;
+    border-radius: var(--btn-border-radius, 8px);
     background-color: #fff;
-    color: #000000de;
-    font-weight: 300;
+    color: var(--text-primary);
+    font-weight: var(--body-weight);
 }
 
 // .webhook-link-to-doc {
@@ -119,34 +155,130 @@ input[type="text"] {
 //     vertical-align: middle;
 // }
 
-.link-to-docs-wpr {
-    margin-bottom: 16px;
-  }
-  .link-to-docs-wpr > div > div > span > svg {
-    fill: var(--blue-light);
-    vertical-align: middle;
-  } 
-  
-  .link-to-docs {
-    // background-color: rgb(241, 241, 241);
-    margin-right: 0px;
-    margin-left: 0px;
-    margin-left: -14px;
-    // padding-bottom: 12px;
-    // padding-top: 12px;
-    padding: 10px 0px;
-  }
-  
-  .custom-anchor-to-docs {
-    color: var(--blue-light); // #0f62ff !important;
-    vertical-align: middle;
-    font-size: 14px;
-    font-weight: 400;
+.webhook-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.webhook-add-subscription-btn {
+    margin-left: auto;
+}
+
+.custom-anchor-to-docs {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    margin-left: -8px;
+    border-radius: 6px;
+    color: var(--kb-accent);
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
     cursor: pointer;
-    margin-left: 8px;
     text-decoration: none;
-  }
-  
-  .custom-anchor-to-docs:hover {
-    text-decoration: underline;
-  }
+    transition: background-color 150ms ease;
+
+    svg {
+        flex-shrink: 0;
+        color: currentColor;
+    }
+
+    &:hover {
+        background-color: rgba(21, 101, 192, 0.08);
+        text-decoration: none;
+    }
+}
+
+.column-th-span {
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-primary);
+}
+
+.webhook-empty-cell {
+    text-align: center;
+    padding: 20px 16px;
+}
+
+.webhook-empty-state {
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.webhook-target {
+    display: block;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.webhook-event {
+    display: block;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+}
+
+.webhook-quick-tips-text {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+}
+
+.td--actions .btn-tdblu,
+.td--actions .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+}
+
+.td--actions .btn-tdblu > svg,
+.td--actions .btn-danger > svg {
+    display: block;
+    flex-shrink: 0;
+}
+
+.td--actions .btn-tdblu,
+.td--actions .btn-tdblu:focus,
+.td--actions .btn-tdblu:active {
+    color: var(--kb-accent);
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.td--actions .btn-tdblu:hover {
+    color: var(--kb-accent);
+    background-color: var(--kb-accent-subtle) !important;
+}
+
+.td--actions .btn-danger,
+.td--actions .btn-danger:focus,
+.td--actions .btn-danger:active {
+    color: var(--red-color);
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+.td--actions .btn-danger:hover {
+    color: var(--red-color);
+    background-color: rgba(244, 67, 54, 0.08) !important;
+}
