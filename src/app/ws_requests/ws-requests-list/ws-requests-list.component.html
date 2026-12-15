@@ -35,7 +35,7 @@
           <button attr.aria-label="{{ 'CreateTicket' | translate }}" #createticket
             (click)="presentCreateInternalRequestModal()" 
             class="btn btn-tdblu-no-boxshadow"
-            style="font-size: 12px;  margin-left: 15px;height: 36px;"
+            style="margin-left: 15px;"
             [disabled]="!PERMISSION_TO_CREATE_TICKET"
             matTooltipClass="conv-custom-mat-tooltip"
             #tooltip="matTooltip"
@@ -62,8 +62,14 @@
             [ngClass]="{ 'has-reached-100' : served_unserved_sum >= 100 }" matTooltipClass="mat-white-tooltip"
             matTooltip="{{'ClickHereForMoreAdvancedSearches' | translate}}" #tooltip="matTooltip"
             matTooltipPosition='below' matTooltipHideDelay="100">
-            <span aria-hidden="true" class="material-icons">
-              manage_search
+            <span aria-hidden="true">
+              <svg class="lucide lucide-text-search" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 5H3" />
+                <path d="M10 12H3" />
+                <path d="M10 19H3" />
+                <circle cx="17" cy="15" r="3" />
+                <path d="m21 19-1.9-1.9" />
+              </svg>
             </span>
           </a>
 
@@ -77,13 +83,17 @@
         </li>
 
         <!-- SHOW SERVED REQUEST MAP -->
-        <li class="show-request-on-map right-li" style="float: right; padding-right: 5px;" (click)='openRightSideBar()'>
+        <li class="show-request-on-map right-li" style="float: right; padding-right: 9px !important;" (click)='openRightSideBar()'>
           <a attr.aria-label="{{ 'ViewServedRequestsMap' | translate }}" class="tool_tip"
             style="cursor: pointer; display: unset;" matTooltipClass="mat-white-tooltip"
             matTooltip="{{'ViewServedRequestsMap' | translate}}" #tooltip="matTooltip" matTooltipPosition='below'
             matTooltipHideDelay="100">
-            <span class="material-icons">
-              pin_drop
+            <span aria-hidden="true">
+              <svg class="lucide lucide-map-pinned" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0" />
+                <path d="M4.474 15h-.197a1 1 0 0 0-.969.753l-1.097 4.35a1.5 1.5 0 0 0 1.444 1.898L20.344 22a1.5 1.5 0 0 0 1.446-1.897l-1.098-4.35a1 1 0 0 0-.969-.753h-.197" />
+                <circle cx="12" cy="8" r="2" />
+              </svg>
             </span>
           </a>
         </li>
@@ -355,7 +365,8 @@
                               <div class="served-by-conv-d">
 
 
-                                <div *ngIf="agent?.hasImage" size="42" class="served-by-conv-e">
+                                <div *ngIf="agent?.hasImage" size="42" class="served-by-conv-e"
+                                  [class.teammate-disabled]="agent?.status === 'disabled'">
 
                                 
                                   <img *ngIf="UPLOAD_ENGINE_IS_FIREBASE"
@@ -373,17 +384,15 @@
                                   'is-user-offline': agent?.user_available_rt === false && (agent?.profileStatus_rt === '' || !agent?.profileStatus_rt),
                                   'is-user-inactive' : agent?.user_available_rt === false && agent?.profileStatus_rt === 'inactive'}">
                               </div>
-                              <div *ngIf="agent?.status === 'disabled'" class="teammates-with-picture-disabled-icon">
-                                <i class="material-icons" aria-hidden="true">person_off</i>
-                              </div>
                                 </div>
 
                             
-                                <div *ngIf="!agent?.hasImage" size="42" class="served-by-conv-e">
-                                  <div class="altenative-conv-avatar-wrap" style="width: 43px; height: 43px; top: -1px;"
+                                <div *ngIf="!agent?.hasImage" size="42" class="served-by-conv-e"
+                                  [class.teammate-disabled]="agent?.status === 'disabled'">
+                                  <div class="altenative-conv-avatar-wrap"
                                     [ngStyle]="{'background':  'linear-gradient(rgb(255,255,255) -125%,' + agent?.id_user?.fillColour + ')'}">
 
-                                    <span class="altenative-conv-avatar" style="line-height: 40px;">
+                                    <span class="altenative-conv-avatar">
                                       {{ agent?.id_user?.fullname_initial }}
                                     </span>
                                
@@ -394,10 +403,6 @@
                                         'is-user-offline': agent?.user_available_rt === false && (agent?.profileStatus_rt === '' || !agent?.profileStatus_rt),
                                         'is-user-inactive' : agent?.user_available_rt === false && agent?.profileStatus_rt === 'inactive'}">
                                     </div>
-                                    <div *ngIf="agent?.status === 'disabled'" class="teammates-no-picture-disabled-icon">
-                                      <i class="material-icons" aria-hidden="true">person_off</i>
-                                    </div>
-
                                   </div>
                                 </div>
                               </div>
@@ -514,6 +519,7 @@
               <!-- --------------------------------------------------- -->
               <!-- Operating hours -->
               <!-- --------------------------------------------------- -->
+<!--
               <button *ngIf="isVisibleOPH" class="btn btn-primary-active"
                 [ngClass]="{'btn-primary-no-active': !OPERATING_HOURS_ACTIVE || DISPLAY_OPH_AS_DISABLED }"
                 (click)="goToOperatingHours()">
@@ -540,83 +546,102 @@
                   </span>
                 </span>
               </button>
+-->
+
 
               <!-- --------------------------------------------------- -->
               <!-- Chat Limit -->
               <!-- --------------------------------------------------- -->
-              <button *ngIf="isVisibleSmartAssignOption" class="btn btn-primary-active"
-                [ngClass]="{'btn-primary-no-active': !CHAT_LIMIT_IS_ENABLED }"
-                (click)="goToProjectSettings_Smartassignment()">
-                <span class="material-icons conv-option-icon tool_tip"
-                  [ngClass]="{'conv-option-icon-active': CHAT_LIMIT_IS_ENABLED}">
-                  sms_failed
-                  <span class="top">
-                    <h4 style="white-space: normal;line-height: 14px;font-weight: 400;">
+              <div *ngIf="isVisibleSmartAssignOption" class="chat-limit-option"
+                [satPopoverAnchor]="chatLimitPopover"
+                (mouseenter)="openChatLimitPopover(chatLimitPopover)"
+                (mouseleave)="scheduleCloseChatLimitPopover(chatLimitPopover)">
+                <button class="btn btn-primary-active chat-limit-icon-btn"
+                  [ngClass]="{'btn-primary-no-active': !CHAT_LIMIT_IS_ENABLED, 'btn-chat-limit-active': CHAT_LIMIT_IS_ENABLED }"
+                  (click)="goToProjectSettings_Smartassignment()">
+                  <span class="conv-option-icon conv-option-icon--svg"
+                    [ngClass]="{'conv-option-icon-active': CHAT_LIMIT_IS_ENABLED}">
+                    <svg class="lucide lucide-messages-square" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                      <path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" />
+                    </svg>
+                  </span>
+                </button>
+
+                <span class="chat-limit-label" (click)="goToProjectSettings_Smartassignment()">
+                  {{ 'ChatLimit' | translate }}
+                </span>
+
+                <!-- Popover on hover: titolo, descrizione e link a Smart Assign -->
+                <sat-popover #chatLimitPopover horizontalAlign="start" verticalAlign="below"
+                  panelClass="chat-limit-popover-panel" closeTransition="1ms ease-in" forceAlignment="true">
+                  <div class="chat-limit-popover-content" (mouseenter)="cancelCloseChatLimitPopover()"
+                    (mouseleave)="scheduleCloseChatLimitPopover(chatLimitPopover)">
+                    <div class="chat-limit-popover-title">
+                      {{ (CHAT_LIMIT_IS_ENABLED ? 'ChatLimitEnabled' : 'ChatLimitDisabled') | translate }}
+                    </div>
+                    <div class="chat-limit-popover-description">
                       {{ "ProjectEditPage.ItLimitChatsNumber" | translate }}.
-                    </h4>
-                    <h4 *ngIf="maximum_chats" style="font-weight: 400;"> {{'ProjectEditPage.MaximumChats' | translate}}:
-                      {{maximum_chats}} </h4>
-                    <i></i>
-                  </span>
-                </span>
-
-                <span class="btn--text">
-                  <span *ngIf="!CHAT_LIMIT_IS_ENABLED">
-                    {{ 'ChatLimitDisabled' | translate }}
-                  </span>
-                  <span *ngIf="CHAT_LIMIT_IS_ENABLED">
-                    {{ 'ChatLimitEnabled' | translate }}
-                  </span>
-                </span>
-
-                <span class="btn--link">
-                  <span>
-                    {{'AdjustSmartAssignment' | translate}}
-                  </span>
-                  <span class="material-icons" style="vertical-align: middle;">
-                    keyboard_arrow_right
-                  </span>
-                </span>
-              </button>
+                      <ng-container *ngIf="maximum_chats">
+                        {{'ProjectEditPage.MaximumChats' | translate}}: {{maximum_chats}}
+                      </ng-container>
+                    </div>
+                    <div class="chat-limit-popover-link" (click)="chatLimitPopover.close(); goToProjectSettings_Smartassignment()">
+                      <span class="chat-limit-popover-link-text">{{'AdjustSmartAssignment' | translate}}</span>
+                      <span class="material-icons">keyboard_arrow_right</span>
+                    </div>
+                  </div>
+                </sat-popover>
+              </div>
 
               <!-- --------------------------------------------------- -->
               <!-- Chat reassignment -->
               <!-- --------------------------------------------------- -->
-              <button *ngIf="isVisibleSmartAssignOption" class="btn btn-primary-active"
-                [ngClass]="{'btn-primary-no-active': !CHAT_REASSIGNMENT_IS_ENABLED }"
-                (click)="goToProjectSettings_Smartassignment()">
-                <span class="material-icons conv-option-icon tool_tip"
-                  [ngClass]="{'conv-option-icon-active': CHAT_REASSIGNMENT_IS_ENABLED}">
-                  shuffle_on
-                  <span class="top">
-                    <h4 style="white-space: normal;line-height: 14px;font-weight: 400;">
+              <div *ngIf="isVisibleSmartAssignOption" class="chat-limit-option"
+                [satPopoverAnchor]="chatReassignmentPopover"
+                (mouseenter)="openChatLimitPopover(chatReassignmentPopover)"
+                (mouseleave)="scheduleCloseChatLimitPopover(chatReassignmentPopover)">
+                <button class="btn btn-primary-active chat-limit-icon-btn"
+                  [ngClass]="{'btn-primary-no-active': !CHAT_REASSIGNMENT_IS_ENABLED, 'btn-chat-limit-active': CHAT_REASSIGNMENT_IS_ENABLED }"
+                  (click)="goToProjectSettings_Smartassignment()">
+                  <span class="conv-option-icon conv-option-icon--svg"
+                    [ngClass]="{'conv-option-icon-active': CHAT_REASSIGNMENT_IS_ENABLED}">
+                    <svg class="lucide lucide-shuffle" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m18 14 4 4-4 4" />
+                      <path d="m18 2 4 4-4 4" />
+                      <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" />
+                      <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" />
+                      <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" />
+                    </svg>
+                  </span>
+                </button>
+
+                <span class="chat-limit-label" (click)="goToProjectSettings_Smartassignment()">
+                  {{ 'ProjectEditPage.Reassignment' | translate }}
+                </span>
+
+                <!-- Popover on hover: titolo, descrizione e link a Smart Assign -->
+                <sat-popover #chatReassignmentPopover horizontalAlign="start" verticalAlign="below"
+                  panelClass="chat-limit-popover-panel" closeTransition="1ms ease-in" forceAlignment="true">
+                  <div class="chat-limit-popover-content" (mouseenter)="cancelCloseChatLimitPopover()"
+                    (mouseleave)="scheduleCloseChatLimitPopover(chatReassignmentPopover)">
+                    <div class="chat-limit-popover-title">
+                      {{ (CHAT_REASSIGNMENT_IS_ENABLED ? 'ReassignmentIsEnabled' : 'ReassignmentIsDisabled') | translate }}
+                    </div>
+                    <div class="chat-limit-popover-description">
                       {{ "ProjectEditPage.ItReassignChatIf" | translate }}.
-                      {{'ProjectEditPage.TheChatWillBeBetweenTheUnassigned' | translate }}</h4>
-                    <h4 *ngIf="reassignment_timeout" style="font-weight: 400;"> Timeout (in sec):
-                      {{reassignment_timeout}}
-                    </h4>
-                    <i></i>
-                  </span>
-                </span>
-
-                <span class="btn--text">
-                  <span *ngIf="!CHAT_REASSIGNMENT_IS_ENABLED">
-                    {{ 'ReassignmentIsDisabled' | translate }}
-                  </span>
-                  <span *ngIf="CHAT_REASSIGNMENT_IS_ENABLED">
-                    {{ 'ReassignmentIsEnabled' | translate }}
-                  </span>
-                </span>
-
-                <span class="btn--link">
-                  <span>
-                    {{'AdjustSmartAssignment' | translate}}
-                  </span>
-                  <span class="material-icons" style="vertical-align: middle;">
-                    keyboard_arrow_right
-                  </span>
-                </span>
-              </button>
+                      {{ 'ProjectEditPage.TheChatWillBeBetweenTheUnassigned' | translate }}
+                      <ng-container *ngIf="reassignment_timeout">
+                        Timeout (in sec): {{reassignment_timeout}}
+                      </ng-container>
+                    </div>
+                    <div class="chat-limit-popover-link" (click)="chatReassignmentPopover.close(); goToProjectSettings_Smartassignment()">
+                      <span class="chat-limit-popover-link-text">{{'AdjustSmartAssignment' | translate}}</span>
+                      <span class="material-icons">keyboard_arrow_right</span>
+                    </div>
+                  </div>
+                </sat-popover>
+              </div>
 
 
 
@@ -624,43 +649,47 @@
               <!-- --------------------------------------------------- -->
               <!-- Automatic unavailable status -->
               <!-- --------------------------------------------------- -->
-              <button *ngIf="isVisibleSmartAssignOption" class="btn btn-primary-active"
-                [ngClass]="{'btn-primary-no-active': !AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED }"
-                (click)="goToProjectSettings_Smartassignment()">
-                <span class="material-icons conv-option-icon tool_tip"
-                  [ngClass]="{'conv-option-icon-active': AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED}">
-                  person_off
-                  <span class="top">
-                    <h4 style="white-space: normal;
-              line-height: 14px;
-              font-weight: 400;">
+              <div *ngIf="isVisibleSmartAssignOption" class="chat-limit-option"
+                [satPopoverAnchor]="automaticAvailabilityPopover"
+                (mouseenter)="openChatLimitPopover(automaticAvailabilityPopover)"
+                (mouseleave)="scheduleCloseChatLimitPopover(automaticAvailabilityPopover)">
+                <button class="btn btn-primary-active chat-limit-icon-btn"
+                  [ngClass]="{'btn-primary-no-active': !AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED, 'btn-chat-limit-active': AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED }"
+                  (click)="goToProjectSettings_Smartassignment()">
+                  <span class="conv-option-icon conv-option-icon--svg"
+                    [ngClass]="{'conv-option-icon-active': AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED}">
+                    <svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                      <circle cx="12" cy="7" r="4" />
+                    </svg>
+                  </span>
+                </button>
+
+                <span class="chat-limit-label" (click)="goToProjectSettings_Smartassignment()">
+                  {{ 'ProjectEditPage.AutomaticAvailability' | translate }}
+                </span>
+
+                <!-- Popover on hover: titolo, descrizione e link a Smart Assign -->
+                <sat-popover #automaticAvailabilityPopover horizontalAlign="start" verticalAlign="below"
+                  panelClass="chat-limit-popover-panel" closeTransition="1ms ease-in" forceAlignment="true">
+                  <div class="chat-limit-popover-content" (mouseenter)="cancelCloseChatLimitPopover()"
+                    (mouseleave)="scheduleCloseChatLimitPopover(automaticAvailabilityPopover)">
+                    <div class="chat-limit-popover-title">
+                      {{ (AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED ? 'AutomaticUnavailableeStatusEnabled' : 'AutomaticUnavailableStatusDisabled') | translate }}
+                    </div>
+                    <div class="chat-limit-popover-description">
                       {{ "ProjectEditPage.ItSetAnAgentStatusToUnavailable" | translate }}.
-
-                    </h4>
-                    <h4 *ngIf="chats_reassigned" style="white-space: normal;  line-height: 14px; font-weight: 400;">
-                      {{'ProjectEditPage.NumberOfChatsReassignedBefore' | translate}}: {{chats_reassigned}} </h4>
-                    <i></i>
-                  </span>
-                </span>
-
-                <span class="btn--text">
-                  <span *ngIf="!AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED">
-                    {{ 'AutomaticUnavailableStatusDisabled' | translate }}
-                  </span>
-                  <span *ngIf="AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED">
-                    {{ 'AutomaticUnavailableeStatusEnabled' | translate }}
-                  </span>
-                </span>
-
-                <span class="btn--link">
-                  <span>
-                    {{'AdjustSmartAssignment' | translate}}
-                  </span>
-                  <span class="material-icons" style="vertical-align: middle;">
-                    keyboard_arrow_right
-                  </span>
-                </span>
-              </button>
+                      <ng-container *ngIf="chats_reassigned">
+                        {{'ProjectEditPage.NumberOfChatsReassignedBefore' | translate}}: {{chats_reassigned}}
+                      </ng-container>
+                    </div>
+                    <div class="chat-limit-popover-link" (click)="automaticAvailabilityPopover.close(); goToProjectSettings_Smartassignment()">
+                      <span class="chat-limit-popover-link-text">{{'AdjustSmartAssignment' | translate}}</span>
+                      <span class="material-icons">keyboard_arrow_right</span>
+                    </div>
+                  </div>
+                </sat-popover>
+              </div>
 
             </div>
 
@@ -691,7 +720,7 @@
                     </svg>
 
                     <!-- <span *ngIf="!showSpinner"> -->
-                    <div style="line-height:20px;color:#737376; font-size: 16px;margin-top: 16px;">
+                    <div class="no-visitor-text">
                       {{ 'VisitorsPage.NoVisitor' | translate }}
                     </div>
 
@@ -851,7 +880,7 @@
             </svg>
           </span>
         </button> -->
-        <h4 class="modal-title" style="font-size: 14px;">
+        <h4 class="modal-title">
      
           <!-- <span style="vertical-align: middle; padding-left:8px"> -->
             {{ "CreateTicket" | translate }}

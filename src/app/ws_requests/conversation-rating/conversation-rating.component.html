@@ -35,12 +35,14 @@
 
   <div
     class="conv-rating__row conv-rating__row--ai"
-    *ngIf="aiScore !== null"
+    *ngIf="aiScore !== null || sentiment"
     matTooltipClass="custom-mat-tooltip"
     matTooltipPosition="above"
     matTooltipHideDelay="100"
     [matTooltipDisabled]="detail"
-    [matTooltip]="('HistoryPage.AiRatingTooltip' | translate:{ value: aiScore }) + (sentiment ? ' — ' + sentiment : '')">
+    [matTooltip]="aiScore !== null
+      ? (('HistoryPage.AiRatingTooltip' | translate:{ value: aiScore }) + (sentiment ? ' — ' + sentiment : ''))
+      : sentiment">
     <span
       class="conv-rating__icon"
       [attr.aria-hidden]="detail ? null : true"
@@ -65,7 +67,7 @@
     </span>
   </div>
 
-  <p class="conv-rating__note conv-rating__note--sentiment" *ngIf="detail && aiScore !== null && sentiment">
+  <p class="conv-rating__note conv-rating__note--sentiment" *ngIf="detail && sentiment">
     {{ sentiment }}
   </p>
 </div>
