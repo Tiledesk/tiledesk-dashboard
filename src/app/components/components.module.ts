@@ -65,7 +65,8 @@ import { UnservedNotificationsComponent } from './unserved-notifications/unserve
     SidebarUserMenuComponent,
     SmallSidebarComponent,
     UnservedNotificationsComponent,
-    TranslateModule
+    TranslateModule,
+    MatTooltipModule,
   ],
   providers: [
 

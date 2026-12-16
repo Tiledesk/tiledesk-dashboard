@@ -14,10 +14,12 @@
         [ngStyle]="{'background': 'linear-gradient(rgb(255,255,255) -125%,' + user?.fillColour + ')'}">
         <span>{{ user?.fullname_initial }}</span>
       </div>
-      <span *ngIf="IS_BUSY === true" class="sum-busy-badge"
-        [matTooltip]="'Busy' | translate" matTooltipPosition="right">
-        <span class="material-icons">access_time</span>
-      </span>
+      <!-- CSS tooltip (MatTooltip stays under .sum-panel / overlay stacking) -->
+      <button type="button" *ngIf="IS_BUSY === true" class="sum-busy-badge"
+        (click)="$event.stopPropagation()">
+        <span class="material-icons" aria-hidden="true">access_time</span>
+        <span class="sum-busy-tip">{{ 'Busy' | translate }}</span>
+      </button>
     </div>
 
     <div class="sum-identity">
