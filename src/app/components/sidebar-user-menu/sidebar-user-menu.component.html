@@ -16,6 +16,7 @@
       </div>
       <!-- CSS tooltip (MatTooltip stays under .sum-panel / overlay stacking) -->
       <button type="button" *ngIf="IS_BUSY === true" class="sum-busy-badge"
+        [attr.aria-label]="'Busy' | translate"
         (click)="$event.stopPropagation()">
         <span class="material-icons" aria-hidden="true">access_time</span>
         <span class="sum-busy-tip">{{ 'Busy' | translate }}</span>
