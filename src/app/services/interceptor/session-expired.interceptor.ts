@@ -65,8 +65,11 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
     return from(keycloak.session.token()).pipe(
       switchMap((token) => next.handle(request.clone({ setHeaders: { Authorization: 'Bearer ' + token } }))),
       catchError((retryError: unknown) => {
-        if (keycloak.isAuthExpired(retryError) || (retryError instanceof HttpErrorResponse && retryError.status === 401)) {
-          keycloak.expired();
+        if (keycloak.isAuthExpired(retryError)) {
+          return NEVER; // auth-web already did the one login
+        }
+        if (retryError instanceof HttpErrorResponse && retryError.status === 401) {
+          void keycloak.expired(); // guarded reauthenticate (or the failed page)
           return NEVER;
         }
         return throwError(retryError);
@@ -75,17 +78,8 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
   }
 
   private isApiRequest(keycloak: KeycloakSessionService, request: HttpRequest<any>): boolean {
-    if (!keycloak.matches(request.url)) {
-      return false;
-    }
-    let serverBaseUrl: string;
-    try {
-      serverBaseUrl = this.injector.get(AppConfigService).getConfig().SERVER_BASE_URL;
-    } catch (err) {
-      return false;
-    }
-    const path = request.url.indexOf(serverBaseUrl) === 0 ? request.url.substring(serverBaseUrl.length) : '';
-    return !/^\/?auth\//.test(path);
+    const path = keycloak.apiPath(request.url);
+    return path !== undefined && !/^\/?auth\//.test(path);
   }
 
   private isStoredSessionRejected(request: HttpRequest<any>): boolean {

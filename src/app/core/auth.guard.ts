@@ -343,7 +343,7 @@ export class AuthGuard implements CanActivate {
     if (this.user) {
       return true;
     }
-    this.keycloakSession.expired();
+    void this.keycloakSession.expired();
     return false;
   }
 

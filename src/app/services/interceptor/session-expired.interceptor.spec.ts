@@ -5,8 +5,8 @@ import { AppConfigService } from '../app-config.service';
 import { AuthService } from '../../core/auth.service';
 import { SessionExpiredInterceptor } from './session-expired.interceptor';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
-import { fakeAuthSession } from '../../testing/fake-auth-session';
-import { AuthExpired } from '@tiledesk/auth-web';
+import { fakeAuthSession, fakeKeycloak } from '../../testing/fake-auth-session';
+import { AuthExpired, createAuthSession } from '@tiledesk/auth-web';
 
 const STORED_TOKEN = 'JWT stored';
 
@@ -115,7 +115,7 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     expect(auth.signOut).not.toHaveBeenCalled();
   });
 
-  it('401 again on the retry: exactly one login, no legacy signOut, legacy keys untouched', async () => {
+  it('401 again on the retry: exactly one reauthenticate, no legacy signOut, legacy keys untouched', async () => {
     let errors = 0;
     for (let i = 0; i < 3; i++) {
       http.get('http://api/P1/r' + i).subscribe({ error: () => errors++ });
@@ -123,18 +123,20 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     }
     await tick();
     backend.match((r) => true).forEach((r) => r.flush({}, { status: 401, statusText: 'x' }));
-    expect(fake.calls.login.length).toBe(1);
+    expect(fake.calls.reauth.length).toBe(1);
+    expect(fake.calls.login.length).toBe(0);
     expect(errors).toBe(0);
     expect(auth.signOut).not.toHaveBeenCalled();
     expect(localStorage.getItem('tiledesk_token')).toBe(STORED_TOKEN);
   });
 
-  it('refresh fails (AuthExpired) on the retry: one login', async () => {
+  it('refresh fails (AuthExpired) on the retry: no login from the adapter (auth-web already did it)', async () => {
     (fake.session as any).token = async () => { throw new AuthExpired(); };
     http.get('http://api/P1/requests').subscribe({ error: () => fail('no error burst') });
     backend.expectOne('http://api/P1/requests').flush({}, { status: 401, statusText: 'x' });
     await tick();
-    expect(fake.calls.login.length).toBe(1);
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
   });
 
   it('401 from sign-in endpoints / other hosts, and non-401 errors, pass through', async () => {
@@ -148,5 +150,77 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     await tick();
     expect(errs).toEqual([401, 401, 503]);
     expect(fake.calls.login.length).toBe(0);
+  });
+});
+
+
+describe('SessionExpiredInterceptor Keycloak session: relative base and the reload-loop guard', () => {
+  let http: HttpClient;
+  let backend: HttpTestingController;
+  let ks: KeycloakSessionService;
+  const tick = () => new Promise((r) => setTimeout(r, 60));
+
+  async function setup(base: string, kc: any) {
+    const mem = new Map<string, string>(); // the marker store, independent of the real sessionStorage
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); }, removeItem: (k: string) => { mem.delete(k); } };
+    const real = createAuthSession({ url: 'u', realm: 'r', clientId: 'c', silentCheckSsoRedirectUri: 'http://x/s.html' }, { keycloakFactory: () => kc, storage });
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: SessionExpiredInterceptor, multi: true },
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode: 'keycloak', SERVER_BASE_URL: base, keycloak: { url: 'u', realm: 'r', clientId: 'c' } }) } },
+        { provide: AuthService, useValue: { signOut: jasmine.createSpy('signOut') } },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => real }
+      ]
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    ks = TestBed.inject(KeycloakSessionService);
+    (ks as any).raw = { get: () => ({ toPromise: () => Promise.resolve({ _id: 'u1' }) }) };
+    await ks.start();
+  }
+  async function unauthorized(url: string) {
+    http.get(url).subscribe();
+    backend.expectOne(url).flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    backend.match(url).forEach((r) => r.flush({}, { status: 401, statusText: 'x' }));
+    await tick();
+  }
+
+  it('relative base /api/: a 401 on /api/P1/x is handled (retry then reauth); /api/auth/signin and /apix are not', async () => {
+    const kc = fakeKeycloak();
+    await setup('/api/', kc);
+    spyOn(ks, 'showFailed');
+    for (const u of ['/api/auth/signin', '/apix/P1/x']) {
+      http.get(u).subscribe({ error: () => { } });
+      backend.expectOne(u).flush({}, { status: 401, statusText: 'x' });
+    }
+    await tick();
+    backend.expectNone((r) => true);
+    expect(kc.loginCalls.length).toBe(0);
+    await unauthorized('/api/P1/x');
+    expect(kc.loginCalls.length).toBe(1);
+  });
+
+  it('401 after the retry twice within 60 s: one redirect, then the failed page', async () => {
+    const kc = fakeKeycloak();
+    await setup('http://api/', kc);
+    const failed = spyOn(ks, 'showFailed');
+    await unauthorized('http://api/P1/a');
+    expect(kc.loginCalls.length).toBe(1);
+    expect(failed).not.toHaveBeenCalled();
+    (ks as any).expiredHandled = false; // the page reloaded after Keycloak (the marker lives in sessionStorage)
+    await unauthorized('http://api/P1/b');
+    expect(kc.loginCalls.length).toBe(1);
+    expect(failed).toHaveBeenCalledTimes(1);
+  });
+
+  it('login() rejecting: failed page, and the handler is not stuck', async () => {
+    const kc = fakeKeycloak({ loginRejects: true });
+    await setup('http://api/', kc);
+    const failed = spyOn(ks, 'showFailed');
+    await unauthorized('http://api/P1/a');
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect((ks as any).expiredHandled).toBe(false);
   });
 });

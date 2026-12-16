@@ -4,7 +4,8 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AppConfigService } from '../app-config.service';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
 import { KeycloakAuthInterceptor } from './keycloak-auth.interceptor';
-import { fakeAuthSession } from '../../testing/fake-auth-session';
+import { fakeAuthSession, fakeKeycloak } from '../../testing/fake-auth-session';
+import { AuthExpired, createAuthSession } from '@tiledesk/auth-web';
 
 describe('KeycloakAuthInterceptor', () => {
   let http: HttpClient;
@@ -12,13 +13,13 @@ describe('KeycloakAuthInterceptor', () => {
   let ks: KeycloakSessionService;
   let fake: ReturnType<typeof fakeAuthSession>;
 
-  function setup(authMode: string, sessionOver: any = {}) {
+  function setup(authMode: string, sessionOver: any = {}, base = 'http://api.tiledesk.com/v2/') {
     fake = fakeAuthSession(sessionOver);
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         { provide: HTTP_INTERCEPTORS, useClass: KeycloakAuthInterceptor, multi: true },
-        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode, SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' } }) } },
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode, SERVER_BASE_URL: base, keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' } }) } },
         { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
       ],
     });
@@ -101,15 +102,54 @@ describe('KeycloakAuthInterceptor', () => {
     r.flush({});
   });
 
-  it('refresh failure (AuthExpired): request is not sent, one login, no error burst', async () => {
+  it('relative base /api/: /api/... gets the token; /apix, other origins, other paths do not', async () => {
+    setup('keycloak', {}, '/api/');
+    await signIn();
+    const cases: Array<[string, boolean]> = [
+      ['/api/P1/x', true], ['/api/users', true], ['/apix/P1', false], ['/other/api/P1', false],
+      ['http://evil.example/api/P1', false], ['./assets/i18n/en.json', false],
+    ];
+    for (const [url, gets] of cases) {
+      http.get(url, { headers: new HttpHeaders({ Authorization: 'JWT legacy' }) }).subscribe();
+      await tick();
+      const r = backend.expectOne((q) => q.url === url);
+      expect(r.request.headers.get('Authorization')).toBe(gets ? 'Bearer kc-token-1' : 'JWT legacy');
+      r.flush({});
+    }
+  });
+
+  it('refresh failure (AuthExpired): request not sent, no error burst, the adapter adds NO second login', async () => {
     setup('keycloak');
     await signIn();
-    (fake.session as any).token = async () => { throw new (await import('@tiledesk/auth-web')).AuthExpired(); };
+    (fake.session as any).token = async () => { throw new AuthExpired(); };
     let errors = 0;
     for (let i = 0; i < 3; i++) { http.get('http://api.tiledesk.com/v2/P1/x' + i).subscribe({ error: () => errors++ }); }
-    await new Promise((r) => setTimeout(r, 20));
+    await tick();
     backend.expectNone((r) => true);
     expect(errors).toBe(0);
-    expect(fake.calls.login.length).toBe(1);
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
+  });
+
+  it('with the real session: a failed refresh makes exactly one kc.login (auth-web), none from the adapter', async () => {
+    const kc = fakeKeycloak({ updateTokenFails: true });
+    const real = createAuthSession({ url: 'u', realm: 'r', clientId: 'c', silentCheckSsoRedirectUri: 'http://x/s.html' }, { keycloakFactory: () => kc, storage: null });
+    fake = { session: real } as any;
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: KeycloakAuthInterceptor, multi: true },
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode: 'keycloak', SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', keycloak: { url: 'u', realm: 'r', clientId: 'c' } }) } },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => real },
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    ks = TestBed.inject(KeycloakSessionService);
+    await signIn();
+    for (let i = 0; i < 3; i++) { http.get('http://api.tiledesk.com/v2/P1/x' + i).subscribe(); }
+    await tick();
+    backend.expectNone((r) => true);
+    expect(kc.loginCalls.length).toBe(1);
   });
 });

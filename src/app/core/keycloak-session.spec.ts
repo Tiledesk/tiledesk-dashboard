@@ -76,7 +76,7 @@ describe('KeycloakSessionService (initializer)', () => {
     expect(ks.user.token).toBe('Bearer kc-token-2');
   });
 
-  it('never writes the legacy keys, and ignores+removes stale ones (a stale user does not skip Keycloak)', async () => {
+  it('never writes the legacy keys, and ignores stale ones without deleting them (a stale user does not skip Keycloak)', async () => {
     localStorage.setItem('user', '{"_id":"stale","token":"JWT stale"}');
     localStorage.setItem('tiledesk_token', 'JWT stale');
     const setItem = spyOn(Storage.prototype, 'setItem').and.callThrough();
@@ -84,8 +84,8 @@ describe('KeycloakSessionService (initializer)', () => {
     expect(await ks.start()).toBe('ready');
     expect(fake.calls.loginIfNeeded).toBe(1);
     expect(ks.user._id).toBe('u1');
-    expect(localStorage.getItem('user')).toBeNull();
-    expect(localStorage.getItem('tiledesk_token')).toBeNull();
+    expect(localStorage.getItem('user')).toBe('{"_id":"stale","token":"JWT stale"}');
+    expect(localStorage.getItem('tiledesk_token')).toBe('JWT stale');
     fake.refresh('kc-token-2');
     const legacyWrites = setItem.calls.allArgs().filter((a) => a[0] === 'user' || a[0] === 'tiledesk_token');
     expect(legacyWrites).toEqual([]);
@@ -107,12 +107,37 @@ describe('KeycloakSessionService (initializer)', () => {
     expect(ks.active).toBe(false);
   });
 
-  it('expired() logs in once with the current route as redirectUri', async () => {
+  it('expired() reauthenticates once with the current route as redirectUri', async () => {
     const ks = build({ ...kcCfg, authMode: 'keycloak' });
+    const failed = spyOn(ks, 'showFailed');
     await ks.start();
-    ks.expired(); ks.expired(); ks.expired();
-    expect(fake.calls.login.length).toBe(1);
-    expect(fake.calls.login[0].redirectUri).toBe(window.location.href);
+    await Promise.all([ks.expired(), ks.expired(), ks.expired()]);
+    expect(fake.calls.reauth.length).toBe(1);
+    expect(fake.calls.reauth[0].redirectUri).toBe(window.location.href);
+    expect(fake.calls.login.length).toBe(0);
+    expect(failed).not.toHaveBeenCalled();
+  });
+
+  it('expired() with reauthenticate "failed" shows the failed page and can try again later', async () => {
+    const ks = build({ ...kcCfg, authMode: 'keycloak' }, { reauth: 'failed' });
+    const failed = spyOn(ks, 'showFailed');
+    await ks.start();
+    await ks.expired();
+    expect(failed).toHaveBeenCalledTimes(1);
+    await ks.expired();
+    expect(fake.calls.reauth.length).toBe(2); // not stuck
+  });
+
+  it('relative SERVER_BASE_URL (/api/) is resolved against the page for the host rule', async () => {
+    const ks = build({ ...kcCfg, SERVER_BASE_URL: '/api/', authMode: 'keycloak' });
+    await ks.start();
+    expect(ks.matches('/api/P1/x')).toBe(true);
+    expect(ks.matches(window.location.origin + '/api/users')).toBe(true);
+    expect(ks.matches('/apix/P1/x')).toBe(false);
+    expect(ks.matches('/other/api/P1')).toBe(false);
+    expect(ks.matches('http://evil.example/api/P1')).toBe(false);
+    expect(ks.apiPath('/api/auth/signin')).toBe('auth/signin');
+    expect(ks.apiPath('/api/P1/x')).toBe('P1/x');
   });
 
   it('polyfills Promise.withResolvers and URLSearchParams.size only when missing', () => {

@@ -21,8 +21,7 @@ export class KeycloakAuthInterceptor implements HttpInterceptor {
       switchMap((token) => next.handle(request.clone({ setHeaders: { Authorization: 'Bearer ' + token } }))),
       catchError((err) => {
         if (this.keycloak.isAuthExpired(err)) {
-          // The session is gone: one login redirect, and no error burst for the callers while the page leaves.
-          this.keycloak.expired();
+          // auth-web has already started the one login redirect: no second login, no error burst for the callers.
           return NEVER;
         }
         throw err;

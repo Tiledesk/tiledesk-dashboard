@@ -57,6 +57,7 @@ export class KeycloakSessionService {
   private expiredHandled = false;
   private raw: HttpClient;
   private allowed: ((url: string, base?: string) => boolean) | undefined;
+  private apiBase = '';
 
   constructor(
     private appConfigService: AppConfigService,
@@ -81,6 +82,15 @@ export class KeycloakSessionService {
     return !!this.allowed && this.allowed(url, window.location.href);
   }
 
+  /** The API-relative path of an API URL (`P1/x`, `auth/signin`), or undefined when the URL is not the API. */
+  apiPath(url: string): string | undefined {
+    if (!this.matches(url)) {
+      return undefined;
+    }
+    const abs = new URL(url, window.location.href).href;
+    return abs.indexOf(this.apiBase) === 0 ? abs.substring(this.apiBase.length) : '';
+  }
+
   /** Resolve the mode, create the session, sign in (check-sso, else the Keycloak login page) and load the user. */
   async start(): Promise<KeycloakStartOutcome> {
     const cfg: any = this.appConfigService.getConfig() || {};
@@ -96,9 +106,8 @@ export class KeycloakSessionService {
       clientId: kc.clientId,
       silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
     });
-    // A stale legacy session must not make this app skip Keycloak, nor be mistaken for the current user.
-    localStorage.removeItem('user');
-    localStorage.removeItem('tiledesk_token');
+    // A stale legacy `user`/`tiledesk_token` is simply ignored here (and never read in a Keycloak session):
+    // it is not deleted, other apps on this origin may still be in a legacy session.
 
     const outcome = await this.session.loginIfNeeded();
     if (outcome !== 'signed-in') {
@@ -117,7 +126,9 @@ export class KeycloakSessionService {
     } catch (err) {
       return 'failed';
     }
-    this.allowed = hostRule([cfg.SERVER_BASE_URL]);
+    // SERVER_BASE_URL may be relative (dev-env: `/api/`): hostRule only takes absolute entries.
+    this.apiBase = new URL(cfg.SERVER_BASE_URL, document.baseURI).href;
+    this.allowed = hostRule([this.apiBase]);
     this.session.onToken((t) => {
       // In place and without re-emitting user_bs: subscribers must not reload on every silent refresh.
       this.user.token = 'Bearer ' + t;
@@ -126,13 +137,30 @@ export class KeycloakSessionService {
     return 'ready';
   }
 
-  /** The session can no longer be refreshed: one interactive login, never a loop. */
-  expired(): void {
+  /**
+   * The API no longer accepts the session (401 after a retry): one interactive login, guarded against a reload loop
+   * (auth-web's marker: a second one within 60 s is 'failed'). Not for AuthExpired from token(): auth-web has already
+   * redirected once in that case.
+   */
+  async expired(): Promise<void> {
     if (!this.session || this.expiredHandled) {
       return;
     }
     this.expiredHandled = true;
-    this.session.login({ redirectUri: window.location.href }).catch(() => { /* the browser is leaving */ });
+    let outcome: string;
+    try {
+      outcome = await this.session.reauthenticate({ redirectUri: window.location.href });
+    } catch (err) {
+      outcome = 'failed';
+    }
+    if (outcome === 'failed') {
+      this.expiredHandled = false; // not stuck: a later attempt gets its own guard check
+      this.showFailed();
+    }
+  }
+
+  showFailed(): void {
+    showSignInFailed(this);
   }
 
   isAuthExpired(err: unknown): boolean {
@@ -150,7 +178,7 @@ export async function startKeycloakSession(ks: KeycloakSessionService): Promise<
     return;
   }
   if (outcome === 'failed') {
-    showSignInFailed(ks);
+    ks.showFailed();
   }
   await new Promise<void>(() => { /* halt the bootstrap */ });
 }
@@ -162,7 +190,7 @@ function showSignInFailed(ks: KeycloakSessionService): void {
   msg.textContent = 'Sign-in failed. Please try again.';
   const btn = document.createElement('button');
   btn.textContent = 'Sign in';
-  btn.onclick = () => { ks.session?.login({ redirectUri: window.location.href }); };
+  btn.onclick = () => { ks.session?.login({ redirectUri: window.location.href }).catch(() => { }); };
   box.appendChild(msg);
   box.appendChild(btn);
   document.body.innerHTML = '';
