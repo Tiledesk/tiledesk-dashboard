@@ -13,6 +13,9 @@
     <li *ngIf="displayChangePwd" class="btn-with-border-effect border-from-center" (click)="goToChangePsw()">
         <a>{{ "UserProfile.ChangePsw" | translate }} </a>
     </li>
+    <li *ngIf="keycloakSession.active" class="btn-with-border-effect border-from-center" (click)="startAccountAction('CONFIGURE_TOTP')">
+        <a>Two-factor app</a>
+    </li>
     <li class="btn-with-border-effect border-from-center" (click)="goToAccountSettings()">
         <a>{{ "Settings" | translate }} </a>
     </li>
@@ -167,7 +170,13 @@
                                     placeholder='{{ "UserProfile.UserId" | translate }}' disabled>
                             </div>
                         </div>
-                        <div class="row" *ngIf="emailverified == false">
+                        <div class="row" *ngIf="keycloakSession.active">
+                            <label class="col-sm-2"></label>
+                            <div class="col-sm-10">
+                                <a (click)="startAccountAction('UPDATE_EMAIL')" class="resend-verification-email">Change email</a>
+                            </div>
+                        </div>
+                        <div class="row" *ngIf="emailverified == false && !keycloakSession.active">
                             <label class="col-sm-2"></label>
                             <div class="col-sm-10">
                                 <i class="material-icons"

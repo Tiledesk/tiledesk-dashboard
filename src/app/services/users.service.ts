@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { User } from '../models/user-model';
 import { PendingInvitation } from '../models/pending-invitation-model';
 import { ProjectUser } from '../models/project-user';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, throwError } from 'rxjs';
+import { KeycloakSessionService } from '../core/keycloak-session';
 import { AuthService } from '../core/auth.service';
 import { HttpBackend, HttpClient, HttpHeaders } from '@angular/common/http';
 import { LocalDbService } from '../services/users-local-db.service';
@@ -79,6 +80,7 @@ export class UsersService {
     private logger: LoggerService,
     private _httpClient: HttpClient,
     private cachePuService: CachePuService,
+    private keycloakSession: KeycloakSessionService,
     handler: HttpBackend
   ) {
 
@@ -464,7 +466,9 @@ export class UsersService {
       })
     };
 
-    const url = this.INVITE_USER_URL;
+    // Keycloak session: the identity route (same branching as project_users/invite, same error codes)
+    const kc = this.keycloakSession.active;
+    const url = kc ? this.SERVER_BASE_PATH + this.project._id + '/identity/invites' : this.INVITE_USER_URL;
     this.logger.log('[USER-SERV] INVITE PROJECT-USER - URL ', url);
 
     const body = { 'email': email, 'role': role, 'user_available': false };
@@ -473,6 +477,8 @@ export class UsersService {
     const invite$ = this._httpClient
       .post(url, JSON.stringify(body), httpOptions)
       .pipe(
+        // The callers read the project user (or the pending invitation) as the legacy route answers it
+        map((res: any) => kc && res && (res.projectUser || res.pendingInvitation) ? (res.projectUser || res.pendingInvitation) : res),
         tap(() => {
           // Clear the project users cache after successful invitation
           this.cachePuService.clearPuCache();
@@ -1394,6 +1400,11 @@ export class UsersService {
    * @returns 
    */
   public changePassword(user_id: string, old_psw: string, new_psw: string) {
+
+    if (this.keycloakSession.active) {
+      // Keycloak session: the password changes through the UPDATE_PASSWORD account action, never here
+      return throwError(new Error('The password is changed through Keycloak'));
+    }
 
     const url = this.CHANGE_PSW_URL;
     this.logger.log('[USER-SERV] - CHANGE PSW (PUT) URL ', url);

@@ -31,6 +31,8 @@ import { ScriptService } from './services/script/script.service';
 import { LoggerService } from './services/logger/logger.service';
 import { NotifyService } from './core/notify.service';
 import { MaterialDesignInitService } from './core/material-design-init.service';
+import { KeycloakSessionService } from './core/keycloak-session';
+import { wsProtocols } from '@tiledesk/auth-web';
 import { avatarPlaceholder, freePlanLimitDate, getColorBck } from './utils/util';
 import { LocalDbService } from './services/users-local-db.service';
 import { ProjectService } from './services/project.service';
@@ -115,7 +117,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         private stripeLoader: StripeLoaderService,
         private rewardfulLoader: RewardfulLoaderService,
         private localDbService: LocalDbService,
-        private materialDesignInit: MaterialDesignInitService
+        private materialDesignInit: MaterialDesignInitService,
+        private keycloakSession: KeycloakSessionService
         // public usersService: UsersService,
         // private faqKbService: FaqKbService,
         
@@ -1144,24 +1147,37 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
             if (user && user.token && !this.wsInitialized) {
                 this.logger.log('% »»» WebSocketJs WF - APP-COMPONENT - init ws ');
                 // const WS_URL = 'ws://tiledesk-server-pre.herokuapp.com?token=' + user.token
-                const WS_URL = this.appConfigService.getConfig().wsUrl + '?token=' + user.token
-
-                // this.logger.log('AppConfigService % »»» WebSocketJs WF - APP-COMPONENT - I am about to connect to ws ')
-
-                // -----------------------------------------------------------------------------------------------------
-                // Websocket init 
-                // -----------------------------------------------------------------------------------------------------
-                // NOTE_nk: comment this.webSocketJs.init
-                this.webSocketJs.init(
-                    WS_URL,
-                    undefined,
-                    undefined,
-                    undefined
-                );
+                this.startWebSocket(user)
                 this.wsInitialized = true
                 // this.logger.log('% »»» WebSocketJs WF - APP-COMPONENT - wsInitialized ', this.wsInitialized);
             }
         });
+    }
+
+    /**
+     * Legacy: `?token=` in the URL, as always. Keycloak session: a plain URL, and the token (fresh at every connect
+     * and reconnect) in the `Sec-WebSocket-Protocol` as `bearer.<token>` next to the plain `tiledesk` protocol.
+     */
+    startWebSocket(user) {
+        let WS_URL: string
+        if (this.keycloakSession.active) {
+            WS_URL = this.appConfigService.getConfig().wsUrl
+            const ks = this.keycloakSession
+            this.webSocketJs.setProtocolsProvider(async () => wsProtocols(await ks.session.token()))
+        } else {
+            WS_URL = this.appConfigService.getConfig().wsUrl + '?token=' + user.token
+        }
+
+        // -----------------------------------------------------------------------------------------------------
+        // Websocket init 
+        // -----------------------------------------------------------------------------------------------------
+        // NOTE_nk: comment this.webSocketJs.init
+        this.webSocketJs.init(
+            WS_URL,
+            undefined,
+            undefined,
+            undefined
+        );
     }
 
     closeWSAndResetWsRequestsIfUserIsSignedOut_NoFB() {

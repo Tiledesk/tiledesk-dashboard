@@ -9,6 +9,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { UserProfileComponent } from './user-profile/user-profile.component';
 
 import { AuthGuard } from './core/auth.guard';
+import { KeycloakRouteGuard } from './core/keycloak-route.guard';
 import { AdminGuard } from './core/admin.guard';
 import { ProjectProfileGuard } from './core/project-profile.guard';
 import { PendingChangesGuard } from './core/pending-changes.guard';
@@ -180,7 +181,8 @@ export const appRoutes: Routes = [
   // Login
   {
     path: 'login',
-    loadChildren: () => import('app/auth/signin/signin.module').then(m => m.SigninModule)
+    loadChildren: () => import('app/auth/signin/signin.module').then(m => m.SigninModule),
+    canActivate: [KeycloakRouteGuard], data: { kcRoute: 'login' }
   },
   // { path: 'login', component: SigninComponent }, // now lazy
 
@@ -194,13 +196,15 @@ export const appRoutes: Routes = [
   // RESET PASSORD (i.e. page forgot psw & reset psw )
   {
     path: 'forgotpsw',
-    loadChildren: () => import('app/reset-psw/reset-psw.module').then(m => m.ResetPswModule)
+    loadChildren: () => import('app/reset-psw/reset-psw.module').then(m => m.ResetPswModule),
+    canActivate: [KeycloakRouteGuard], data: { kcRoute: 'reset' }
   },
   //  { path: 'forgotpsw', component: ResetPswComponent }, // now lazy
 
   {
     path: 'resetpassword/:resetpswrequestid',
-    loadChildren: () => import('app/reset-psw/reset-psw.module').then(m => m.ResetPswModule)
+    loadChildren: () => import('app/reset-psw/reset-psw.module').then(m => m.ResetPswModule),
+    canActivate: [KeycloakRouteGuard], data: { kcRoute: 'reset' }
   },
   //  { path: 'resetpassword/:resetpswrequestid', component: ResetPswComponent }, // now lazy
 
@@ -208,22 +212,23 @@ export const appRoutes: Routes = [
   // Signup on invitations
   {
     path: 'signup-on-invitation/:pendinginvitationemail',
-    loadChildren: () => import('app/auth/signup/signup.module').then(m => m.SignupModule)
+    loadChildren: () => import('app/auth/signup/signup.module').then(m => m.SignupModule),
+    canActivate: [KeycloakRouteGuard], data: { kcRoute: 'register' }
   },
   // { path: 'signup-on-invitation/:pendinginvitationemail', component: SignupComponent }, // now lazy
 
   // Autologin 
-  { path: 'autologin/:route/:token', component: AutologinComponent },
+  { path: 'autologin/:route/:token', component: AutologinComponent, canActivate: [KeycloakRouteGuard], data: { kcRoute: 'autologin' } },
 
 
-  { path: 'verify/email/:user_id/:code', component: VerifyEmailComponent },
+  { path: 'verify/email/:user_id/:code', component: VerifyEmailComponent, canActivate: [KeycloakRouteGuard], data: { kcRoute: 'verify' } },
 
 
   // CHANGE PSWRD if project is defined (use case: THE USER SELECTED A PROJECT)
   {
     path: 'project/:projectid/user/:userid/password/change',
     loadChildren: () => import('app/user-profile/change-password/change-password.module').then(m => m.ChangePasswordModule),
-    canActivate: [AuthGuard]
+    canActivate: [KeycloakRouteGuard, AuthGuard], data: { kcRoute: 'password' }
   },
   // { path: 'project/:projectid/user/:userid/password/change', component: ChangePasswordComponent, canActivate: [AuthGuard] }, // now lazy
 
@@ -231,7 +236,7 @@ export const appRoutes: Routes = [
   {
     path: 'user/:userid/password/change',
     loadChildren: () => import('app/user-profile/change-password/change-password.module').then(m => m.ChangePasswordModule),
-    canActivate: [AuthGuard]
+    canActivate: [KeycloakRouteGuard, AuthGuard], data: { kcRoute: 'password' }
   },
   // { path: 'user/:userid/password/change', component: ChangePasswordComponent, canActivate: [AuthGuard] },
 

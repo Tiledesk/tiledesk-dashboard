@@ -9,6 +9,8 @@ import {
   resolveMode,
   usesKeycloak,
   AuthMode,
+  AccountAction,
+  ImpersonatorInfo,
 } from '@tiledesk/auth-web';
 import { AppConfigService } from '../services/app-config.service';
 
@@ -55,6 +57,7 @@ export class KeycloakSessionService {
   user: any;
   private signedIn = false;
   private expiredHandled = false;
+  private loggingOut = false;
   private raw: HttpClient;
   private allowed: ((url: string, base?: string) => boolean) | undefined;
   private apiBase = '';
@@ -166,6 +169,57 @@ export class KeycloakSessionService {
   isAuthExpired(err: unknown): boolean {
     return err instanceof AuthExpired;
   }
+
+  /** The app's own base URL (no hash, no query): where Keycloak sends people back after login, logout or an account action. */
+  homeUrl(): string {
+    const u = new URL(document.baseURI);
+    return u.origin + u.pathname;
+  }
+
+  /** Test seam for leaving the app (the account action page). */
+  navigate(url: string): void {
+    window.location.assign(url);
+  }
+
+  /** The Keycloak login page (also where its reset-password flow starts). */
+  async goLogin(): Promise<void> {
+    await this.session?.login({ redirectUri: this.homeUrl() });
+  }
+
+  /** The Keycloak registration page. */
+  async goRegister(): Promise<void> {
+    await this.session?.register();
+  }
+
+  /**
+   * Starts a Keycloak required action for the signed-in person (`kc_action`). The URL is built here, on the call,
+   * never on render: each call stores a callback record in auth-web.
+   */
+  async goAccountAction(action: AccountAction, redirectUri?: string): Promise<void> {
+    if (!this.session) {
+      return;
+    }
+    const url = await this.session.accountActionUrl(action, redirectUri || window.location.href);
+    this.navigate(url);
+  }
+
+  /** RP-initiated logout (ends the SSO session for the other apps too), once. */
+  async logout(): Promise<void> {
+    if (!this.session || this.loggingOut) {
+      return;
+    }
+    this.loggingOut = true;
+    try {
+      await this.session.logout(this.homeUrl());
+    } catch (err) {
+      this.loggingOut = false; // not stuck: the person can try again
+    }
+  }
+
+  /** Set while an admin is acting as this person (from the token's claims). */
+  impersonator(): ImpersonatorInfo | undefined {
+    return this.session?.claims()?.impersonator;
+  }
 }
 
 /**
@@ -191,8 +245,14 @@ function showSignInFailed(ks: KeycloakSessionService): void {
   const btn = document.createElement('button');
   btn.textContent = 'Sign in';
   btn.onclick = () => { ks.session?.login({ redirectUri: window.location.href }).catch(() => { }); };
+  // Someone signed in as the wrong account needs a way out that does not loop back into the same session.
+  const out = document.createElement('button');
+  out.textContent = 'Sign out';
+  out.setAttribute('style', 'margin-left:8px');
+  out.onclick = () => { void ks.logout(); };
   box.appendChild(msg);
   box.appendChild(btn);
+  box.appendChild(out);
   document.body.innerHTML = '';
   document.body.appendChild(box);
 }

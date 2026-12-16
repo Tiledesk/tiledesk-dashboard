@@ -33,6 +33,8 @@ export class WebSocketJs {
   private reconnectAttempts = 0;
   private readonly maxReconnectDelay = 30000;
   private manuallyClosed = false;
+  /** Keycloak session: the token travels in the WebSocket subprotocols, asked afresh at every connect (and reconnect). */
+  private protocolsProvider?: () => Promise<string[]>;
 
   public pingSent$: BehaviorSubject<boolean> = new BehaviorSubject(false);
   public pongSent$: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -48,6 +50,10 @@ export class WebSocketJs {
     // this.sendingMessages = [];//new Map();
   }
 
+
+  setProtocolsProvider(provider: (() => Promise<string[]>) | undefined) {
+    this.protocolsProvider = provider;
+  }
 
   /**
    * readyState: A read-only attribute. It represents the state of the connection. It can have the following values:
@@ -356,7 +362,14 @@ export class WebSocketJs {
 
 
     var that = this;
-    return new Promise(function (resolve, reject) {
+    // Keycloak session: the (fresh) token goes in the subprotocols, never in the URL.
+    const connect = function (protocols: string[] | undefined) {
+      if (that.manuallyClosed) {
+        return new Promise(function () { /* closed while the token was being fetched: no socket */ });
+      }
+      // Topics asked for (ref) before the socket existed have no 'open' listener: subscribe them on open.
+      const earlyTopics = protocols && !onOpenCallback ? that.topics.slice() : [];
+      return new Promise(function (resolve, reject) {
       // var options = {
       //     // headers: {
       //     //     "Authorization" : "JWT " + token
@@ -371,7 +384,7 @@ export class WebSocketJs {
       // -----------------------------------------------------------------------------------------------------
       // @ new WebSocket
       // -----------------------------------------------------------------------------------------------------
-      that.ws = new WebSocket(that.url);
+      that.ws = protocols ? new WebSocket(that.url, protocols) : new WebSocket(that.url);
 
 
       // -----------------------------------------------------------------------------------------------------
@@ -385,6 +398,7 @@ export class WebSocketJs {
         that.reconnectAttempts = 0;
 
         if (onOpenCallback) { onOpenCallback(); }
+        earlyTopics.forEach(function (topic) { that.subscribe(topic); });
         if (that.onOpen) { that.onOpen(); }
 
       }
@@ -551,7 +565,17 @@ export class WebSocketJs {
           // $('#messages').after(json.text + '<br>');
         }
       }
-    }); // .PROMISE
+      }); // .PROMISE
+    };
+
+    if (!this.protocolsProvider) {
+      return connect(undefined); // legacy: synchronous, exactly as before
+    }
+    return this.protocolsProvider().then(connect, function (err) {
+      // The Keycloak token could not be had (auth-web has already sent the person to the login page): no socket, no retry loop.
+      that.logger.error('[WEBSOCKET-JS] no token for the websocket ', err && err.message);
+      return new Promise(function () { });
+    });
   }
 
   // -------------------------------------

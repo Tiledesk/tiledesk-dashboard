@@ -1,8 +1,8 @@
 import { AuthSession, AuthExpired, KeycloakLike } from '@tiledesk/auth-web';
 
 /** A scripted @tiledesk/auth-web session for specs (no keycloak-js). */
-export function fakeAuthSession(over: Partial<{ outcome: string; token: string; tokens: string[]; failToken: boolean; reauth: string }> = {}) {
-  const calls = { login: [] as any[], reauth: [] as any[], loginIfNeeded: 0, token: 0 };
+export function fakeAuthSession(over: Partial<{ outcome: string; token: string; tokens: string[]; failToken: boolean; reauth: string; claims: any }> = {}) {
+  const calls = { login: [] as any[], reauth: [] as any[], register: 0, logout: [] as any[], actions: [] as any[], loginIfNeeded: 0, token: 0 };
   const onTokenCbs: Array<(t: string) => void> = [];
   let current = over.token || 'kc-token-1';
   const session: any = {
@@ -10,8 +10,8 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
     loginIfNeeded: async () => { calls.loginIfNeeded++; return over.outcome || 'signed-in'; },
     login: async (o?: any) => { calls.login.push(o); },
     reauthenticate: async (o?: any) => { calls.reauth.push(o); return over.reauth || 'redirecting'; },
-    register: async () => { },
-    logout: async () => { },
+    register: async () => { calls.register++; },
+    logout: async (r?: any) => { calls.logout.push(r); },
     token: async () => {
       calls.token++;
       if (over.failToken) { throw new AuthExpired(); }
@@ -20,8 +20,8 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
     tokenSync: () => current,
     onToken: (cb: (t: string) => void) => { onTokenCbs.push(cb); return () => { }; },
     onExpired: () => () => { },
-    claims: () => ({ sub: 's1' }),
-    accountActionUrl: async () => 'http://kc/action',
+    claims: () => over.claims || ({ sub: 's1' }),
+    accountActionUrl: async (a: any, r: any) => { calls.actions.push([a, r]); return 'http://kc/action?kc_action=' + a; },
   } as AuthSession;
   return {
     session, calls,

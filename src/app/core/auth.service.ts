@@ -957,6 +957,16 @@ export class AuthService {
   public publishUpdatedUser(updated_user) {
     this.logger.log('[AUTH-SERV] - UPDATED USER OBJECT RECEIVED FROM USER.SERV or VERY-EMAIL.COM (BEFORE TO REPUBLISH IT): ', updated_user)
 
+    if (this.keycloakSession.active) {
+      // Keycloak session: keep the one user object (its token is kept current in place on every refresh) and merge
+      // the edit into it, so what consumers read never drifts from the session's token.
+      const current = this.keycloakSession.user
+      const token = current.token
+      Object.assign(current, updated_user, { token })
+      this.user_bs.next(current)
+      return
+    }
+
     // REPUBLISH THE (UPDATED) USER OBJECT
     this.user_bs.next(updated_user)
 
@@ -1179,6 +1189,10 @@ export class AuthService {
     // this.resetSleekplanUser()
     this.closeSleekplanWidget()
     this.logger.log('[AUTH-SERV] SSO Signout calledby +++++ ', calledby)
+    if (this.keycloakSession.active) {
+      this.signOutKeycloak()
+      return
+    }
     if (calledby !== 'autologin') {
       // Before clearing user: AuthGuard will re-run on the current protected URL and would
       // otherwise set wannago to that URL → signup skips onboarding / lands on a stale project.
@@ -1432,6 +1446,21 @@ export class AuthService {
         this.signoutNoFirebase(calledby)
       }
     }
+  }
+
+  /** Keycloak session: close the websocket, drop the in-memory state, RP-initiated logout (ends the SSO session for the studio too). */
+  private signOutKeycloak() {
+    try {
+      if (window && window['tiledesk_widget_logout']) {
+        window['tiledesk_widget_logout']()
+      }
+    } catch (err) {
+      this.logger.error('[AUTH-SERV] tiledesk_widget_logout err ', err)
+    }
+    this.webSocketClose()
+    this.user_bs.next(null)
+    this.project_bs.next(null)
+    void this.keycloakSession.logout()
   }
 
   removeInstanceIdAndSignout(calledby, FCMcurrentToken, userId) {

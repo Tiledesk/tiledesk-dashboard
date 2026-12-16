@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { APPS_TITLE, INTEGRATIONS_KEYS } from 'app/integrations/utils';
 import { AppConfigService } from './app-config.service';
 import { LoggerService } from './logger/logger.service';
+import { KeycloakSessionService } from '../core/keycloak-session';
 
 export interface AppLaunchCode {
   code: string;
@@ -34,7 +35,8 @@ export class AppLaunchService {
   constructor(
     public appConfigService: AppConfigService,
     private logger: LoggerService,
-    private http: HttpClient
+    private http: HttpClient,
+    private keycloakSession: KeycloakSessionService
   ) { }
 
   static appForChannel(channel: string): string | undefined {
@@ -62,13 +64,18 @@ export class AppLaunchService {
    * `token=…` for the others and for servers where launch codes are missing (404) or not enabled (503).
    */
   iframeCredentials(projectId: string, app: string | undefined, token: string): Observable<string> {
+    // Keycloak session: the access token never goes in a URL, so launch codes or nothing.
+    const kc = this.keycloakSession.active;
     const tokenParam = 'token=' + token;
     if (!app) {
-      return of(tokenParam);
+      return kc ? throwError(new Error('This app cannot be opened with a Keycloak session')) : of(tokenParam);
     }
     return this.createLaunchCode(projectId, app, token).pipe(
       map((res) => 'code=' + encodeURIComponent(res.code)),
       catchError((err) => {
+        if (kc && err && (err.status === 404 || err.status === 503)) {
+          return throwError(new Error('Launch codes are not available for ' + app));
+        }
         if (err && (err.status === 404 || err.status === 503)) {
           this.logger.warn('[APP-LAUNCH] launch codes not available for ' + app + ', the iframe gets the token');
           return of(tokenParam);

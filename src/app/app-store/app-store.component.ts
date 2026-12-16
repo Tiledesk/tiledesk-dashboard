@@ -3,6 +3,7 @@ import { AppStoreService } from '../services/app-store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Subscription } from 'rxjs'
+import { KeycloakSessionService } from '../core/keycloak-session'
 import { LoggerService } from '../services/logger/logger.service';
 import { NotifyService } from 'app/core/notify.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -93,7 +94,8 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
     private faqKbService: FaqKbService,
     public dialog: MatDialog,
     private roleService: RoleService,
-    public rolesService: RolesService
+    public rolesService: RolesService,
+    private keycloakSession: KeycloakSessionService
   ) {
     super(prjctPlanService, notify);
     const brand = brandService.getBrand();
@@ -464,6 +466,13 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
   }
 
 
+  /** Third-party install URL: project_id, and the token only in a legacy session (never in a URL in a Keycloak one). */
+  installationUrlWithQuery(installationUrl: string, urlHasQueryString: boolean): string {
+    const sep = urlHasQueryString === false ? '?' : '&'
+    const token = this.keycloakSession.active ? '' : '&token=' + this.TOKEN
+    return installationUrl + sep + 'project_id=' + this.projectId + token
+  }
+
   installApp(app, installationType: string, installationUrl: string, appTitle: string, appId: string) {
     if (this.PERMISSION_TO_UPDATE === false) {
       this.notify.presentDialogNoPermissionToPermomfAction()
@@ -487,12 +496,7 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
       this.logger.log('[APP-STORE] installationUrl Has QueryString ', urlHasQueryString);
 
 
-      let installationUrlWithQueryString = ''
-      if (urlHasQueryString === false) {
-        installationUrlWithQueryString = installationUrl + '?project_id=' + this.projectId + '&token=' + this.TOKEN
-      } else {
-        installationUrlWithQueryString = installationUrl + '&project_id=' + this.projectId + '&token=' + this.TOKEN
-      }
+      const installationUrlWithQueryString = this.installationUrlWithQuery(installationUrl, urlHasQueryString)
 
       if (installationType === 'internal') {
         this.logger.log("[APP-STORE] Navigation to: " + 'project/' + this.projectId + '/app-store-install', installationUrlWithQueryString, appTitle)

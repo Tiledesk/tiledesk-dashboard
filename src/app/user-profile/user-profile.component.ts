@@ -22,6 +22,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { PricingBaseComponent } from 'app/pricing/pricing-base/pricing-base.component';
 import { BrandService } from 'app/services/brand.service';
 import { NavigationService } from 'app/services/navigation.service';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 
 const Swal = require('sweetalert2')
 
@@ -179,7 +180,8 @@ export class UserProfileComponent extends PricingBaseComponent implements OnInit
     public prjctPlanService: ProjectPlanService,
     private sanitizer: DomSanitizer,
     public brandService: BrandService,
-    private navSvc: NavigationService
+    private navSvc: NavigationService,
+    public keycloakSession: KeycloakSessionService
   ) {
     super(prjctPlanService, notify);
     const brand = brandService.getBrand(); 
@@ -814,6 +816,11 @@ export class UserProfileComponent extends PricingBaseComponent implements OnInit
 
   goBack() {
     this._location.back();
+  }
+
+  /** Keycloak session: the account action page (two-factor app, email change). The URL is built on click. */
+  startAccountAction(action: 'CONFIGURE_TOTP' | 'UPDATE_EMAIL') {
+    this.keycloakSession.goAccountAction(action).catch((err) => this.logger.error('[USER-PROFILE] account action error ', err))
   }
 
   goToChangePsw() {

@@ -393,6 +393,7 @@ import { UnauthorizedToUpgradeComponent } from './auth/unauthorized-to-upgrade/u
 import { RolesService } from './services/roles.service';
 import { KeycloakAuthInterceptor } from './services/interceptor/keycloak-auth.interceptor';
 import { KeycloakSessionService, startKeycloakSession } from './core/keycloak-session';
+import { ImpersonationBannerComponent } from './components/impersonation-banner/impersonation-banner.component';
 import { HttpStatsService } from './services/http-stats.service';
 import { HttpStatsDashboardComponent } from './http-stats-dashboard/http-stats-dashboard.component';
 import { MaintenancePageComponent } from './auth/maintenance-page/maintenance-page.component';
@@ -490,6 +491,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
   declarations: [
     OnlynumberDirective,
     AppComponent,
+    ImpersonationBannerComponent,
     UserProfileComponent,
     // HomeComponent, // now lazy
     // ContactsComponent, // now lazy
