@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.11.2
+- Restyles the dashboard with the new design
+
 ### 2.11.1
 - Disable self-service signup
 
