@@ -217,6 +217,7 @@
     "ContactId": "Kontakt identifikatori",
     "ContactEmail": "Aloqa elektron pochtasi",
     "Created": "Yaratilgan",
+    "ClosedAt": "Yopilgan sana",
     "By": "tomonidan",
     "CreatedBy": "Tomonidan yaratilgan",
     "NoContact": "Kontakt yo'q",
@@ -1415,6 +1416,7 @@
         "theMaximumAllowedIs_10000000": "ruxsat etilgan maksimal miqdor - 10.000.000",
         "ChatsReassigned": "Chatlar qayta tayinlandi",
         "AutomaticUnavailableStatus": "Avtomatik mavjud emas holati",
+        "AutomaticAvailability": "Avtomatik mavjudlik",
         "SetAnAgentStatusToUnavailable": "Agar agentga ketma-ket chatlar qayta tayinlangan bo‘lsa, uning holatini mavjud emas qilib belgilang",
         "ItSetAnAgentStatusToUnavailable": "Bu agentning maqomini, agar ular ketma-ket chatlar soni qayta tayinlangan bo'lsa, mavjud emas qilib qo'ydi",
         "NumberOfChatsReassignedBefore": "Agent maqomi o'zgarishidan oldin qayta tayinlangan chatlar soni",
@@ -1794,6 +1796,7 @@
         "DeptBot": "Bo'limning AI agenti",
         "DeptAgents": "Departament agentlari",
         "AssignTo": "tayinlash",
+        "LearnMoreAboutGroupAssignment": "Guruhlarga tayinlash va yuklamani muvozanatlash haqida batafsil ma'lumot",
         "AutomaticallyAssign": "Avtomatik ravishda kiruvchi suhbatlarni Onlayn agentlarga tayinlang.",
         "AgentsAreNotified": "Agentlar xizmat ko'rsatilmaganlardan chatlarni qo'lda oladi.",
         "NotificationMsgs": {

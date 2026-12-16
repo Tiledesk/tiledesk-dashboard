@@ -217,6 +217,7 @@
     "ContactId": "Id de contacto",
     "ContactEmail": "Email de contacto",
     "Created": "Creada",
+    "ClosedAt": "Cerrada el",
     "By": "por",
     "CreatedBy": "Creada por",
     "NoContact": "Sin contacto",
@@ -1401,6 +1402,7 @@
         "theMaximumAllowedIs_10000000": "el máximo permitido es 10.000.000",
         "ChatsReassigned": "Chats reasignados",
         "AutomaticUnavailableStatus": "Estado automático no disponible",
+        "AutomaticAvailability": "Disponibilidad automática",
         "SetAnAgentStatusToUnavailable": "Establecer el estado de un agente no disponible si tiene un número consecutivo de chats reasignados",
         "ItSetAnAgentStatusToUnavailable": "Establece el estado de un agente no disponible si tienen un número consecutivo de chats reasignados",
         "NumberOfChatsReassignedBefore": "Número de chats reasignados antes de que el estado del agente sea cambiado",
@@ -1779,6 +1781,7 @@
         "DeptBot": "Agente IA del departamento",
         "DeptAgents": "Agentes obsesionados",
         "AssignTo": "Asignar a",
+        "LearnMoreAboutGroupAssignment": "Más información sobre la asignación de grupos y el equilibrio de carga",
         "AutomaticallyAssign": "Asignar automáticamente conversaciones entrantes a los agentes en línea.",
         "AgentsAreNotified": "Los agentes recibirán manualmente chats de los no atendidos.",
         "NotificationMsgs": {

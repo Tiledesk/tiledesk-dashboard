@@ -219,6 +219,7 @@
     "ContactId": "Kişi Kimliği",
     "ContactEmail": "İletişim E-posta",
     "Created": "oluşturuldu",
+    "ClosedAt": "Kapanma tarihi",
     "By": "ile",
     "CreatedBy": "Tarafından yaratıldı",
     "NoContact": "İletişim yok",
@@ -1417,6 +1418,7 @@
         "theMaximumAllowedIs_10000000": "izin verilen maksimum 10.000.000",
         "ChatsReassigned": "Sohbetler yeniden atandı",
         "AutomaticUnavailableStatus": "Otomatik kullanılamıyor durumu",
+        "AutomaticAvailability": "Otomatik uygunluk",
         "SetAnAgentStatusToUnavailable": "Ardışık sayıda yeniden atanmış sohbetleri varsa, bir temsilcinin durumunu müsait değil olarak ayarlayın",
         "ItSetAnAgentStatusToUnavailable": "Ardışık sayıda yeniden atanmış sohbetleri varsa, bir temsilcinin durumunu kullanılamaz olarak ayarlar",
         "NumberOfChatsReassignedBefore": "Temsilcinin durumu değiştirilmeden önce yeniden atanan sohbet sayısı",
@@ -1796,6 +1798,7 @@
         "DeptBot": "Bölümün AI ajanı",
         "DeptAgents": "Departman Temsilcileri",
         "AssignTo": "Atamak",
+        "LearnMoreAboutGroupAssignment": "Grup atama ve yük dengeleme hakkında daha fazla bilgi edinin",
         "AutomaticallyAssign": "Gelen konuşmaları Çevrimiçi aracılara otomatik olarak atayın.",
         "AgentsAreNotified": "Aracılar, hizmet verilmeyenlerden manuel olarak sohbet alır.",
         "NotificationMsgs": {

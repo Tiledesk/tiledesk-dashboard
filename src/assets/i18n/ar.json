@@ -218,6 +218,7 @@
     "ContactId": "معرف جهة الاتصال",
     "ContactEmail": "البريد الإلكتروني للتواصل",
     "Created": "تم الإنشاء",
+    "ClosedAt": "أُغلقت في",
     "By": "بواسطة",
     "CreatedBy": "انشأ من قبل",
     "NoContact": "لا اتصال",
@@ -1415,6 +1416,7 @@
         "theMaximumAllowedIs_10000000": "الحد الأقصى المسموح به هو 10.000.000",
         "ChatsReassigned": "إعادة تعيين الدردشات",
         "AutomaticUnavailableStatus": "حالة عدم التوفر التلقائي",
+        "AutomaticAvailability": "التوفر التلقائي",
         "SetAnAgentStatusToUnavailable": "عيّن حالة الوكيل على \"غير متاح\" إذا تمت إعادة تعيين عدد متتالي من الدردشات",
         "ItSetAnAgentStatusToUnavailable": "يتم تعيين حالة الوكيل على \"غير متاح\" إذا تمت إعادة تعيين عدد متتالي من الدردشات",
         "NumberOfChatsReassignedBefore": "عدد الدردشات التي تمت إعادة تعيينها قبل تغيير حالة الوكيل",
@@ -1794,6 +1796,7 @@
         "DeptBot": "وكيل AI من القسم",
         "DeptAgents": "وكلاء القسم",
         "AssignTo": "يسند إلى",
+        "LearnMoreAboutGroupAssignment": "اعرف المزيد حول تعيين المجموعات وموازنة الحمل",
         "AutomaticallyAssign": "قم بتعيين المحادثات الواردة تلقائيًا للوكلاء عبر الإنترنت.",
         "AgentsAreNotified": "سيحصل الوكلاء على الدردشات يدويًا من غير المخدومين.",
         "NotificationMsgs": {
