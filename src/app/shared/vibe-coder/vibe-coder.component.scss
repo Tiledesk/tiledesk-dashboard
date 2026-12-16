@@ -263,7 +263,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: #9044eb;
+  background: var(--kb-accent);
   color: #fff;
   cursor: pointer;
   overflow: hidden;
@@ -292,7 +292,7 @@
 
 .vibe-coder__start--loading,
 .vibe-coder__start--loading:disabled {
-  background: #9044eb;
+  background: var(--kb-accent);
   color: #fff;
   cursor: wait;
   opacity: 1;

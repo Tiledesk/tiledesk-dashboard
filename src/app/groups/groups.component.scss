@@ -1,5 +1,9 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
 // .modal {
 //     top: 0;
 // }
@@ -253,10 +257,12 @@ only screen and (max-width: 760px),
 // }
 
 .column-th-span {
-    font-size: 14px;
-    font-weight: 500;
-    color: #353f45;
-    // color: #566787;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-primary);
 }
 
 
@@ -312,24 +318,24 @@ only screen and (max-width: 760px),
 }
 
 .title-attribute {
-  font-family: var(--header-font-family); // "Poppins", "Roboto", "Arial", sans-serif;
-  color:var(--text-color); // #394f5a;
-  font-weight: 400;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  font-weight: var(--label-weight);
 }
 
 
 .help-link>span>svg {
-  fill: var(--blue-light);
+  fill: var(--kb-accent);
 }
 
 .help-link>a {
-  color:var(--blue-light) !important;
+  color: var(--kb-accent) !important;
   vertical-align: middle;
-  font-size: 14px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
   cursor: pointer;
   margin-left: 8px;
-  // text-decoration: underline;
 }
 
 .help-link:hover>a {
@@ -361,9 +367,20 @@ only screen and (max-width: 760px),
   justify-content: center;
   height: 60px;
   align-items: center;
-  font-size: 14px;
-  font-weight: 400;
-  color: #7695a5;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
+}
+
+.no-groups-msg {
+  margin-bottom: 0;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
 }
 
 .group-avatar {
@@ -375,7 +392,7 @@ only screen and (max-width: 760px),
     color: #fff;
     font-size: 24px;
     font-weight: 400;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
 }
 
 .pagination-controls {
@@ -393,6 +410,35 @@ only screen and (max-width: 760px),
 
 .flex-left {
   flex: 1; /* Occupa 1 parte dello spazio disponibile */
+  display: flex;
+  align-items: center;
+}
+
+.custom-anchor-to-docs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  border-radius: 6px;
+  color: var(--kb-accent);
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+
+  svg {
+    flex-shrink: 0;
+    color: currentColor;
+  }
+
+  &:hover {
+    background-color: rgba(21, 101, 192, 0.08);
+    text-decoration: none;
+  }
 }
 
 .flex-center {
@@ -407,13 +453,59 @@ only screen and (max-width: 760px),
   justify-content: flex-end;
 }
 
+.search-input {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
+}
+
 .no-results {
   display: flex;
   align-items: center;
-  color: #647491;
-  font-size: 14px;
-  font-weight: 400;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
   justify-content: center;
+}
+
+.modal-title {
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
+}
+
+.custom--modal-content > .modal-header > h4.modal-title {
+  font-family: var(--font-family) !important;
+  font-weight: var(--section-title-weight) !important;
+}
+
+.modal-body,
+.modal-body--content {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
+
+  p {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+  }
+
+  strong,
+  b {
+    font-weight: var(--label-weight);
+    color: var(--text-primary);
+  }
 }
 
 .bg-disabled {

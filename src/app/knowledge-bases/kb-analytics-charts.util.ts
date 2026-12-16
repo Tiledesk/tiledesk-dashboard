@@ -418,6 +418,7 @@ export function buildAnswerRateChartOption(
         type: 'line',
         smooth: true,
         showSymbol: true,
+        symbol: 'circle',
         symbolSize: 6,
         clip: false,
         lineStyle: { width: 2 },

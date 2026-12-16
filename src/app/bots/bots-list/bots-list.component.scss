@@ -362,16 +362,15 @@ input[type="checkbox"]:disabled {
 // }
 
 .no-bot-msg {
-  // font-size: 18px;
-  font-size: 24px;
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
+  letter-spacing: var(--page-title-tracking);
   margin-bottom: 0px;
-  color: var(--text-color);
-  // font-weight: 400;
-  font-weight: 600;
-  font-family: var(--header-font-family);
+  color: var(--text-primary);
+  font-weight: var(--page-title-weight);
+  font-family: var(--font-family);
   margin-top: 60px;
   text-align: center;
-  line-height: 1.7em;
 }
 
 .btn---link {
@@ -552,14 +551,16 @@ input[type="checkbox"]:disabled {
 
 .add---content-card-wpr {
   position: relative;
-  background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 3px #0000001a, 0 1px 2px -1px #0000001a !important;
-  border: 1px solid rgb(226, 232, 239);
+  background-color: var(--kb-card-background);
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--card-elevation) !important;
+  border: 1px solid var(--kb-card-border);
   outline: none;
   cursor: pointer;
   min-height: 200px;
   pointer-events: auto;
+  color: var(--kb-text);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .add---content-card-content.aiagents {
@@ -595,7 +596,9 @@ input[type="checkbox"]:disabled {
 }
 
 .add---content-card-wpr:hover {
-  box-shadow: 0 7px 8px -4px #0003, 0 12px 17px 2px #00000024, 0 5px 22px 4px #0000001f !important;
+  background-color: var(--kb-card-hover-background);
+  border-color: var(--kb-card-hover-border);
+  box-shadow: var(--card-deep-elevation) !important;
 }
 
 .add---content-card-wpr:hover>.add---content-card-content .add-content-card-content-icon-wpr>span>svg {
@@ -609,16 +612,19 @@ input[type="checkbox"]:disabled {
 
 
 .select-flow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
   box-shadow: unset !important;
-  border-radius: 9999px !important;
-  background-color: var(--blue-20) !important;
+  border-radius: 8px !important;
+  background-color: var(--kb-accent) !important;
   text-transform: none !important;
   margin-bottom: 0 !important; // Remove bottom margin to prevent spacing
-  padding-bottom: 0 !important; // Remove bottom padding
-  font-size: 14px !important;
-  font-family: var(--header-font-family) !important;
-  padding-top: 10px !important;
-  padding-bottom: 10px !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--label-weight) !important;
+  font-family: var(--font-family) !important;
+  padding: 0 16px !important;
   // Gap to the import btn; right edge of the group matches .cl-card-action-group (20px)
   margin-right: 12px;
   color: #fff !important; // Keep text white
@@ -633,8 +639,26 @@ input[type="checkbox"]:disabled {
 
 // Rightmost header control — same inset as card action icons (.cl-card-action-group)
 .bots-list-import-agent-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  width: 36px;
+  padding: 0 !important;
   margin-right: 20px;
-  border-radius: 9999px !important;
+  border-radius: 8px !important;
+  background-color: var(--kb-outline-btn-bg) !important;
+  border: 1px solid var(--kb-outline-btn-border) !important;
+  color: var(--text-primary) !important;
+
+  svg {
+    fill: var(--text-primary);
+  }
+
+  &:hover:not(:disabled) {
+    background-color: var(--kb-outline-btn-hover-bg) !important;
+    border-color: var(--kb-outline-btn-hover-border) !important;
+  }
 
   &:disabled,
   &.disabled {
@@ -644,7 +668,26 @@ input[type="checkbox"]:disabled {
 }
 
 .bots-list-add-from-template-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px !important;
   margin-right: 12px;
+  border-radius: 8px !important;
+  background-color: var(--kb-outline-btn-bg) !important;
+  border: 1px solid var(--kb-outline-btn-border) !important;
+  color: var(--text-primary) !important;
+  font-family: var(--font-family) !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--label-weight) !important;
+  text-transform: none !important;
+
+  &:hover {
+    background-color: var(--kb-outline-btn-hover-bg) !important;
+    border-color: var(--kb-outline-btn-hover-border) !important;
+    color: var(--text-primary) !important;
+  }
 }
 
 .select-flow-btn:hover,
@@ -1127,7 +1170,13 @@ input[type="checkbox"]:disabled {
 .dropdown > #orderByDropdown ~ .dropdown-menu {
   right: 0 !important;
   left: auto !important;
+  top: 100% !important;
+  margin-top: 4px !important;
+  transform: none !important;
   min-width: max-content;
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  border-radius: 8px;
 }
 
 // Fix dropdown-item padding and margin to prevent overflow
@@ -1143,8 +1192,10 @@ input[type="checkbox"]:disabled {
   display: block;
   width: 100%;
   clear: both;
-  font-weight: 400;
-  color: #212529;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
   text-align: inherit;
   text-decoration: none;
   white-space: nowrap;
@@ -1430,4 +1481,53 @@ agent-exec-tabs.bots-list-tabs {
 // Run controls (Webhook / Scheduled agents)
 .agent-schedule-btn.agent-schedule-running mat-icon {
   color: #d93025;
+}
+
+// Delete AI agent modal (typography on design tokens)
+.delete-ai-agent-modal {
+  font-family: var(--font-family);
+
+  .modal-title,
+  .modal-body,
+  .modal-body--content {
+    font-family: var(--font-family);
+  }
+
+  // demo.scss forces font-weight: 400 !important on custom modal h4
+  .custom--modal-content>.modal-header>h4.modal-title {
+    font-family: var(--font-family) !important;
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight) !important;
+    color: var(--text-primary);
+  }
+
+  .modal-body {
+    min-height: unset;
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+  }
+
+  .modal-body--content {
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary);
+
+    strong {
+      font-weight: var(--label-weight);
+      color: var(--text-primary);
+    }
+  }
+
+  .modal-body input[type="text"] {
+    height: 36px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    font-weight: var(--body-weight);
+    line-height: var(--body-leading);
+    border-radius: var(--btn-border-radius, 8px);
+  }
 }

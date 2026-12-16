@@ -56,11 +56,11 @@
                  (projectUsersLength + countOfPendingInvites <= seatsLimit))">
 
                     <i class="material-icons" style="vertical-align: middle;"
-                      [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? '#f44336' : '#039be5' }">
+                      [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? 'var(--red-color)' : 'var(--kb-accent)' }">
                       info
                     </i>
                     <span class="msg-alert"
-                      [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? '#f44336' : '#394f5a' }">
+                      [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? 'var(--red-color)' : 'var(--text-primary)' }">
                       {{ "YouCurrentlyAreUsing" | translate }} {{ this.projectUsersLength + this.countOfPendingInvites
                       }}
                       {{ "Of" | translate }} {{ seatsLimit }} {{ "ActiveOperatorSeatsInThe" | translate }}
@@ -167,7 +167,7 @@
                           [(ngModel)]="searchTerm" 
                           (ngModelChange)="onSearchChange($event)"
                           placeholder="Search teammate by name or email..." 
-                          class="search-input" style="height: 40px;
+                          class="search-input" style="height: 36px;
                               padding: 5px 15px;
                               border: 1px solid lightgrey;
                               border-radius: 9999px;width: 100%;">
@@ -304,7 +304,7 @@
                                 </svg>
 
                                 <span
-                                  style="font-size: 11px; color: #7695a5; position: relative; left: -2px;top: -1px;">
+                                  style="font-family: var(--font-family); font-size: var(--body-size); color: var(--text-secondary); position: relative; left: -2px;top: -1px;">
                                   {{ tag.tag}}
                                 </span>
                               </span>

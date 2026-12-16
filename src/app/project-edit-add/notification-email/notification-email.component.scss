@@ -1,5 +1,9 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
 // // - start - BOTTOM NAVBAR  //
 // .email-tmplt-bottom-nav {
 //   background-color: #fff;
@@ -141,12 +145,12 @@
 }
 
 .nav-email-tmplt-li-active:hover {
-  background-color: #3ea9f5;
+  background-color: var(--kb-accent);
   color: #fff !important;
 }
 
 .nav-email-tmplt-li-active {
-  background-color: #3ea9f5;
+  background-color: var(--kb-accent);
   color: #fff !important;
 }
 
@@ -174,7 +178,7 @@
 }
 
 .stretchspinner_in_app_install>div {
-  background-color: var(--blue-20);
+  background-color: var(--kb-accent);
   height: 100%;
   width: 6px;
   display: inline-block;
@@ -248,24 +252,31 @@
 }
 
 .tab-active-color {
-  color: var(--blue-20) !important;
+  color: var(--kb-accent) !important;
   opacity: 1 !important;
-  font-weight: 400;
+  font-weight: var(--label-weight);
 }
 
-::ng-deep .mat-tab-nav-bar.mat-primary .mat-ink-bar {
-  background-color: var(--blue-20) !important; // #673ab7;
+::ng-deep .mat-tab-nav-bar.mat-primary .mat-ink-bar,
+::ng-deep .mdc-tab-indicator__content--underline {
+  background-color: var(--kb-accent) !important;
+  border-color: var(--kb-accent) !important;
 }
 
-::ng-deep .mat-tab-links>a {
-  font-weight: 400;
+::ng-deep .mat-tab-links>a,
+::ng-deep .mat-mdc-tab-link {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
 }
 
-::ng-deep .mat-tab-links {
+::ng-deep .mat-tab-links,
+::ng-deep .mat-mdc-tab-links {
 
   a:hover,
   a:focus {
-    color: var(--blue-20) !important;
+    color: var(--kb-accent) !important;
     text-decoration: none;
     opacity: 1 !important;
   }
@@ -276,11 +287,12 @@
   border-radius: 12px;
   border: solid 1px #ddd;
   padding: 8px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
   resize: none;
-  color: #3c4858;
-  font-size: 14px;
-  line-height: 21px;
+  color: var(--text-primary);
 }
 
 .template-iframe-col>iframe {

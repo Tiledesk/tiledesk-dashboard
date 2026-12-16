@@ -24,6 +24,7 @@
 .table td,
 .table th {
   vertical-align: middle;
+  font-family: var(--font-family);
 }
 
 .table td {
@@ -81,6 +82,7 @@ button {
 .table td,
 .table th {
   vertical-align: middle;
+  font-family: var(--font-family);
 }
 /* REMOVE THE BORDER THAT IS USED TO SHOW THAT THE ELEMENT IS FOCUSED */
 // IN THIS PAGE (REQUESTS) IS USED TO REMOVE THE BLU BORDER ABOVE THE MODAL WHEN THE USER CLICK OVER ITS
@@ -114,21 +116,22 @@ p.member:hover {
 }
 
 .customh4 {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  font-size: 16px;
-  font-weight: 400;
-  //    color: #394f5a !important;
-  color: rgba(0, 0, 0, 0.54) !important;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary) !important;
 }
 
 .customh5 {
   margin-bottom: 0;
-  color: #505458;
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  font-weight: var(--font-weight-semibold);
   display: inline-block;
   margin-right: 10px;
-  line-height: 1.4;
+  line-height: var(--label-leading);
 }
 
 .card-header {
@@ -175,16 +178,16 @@ span .switch-agent-admin-requests-btn {
 }
 
 .table-head-span {
-  color: #566787;
-  font-weight: 700;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  // text-transform: uppercase;
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-weight: var(--table-header-label-weight);
+  font-family: var(--font-family);
+  font-size: var(--table-header-label-size);
 }
 
 .table-body-span {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  color: rgb(118, 149, 165);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  color: var(--text-secondary);
 }
 
 .all-agents-requests-btn {
@@ -286,7 +289,7 @@ span .switch-agent-admin-requests-btn {
 }
 
 .requester---email {
-  color: #7695a5;
+  color: var(--text-secondary);
   font-weight: 400;
   line-height: 18px;
   font-size: 11px;
@@ -335,7 +338,7 @@ span .switch-agent-admin-requests-btn {
 }
 
 .requester-email {
-  color: #7695a5;
+  color: var(--text-secondary);
   font-weight: 400;
   line-height: 18px;
   font-size: 11px;
@@ -485,15 +488,15 @@ span .switch-agent-admin-requests-btn {
 /// PULSE (end)
 
 .huge {
-  font-family: Lato, Roboto, Helvetica, Arial, sans-serif;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-normal);
 }
 
 .column-th-span {
-  font-size: 14px;
-  font-weight: 500;
-  color: #353f45;
-  // color: #566787;
+  font-family: var(--font-family);
+  font-size: var(--table-header-label-size);
+  font-weight: var(--table-header-label-weight);
+  color: var(--table-header-color);
 }
 .card-header-custom {
   box-shadow: none !important;
@@ -503,8 +506,9 @@ span .switch-agent-admin-requests-btn {
 }
 
 .column-td {
-  font-size: 12px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--table-row-size);
+  font-weight: var(--table-row-weight);
 }
 
 .request-first-text:hover {
@@ -810,6 +814,22 @@ div[style*="position: relative"] > span[style*="cursor:pointer"] {
 }
 
 // Tooltip style moved to src/assets/css/material-mdc-overrides.scss (.mat-white-tooltip)
+
+:host {
+  font-family: var(--font-family);
+}
+
+.td--actions .btn-tdblu,
+.td--actions .btn-tdblu:focus,
+.td--actions .btn-tdblu:active {
+  color: var(--kb-accent);
+  background-color: transparent !important;
+}
+
+.td--actions .btn-tdblu:hover {
+  color: var(--kb-accent);
+  background-color: var(--kb-accent-subtle) !important;
+}
 
 .requester-verified-icon {
   position: absolute;

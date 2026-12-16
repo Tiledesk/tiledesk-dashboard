@@ -24,7 +24,19 @@
 
 .modal-title {
   margin: 0;
-  line-height: 1.42857143;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  letter-spacing: var(--section-title-tracking);
+  color: var(--text-primary);
+}
+
+.modal-body label {
+  font-family: var(--font-family) !important;
+  font-size: var(--label-size) !important;
+  font-weight: var(--label-weight) !important;
+  color: var(--text-secondary) !important;
 }
 
 button.close {
@@ -93,52 +105,52 @@ button.close {
 input[type="text"] {
   // min-width: 307px !important;
   height: 36px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   width: 100%;
   margin-bottom: 10px;
   -webkit-appearance: none;
   appearance: none;
-  background: #fff;
-  border: 1px solid #d9d9d9 !important;
-  border-top: 1px solid #c0c0c0;
+  background: var(--kb-input-background) !important;
+  border: 1px solid var(--kb-input-border) !important;
   padding: 0 8px;
   box-sizing: border-box;
   -moz-box-sizing: border-box;
-  border-radius: 5px;
-  color: #000000de !important;
-  font-weight: 300;
+  border-radius: var(--btn-border-radius);
+  color: var(--text-primary) !important;
+  font-weight: var(--body-weight);
 }
 
 input[type="email"] {
   // min-width: 307px !important;
   height: 36px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   width: 100%;
   margin-bottom: 10px;
   -webkit-appearance: none;
   appearance: none;
-  background: #fff;
-  border: 1px solid #d9d9d9 !important;
-  border-top: 1px solid #c0c0c0;
+  background: var(--kb-input-background) !important;
+  border: 1px solid var(--kb-input-border) !important;
   padding: 0 8px;
   box-sizing: border-box;
   -moz-box-sizing: border-box;
-  border-radius: 5px;
-  color: #000000de !important;
-  font-weight: 300;
+  border-radius: var(--btn-border-radius);
+  color: var(--text-primary) !important;
+  font-weight: var(--body-weight);
 }
 
 textarea[type="text"] {
   // min-width: 307px !important;
   // height: 36px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   width: 100%;
   margin-bottom: 10px;
   -webkit-appearance: none;
   appearance: none;
-  background: #fff;
-  border: 1px solid #d9d9d9 !important;
-  border-top: 1px solid #c0c0c0;
+  background: var(--kb-input-background) !important;
+  border: 1px solid var(--kb-input-border) !important;
   /* border-radius: 2px; */
   padding-right: 8px;
   padding-top: 5px;
@@ -147,9 +159,9 @@ textarea[type="text"] {
   box-sizing: border-box;
   -moz-box-sizing: border-box;
   border-radius: 5px;
-  background-color: #fff !important;
-  color: #000000de !important;
-  font-weight: 300;
+  background-color: var(--kb-input-background) !important;
+  color: var(--text-primary) !important;
+  font-weight: var(--body-weight);
 }
 
 /* END texarea & input in  MODAL  */
@@ -251,7 +263,7 @@ p.member:hover {
 }
 
 .customh4 {
-  font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
+  font-family: var(--font-family);
   font-size: 16px;
   font-weight: 400;
   //    color: #394f5a !important;
@@ -316,13 +328,13 @@ span .switch-agent-admin-requests-btn {
 .table-head-span {
   color: #566787;
   font-weight: 500;
-  font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
+  font-family: var(--font-family);
   // text-transform: uppercase;
   font-size: 13px;
 }
 
 .table-body-span {
-  font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
+  font-family: var(--font-family);
   color: rgb(118, 149, 165);
 }
 
@@ -374,10 +386,11 @@ span .switch-agent-admin-requests-btn {
 }
 
 .requester-email {
-  color: #7695a5;
-  font-weight: 400;
-  line-height: 18px;
-  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-weight: var(--helper-weight);
+  line-height: var(--helper-leading);
+  font-size: var(--helper-size);
   display: block;
   margin-left: 34px;
   margin-top: -8px;
@@ -513,9 +526,10 @@ span .switch-agent-admin-requests-btn {
 }
 
 .column-th-span {
-  font-size: 14px;
-  font-weight: 500;
-  color: #353f45;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
   // color: #566787;
 }
 
@@ -590,17 +604,32 @@ span .switch-agent-admin-requests-btn {
 
 
 
-.show-request-on-map>a>span {
-  margin-top: 3px;
-  color: var(--blue-20) !important;
+// Le due icone della bottom-nav destra (mappa e ricerca) condividono lo stesso allineamento verticale e hover della navbar
+.show-request-on-map>a,
+.see-no-realtime-request>a {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 !important;
+  border-radius: 8px;
+
+  &:hover {
+    background-color: var(--navbar-menu-hover-background);
+  }
 }
 
+.show-request-on-map>a>span,
 .see-no-realtime-request>a>span {
-  margin-top: 3px;
-  color: var(--blue-20) !important;
-  font-size: 27px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+  margin-top: 0;
   position: relative;
-  top: -3px;
+  top: 0;
+  color: var(--kb-accent) !important;
 }
 
 .navbar-btn {
@@ -613,7 +642,7 @@ span .switch-agent-admin-requests-btn {
   float: right !important;
   padding-top: 10px !important;
   padding-left: 0px !important;
-  padding-right: 0px !important;
+  padding-right: 18px !important;
 }
 
 @media (max-width: 724px) {
@@ -703,6 +732,7 @@ span .switch-agent-admin-requests-btn {
   flex-direction: row;
   flex-wrap: nowrap;
   align-items: center;
+  min-height: 48px;
 }
 
 .middle-nw.middle-nw--teammates {
@@ -730,7 +760,7 @@ span .switch-agent-admin-requests-btn {
   margin-right: 6px;
 }
 
-/* Chip +N / collassa: stile vicino a home `other-teammates`, allineato agli avatar 42px. */
+/* Chip +N / collassa: stile vicino a home `other-teammates`, allineato agli avatar 35px. */
 .teammates-carousel__overflow {
   flex: 0 0 auto;
   align-items: center;
@@ -745,12 +775,12 @@ span .switch-agent-admin-requests-btn {
 }
 
 .teammates-carousel__overflow-face {
-  width: 43px;
-  height: 43px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   background: rgb(33, 150, 243);
   color: #fff;
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 500;
   letter-spacing: -0.5px;
   display: flex;
@@ -775,15 +805,15 @@ span .switch-agent-admin-requests-btn {
 
 .teammates-carousel-skeleton__cell {
   cursor: default;
-  flex: 0 0 42px !important;
-  max-width: 42px;
-  min-width: 42px;
+  flex: 0 0 35px !important;
+  max-width: 35px;
+  min-width: 35px;
   padding: 0;
 }
 
 .teammates-carousel-skeleton__avatar {
-  width: 42px;
-  height: 42px;
+  width: 35px;
+  height: 35px;
   border-radius: 50%;
   border: 2px solid #fff;
   box-sizing: border-box;
@@ -825,13 +855,32 @@ span .switch-agent-admin-requests-btn {
 //   color: #fff;
 // }
 /* Ancoraggio badge avatar teammate (foto): pallino in basso a destra, person_off in alto a destra. */
+/* Avatar teammate 35px (foto, iniziali) */
 .teammates-carousel .served-by-conv-e {
   position: relative;
+  width: 35px;
+  height: 35px;
+}
+
+.teammates-carousel .served-by-conv-e img {
+  width: 35px;
+  height: 35px;
+}
+
+.teammates-carousel .altenative-conv-avatar-wrap {
+  width: 35px;
+  height: 35px;
+  top: 0;
+}
+
+.teammates-carousel .altenative-conv-avatar {
+  font-size: 13px;
+  line-height: 31px;
 }
 
 .teammates-with-picture-status-icon {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   float: left;
   border-radius: 50%;
   border: 1px solid #ffffff;
@@ -842,8 +891,8 @@ span .switch-agent-admin-requests-btn {
   z-index: 1;
   // top: 39px;
   // left: 38px;
-  top: 30px;
-  left: 30px;
+  top: 24px;
+  left: 24px;
 }
 
 .teammates-no-picture-assigned_requests_count {
@@ -871,8 +920,8 @@ span .switch-agent-admin-requests-btn {
 }
 
 .teammates-no-picture-status-icon {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   float: left;
   border-radius: 50%;
   border: 1px solid #ffffff;
@@ -883,38 +932,20 @@ span .switch-agent-admin-requests-btn {
   z-index: 1;
   // top: 39px;
   // left: 38px;
-  top: 29px;
-  left: 29px;
+  top: 22px;
+  left: 22px;
 }
 
-/* Teammate disabled: person_off in alto a destra; pallino disponibilità resta in basso a destra come gli altri. */
-.teammates-with-picture-disabled-icon,
-.teammates-no-picture-disabled-icon {
-  position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid #fff;
-  background-color: #78909c;
-  color: #fff;
-  box-sizing: border-box;
+/* Teammate disabled: avatar (foto o iniziali) in scala di grigi e attenuato; il pallino di stato resta a colori pieni sopra. */
+.teammates-carousel .served-by-conv-e.teammate-disabled img,
+.teammates-carousel .served-by-conv-e.teammate-disabled .altenative-conv-avatar-wrap {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.teammates-with-picture-status-icon,
+.teammates-no-picture-status-icon {
   z-index: 2;
-  top: -2px;
-  left: auto;
-  right: -3px;
-}
-
-.teammates-with-picture-disabled-icon .material-icons {
-  font-size: 13px;
-  line-height: 1;
-}
-
-.teammates-no-picture-disabled-icon .material-icons {
-  font-size: 12px;
-  line-height: 1;
 }
 
 .is-user-online {
@@ -1108,9 +1139,9 @@ span .switch-agent-admin-requests-btn {
 
 .served-unserved-sum {
   position: absolute;
-  left: 29px;
+  left: 16px;
   top: 12px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 400;
   background: #fff;
   line-height: 12px;
@@ -1542,9 +1573,10 @@ span .switch-agent-admin-requests-btn {
 }
 
 .requester-role-or-type {
-  font-size: 12px;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.54);
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
 }
 
 .open-requester-details-disable {
@@ -1554,7 +1586,7 @@ span .switch-agent-admin-requests-btn {
 }
 
 .conv-option-icon {
-  color: var(--text-color);
+  color: var(--text-secondary);
   vertical-align: middle;
   // background: rgb(221, 223, 230);
   padding: 6px;
@@ -1563,18 +1595,147 @@ span .switch-agent-admin-requests-btn {
 }
 
 .conv-option-icon-active {
-  color: var(--blue-20);
+  color: var(--kb-accent);
   // background: var(--blue-20);
 }
 
-.btn-primary-active {
-  height: 38px;
-  background: rgb(231, 241, 255);
-  box-shadow: unset;
-  color: var(--text-color);
-  text-transform: none;
-  font-weight: 400;
+// Icona SVG 16×16 centrata verticalmente e orizzontalmente nel contenitore
+.conv-option-icon--svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  line-height: 0;
+
+  > svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+  }
+
+  // Limite chat abilitato: stroke verde
+  &.conv-option-icon-active {
+    color: #3F9E58;
+
+    > svg {
+      stroke: #3F9E58;
+    }
+  }
+}
+
+.btn-primary-active.btn-chat-limit-active,
+.btn-primary-active.btn-chat-limit-active:hover {
+  background-color: #cff2d8;
+}
+
+// Opzione "Limite chat": pulsante quadrato solo icona (border-radius 4px) + label affiancata
+.chat-limit-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  &:hover .conv-option-icon--svg > svg {
+    transform: scale(1.12);
+  }
+}
+
+.btn-primary-active.chat-limit-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 25px;
+  min-width: 25px;
+  max-width: 25px;
+  height: 25px;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+}
+
+// Stato non attivo per tutte e 3 le opzioni Smart Assign: sfondo --kb-accent-subtle e icona --text-secondary
+.btn-primary-active.chat-limit-icon-btn.btn-primary-no-active,
+.btn-primary-active.chat-limit-icon-btn.btn-primary-no-active:hover {
+  background: var(--kb-accent-subtle) !important;
+
+  .conv-option-icon--svg {
+    color: var(--text-secondary);
+  }
+}
+
+.chat-limit-label {
+  font-family: var(--font-family);
   font-size: 14px;
+  line-height: var(--section-title-leading);
+  font-weight: 400;
+  letter-spacing: var(--section-title-tracking);
+  color: var(--text-primary);
+  margin: 0;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+// Popover "Limite chat" (hover). Il pannello vive nell'overlay CDK, quindi usa ::ng-deep
+::ng-deep .chat-limit-popover-panel {
+  background: var(--navbar-menu-background);
+  border: 1px solid var(--navbar-menu-border-color);
+  box-shadow: var(--card-deep-elevation);
+  border-radius: var(--btn-border-radius);
+  max-width: 300px !important;
+}
+
+.chat-limit-popover-content {
+  padding: 12px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--navbar-menu-text-color);
+  text-align: left;
+}
+
+.chat-limit-popover-title {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.chat-limit-popover-description {
+  color: var(--text-secondary);
+}
+
+.chat-limit-popover-link {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--kb-accent);
+  font-weight: var(--label-weight);
+  cursor: pointer;
+
+  .material-icons {
+    font-size: 18px;
+    text-decoration: none;
+  }
+
+  &:hover .chat-limit-popover-link-text {
+    text-decoration: underline;
+  }
+}
+
+.btn-primary-active {
+  height: 36px;
+  background: var(--kb-accent-subtle);
+  box-shadow: unset;
+  color: var(--text-primary);
+  text-transform: none;
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   padding: 0 16px 0 8px;
   border-radius: var(--btn-border-radius);
   white-space: nowrap;
@@ -1582,8 +1743,8 @@ span .switch-agent-admin-requests-btn {
 
 .btn-primary-active:hover {
   box-shadow: unset;
-  background: rgb(231, 241, 255);
-  color: var(--blue-20);
+  background: var(--kb-accent-subtle);
+  color: var(--kb-accent);
 }
 
 .btn-primary-active .btn--link {
@@ -1599,11 +1760,37 @@ span .switch-agent-admin-requests-btn {
 }
 
 .btn-primary-no-active {
-  background: rgb(241, 241, 241);
+  background: var(--kb-surface-subtle);
 }
 
 .btn-primary-no-active:hover {
-  background: rgb(241, 241, 241) !important;
+  background: var(--kb-surface-subtle) !important;
+}
+
+/* Pulsanti del restyling: 36px, raggio 8px, primario --kb-accent */
+.right-li .btn-tdblu-no-boxshadow,
+.modal-footer .btn-tdblu-no-boxshadow,
+.modal-footer .btn-primary {
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: var(--btn-border-radius) !important;
+  background: var(--kb-accent) !important;
+  color: #fff !important;
+  font-family: var(--font-family) !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--label-weight) !important;
+}
+
+.modal-footer .btn-gray-no-boxshadow {
+  height: 36px;
+  padding: 0 16px !important;
+  border-radius: var(--btn-border-radius) !important;
+  background: var(--kb-outline-btn-bg);
+  border: 1px solid var(--kb-outline-btn-border);
+  color: var(--text-primary) !important;
+  font-family: var(--font-family) !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--label-weight) !important;
 }
 
 .open-chat-tool-wpr {
@@ -1676,10 +1863,11 @@ span .switch-agent-admin-requests-btn {
 }
 
 .graph-legend .advanced-pie-legend-wrapper .advanced-legend .total-value {
-  font-family: 'Lato', sans-serif;
-  font-weight: 400;
-  font-size: 36px;
-  color: rgba(0, 0, 0, 0.54) !important;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-4xl);
+  line-height: var(--leading-4xl);
+  color: var(--text-primary);
   margin-bottom: 10px;
 }
 
@@ -1688,10 +1876,11 @@ span .switch-agent-admin-requests-btn {
 }
 
 .total-label {
-  font-family: var(--header-font-family);
-  font-size: 18px;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.54) !important;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
   margin-bottom: 10px;
   margin-top: 14px
 }
@@ -1718,33 +1907,35 @@ span .switch-agent-admin-requests-btn {
 }
 
 .legend-item .item-value {
-  font-family: 'Lato', sans-serif;
-  font-weight: 400;
-  font-size: 24px;
-  color: rgba(0, 0, 0, 0.54) !important;
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-xl);
+  color: var(--text-primary);
 }
 
 .legend-item .item-label {
-  font-size: 12px;
-  font-family: var(--header-font-family);
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.54);
-  line-height: 1;
+  font-size: var(--helper-size);
+  font-family: var(--font-family);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
+  line-height: var(--helper-leading);
   padding-top: 8px;
 }
 
 
 .filter-convs-title-wpr {
-  margin-top: 18px;
+  margin-top: 30px;
 }
 
 
 .filter-convs-title {
-  font-family: var(--header-font-family);
-  font-size: 18px;
+  font-family: var(--font-family);
+  font-size: 14px;
+  line-height: var(--section-title-leading);
   font-weight: 400;
-  color: rgba(0, 0, 0, 0.54) !important;
-  margin-bottom: 9px;
+  letter-spacing: var(--section-title-tracking);
+  color: var(--text-primary);
+  margin-bottom: 2px;
   margin-top: 11px;
 }
 
@@ -1768,10 +1959,31 @@ span .switch-agent-admin-requests-btn {
   cursor: pointer;
 }
 
+.no-visitor-text {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+  margin-top: 16px;
+}
+
+.bottom-nav li a {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
+}
+
+.bottom-nav li.li-active a,
+.bottom-nav li.border-from-center:hover a {
+  color: var(--kb-accent) !important;
+}
+
 .click-here-to-simulate {
-  line-height:20px;
-  color:var(--accent-text-color); 
-  font-size: 14px;
+  font-family: var(--font-family);
+  line-height: var(--body-leading);
+  color: var(--kb-accent); 
+  font-size: var(--body-size);
   margin-bottom: 16px;
   cursor: pointer;
 

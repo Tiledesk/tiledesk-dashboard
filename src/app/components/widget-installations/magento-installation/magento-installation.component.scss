@@ -10,7 +10,7 @@
   }
   .code-help {
     align-self: stretch;
-    color: #1c2b45;
+    color: var(--text-secondary); font-family: var(--font-family); font-size: var(--body-size);
     display: flex;
     flex-direction: row;
     margin-top: 5px;
@@ -19,23 +19,27 @@
     align-items: center;
     width: fit-content;
     svg {
-      fill: #3ea9f5;
+      color: var(--kb-accent);
       height: 20px;
       margin-right: 5px;
       width: 20px;
     }
-    a {
+    a,
+    a:hover,
+    a:focus,
+    a:visited {
+      color: var(--kb-accent);
       text-decoration: none;
-      font-weight: 400;
+      font-weight: var(--label-weight);
     } 
     &:hover{
       text-decoration: underline;
-      color: #3ea9f5;
+      color: var(--kb-accent);
     }
     button {
       background-color: transparent;
       border: none;
-      color: #3ea9f5;
+      color: var(--kb-accent);
       margin: 0 0 0 10px;
       min-width: auto;
       outline: 0;

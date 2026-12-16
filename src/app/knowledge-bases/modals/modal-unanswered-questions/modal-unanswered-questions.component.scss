@@ -25,10 +25,13 @@
     flex-direction: column;
     justify-content: flex-start;
     align-items: center;
-    padding: 12px 15px 6px;
+    padding: 12px 16px 8px;
     border-radius: var(--card-border-radius);
-    border: 1px solid #e5effe !important;
-    margin: 0px 0px 25px 0px;
+    border: 1px solid var(--kb-border) !important;
+    background-color: var(--kb-surface);
+    color: var(--kb-text);
+    font-family: var(--content-font-family);
+    margin: 0px 0px 24px 0px;
     display: inline-block;
     position: relative;
     width: 100%;
@@ -39,36 +42,129 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-family: var(--content-font-family);
+  font-size: 13px;
+  color: var(--kb-text);
+
+  .uq-refresh-btn,
+  .uq-refresh-btn mat-icon {
+    color: var(--kb-text-muted) !important;
+  }
+
+  // No circular hover/focus state layer on the refresh icon button
+  .uq-refresh-btn,
+  .uq-refresh-btn:hover,
+  .uq-refresh-btn:focus,
+  .uq-refresh-btn:active,
+  .uq-refresh-btn.cdk-focused,
+  .uq-refresh-btn.cdk-keyboard-focused,
+  .uq-refresh-btn.cdk-program-focused {
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .uq-refresh-btn::before,
+  .uq-refresh-btn:hover::before,
+  .uq-refresh-btn:focus::before,
+  .uq-refresh-btn .mat-mdc-button-persistent-ripple::before,
+  .uq-refresh-btn:hover .mat-mdc-button-persistent-ripple::before,
+  .uq-refresh-btn:focus .mat-mdc-button-persistent-ripple::before,
+  .uq-refresh-btn .mdc-icon-button__ripple::before,
+  .uq-refresh-btn:hover .mdc-icon-button__ripple::before,
+  .uq-refresh-btn:focus .mdc-icon-button__ripple::before {
+    background-color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  .uq-refresh-btn mat-icon {
+    display: inline-block;
+    transform-origin: 50% 50%;
+  }
+
+  .uq-refresh-btn.is-spinning mat-icon {
+    animation: uq-refresh-spin 0.5s ease-in-out 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .uq-refresh-btn.is-spinning mat-icon {
+      animation: none;
+    }
+  }
+
+  .contents-count {
+    font-family: var(--content-font-family);
+    font-size: 13px;
+    color: var(--kb-text);
+    margin-left: 8px;
+
+    .contents-count-num {
+      font-weight: 500;
+    }
+  }
+
+  .export-to-csv-btn {
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: var(--btn-border-radius) !important;
+    background-color: var(--kb-outline-btn-bg) !important;
+    border: 1px solid var(--kb-outline-btn-border) !important;
+    color: var(--kb-text) !important;
+    font-family: var(--content-font-family) !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+
+    .material-icons {
+      font-size: 16px;
+      color: var(--kb-text) !important;
+      margin-left: 0 !important;
+    }
+
+    &:hover {
+      background-color: var(--kb-outline-btn-hover-bg) !important;
+      border-color: var(--kb-outline-btn-hover-border) !important;
+    }
+  }
 }
 
 .upgrade-title {
-    font-size: 24px;
-    font-weight: 600;
-    margin-bottom: 6px;
+    font-family: var(--font-family);
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: var(--label-weight);
+    margin-bottom: var(--header-title-gap);
     display: block;
+    color: var(--text-primary);
 }
 
 .upgrade-subtitle {
-    font-size: 16px;
-    margin-bottom: 10px;
-    max-width: 500px;
+    font-family: var(--font-family);
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 400;
+    margin-bottom: 12px;
+    max-width: 480px;
     text-align: center;
     display: block;
-    line-height: 1.5;
+    color: var(--text-secondary);
 }
 
 .uq-title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
-  color: #3c4858;
+  color: var(--kb-text);
   margin-bottom: 4px;
-  font-family: var(--header-font-family, 'Poppins', 'Roboto', 'Arial', sans-serif);
+  font-family: var(--header-font-family);
 }
 .uq-subtitle {
-  font-size: 15px;
-  color: #7b8a9a;
-  margin-bottom: 18px;
+  font-size: 13px;
+  color: var(--kb-text-muted);
+  margin-bottom: 16px;
   font-weight: 400;
 }
 .uq-list {
@@ -84,16 +180,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 14px;
-  font-weight: var(--table-thead-font-weight);
-  color: var(--table-thead-color);
-  padding: 0 0 12px 0;
-  border-bottom: 1px solid #f0f4f8;
-
-  font-size: 14px;
-  font-weight: var(--table-thead-font-weight);
+  font-family: var(--content-font-family);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--kb-text-muted);
+  padding: 0 0 10px 0;
+  border-bottom: 1px solid var(--kb-border);
   margin: auto 10px;
-  color: var(--table-thead-color);
   vertical-align: middle;
 }
 .uq-list-header-question {
@@ -108,23 +201,22 @@
 
 .uq-list-header-date-sort {
   cursor: pointer;
-  color: #1e293b;
-  font-weight: 400;
+  color: var(--kb-text-muted);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
   outline: none;
 
-  /* Come knowledge-base-table: icone ordinamento visibili in hover (e con focus tastiera). */
   .th-label {
     display: inline-block;
     opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+    transition: opacity 0.3s ease-in-out;
     font-size: 16px;
     line-height: 1;
     vertical-align: middle;
-    color: var(--table-thead-color, #3c4858);
+    color: var(--kb-text-muted);
   }
 
   &:hover .th-label,
@@ -145,9 +237,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 6px 0;
-  border-bottom: 1px solid #f0f4f8;
-  font-size: 14px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--kb-border);
+  font-family: var(--content-font-family);
+  font-size: 13px;
+  color: var(--kb-text);
   background: none;
 }
 
@@ -176,7 +270,7 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  margin-top: 3px;
+  margin-top: 4px;
   box-sizing: border-box;
 }
 
@@ -186,9 +280,9 @@
 }
 
 .uq-answer-text {
-  font-size: 13px;
-  color: #5c6b7a;
-  line-height: 1.45;
+  font-size: 12px;
+  color: var(--kb-text-muted);
+  line-height: 18px;
   min-width: 0;
 }
 
@@ -213,21 +307,21 @@
   padding: 0;
   border: none;
   background: transparent;
-  color: #3c4858;
-  font-size: 13px;
-  font-weight: 400;
+  color: var(--kb-accent);
+  font-size: 12px;
+  font-weight: 500;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
   font-family: inherit;
   white-space: nowrap;
 }
 
 .uq-answer-toggle:hover {
-  color: #0056b3;
+  text-decoration: underline;
 }
 
 .uq-answer-toggle:focus-visible {
-  outline: 2px solid var(--primary-btn-background, #006cff);
+  outline: 2px solid var(--kb-accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -278,7 +372,7 @@
 
 .uq-list-item--clickable {
   cursor: pointer;
-  border-radius: 4px;
+  border-radius: unset;
   margin-left: -6px;
   margin-right: -6px;
   padding-left: 6px;
@@ -286,24 +380,33 @@
 }
 
 .uq-list-item--clickable:hover {
-  background-color: rgba(0, 0, 0, 0.04);
+  background-color: var(--kb-surface-subtle);
 }
 
 .uq-question-text {
   flex: 0 1 auto;
   width: 100%;
-  color: #3c4858;
-  font-size: 14px;
-  font-family: var(--header-font-family);
-  line-height: 17px;
+  color: var(--kb-text);
+  font-size: 13px;
+  font-family: var(--content-font-family);
+  line-height: 20px;
   padding-right: 8px;
 }
+
 .uq-date-text {
   flex: 0 0 180px;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+  color: var(--kb-text-secondary);
+  font-size: 12px;
+}
+
+.uq-date-sub {
+  font-size: 11px;
+  color: var(--kb-text-muted);
+  margin-top: 2px;
 }
 
 .uq-actions {
@@ -314,8 +417,6 @@
   align-items: center;
 }
 
-/* Freccia hint “apri conversazione”: sempre visibile (bassa opacità), più leggibile in hover riga o sull’hint. */
-/* Stessa box 36×36 e glyph 24px delle `.uq-btn` / `.uq-btn-icon mat-icon` per allineamento orizzontale. */
 .uq-open-conversation-hint {
   display: inline-flex;
   align-items: center;
@@ -324,32 +425,33 @@
   width: 36px;
   height: 36px;
   margin-right: 0;
-  color: rgba(60, 72, 88, 0.26);
-  transition: color 0.15s ease;
+  color: var(--kb-text-muted);
+  opacity: 0.45;
+  transition: opacity 0.15s ease, color 0.15s ease;
   outline: none;
   border-radius: 50%;
   cursor: pointer;
 }
 
 .uq-open-conversation-hint__icon {
-  font-size: 24px;
-  width: 24px;
-  height: 24px;
-  line-height: 24px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  // transform: translateY(2px);
 }
 
 .uq-list-item--clickable:hover .uq-open-conversation-hint,
 .uq-open-conversation-hint:hover {
-  color: rgba(60, 72, 88, 0.52);
+  opacity: 1;
+  color: var(--kb-text);
 }
 
 .uq-open-conversation-hint:focus-visible {
-  color: rgba(60, 72, 88, 0.62);
-  outline: 2px solid rgba(0, 108, 255, 0.35);
+  opacity: 1;
+  outline: 2px solid var(--kb-accent);
   outline-offset: 1px;
 }
 
@@ -357,9 +459,9 @@
   border: none;
   background: none;
   border-radius: 50%;
-  padding: 0px 4px 4px 4px;
+  padding: 0;
   font-size: 18px;
-  color: #7b8a9a;
+  color: var(--kb-text-muted);
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
   outline: none;
@@ -384,83 +486,96 @@
   }
 }
 .uq-btn-icon mat-icon {
-  font-size: 24px;
-  color: #7b8a9a;
+  font-size: 20px;
+  color: var(--kb-text-muted);
   transition: color 0.15s;
 }
 .uq-btn-icon:hover mat-icon {
-  color: var(--primary-btn-background, #006cff);
+  color: var(--kb-accent);
 }
 .uq-btn-icon:active mat-icon {
-  color: #0056b3;
+  color: var(--kb-accent);
 }
 .uq-btn-add {
-  background: var(--primary-btn-background, #006cff);
-  color: #fff;
+  background: var(--blue-20);
+  color: var(--primary-btn-color);
 }
 .uq-btn-add:hover {
-  background: #0056b3;
+  opacity: 0.9;
 }
 .uq-btn-discard {
-  background: #f5f7fa;
-  color: #b23b3b;
-  border: 1px solid #f0f0f0;
+  background: var(--kb-surface-subtle);
+  color: var(--red-color);
+  border: 1px solid var(--kb-border);
 }
 .uq-btn-discard:hover {
-  background: #ffeaea;
-  color: #a11a1a;
+  opacity: 0.85;
 }
+/* Refresh: rotazione dell'icona (click e caricamento) */
+@keyframes uq-refresh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .uq-empty {
   text-align: center;
-  color: #b2b2b2;
-  font-size: 16px;
+  color: var(--kb-text-muted);
+  font-size: 13px;
   padding: 32px 0 24px 0;
   font-style: italic;
 }
 .uq-no-questions {
   text-align: center;
-  color: #b2b2b2;
-  font-size: 18px;
-  font-family: var(--header-font-family);
+  color: var(--kb-text-muted);
+  font-size: 14px;
+  font-family: var(--content-font-family);
   padding: 48px 0 36px 0;
   font-style: italic;
   width: 100%;
 }
 .uq-btn-icon[mat-icon-button]:hover mat-icon.delete-icon {
-  color: #e53935;
+  color: var(--red-color);
 }
 .uq-btn-icon[mat-icon-button]:hover mat-icon.add-icon {
-  color: #2196f3;
+  color: var(--kb-accent);
 }
 
 .btn-more {
     text-align: center;
     margin: 10px auto 10px;
-    display: block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
     width: fit-content;
-    font-weight: normal;
-    font-size: 12px;
-    line-height: 24px;
+    font-family: var(--content-font-family);
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 20px;
     cursor: pointer;
-    border-radius: 4px;
-    padding: 2px 12px;
+    border-radius: var(--btn-border-radius);
+    padding: 0 14px;
     min-width: auto;
-    border-radius: 9999px;
-  transition: all 0.2s;
-}
-
-.btn--default:hover {
-    background-color: #eff2f6;
-    border: 1px solid #acb8cb;
-    color: #333;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn--default {
-  background-color: transparent;
-    border: 1px solid #d1d9e0;
-    color: #333;
+    background-color: var(--kb-outline-btn-bg);
+    border: 1px solid var(--kb-outline-btn-border);
+    color: var(--kb-text);
     box-shadow: none;
     text-transform: none;
+}
+
+.btn--default:hover {
+    background-color: var(--kb-outline-btn-hover-bg);
+    border-color: var(--kb-outline-btn-hover-border);
+    color: var(--kb-text);
 } 
 
 .loading-indicator {

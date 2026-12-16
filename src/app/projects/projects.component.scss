@@ -2,6 +2,10 @@
 
 :host {
   --brandColor: #{var(--brand-color)};
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  background-color: #F5F7FA;
+  min-height: 100vh;
 }
 
 // Ensure the row and col containing navbar don't clip content
@@ -39,7 +43,12 @@
 
 .modal-title {
   margin: 0;
-  line-height: 1.42857143;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  letter-spacing: var(--section-title-tracking);
+  color: var(--text-primary);
 }
 
 button.close {
@@ -161,7 +170,8 @@ button.close {
 input[type="text"] {
   // min-width: 307px !important;
   height: 36px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
   width: 100%;
   margin-bottom: 10px;
   -webkit-appearance: none;
@@ -175,8 +185,8 @@ input[type="text"] {
   -moz-box-sizing: border-box;
   border-radius: 5px;
   background-color: #fff !important;
-  color: #000000de;
-  font-weight: 300;
+  color: var(--text-primary);
+  font-weight: var(--body-weight);
 }
 
 
@@ -286,14 +296,16 @@ input[type="text"] {
 }
 
 .card-profile {
-  background-color: #fff;
-  margin-bottom: 6px;
+  background-color: transparent;
+  margin: 0;
+  padding-top: 12px;
+  padding-bottom: 6px;
   border: unset !important;
-  margin-top: -5px;
+  box-shadow: none !important;
 }
 
 .card-profile:hover {
-  background-color: #fff;
+  background-color: transparent;
 }
 
 .user-profile-avatar {
@@ -311,27 +323,33 @@ input[type="text"] {
   object-fit: cover;
 }
 
+// Icona Lucide calendar nel footer della card (allineata al testo della data)
+.stats-icon {
+  display: inline-block;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+
 .user-profile-fullname {
   // padding: 0px 16px;
   margin-bottom: 6px;
-  font-size: 16px;
-  // color: #3c4858;
-  color: var(--text-color);
-  // font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
-  font-family: var(--header-font-family);
-  font-weight: 400;
-  line-height: 19px;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
 }
 
 .user-profile-email {
   padding: 0px 16px;
   margin-top: 0px;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
   white-space: nowrap;
-  font-weight: 400;
+  font-weight: var(--body-weight);
   margin-bottom: 14px;
-  // color: #7695a5;
-  color: var(--secondary-text-color)
+  color: var(--text-secondary);
 }
 
 .user-profile-link {
@@ -344,20 +362,31 @@ input[type="text"] {
 }
 
 .user-profile-link> .user-profile-link-icon{
-  height: 24px;
+  display: flex;
+  align-items: center;
 }
 
 .user-profile-link>.user-profile-link-icon>svg {
   width: 24px;
   height: 24px;
-  fill: var(--secondary-text-color);
+  fill: var(--text-secondary);
+}
+
+// Lucide (outline): niente riempimento, solo tratto; dimensione 18×18 come le altre icone
+.user-profile-link>.user-profile-link-icon>svg.lucide {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  color: var(--text-secondary);
 }
 
 .user-profile-link-text {
-  font-size: 14px;
-    font-weight: 400;
-    color: var(--secondary-text-color);
-
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
 }
 
 .view-user-profile-btn {
@@ -376,7 +405,7 @@ input[type="text"] {
 .logout-user-profile-btn {
   padding-left: 12px 26px;
   font-size: 0.9em;
-  color: #7695a5;
+  color: var(--text-secondary);
   margin-top: 10px;
 }
 
@@ -396,6 +425,7 @@ input[type="text"] {
 .prjct-card {
   // width: 300px;
   // height: 300px;
+  margin: 8px 0 !important;
   border-radius: 12px;
   // box-shadow: 0 0 rgba(0, 0, 0, 0), 0 0 rgba(0, 0, 0, 0), 0 1px 3px rgba(0, 0, 0, 0.1019607843), 0 1px 2px -1px rgba(0, 0, 0, 0.1019607843) !important;
   box-shadow: var(--card-elevation) !important;
@@ -411,8 +441,7 @@ input[type="text"] {
 
 .project-card-content {
   // height: 160px !important;
-  padding: 20px !important;
-  min-height: 163.5px;
+  padding: 24px !important;
 }
 
 
@@ -455,36 +484,69 @@ input[type="text"] {
 
 
 .project-title {
-  color: var(--text-color);
-  font-size: 21px;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-size: 20px;
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  letter-spacing: var(--section-title-tracking);
   margin-bottom: 0px;
-  // font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
-  font-family: var(--header-font-family);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   margin-top: 10px;
-  font-weight: 400;
   padding-bottom: 6px;
 }
 
 
 
-.availabily---wpr--prjct-for-panel>.select-pu-status {
-  // border: 1px solid #d9d9d9;
-  border: unset !important;
-  background: #fff;
-  font-weight: 400;
-  text-transform: capitalize;
-  // font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
-  font-family: var(--header-font-family);
+// Pill sul wrapper (il select resta trasparente): la freccia è sul select, nel padding destro del pill
+.select-pu-status-wpr {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background-color: rgba(100, 116, 145, 0.08);
+  padding: 2px 8px;
+
+  &.deleted-project {
+    opacity: 0;
+  }
 }
 
-.availabily---wpr--prjct-for-panel>.select-pu-status.deleted-project {
-  background: #eee;
-  color: #999 !important;
-  // opacity: .4;
-  opacity: 0;
+// Freccia Lucide chevron-down come sfondo SVG (colore per stato, perché il select non eredita currentColor)
+@mixin select-status-chevron($hex) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23#{$hex}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+.select-pu-status-wpr>.select-pu-status {
+  // border: 1px solid #d9d9d9;
+  border: unset !important;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  background-color: transparent;
+  @include select-status-chevron(697482);
+  background-repeat: no-repeat;
+  background-position: right center;
+  background-size: 14px 14px;
+  padding: 2px 16px 2px 0;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: var(--body-weight);
+  text-transform: capitalize;
+}
+
+.select-pu-status-wpr>.select-pu-status.available-color {
+  @include select-status-chevron(4caf50);
+}
+
+.select-pu-status-wpr>.select-pu-status.unavailable-color {
+  @include select-status-chevron(f44336);
+}
+
+.select-pu-status-wpr>.select-pu-status.inactive-color {
+  @include select-status-chevron(697482);
 }
 
 
@@ -501,13 +563,13 @@ input[type="text"] {
 }
 
 .availibility-status-text--prjct-for-panel {
-  font-family: Helvetica, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   font-size: 11px;
   position: relative;
   top: -3px;
   display: inline-block;
   min-width: 85px;
-  font-weight: 400;
+  font-weight: var(--body-weight);
 }
 
 .online-text-color {
@@ -528,7 +590,7 @@ input[type="text"] {
 }
 
 .project-for-panel--isBusy-busy-text {
-  font-family: Helvetica, Helvetica, Arial, sans-serif;
+  font-family: var(--font-family);
   font-size: 11px;
   margin-left: 0px;
   position: relative;
@@ -703,13 +765,20 @@ input[type="text"] {
   // margin-top:55px;
   margin-top: 70px;
   margin-bottom: 5px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--page-title-size);
+  line-height: var(--page-title-leading);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
 }
 
 .prjct-page-subtitle {
   padding-left: 15px;
-  color: rgba(0, 0, 0, 0.54);
-  font-size: 16px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
   margin-top: 0px;
 }
 
@@ -798,19 +867,22 @@ input[type="text"] {
 }
 
 .head-title {
-  // font-family: "Poppins", Arial, sans-serif;
-  font-family: var(--header-font-family);
-  color: $brand-recent-project-text;
+  font-family: var(--font-family);
+  font-size: 32px;
+  line-height: var(--page-title-leading);
+  font-weight: var(--page-title-weight);
+  letter-spacing: var(--page-title-tracking);
+  color: var(--text-primary);
   margin-top: -20px;
-  margin-bottom: 40px;
-
 }
 
 .head-sub-title {
   // color: #f0806f;
   color: #ffffff;
-  font-size: 21px;
-  line-height: 1.2;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--body-weight);
 }
 
 .card-add-project-icon {
@@ -820,15 +892,44 @@ input[type="text"] {
   padding-top: 25px;
 }
 
+// Contenitore del «+»: sfondo leggero della stessa tinta dell'icona (currentColor, ereditato da ngStyle su h3)
+.add-project-icon-wpr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+  vertical-align: middle;
+}
+
 .card-add-project-text {
   // color: $brand-secodary;
   color: var(--brandColor);
   text-align: center;
   margin-bottom: 15px;
-  // font-family: "Poppins", Arial, sans-serif;
-  font-family: var(--header-font-family);
-  font-weight: 400;
-  font-size: 24px;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+}
+
+// Card «Aggiungi progetto»: altezza 192px e contenuto centrato in verticale e orizzontale
+#create-prjct-card .card-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#create-prjct-card .card-add-project-icon {
+  padding-top: 0;
+  margin: 0;
+}
+
+#create-prjct-card .card-add-project-text {
+  margin: 12px 0 0;
 }
 
 .project-user-status-icon {
@@ -840,8 +941,10 @@ input[type="text"] {
 }
 
 .project-user-status-text {
-  color: #7695a5;
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
   position: relative;
   top: -3px;
 }
@@ -876,11 +979,12 @@ input[type="text"] {
 // }
 
 .id-project {
-  font-size: 12px !important;
-  // color: #7695a5;
-  color: var(--secondary-text-color);
+  font-family: var(--font-family);
+  font-size: var(--helper-size) !important;
+  line-height: var(--helper-leading);
+  color: var(--text-secondary);
   margin-bottom: 5px;
-  font-weight: 400;
+  font-weight: var(--helper-weight);
 }
 
 
@@ -1157,17 +1261,43 @@ input[type="text"] {
 }
 
 .project-plan-badge {
-  // width: fit-content;
-  // border-radius: 4px;
-  // padding: 0px 5px;
-  // color: #fff;
-  // text-transform: capitalize;
-  // font-size: 11px;
-  // font-weight: 400;
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  font-weight: 600;
+  line-height: 1.4;
+}
 
-  text-transform: uppercase;
-  font-size: 12px;
-  font-weight: 500;
+// Pill: sfondo più leggero (alpha 0.12) del colore del nome del piano
+.free--plan-badge {
+  background-color: rgba(255, 159, 5, 0.12);
+}
+
+.a--plan-badge {
+  background-color: rgba(25, 169, 93, 0.12);
+}
+
+.b--plan-badge {
+  background-color: rgba(0, 161, 194, 0.12);
+}
+
+.bb--plan-badge {
+  background-color: rgba(0, 64, 194, 0.12);
+}
+
+.c--plan-badge {
+  background-color: rgba(153, 102, 255, 0.12);
+}
+
+.unsupported-plan-badge {
+  background-color: rgba(237, 0, 107, 0.12);
+}
+
+.deleted-project-badge {
+  background-color: rgba(153, 153, 153, 0.12);
 }
 
 
@@ -1212,18 +1342,34 @@ input[type="text"] {
   top: -2px;
   height: 14px;
   width: 14px;
+
+  &.lucide {
+    fill: none !important;
+    stroke: currentColor;
+    color: var(--text-primary);
+    width: 18px;
+    height: 18px;
+    position: relative;
+    top: -1px;
+  }
 }
 
 .role-and-avalibility-wpr>.role-and-avalibility-icon>.role-icon.role-icon-deleted-project>svg {
   fill: #999 !important;
   opacity: .4;
+
+  &.lucide {
+    fill: none !important;
+    color: #999 !important;
+  }
 }
 
 .project-user-role {
+  font-family: var(--font-family);
   font-size: 14px;
-  // font-family: 'Poppins', 'Roboto', 'Arial', sans-serif;
-  font-family: var(--header-font-family);
-  color: var(--text-color);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
   text-transform: capitalize;
 }
 
@@ -1297,4 +1443,36 @@ input[type="text"] {
 
 .loading-bar.tier3 {
   background: linear-gradient(#9966ff 0 0) 0/0% no-repeat rgba(153, 102, 255, .6);
+}
+
+::ng-deep .language-selection-menu {
+  font-family: var(--font-family);
+  color: var(--text-primary);
+
+  .radio label {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-secondary) !important;
+  }
+
+  .radio input[type="radio"]:checked ~ .circle {
+    border-color: var(--kb-accent) !important;
+  }
+
+  .radio input[type="radio"]:checked ~ .check {
+    background-color: var(--kb-accent) !important;
+  }
+
+  .browser-lang-wpr,
+  .browser-lang-wpr span,
+  .ng-select,
+  .ng-select .ng-placeholder,
+  .ng-select .ng-value-label {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+  }
 }

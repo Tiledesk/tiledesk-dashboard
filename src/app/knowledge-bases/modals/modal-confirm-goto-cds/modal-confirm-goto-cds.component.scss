@@ -92,17 +92,27 @@
 #copy-js-code-btn {
     width: 100%;
     margin: 0;
-    color: var(--blue-20);
+    color: var(--kb-accent);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    font-weight: var(--label-weight);
     border-radius: 0 0 12px 12px;
     box-shadow: 0 1px 4px 0 rgba(0, 0, 0, 0.14);
+    transition: background-color 0.15s ease;
+
+    &:hover,
+    &:focus {
+        background-color: rgba(21, 101, 192, 0.08);
+        color: var(--kb-accent);
+    }
 }
 
 #copy-js-code-btn > span {
-    color: var(--blue-20);
+    color: var(--kb-accent);
 }
 
 #copy-js-code-btn > span > i {
-    color: var(--blue-20);
+    color: var(--kb-accent);
     vertical-align: middle;
 }
 

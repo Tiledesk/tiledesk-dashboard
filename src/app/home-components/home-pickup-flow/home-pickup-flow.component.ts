@@ -101,6 +101,7 @@ export class HomePickupFlowComponent implements OnInit, OnChanges, AfterViewInit
   private analyticsSub: Subscription | null = null;
   private viewInitialized = false;
   private chartResizeObserver?: ResizeObserver;
+  private themeObserver?: MutationObserver;
   private chartRenderToken = 0;
   private chartRenderTimer: ReturnType<typeof setTimeout> | null = null;
   private chartResizeTimer: ReturnType<typeof setTimeout> | null = null;
@@ -173,6 +174,7 @@ export class HomePickupFlowComponent implements OnInit, OnChanges, AfterViewInit
       this.modelsListFlashTimer = null;
     }
     this.chartResizeObserver?.disconnect();
+    this.themeObserver?.disconnect();
     this.analyticsSub?.unsubscribe();
     this.analyticsSub = null;
     this.disposeFlowCharts();
@@ -539,6 +541,15 @@ export class HomePickupFlowComponent implements OnInit, OnChanges, AfterViewInit
     });
 
     this.chartResizeObserver.observe(conversationsEl);
+
+    if (!this.themeObserver && typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      this.themeObserver = new MutationObserver(() => {
+        if (this.chartsReady) {
+          this.scheduleFlowChartsRender();
+        }
+      });
+      this.themeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    }
   }
 
   private resizeFlowCharts(): void {

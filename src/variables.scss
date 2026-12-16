@@ -17,31 +17,214 @@
  }
 
  body {
-   --sidebar-bckgrnd-bottom-section-drk: #2d323e;
-   --sidebar-bckgrnd-item-hover: rgba(248, 248, 248, 0.251);
+   -webkit-font-smoothing: antialiased;
+   -moz-osx-font-smoothing: grayscale;
+   --sidebar-bckgrnd-bottom-section-drk: #ffffff;
+   --sidebar-bckgrnd-item-hover: rgba(0, 0, 0, 0.05);
    --sidebar-bckgrnd-item-border-radius: 12px;
-   --sidebar-inactive-icon: #647491;
-   --sidebar-icon-color: #fff; // #647491;
-   --sidebar-hover-icon-color: #a9afbb;
-   --sidebar-active-icon: var(--blue-light); //defined in sidebar.component.ts
-   --sidebar-background-color: #1e2129;
-   --sidebar-header-background: #2d323e;
-   --sidebar-color: #fff;
-   --sidebar-icon-color: #fff;
-   --sidebar-hover-icon-color: #a9afbb;
-   --sidebar-background-item-hover: rgba(248, 248, 248, 0.251);
+   --sidebar-inactive-icon: #71717b;
+   --sidebar-icon-color: #52525b;
+   --sidebar-hover-icon-color: #09090b;
+   --sidebar-active-icon: var(--kb-accent); //defined in sidebar.component.ts
+   --sidebar-background-color: #ffffff;
+   --navbar-background-color: #fff; // light theme: white navbar (dark text)
+   --navbar-text-color: #09090b; // dark text and icons on the light navbar
+   --navbar-border-color: #e4e4e7; // light border-bottom
+   --navbar-menu-background: #fff;
+   --navbar-menu-border-color: #e4e4e7;
+   --navbar-menu-text-color: #09090b;
+   --navbar-menu-hover-background: rgba(0, 0, 0, 0.04);
+  --navbar-menu-check-color: #1565c0;
+  --navbar-usage-active-background: #f4f4f5;
+   --sidebar-header-background: #ffffff;
+   --home-vbc-background: #ffffff;
+  --home-vbc-dot-color: #d4d4d8;
+   --home-vbc-surface: #ffffff;
+   --home-vbc-surface-hover: #f1f5f9;
+   --home-vbc-border: #e2e8f0;
+   --home-vbc-text: #0f172a;
+   --home-vbc-text-secondary: #334155;
+   --home-vbc-text-muted: #64748b;
+   --home-vbc-focus-border: var(--blue-light);
+   --home-vbc-chart-line: #111111;
+   --home-vbc-chart-point-border: #ffffff;
+   --kb-page-background: #ffffff;
+   --kb-sidebar-background: transparent;
+   --kb-sidebar-border: #e4e4e7;
+   --kb-sidebar-item-color: #09090b;
+   --kb-sidebar-item-muted: #71717b;
+   --kb-sidebar-item-hover-bg: #f4f4f5;
+   --kb-sidebar-item-active-bg: #ecf0ff;
+   --kb-sidebar-item-active-border: #1565c0;
+   --kb-sidebar-item-active-color: #1565c0;
+   --kb-surface: #ffffff;
+   --kb-surface-subtle: #f4f4f5;
+   --kb-accent-subtle: rgba(21, 101, 192, 0.08);
+   --kb-border: #e4e4e7;
+  --kb-card-background: var(--kb-surface);
+  --kb-card-border: var(--kb-border);
+  --kb-card-hover-background: var(--kb-card-background);
+  --kb-card-hover-border: var(--kb-card-border);
+   --kb-text: #09090b;
+   --kb-text-secondary: #52525c;
+   --kb-text-muted: #71717b;
+   --kb-accent: #1565c0;
+   --kb-star-color: #fe9a00;
+   --kb-hybrid-color: #c065a8;
+   --kb-standard-color: #747eaa;
+   --kb-default-badge-bg: #71717b;
+   --kb-v3-badge-color: #1565c0;
+   --kb-v3-badge-bg: #ecf0ff;
+   --kb-v3-badge-border: #ffffff;
+   --kb-skeleton-base: #f4f4f5;
+   --kb-skeleton-highlight: #e4e4e7;
+   --kb-input-background: #ffffff;
+   --kb-input-border: #d4d4d8;
+   --kb-input-focus-border: #1565c0;
+   --kb-outline-btn-bg: transparent;
+   --kb-outline-btn-border: #d1d9e0;
+   --kb-outline-btn-hover-bg: #eff2f6;
+   --kb-outline-btn-hover-border: #acb8cb;
+   --kb-info-box-bg: #d7ebfa6e;
+   --kb-info-box-border: transparent;
+   --kb-info-box-color: var(--kb-text-secondary);
+
+   /* Tipografia globale: scala Material 3, font Geist.
+      Valori in px (html ha font-size 10px, quindi non usare rem). */
+   --font-family: Geist, system-ui, sans-serif;
+   --font-weight-normal: 400;
+   --font-weight-medium: 500;
+   --font-weight-semibold: 600;
+   --font-weight-bold: 700;
+   --font-weight-extrabold: 800;
+   --text-xs: 11px;          --leading-xs: 16px;
+   --text-sm: 12px;          --leading-sm: 16px;
+   --text-base: 13px;        --leading-base: 20px;
+   --text-md: 14px;          --leading-md: 20px;
+   --text-lg: 16px;          --leading-lg: 20px;
+   --text-xl: 18px;          --leading-xl: 24px;
+   --text-2xl: 20px;         --leading-2xl: 24px;
+   --text-3xl: 24px;         --leading-3xl: 32px;
+   --text-4xl: 30px;         --leading-4xl: 40px;
+   --text-5xl: 40px;         --leading-5xl: 40px;
+   --tracking-tighter: -0.03em;
+   --tracking-tight: -0.02em;
+   --tracking-normal: 0em;
+   --tracking-wide: 0.02em;
+   --tracking-wider: 0.03em;
+   --tracking-widest: 0.05em;
+
+   /* Ruoli tipografici */
+   --page-title-size: var(--text-2xl);
+   --page-title-leading: var(--leading-2xl);
+   --page-title-weight: var(--font-weight-semibold);
+   --page-title-tracking: var(--tracking-tighter);
+   --section-title-size: var(--text-lg);
+   --section-title-leading: var(--leading-lg);
+   --section-title-weight: var(--font-weight-medium);
+   --section-title-tracking: var(--tracking-tight);
+   --subtitle-size: var(--text-base);
+   --subtitle-leading: var(--leading-base);
+   --subtitle-weight: var(--font-weight-normal);
+   --body-size: var(--text-base);
+   --body-leading: var(--leading-base);
+   --body-weight: var(--font-weight-normal);
+   --label-size: var(--text-base);
+   --label-leading: var(--leading-base);
+   --label-weight: var(--font-weight-medium);
+   --label-tracking: 0.01em;
+   --helper-size: var(--text-xs);
+   --helper-leading: var(--leading-xs);
+   --helper-weight: var(--font-weight-normal);
+   --table-cell-tracking: var(--tracking-wide);
+   --stat-size: var(--text-4xl);
+   --stat-leading: var(--leading-4xl);
+   --stat-weight: var(--font-weight-semibold);
+   --stat-tracking: var(--tracking-tight);
+
+   /* Spaziature (misurate) */
+   --header-padding-y: 16px;
+   --header-padding-x: 24px;
+   --header-padding-y-desktop: 32px;
+   --header-padding-x-desktop: 32px;
+   --header-title-gap: 2px;
+   --header-row-gap: 4px;
+   --header-actions-gap: 16px;
+   --section-card-padding: 24px;
+   --section-title-gap: 16px;
+
+   /* Card (misurate): padding, gap, titolo e descrizione */
+   --card-padding: 20px;
+   --card-grid-gap: 32px;
+   --card-top-gap: 16px;
+   --card-title-size: var(--text-lg);
+   --card-title-leading: var(--leading-lg);
+   --card-title-weight: var(--font-weight-medium);
+   --card-title-gap: 2px;
+   --card-description-size: var(--text-base);
+   --card-description-leading: var(--leading-base);
+   --card-description-weight: var(--font-weight-normal);
+   --card-description-color: var(--text-secondary);
+
+   /* Tabelle (mat-table, misurate; variante compatta per liste dense) */
+   --table-header-height: 56px;
+   --table-header-padding-x: 16px;
+   --table-header-padding-x-first: 24px;
+   --table-header-background: transparent;
+   --table-header-color: var(--text-primary);
+   --table-header-label-size: var(--label-size);
+   --table-header-label-leading: var(--label-leading);
+   --table-header-label-weight: var(--label-weight);
+   --table-header-label-tracking: var(--label-tracking);
+   --table-row-height: 52px;
+   --table-row-padding-x: 16px;
+   --table-row-padding-x-first: 24px;
+   --table-row-size: var(--body-size);
+   --table-row-leading: var(--body-leading);
+   --table-row-weight: var(--body-weight);
+   --table-row-color: var(--text-primary);
+   --table-row-hover-background: #f5f5f5;
+   --table-border-color: #e4e4e7;
+   --table-cell-title-size: 13px;
+   --table-cell-title-leading: 13px;
+   --table-cell-title-weight: var(--font-weight-medium);
+   --table-cell-secondary-size: var(--text-sm);
+   --table-cell-secondary-leading: 12px;
+   --table-cell-secondary-weight: var(--font-weight-normal);
+   --table-cell-secondary-color: var(--text-secondary);
+   --table-compact-header-height: 36px;
+   --table-compact-row-height: 45px;
+
+   /* Colori testo (light) */
+   --text-primary: #09090b;
+   --text-secondary: #71717b;
+
+   --sidebar-user-background: #ffffff; // user block and footer of the sidebar
+   --sidebar-badge-background: rgb(244, 67, 54);
+   --sidebar-badge-color: #ffffff;
+   --sidebar-change-badge-background: #fff;
+   --sidebar-change-badge-color: rgba(0, 0, 0, 0.87);
+   --sidebar-progress-color: #09090b;
+   --sidebar-color: #09090b;
+   --sidebar-icon-color: #52525b;
+   --sidebar-hover-icon-color: #09090b;
+   --sidebar-background-item-hover: rgba(0, 0, 0, 0.05);
    --sidebar-background-item-border-radius: 12px;
-   --sidebar-active-icon: #3ea9f5;
-   --sidebar-inactive-icon: #647491;
-   --sidebar-user-detail-color: #a9afbb;
-   --sidebar-user-detail-profile-color: #00d5ff;
-   --sidebar-user-detail-select-background: #2d323e;
-   --sidebar-user-profile-select-background: #2d323e;
-   --sidebar-user-detail-select-hover-background: rgba(255, 255, 255, .05);
-   --sidebar-user-detail-select-color: #fff;
+   --sidebar-active-icon: #1565c0;
+   --sidebar-inactive-icon: #71717b;
+   --sidebar-user-detail-background: #ffffff;
+   --sidebar-user-detail-border: #e4e4e7;
+   --sidebar-user-detail-text: #09090b;
+   --sidebar-user-detail-color: #71717b;
+   --sidebar-user-detail-profile-color: #1565c0;
+   --sidebar-user-detail-section-background: #f4f4f5;
+   --sidebar-user-detail-select-background: #ffffff;
+   --sidebar-user-profile-select-background: #f4f4f5;
+   --sidebar-user-detail-select-hover-background: #e4e4e7;
+   --sidebar-user-detail-select-color: #09090b;
    --tooltip-bckground: #2d323e;
    --tooltip-color: white;
-   --primary-btn-background: #3ea9f5;
+   --primary-btn-background: var(--kb-accent);
    --primary-btn-color: #fff;
    --primary-btn-hover-background: #399ce2;
    --ng-select-footer-btn-color: #3ea9f5;
@@ -62,11 +245,15 @@
    --only-text-btn-hover-background: rgba(55, 143, 233, 0.1);
    --btn-get-feature-color: var(--blue-20); // #3ea9f5;
    --icon-btn: var(--blue-20); // #3ea9f5;
-   --btn-border-radius: 9999px;
+   --btn-border-radius: 8px;
    --badge-border-radius: 9999px;
    --search-bar-border-radius: 9999px;
    --card-border-radius: 12px;
    --dialog-border-radius: 12px;
+   --dialog-background-color: #ffffff; // dialog and SweetAlert surface
+   --dialog-text-color: #09090b; // dialog title and text
+   --dialog-text-secondary: #334155; // dialog body text
+   --dialog-border-color: #e4e4e7; // dialog border
    --sidebar-bckgrnd-bottom-section-lgt: #ffff;
    --brand-color: #f0806f;
    --conv-details-header-background: #ffffff;
@@ -175,8 +362,8 @@
    --red-color: #f44336;
    --green-color: #4caf50;
    --green-400-color: #0d9488;
-   --header-font-family: Poppins, Roboto, Helvetica, Arial, sans-serif;
-   --content-font-family: Roboto, Helvetica, Arial, sans-serif;
+ --header-font-family: Geist, system-ui, sans-serif;
+ --content-font-family: Geist, system-ui, sans-serif;
    --text-color-on-dark: #dbddde;
    --dark-background: #2d323e;
    --conv-details-help-tooltip-color: #7695a5;
@@ -283,10 +470,10 @@
    --conv-details-resolve-conv-btn-hover-background-color: #9ac1ff;
    --conv-details-resolve-conv-btn-hover-border-color: #9ac1ff;
    --conv-details-resolve-conv-btn-hover-color: #074095;
-   --conv-details-sidebar-tabs-header-background: linear-gradient(to right, rgb(211, 219, 229) 100%, rgb(211, 219, 229) 100%, rgb(211, 219, 229) 100%);
-   --conv-details-sidebar-active-tab-border-bottom: 2px solid var(--blue-20); //3px solid rgb(5, 102, 255);
-   --conv-details-sidebar-tab-arrow-color: rgb(100, 116, 145);
-   --conv-details-sidebar-tab-arrow-active-color: var(--blue-20); //  rgb(0, 73, 189);
+   --conv-details-sidebar-tabs-header-background: var(--kb-border);
+   --conv-details-sidebar-active-tab-border-bottom: 2px solid var(--kb-accent);
+   --conv-details-sidebar-tab-arrow-color: var(--kb-text-muted);
+   --conv-details-sidebar-tab-arrow-active-color: var(--kb-accent);
    --app-sidebar-background: #fff;
    --app-sidebar-elevation: 0 2px 6px rgb(0 27 71 / 12%);
    --app-sidebar-header-border-bottom: 1px solid #eeeeee;
@@ -311,34 +498,220 @@
 
  }
 
- body.dark {
-   --sidebar-bckgrnd-bottom-section-drk: #2d323e;
+body.dark {
+  background-color: var(--home-vbc-background);
+
+  .main-panel {
+    background-color: var(--home-vbc-background);
+  }
+
+  --sidebar-bckgrnd-bottom-section-drk: #18181b; // sidebar background
    --sidebar-bckgrnd-item-hover: rgba(248, 248, 248, 0.251);
    --sidebar-bckgrnd-item-border-radius: 12px;
    --sidebar-inactive-icon: #647491;
-   --sidebar-icon-color: #fff; // #647491;
+   --sidebar-icon-color: #e2e8f0; // #647491;
    --sidebar-hover-icon-color: #a9afbb;
    --sidebar-active-icon: var(--blue-light);
-   --sidebar-background-color: #1e2129;
-   --sidebar-header-background: #2d323e;
+   --sidebar-background-color: #18181b; // sidebar background
+   --navbar-background-color: #18181b; // same as sidebar (dark header)
+   --navbar-text-color: #e2e8f0; // light text and icons on the dark navbar
+   --navbar-border-color: #27272a; // header border-bottom
+   --navbar-menu-background: #27272a;
+   --navbar-menu-border-color: #3f3f46;
+   --navbar-menu-text-color: #e2e8f0;
+   --navbar-menu-hover-background: rgba(255, 255, 255, 0.08);
+  --navbar-menu-check-color: #64b5f6; // dark: blu più chiaro per contrasto AA su superfici scure
+  --navbar-usage-active-background: #27272a;
+   --sidebar-header-background: #18181b; // sidebar background
+   --home-vbc-background: #09090b;
+  --home-vbc-dot-color: #27272a;
+   --home-vbc-surface: #18181b;
+   --home-vbc-surface-hover: #27272a;
+   --home-vbc-border: #27272a;
+   --home-vbc-text: #f4f4f5;
+   --home-vbc-text-secondary: #e2e8f0;
+   --home-vbc-text-muted: #a1a1aa;
+   --home-vbc-focus-border: var(--blue-light);
+   --home-vbc-chart-line: #1e88e5;
+   --home-vbc-chart-point-border: #18181b;
+   --kb-page-background: #09090b;
+   --kb-sidebar-background: transparent;
+   --kb-sidebar-border: #27272a;
+   --kb-sidebar-item-color: #f4f4f5;
+   --kb-sidebar-item-muted: #a1a1aa;
+   --kb-sidebar-item-hover-bg: #27272a;
+   --kb-sidebar-item-active-bg: rgba(100, 181, 246, 0.14);
+   --kb-sidebar-item-active-border: #64b5f6;
+   --kb-sidebar-item-active-color: #64b5f6;
+   --kb-surface: var(--kb-page-background);
+   --kb-surface-subtle: #27272a;
+   --kb-accent-subtle: rgba(100, 181, 246, 0.14);
+   --kb-border: #3f3f46;
+  --kb-card-background: #18181b;
+  --kb-card-border: #27272a;
+  --kb-card-hover-background: #27272a;
+  --kb-card-hover-border: #3f3f46;
+   --kb-text: #f4f4f5;
+   --kb-text-secondary: #d4d4d8;
+   --kb-text-muted: #a1a1aa;
+   --kb-accent: #64b5f6;
+   --kb-star-color: #ffd230;
+   --kb-hybrid-color: #d884c2;
+   --kb-standard-color: #9aa4cf;
+   --kb-default-badge-bg: #52525c;
+   --kb-v3-badge-color: #64b5f6;
+   --kb-v3-badge-bg: rgba(100, 181, 246, 0.16);
+   --kb-v3-badge-border: #18181b;
+   --kb-skeleton-base: #27272a;
+   --kb-skeleton-highlight: #3f3f46;
+   --kb-input-background: var(--kb-page-background);
+   --kb-input-border: #3f3f46;
+   --kb-input-focus-border: #64b5f6;
+   --kb-outline-btn-bg: transparent;
+   --kb-outline-btn-border: #3f3f46;
+   --kb-outline-btn-hover-bg: #27272a;
+   --kb-outline-btn-hover-border: #52525c;
+   --kb-info-box-bg: transparent;
+   --kb-info-box-border: var(--kb-border);
+   --kb-info-box-color: var(--kb-text-muted);
+
+   /* Tipografia globale (dark): scala e ruoli invariati, solo i colori cambiano */
+   --font-family: Geist, system-ui, sans-serif;
+   --font-weight-normal: 400;
+   --font-weight-medium: 500;
+   --font-weight-semibold: 600;
+   --font-weight-bold: 700;
+   --font-weight-extrabold: 800;
+   --text-xs: 11px;          --leading-xs: 16px;
+   --text-sm: 12px;          --leading-sm: 16px;
+   --text-base: 13px;        --leading-base: 20px;
+   --text-md: 14px;          --leading-md: 20px;
+   --text-lg: 16px;          --leading-lg: 20px;
+   --text-xl: 18px;          --leading-xl: 24px;
+   --text-2xl: 20px;         --leading-2xl: 24px;
+   --text-3xl: 24px;         --leading-3xl: 32px;
+   --text-4xl: 30px;         --leading-4xl: 40px;
+   --text-5xl: 40px;         --leading-5xl: 40px;
+   --tracking-tighter: -0.03em;
+   --tracking-tight: -0.02em;
+   --tracking-normal: 0em;
+   --tracking-wide: 0.02em;
+   --tracking-wider: 0.03em;
+   --tracking-widest: 0.05em;
+
+   /* Ruoli tipografici */
+   --page-title-size: var(--text-2xl);
+   --page-title-leading: var(--leading-2xl);
+   --page-title-weight: var(--font-weight-semibold);
+   --page-title-tracking: var(--tracking-tighter);
+   --section-title-size: var(--text-lg);
+   --section-title-leading: var(--leading-lg);
+   --section-title-weight: var(--font-weight-medium);
+   --section-title-tracking: var(--tracking-tight);
+   --subtitle-size: var(--text-base);
+   --subtitle-leading: var(--leading-base);
+   --subtitle-weight: var(--font-weight-normal);
+   --body-size: var(--text-base);
+   --body-leading: var(--leading-base);
+   --body-weight: var(--font-weight-normal);
+   --label-size: var(--text-base);
+   --label-leading: var(--leading-base);
+   --label-weight: var(--font-weight-medium);
+   --label-tracking: 0.01em;
+   --helper-size: var(--text-xs);
+   --helper-leading: var(--leading-xs);
+   --helper-weight: var(--font-weight-normal);
+   --table-cell-tracking: var(--tracking-wide);
+   --stat-size: var(--text-4xl);
+   --stat-leading: var(--leading-4xl);
+   --stat-weight: var(--font-weight-semibold);
+   --stat-tracking: var(--tracking-tight);
+
+   /* Spaziature (misurate) */
+   --header-padding-y: 16px;
+   --header-padding-x: 24px;
+   --header-padding-y-desktop: 32px;
+   --header-padding-x-desktop: 32px;
+   --header-title-gap: 2px;
+   --header-row-gap: 4px;
+   --header-actions-gap: 16px;
+   --section-card-padding: 24px;
+   --section-title-gap: 16px;
+
+   /* Card (misurate): padding, gap, titolo e descrizione */
+   --card-padding: 20px;
+   --card-grid-gap: 32px;
+   --card-top-gap: 16px;
+   --card-title-size: var(--text-lg);
+   --card-title-leading: var(--leading-lg);
+   --card-title-weight: var(--font-weight-medium);
+   --card-title-gap: 2px;
+   --card-description-size: var(--text-base);
+   --card-description-leading: var(--leading-base);
+   --card-description-weight: var(--font-weight-normal);
+   --card-description-color: var(--text-secondary);
+
+   /* Tabelle (mat-table, misurate; variante compatta per liste dense) */
+   --table-header-height: 56px;
+   --table-header-padding-x: 16px;
+   --table-header-padding-x-first: 24px;
+   --table-header-background: transparent;
+   --table-header-color: var(--text-primary);
+   --table-header-label-size: var(--label-size);
+   --table-header-label-leading: var(--label-leading);
+   --table-header-label-weight: var(--label-weight);
+   --table-header-label-tracking: var(--label-tracking);
+   --table-row-height: 52px;
+   --table-row-padding-x: 16px;
+   --table-row-padding-x-first: 24px;
+   --table-row-size: var(--body-size);
+   --table-row-leading: var(--body-leading);
+   --table-row-weight: var(--body-weight);
+   --table-row-color: var(--text-primary);
+   --table-row-hover-background: rgba(255, 255, 255, 0.025);
+   --table-border-color: #3f3f46;
+   --table-cell-title-size: 13px;
+   --table-cell-title-leading: 13px;
+   --table-cell-title-weight: var(--font-weight-medium);
+   --table-cell-secondary-size: var(--text-sm);
+   --table-cell-secondary-leading: 12px;
+   --table-cell-secondary-weight: var(--font-weight-normal);
+   --table-cell-secondary-color: var(--text-secondary);
+   --table-compact-header-height: 36px;
+   --table-compact-row-height: 45px;
+
+   /* Colori testo (dark) */
+   --text-primary: #ffffff;
+   --text-secondary: #71717b;
+
+   --sidebar-user-background: #1e2129; // user block and footer of the sidebar
+   --sidebar-badge-background: rgb(244, 67, 54);
+   --sidebar-badge-color: #ffffff;
+   --sidebar-change-badge-background: #fff;
+   --sidebar-change-badge-color: rgba(0, 0, 0, 0.87);
+   --sidebar-progress-color: #fff;
    --sidebar-color: #fff;
-   --sidebar-icon-color: #fff;
+   --sidebar-icon-color: #e2e8f0;
    --sidebar-hover-icon-color: #a9afbb;
    --sidebar-background-item-hover: rgba(248, 248, 248, 0.251);
    --sidebar-background-item-border-radius: 12px;
    --sidebar-active-icon: #3ea9f5;
    --sidebar-inactive-icon: #647491;
-   --sidebar-user-detail-color: #a9afbb;
-   --sidebar-user-detail-profile-color: #00d5ff;
-   --sidebar-user-detail-select-background: #2d323e;
-   --sidebar-user-profile-select-background: #2d323e;
-   --sidebar-user-detail-select-hover-background: rgba(255, 255, 255, .05);
-   --sidebar-user-detail-select-color: #fff;
+   --sidebar-user-detail-background: #27272a;
+   --sidebar-user-detail-border: #3f3f46;
+   --sidebar-user-detail-text: #f4f4f5;
+   --sidebar-user-detail-color: #a1a1aa;
+   --sidebar-user-detail-profile-color: #64b5f6;
+   --sidebar-user-detail-section-background: #18181b;
+   --sidebar-user-detail-select-background: #18181b;
+   --sidebar-user-profile-select-background: #18181b;
+   --sidebar-user-detail-select-hover-background: rgba(255, 255, 255, 0.08);
+   --sidebar-user-detail-select-color: #f4f4f5;
    --tooltip-bckground: #2d323e;
    --tooltip-color: white;
 
    //  --sidebar-active-icon: #fff;
-   --primary-btn-background: #3ea9f5;
+   --primary-btn-background: var(--kb-accent);
    --primary-btn-color: #fff;
    --primary-btn-hover-background: #399ce2;
    --ng-select-footer-btn-color: #3ea9f5;
@@ -357,11 +730,15 @@
    --only-text-btn-color: #3ea9f5;
    --only-text-btn-hover-background: rgba(55, 143, 233, 0.1);
    --icon-btn: #3ea9f5;
-   --btn-border-radius: 9999px;
+   --btn-border-radius: 8px;
    --badge-border-radius: 9999px;
    --search-bar-border-radius: 9999px;
    --card-border-radius: 12px;
    --dialog-border-radius: 16px;
+   --dialog-background-color: #27272a; // dialog and SweetAlert surface
+   --dialog-text-color: #e2e8f0; // dialog title and text
+   --dialog-text-secondary: #e2e8f0; // dialog body text
+   --dialog-border-color: #3f3f46; // dialog border
    --sidebar-bckgrnd-bottom-section-lgt: #ffff;
    --brand-color: #f0806f;
    --conv-details-header-background: #ffffff;
@@ -463,8 +840,8 @@
    --red-color: #f44336;
    --green-color: #4caf50;
    --green-400-color: #0d9488;
-   --header-font-family: Poppins, Roboto, Helvetica, Arial, sans-serif;
-   --content-font-family: Roboto, Helvetica, Arial, sans-serif;
+ --header-font-family: Geist, system-ui, sans-serif;
+ --content-font-family: Geist, system-ui, sans-serif;
    --text-color-on-dark: #dbddde;
    --dark-background: #2d323e;
    --conv-details-help-tooltip-color: #7695a5;
@@ -571,10 +948,10 @@
    --conv-details-resolve-conv-btn-hover-background-color: #9ac1ff;
    --conv-details-resolve-conv-btn-hover-border-color: #9ac1ff;
    --conv-details-resolve-conv-btn-hover-color: #074095;
-   --conv-details-sidebar-tabs-header-background: linear-gradient(to right, rgb(211, 219, 229) 100%, rgb(211, 219, 229) 100%, rgb(211, 219, 229) 100%);
-   --conv-details-sidebar-active-tab-border-bottom: 2px solid #2196f3; // 3px solid rgb(5, 102, 255);
-   --conv-details-sidebar-tab-arrow-color: rgb(100, 116, 145);
-   --conv-details-sidebar-tab-arrow-active-color: rgb(0, 73, 189);
+   --conv-details-sidebar-tabs-header-background: var(--kb-border);
+   --conv-details-sidebar-active-tab-border-bottom: 2px solid var(--kb-accent);
+   --conv-details-sidebar-tab-arrow-color: var(--kb-text-muted);
+   --conv-details-sidebar-tab-arrow-active-color: var(--kb-accent);
    --app-sidebar-background: #fff;
    --app-sidebar-elevation: 0 2px 6px rgb(0 27 71 / 12%);
    --app-sidebar-header-border-bottom: 1px solid #eeeeee;
@@ -593,7 +970,19 @@
    --light-green: #73AF55;
    --btn-background-color: #e4e6eb;
    --btn-color: rgb(60, 72, 88);
-   --btn-hover-background-color: #cfd2d7;
-   --tooltip-bckground: #2d323e;
-   --tooltip-color: white;
- }
+  --btn-hover-background-color: #cfd2d7;
+  --tooltip-bckground: #2d323e;
+  --tooltip-color: white;
+
+  /* Settings / Bots secondary sidebar (dark overrides) */
+  --settings-sidebar-color: #a1a1aa;
+  --settings-sidebar-hover-background-color: #27272a;
+  --settings-sidebar-hover-color: #ffffff;
+  --settings-sidebar-active-color: #64b5f6;
+  --settings-sidebar-active-background-color: rgba(100, 181, 246, 0.14);
+  --settings-sidebar-border-color: #27272a;
+  --settings-sidebar-toggle-icon-background: #18181b;
+  --settings-sidebar-toggle-icon-hover-background-color: #27272a;
+  --settings-sidebar-mat-tooltip-background-color: #18181b;
+  --settings-sidebar-mat-tooltip-color: #f4f4f5;
+}

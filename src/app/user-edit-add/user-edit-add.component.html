@@ -45,14 +45,14 @@
                     <div class="card-content" *ngIf="(((prjct_profile_type === 'payment' && subscription_is_active === true) || 
                     (prjct_profile_type === 'free' && trial_expired === false) || 
                     (prjct_profile_type === 'free' && trial_expired === true)) && 
-                    (projectUsersLength + countOfPendingInvites <= seatsLimit))" style="font-size: 14px;">
+                    (projectUsersLength + countOfPendingInvites <= seatsLimit))" style="font-size: 14px; padding-left: 0px;">
 
                       <i class="material-icons" style="vertical-align: middle;"
-                        [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? '#f44336' : '#039be5' }">
+                        [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? 'var(--red-color)' : 'var(--kb-accent)' }">
                         info
                       </i>
                       <span class="msg-alert"
-                        [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? '#f44336' : '#394f5a' }">
+                        [ngStyle]="{'color': projectUsersLength + countOfPendingInvites === seatsLimit ? 'var(--red-color)' : 'var(--text-primary)' }">
                         {{ "YouCurrentlyAreUsing" | translate }}
                         {{ this.projectUsersLength + this.countOfPendingInvites }}
                         {{ "Of" | translate }} {{ seatsLimit }} {{ "ActiveOperatorSeatsInThe" | translate }}
@@ -161,21 +161,21 @@
                         {{ "UserEditAddPage.Role" | translate }}
                       </label>
                       <div class="col-12 col-sm-6 col-md-6 col-lg-6">
-                        <select #selectElem (change)="setSelected(selectElem.value)" 
+                        <ng-select class="role-select"
                           [(ngModel)]="selectedRole"
-                          style="width: 100%;border-radius: 5px; color: #333;font-weight: 300;"
-                          [disabled]="projectUsersLength + countOfPendingInvites >= seatsLimit">
-                          <option class="not_selected" value="ROLE_NOT_SELECTED" 
-                          [selected]="selected == true">
+                          (ngModelChange)="setSelected($event)"
+                          [disabled]="projectUsersLength + countOfPendingInvites >= seatsLimit"
+                          [clearable]="false"
+                          [searchable]="false">
+                          <ng-option class="not_selected" value="ROLE_NOT_SELECTED">
                             {{ "UserEditAddPage.SelectRole" | translate }}
-                          </option>
-                          <option value="admin">{{ 'admin' | translate }}</option>
-                          <option value="agent">{{ 'agent' | translate }} </option>
-                          <option *ngFor="let role of roles" [value]="role.name">
+                          </ng-option>
+                          <ng-option value="admin">{{ 'admin' | translate }}</ng-option>
+                          <ng-option value="agent">{{ 'agent' | translate }}</ng-option>
+                          <ng-option *ngFor="let role of roles" [value]="role.name">
                             {{ role.name }}
-                          </option>
-
-                        </select>
+                          </ng-option>
+                        </ng-select>
                         <!-- roles {{roles | json}} -->
 
                       </div>
@@ -227,41 +227,54 @@
 
                       <!-- new -->
                       <div class="row">
-                        <label
-                          style="height: 36px; padding-top: 20px; padding-left: 16px; padding-right: 16px; text-align: right; margin-top: 12px; color: #7695a5"
-                          class="col-sm-2 avatar_label">
+                        <label class="col-sm-2 avatar_label">
                           Avatar
                         </label>
                         <div class="col-sm-10">
 
                           <div class="card-avatar" style="padding-bottom:15px">
-                            <!-- Avatar con iniziali (mostrato di default) -->
-                            <div class="user-img-in-edit-profile avatar-with-initials" 
-                              [ngStyle]="{'background': 'linear-gradient(rgb(255,255,255) -125%,' + (projectUser?.id_user?.fillColour || 'rgb(98, 100, 167)') + ')', 'display': 'flex'}"
-                              style="align-items: center; justify-content: center; border-radius: 50%; position: relative;">
-                              <span class="avatar-initials-text">
-                                {{ projectUser?.id_user?.fullname_initial || 'N/A' }}
-                              </span>
-                              
-                              <!-- --------------------------------------------------- -->
-                              <!-- USECASE uploadEngine Firebase -->
-                              <!-- --------------------------------------------------- -->
-                              <img *ngIf="UPLOAD_ENGINE_IS_FIREBASE" class="user-img-in-edit-profile"
-                                #firebaseImg
-                                src="https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/profiles%2F{{ user_id }}%2Fphoto.jpg?alt=media"
-                                (load)="firebaseImg.style.display='block'; firebaseImg.parentElement.querySelector('.avatar-initials-text').style.display='none';"
-                                (error)="firebaseImg.style.display='none';"
-                                style="position: absolute; top: 0; left: 0; display: none; object-fit: cover;" />
+                            <div class="edit-profile-avatar-wpr">
+                              <!-- Avatar con iniziali (mostrato di default) -->
+                              <div class="user-img-in-edit-profile avatar-with-initials"
+                                [class.teammate-disabled]="projectUser?.status === 'disabled'"
+                                [ngStyle]="{'background': 'linear-gradient(rgb(255,255,255) -125%,' + (projectUser?.id_user?.fillColour || 'rgb(98, 100, 167)') + ')', 'display': 'flex'}"
+                                style="align-items: center; justify-content: center; border-radius: 50%; position: relative;">
+                                <span class="avatar-initials-text">
+                                  {{ projectUser?.id_user?.fullname_initial || 'N/A' }}
+                                </span>
+                                
+                                <!-- --------------------------------------------------- -->
+                                <!-- USECASE uploadEngine Firebase -->
+                                <!-- --------------------------------------------------- -->
+                                <img *ngIf="UPLOAD_ENGINE_IS_FIREBASE" class="user-img-in-edit-profile"
+                                  #firebaseImg
+                                  src="https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/profiles%2F{{ user_id }}%2Fphoto.jpg?alt=media"
+                                  (load)="firebaseImg.style.display='block'; firebaseImg.parentElement.querySelector('.avatar-initials-text').style.display='none';"
+                                  (error)="firebaseImg.style.display='none';"
+                                  style="position: absolute; top: 0; left: 0; display: none; object-fit: cover;" />
 
-                              <!-- --------------------------------------------------- -->
-                              <!-- USECASE uploadEngine Native -->
-                              <!-- --------------------------------------------------- -->
-                              <img *ngIf="!UPLOAD_ENGINE_IS_FIREBASE" class="user-img-in-edit-profile"
-                                #nativeImg
-                                src="{{baseUrl}}files?path=uploads%2Fusers%2F{{user_id}}%2Fimages%2Fthumbnails_200_200-photo.jpg"
-                                (load)="nativeImg.style.display='block'; nativeImg.parentElement.querySelector('.avatar-initials-text').style.display='none';"
-                                (error)="nativeImg.style.display='none';"
-                                style="position: absolute; top: 0; left: 0; display: none; object-fit: cover;" />
+                                <!-- --------------------------------------------------- -->
+                                <!-- USECASE uploadEngine Native -->
+                                <!-- --------------------------------------------------- -->
+                                <img *ngIf="!UPLOAD_ENGINE_IS_FIREBASE" class="user-img-in-edit-profile"
+                                  #nativeImg
+                                  src="{{baseUrl}}files?path=uploads%2Fusers%2F{{user_id}}%2Fimages%2Fthumbnails_200_200-photo.jpg"
+                                  (load)="nativeImg.style.display='block'; nativeImg.parentElement.querySelector('.avatar-initials-text').style.display='none';"
+                                  (error)="nativeImg.style.display='none';"
+                                  style="position: absolute; top: 0; left: 0; display: none; object-fit: cover;" />
+                              </div>
+
+                              <div *ngIf="projectUser?.status === 'disabled'" class="edit-profile-disabled-badge"
+                                matTooltipClass="custom-mat-tooltip"
+                                [matTooltip]="'Disabled' | translate"
+                                matTooltipPosition="above">
+                                <svg class="lucide lucide-user-x" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                  <circle cx="9" cy="7" r="4" />
+                                  <line x1="17" x2="22" y1="8" y2="13" />
+                                  <line x1="22" x2="17" y1="8" y2="13" />
+                                </svg>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -302,26 +315,28 @@
 
                         <div class="col-12 col-sm-6 col-md-6 col-lg-6">
                           <div *ngIf="user_role">
-                            <select #selectElem (change)="setSelected(selectElem.value)" style="width: 100%;font-weight: 300;color: #333"
-                              id="userrole"
-                              [disabled]="CURRENT_USER_ROLE !== 'owner' || CURRENT_USER_ID === projectUser?.id_user?._id">
+                            <ng-select id="userrole" class="role-select"
+                              [ngModel]="user_role"
+                              (ngModelChange)="setSelected($event)"
+                              [disabled]="CURRENT_USER_ROLE !== 'owner' || CURRENT_USER_ID === projectUser?.id_user?._id"
+                              [clearable]="false"
+                              [searchable]="false">
 
-                              <option [selected]="user_role === 'owner'" disabled>
+                              <ng-option value="owner" [disabled]="true">
                                 {{ "owner" | translate }}
-                              </option>
+                              </ng-option>
 
-                              <option value="admin" [selected]="user_role === 'admin'">
+                              <ng-option value="admin">
                                 {{ "UserEditAddPage.Admin" | translate }}
-                              </option>
-                              <option value="agent" [selected]="user_role === 'agent'">
+                              </ng-option>
+                              <ng-option value="agent">
                                 {{ "agent" | translate }}
-                              </option>
+                              </ng-option>
 
-                              <option *ngFor="let role of roles" [value]="role.name"
-                                [selected]="user_role === role.name">
+                              <ng-option *ngFor="let role of roles" [value]="role.name">
                                 {{ role.name }}
-                              </option>
-                            </select>
+                              </ng-option>
+                            </ng-select>
                           </div>
                         </div>
                       </div>
@@ -388,7 +403,7 @@
                           <input style="margin-bottom: 1px;" [ngModel]="max_assigned_chat === -1 ? '' : max_assigned_chat" (ngModelChange)="onMaxAssignedChatChange($event)" (blur)="onMaxAssignedChatBlur($event)" (keydown)="onKeyDownMaxAssignedChat($event)" type="number"
                             [disabled]="CURRENT_USER_ROLE === 'agent'">
                           <span
-                            style="display: block; font-size: 12px; font-weight: 400;color: #7695a5;line-height: 1.2em;padding-top: 3px;">
+                            style="display: block; font-size: 12px; font-weight: 400;color: var(--text-secondary);line-height: 1.2em;padding-top: 3px;">
                             {{ "UserEditAddPage.NumberOfChatsAgentIsAllowedToTake" | translate }}
                           </span>
                         </div>
@@ -553,14 +568,14 @@
                     </div>
 
 
-                    <p style="color:#7695a5">
+                    <p style="color: var(--text-secondary)">
                       {{ "UserEditAddPage.ThereAreThreeRolesIn" | translate: tparams }}
                     </p>
                     <p class="title-attribute" style="margin-bottom: 3px">
                       {{ "UserEditAddPage.Owner" | translate }}
                     </p>
 
-                    <p style="color:#7695a5">
+                    <p style="color: var(--text-secondary)">
 
                       {{ "UserEditAddPage.TheOwnerIs" | translate: tparams }}. {{ "UserEditAddPage.AnOwenerHas" |
                       translate:
@@ -571,7 +586,7 @@
                       {{ "UserEditAddPage.Admin" | translate }}
                     </p>
 
-                    <p style="color:#7695a5">
+                    <p style="color: var(--text-secondary)">
 
                       {{ "UserEditAddPage.AnAdministratorHas" | translate: tparams }}
                     </p>
@@ -583,7 +598,7 @@
                       {{ "agent" | translate }}
                       <!-- </strong> -->
                     </p>
-                    <p style="color:#7695a5">
+                    <p style="color: var(--text-secondary)">
                       <!-- An Agent can use this control panel to monitor help requests and chat with Visitors. -->
                       {{ "UserEditAddPage.AnAgentCan" | translate }}
                     </p>

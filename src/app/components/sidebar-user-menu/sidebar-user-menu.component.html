@@ -1,0 +1,160 @@
+<div id="user-details" class="sum-panel">
+
+  <!-- Header: Avatar + Nome + Email + Ruolo -->
+  <div class="sum-header">
+    <div class="sum-avatar-wrap" [class.sum-avatar-wrap--clickable]="editProfileBtnVisible"
+      (click)="editProfileBtnVisible && goToUserProfile()">
+      <img *ngIf="userProfileImageExist === true || userImageHasBeenUploaded === true"
+        class="sum-avatar"
+        [src]="getUserProfileImage()"
+        onerror="this.src='assets/img/no_image_user.png'"
+        alt="" />
+      <div *ngIf="userProfileImageExist !== true && userImageHasBeenUploaded !== true"
+        class="sum-avatar sum-avatar--initials"
+        [ngStyle]="{'background': 'linear-gradient(rgb(255,255,255) -125%,' + user?.fillColour + ')'}">
+        <span>{{ user?.fullname_initial }}</span>
+      </div>
+      <span *ngIf="IS_BUSY === true" class="sum-busy-badge"
+        [matTooltip]="'Busy' | translate" matTooltipPosition="right">
+        <span class="material-icons">access_time</span>
+      </span>
+    </div>
+
+    <div class="sum-identity">
+      <div class="sum-name" [title]="(user?.firstname || '') + ' ' + (user?.lastname || '')">
+        {{ user?.firstname }} {{ user?.lastname }}
+      </div>
+      <div class="sum-email" [title]="user?.email || ''">
+        {{ user?.email }}
+      </div>
+      <div class="sum-role" *ngIf="USER_ROLE">
+        {{ USER_ROLE | translate }}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sezione disponibilità -->
+  <div class="sum-divider" *ngIf="!isVisibleMPA || (isVisibleMPA && projects?.length > 0)"></div>
+
+  <div class="sum-section sum-section--status" *ngIf="!isVisibleMPA" id="availability_dropdown_container">
+    <ng-select
+      style="text-align: left; width: 100%;"
+      class="sum-status-select"
+      [items]="TEAMMATE_STATUS"
+      bindLabel="name"
+      bindValue="id"
+      [clearable]="false"
+      [searchable]="false"
+      [(ngModel)]="selectedStatus"
+      (change)="changeAvailabilityStateInUserDetailsSidebar(selectedStatus)">
+      <ng-template ng-label-tmp let-item="item">
+        <img height="14" width="14" [src]="item.avatar" alt="" />
+        <span class="sum-status-label">{{ item.name | translate }}</span>
+      </ng-template>
+      <ng-template ng-option-tmp let-item="item">
+        <img height="14" width="14" [src]="item.avatar" alt="" />
+        <span class="sum-status-label">{{ item.name | translate }}</span>
+      </ng-template>
+    </ng-select>
+  </div>
+
+  <div class="sum-section sum-section--status" *ngIf="isVisibleMPA && projects?.length > 0" id="projects_dropdown_container">
+    <div class="sum-projects-dropdown" [class.open]="openDropdownProjects">
+      <button type="button" class="sum-projects-trigger" (click)="toggleProjectsDropdown()">
+        <span class="sum-projects-trigger-left">
+          <img *ngIf="project?.teammateStatus" height="14" width="14" [src]="project?.teammateStatus?.avatar" alt="" />
+          <span class="sum-projects-trigger-name">{{ project?.name }}</span>
+        </span>
+        <svg class="lucide lucide-chevron-down sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+
+      <ul class="sum-projects-list" *ngIf="openDropdownProjects">
+        <li *ngFor="let prjct of projects?.slice() | slice:0:10"
+          (mouseenter)="openStatusDropdownOnHover($event, prjct)"
+          (mouseleave)="closeStatusDropdownOnLeave()">
+          <div class="sum-project-row"
+            [class.sum-project-row--selected]="prjct?.id_project?._id === openStatusDropdownProjectId">
+            <span class="sum-project-row-name">{{ prjct?.id_project?.name }}</span>
+            <span class="sum-project-status-btn" [attr.title]="prjct?.teammateStatus?.name">
+              <span class="sum-project-status-name" *ngIf="prjct?.teammateStatus?.name">{{ prjct?.teammateStatus?.name }}</span>
+              <img *ngIf="prjct?.teammateStatus" height="14" width="14" [src]="prjct?.teammateStatus?.avatar" alt="" />
+            </span>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Azioni account -->
+  <div class="sum-divider"></div>
+
+  <div class="sum-section">
+    <button type="button" class="sum-item" *ngIf="editProfileBtnVisible" (click)="goToUserProfile()">
+      <svg class="lucide lucide-user sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
+      <span class="sum-item-label">{{ 'EditProfile' | translate }}</span>
+    </button>
+
+    <button type="button" class="sum-item"
+      [ngStyle]="{ 'cursor': editProfileBtnVisible ? 'pointer' : 'default' }"
+      (click)="goToUserProfileLanguageSection()">
+      <svg class="lucide lucide-globe sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+        <path d="M2 12h20" />
+      </svg>
+      <span class="sum-item-label">{{ 'Language' | translate }}</span>
+      <span class="sum-lang-right">
+        <span class="sum-item-badge" *ngIf="dsbrd_lang">{{ dsbrd_lang | uppercase }}</span>
+        <img *ngIf="flag_url" [src]="flag_url" class="sum-lang-flag" alt="" />
+      </span>
+    </button>
+
+    <div class="sum-item sum-item--plan"
+      [class.sum-item--clickable]="isVisiblePAY"
+      (click)="isVisiblePAY && goToSubscription()">
+      <svg class="lucide lucide-layout-grid sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect width="7" height="7" x="3" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="3" rx="1" />
+        <rect width="7" height="7" x="14" y="14" rx="1" />
+        <rect width="7" height="7" x="3" y="14" rx="1" />
+      </svg>
+      <span class="sum-item-label">{{ prjct_name }}</span>
+      <span class="sum-item-meta" *ngIf="isVisiblePAY && _prjct_profile_name">{{ _prjct_profile_name }}</span>
+    </div>
+  </div>
+
+  <!-- Logout -->
+  <ng-container *ngIf="logoutBtnVisible">
+    <div class="sum-divider"></div>
+    <div class="sum-section">
+      <button type="button" class="sum-item sum-item--logout" (click)="openLogoutModal()">
+        <svg class="lucide lucide-log-out sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+        <span class="sum-item-label">{{ 'Logout' | translate }}</span>
+      </button>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Sottomenu stato progetto (MPA) -->
+<div class="sum-status-popover" *ngIf="openStatusDropdownProjectId && selectedProjectForStatus"
+  [style.top.px]="statusDropdownPosition.top"
+  [style.left.px]="statusDropdownPosition.left"
+  (mouseenter)="cancelStatusDropdownClose()"
+  (mouseleave)="closeStatusDropdownOnLeave()"
+  (click)="$event.stopPropagation()">
+  <button type="button" class="sum-item"
+    *ngFor="let status of TEAMMATE_STATUS"
+    (click)="$event.stopPropagation(); onChangeProjectStatus(selectedProjectForStatus, status.id)">
+    <img height="14" width="14" [src]="status.avatar" alt="" />
+    <span class="sum-item-label">{{ status.name }}</span>
+  </button>
+</div>

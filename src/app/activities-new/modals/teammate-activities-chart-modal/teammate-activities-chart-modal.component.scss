@@ -1,8 +1,15 @@
+:host {
+  font-family: var(--font-family);
+}
+
 .teammate-activities-chart-modal__title {
   text-align: center;
   margin-bottom: 8px;
-  font-size: 18px;
-  font-weight: 500;
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  color: var(--text-primary);
 }
 
 .teammate-activities-chart-modal__content {
@@ -16,8 +23,12 @@
 .teammate-activities-chart-modal__filter-label {
   display: block;
   margin-bottom: 4px;
-  color: #7695a5;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
 }
 
 .teammate-activities-chart-modal__filter-row {
@@ -37,14 +48,20 @@
 
 .teammate-activities-chart-modal__apply-btn {
   flex: 0 0 auto;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--label-weight);
+  border-radius: var(--btn-border-radius, 8px);
 }
 
 .teammate-activities-chart-modal__date-hint {
   margin: 6px 0 0;
-  font-size: 14px;
-  color: #7695a5;
-  line-height: 1.4;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
 }
 
 .teammate-activities-chart-modal__info-msg-wrap {
@@ -62,10 +79,11 @@
   padding: 8px 12px;
   border-radius: 4px;
   background-color: #d7ebfa6e;
-  font-size: 14px;
-  color: #7695a5;
-  line-height: 1.4;
-  font-weight: 400;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
 }
 
 .teammate-activities-chart-modal__info-icon {
@@ -89,9 +107,11 @@
 
 .teammate-activities-chart-modal__zoom-hint {
   margin: 4px 0 0;
-  font-size: 13px;
-  color: #7695a5;
-  line-height: 1.4;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
   text-align: center;
 }
 
@@ -111,11 +131,12 @@
 
 .teammate-activities-chart-modal__zoom-range {
   margin: 0;
-  font-size: 13px;
-  color: #7695a5;
-  line-height: 1.4;
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--text-secondary);
   text-align: center;
-  font-weight: 400;
   padding-top: 5px;
 }
 
@@ -129,8 +150,11 @@
 }
 
 .teammate-activities-chart-modal__max-zoom-label {
-  font-size: 13px;
-  color: #7695a5;
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
 }
 
 .teammate-activities-chart-modal__max-zoom-btn {
@@ -139,17 +163,18 @@
   border: 1px solid #dce4ea;
   border-radius: 999px;
   background: #fff;
-  color: #566787;
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1.6;
+  color: var(--text-secondary);
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  font-weight: var(--label-weight);
+  line-height: var(--helper-leading);
   cursor: pointer;
 }
 
 .teammate-activities-chart-modal__max-zoom-btn--active {
-  border-color: #6b4ce6;
-  background: rgba(107, 76, 230, 0.08);
-  color: #6b4ce6;
+  border-color: var(--kb-accent);
+  background: var(--kb-accent-subtle);
+  color: var(--kb-accent);
 }
 
 .teammate-activities-chart-modal__chart--hidden {
@@ -163,8 +188,11 @@
   justify-content: center;
   min-height: 200px;
   margin: 0;
-  color: #7695a5;
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
 }
 
 .teammate-activities-chart-modal__state--overlay {

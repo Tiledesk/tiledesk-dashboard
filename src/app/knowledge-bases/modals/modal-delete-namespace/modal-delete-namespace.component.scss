@@ -161,8 +161,10 @@
     }
 
     p {
-        font-size: 16px;
-        line-height: 1.6;
+        font-family: var(--font-family);
+        font-size: var(--body-size);
+        line-height: var(--body-leading);
+        color: var(--text-primary);
     }
 }
 

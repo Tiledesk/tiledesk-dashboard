@@ -4,9 +4,11 @@
 // identically when projected through Angular's view encapsulation.
 
 .input-label {
-    font-family: var(--header-font-family);
-    font-weight: 400;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-weight: var(--label-weight);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    color: var(--text-primary);
     padding-bottom: 0;
 }
 
@@ -18,9 +20,11 @@
 }
 
 .scrape-options-title {
-    font-size: 14px;
-    font-weight: 400;
-    font-family: var(--header-font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    font-family: var(--font-family);
+    color: var(--text-primary);
 }
 
 .scrape-options-title > span {
@@ -30,12 +34,13 @@
 }
 
 .scrape-options-subtitle {
-    color: var(--secondary-text-color);
-    line-height: 17px;
+    color: var(--text-secondary);
+    line-height: var(--subtitle-leading);
     margin-bottom: 12px;
-    font-size: 13px;
+    font-size: var(--subtitle-size);
+    font-weight: var(--subtitle-weight);
     margin-top: -6px;
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
 }
 
 .mat-icon-wpr > mat-icon {
@@ -84,21 +89,30 @@
     }
 }
 
+.situated-context-row__desc {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--subtitle-size);
+    line-height: var(--subtitle-leading);
+    font-weight: var(--subtitle-weight);
+    color: var(--text-secondary);
+}
+
 .html-tags--expansion-panel {
     box-shadow: none;
     margin-bottom: 12px;
 }
 
 ::ng-deep .html-tags--expansion-panel:not(.mat-expanded) {
-    background: #fff !important;
-    border-radius: 5px !important;
-    border: 1px solid #ccc !important;
+    background: var(--kb-input-background) !important;
+    border-radius: var(--btn-border-radius) !important;
+    border: 1px solid var(--kb-input-border) !important;
 }
 
 ::ng-deep .html-tags--expansion-panel.mat-expanded {
-    background: #fff !important;
-    border-radius: 5px !important;
-    border: 1px solid #ccc !important;
+    background: var(--kb-input-background) !important;
+    border-radius: var(--btn-border-radius) !important;
+    border: 1px solid var(--kb-input-border) !important;
     margin-bottom: 12px !important;
 }
 
@@ -114,24 +128,19 @@
     }
 
     .mat-expansion-panel-header-title {
-        color: #000000de !important;
+        color: var(--kb-text) !important;
         font-weight: 400 !important;
     }
 
     .mat-expansion-indicator::after {
-        color: #000000de !important;
+        color: var(--kb-text-muted) !important;
     }
 }
 
-// Disabled state — Option B (visible-but-clearly-disabled):
-// We deliberately keep the panel "enabled" (no `[disabled]` binding) so Material
-// renders the chevron `expand_more`. Interaction is blocked here via CSS:
-// - `cursor: not-allowed` on the panel (the parent),
-// - `pointer-events: none` on the inner header so clicks/hovers fall through to
-//   the parent — and so does the cursor, which shows `not-allowed` reliably,
-// - reduced opacity to read as inactive at a glance.
 .html-tags--expansion-panel.expansion-panel-disabled {
     cursor: not-allowed;
+    background: var(--kb-surface-subtle) !important;
+    border-color: var(--kb-border) !important;
 }
 
 .html-tags--expansion-panel.expansion-panel-disabled ::ng-deep {
@@ -142,11 +151,11 @@
     }
 
     .mat-expansion-panel-header-title {
-        color: #000000de !important;
+        color: var(--kb-text-muted) !important;
     }
 
     .mat-expansion-indicator::after {
-        color: #000000de !important;
+        color: var(--kb-text-muted) !important;
     }
 }
 
@@ -155,8 +164,8 @@
     margin-top: -6px;
     font-size: 12px;
     line-height: 1.3;
-    color: var(--secondary-text-color, rgba(0, 0, 0, 0.55));
-    font-family: var(--header-font-family);
+    color: var(--kb-text-muted);
+    font-family: var(--content-font-family);
     font-style: italic;
 }
 

@@ -69,7 +69,7 @@
                       <input name="senderaddress" [(ngModel)]="sender_email_address"
                         (ngModelChange)="senderEmailChange($event)" class="input" type="email"
                         [ngClass]="{'invalid-email' : !SENDER_EMAIL_IS_VALID}" style="margin-bottom:3px">
-                      <span *ngIf="!SENDER_EMAIL_IS_VALID" style="color: #f44336; font-size: 12px;">
+                      <span *ngIf="!SENDER_EMAIL_IS_VALID" class="smtp-invalid-email-msg">
                         {{ "EnterValidEmail" | translate }}
                       </span>
                     </div>

@@ -1,5 +1,32 @@
 @import "./src/assets/sass/md/_variables.scss";
 
+:host {
+    font-family: var(--font-family);
+}
+
+.modal-title {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--section-title-size);
+    line-height: var(--section-title-leading);
+    font-weight: var(--section-title-weight);
+    color: var(--text-primary);
+}
+
+// demo.scss forza font-weight: 400 !important sugli h4 dei modali custom
+.custom--modal-content>.modal-header>h4.modal-title {
+    font-family: var(--font-family) !important;
+    font-weight: var(--section-title-weight) !important;
+}
+
+.modal-body {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-primary);
+}
+
 .stretchspinner {
     margin: 100px auto;
     width: 50px;
@@ -70,13 +97,38 @@
   }
 
 .custom-label {
-    font-family: "Roboto", "Helvetica", "Arial", sans-serif;
-    color: #7695a5;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-secondary);
     height: 36px;
     padding-top: 12px !important;
-
-    // padding-right: 16px !important;
-    // margin-left: -14px !important;
-
   }
+
+.select-webhook-event-wpr {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+}
+
+input.form-control {
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-primary);
+    border-radius: var(--btn-border-radius, 8px);
+}
+
+.error-message {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-family);
+    font-size: var(--helper-size);
+    line-height: var(--helper-leading);
+    font-weight: var(--helper-weight);
+    color: var(--red-color);
+}
 

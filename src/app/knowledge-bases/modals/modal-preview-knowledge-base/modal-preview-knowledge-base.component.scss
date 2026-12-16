@@ -37,57 +37,67 @@
 
 #settings {
     padding: 8px;
-    background: #e4e6eb;
+    background: var(--kb-surface-subtle);
     border-radius: 999px;
     position: relative;
     top: 0px;
     left: -12px;
     font-size: 18px;
-    color: rgb(91, 98, 106);
-   
+    color: var(--kb-text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 #settings:hover {
-    background-color: rgb(213, 214, 220);
-    color: rgb(28, 30, 33)
+    background-color: var(--navbar-menu-hover-background);
+    color: var(--kb-text);
 }
 
 #close {
     padding: 8px;
-    background: #e4e6eb;
+    background: var(--kb-surface-subtle);
     border-radius: 999px;
     position: relative;
     top: 0px;
     left: 0px;
     font-size: 18px;
-    color: rgb(91, 98, 106);
-
+    color: var(--kb-text-muted);
+    transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 #close:hover {
-    background-color: rgb(213, 214, 220);
-    color: rgb(28, 30, 33)
+    background-color: var(--navbar-menu-hover-background);
+    color: var(--kb-text);
 }
 
- // Custom styles for question textarea
-    .question-textarea {
+// Custom styles for question textarea
+.question-textarea {
     width: 100%;
     min-height: 37px;
     max-height: 132px; /* 6 righe */
     resize: none;
     overflow-y: hidden;
-
     line-height: 18px;
-    font-size: 14px;
+    font-family: var(--content-font-family);
+    font-size: 13px;
     padding: 8px 12px;
-        
-    border: solid 1px #ccc;
-    border-radius: 6px;
+    background-color: var(--kb-input-background);
+    color: var(--kb-text);
+    border: 1px solid var(--kb-input-border);
+    border-radius: var(--btn-border-radius);
+
+    &::placeholder {
+        color: var(--kb-text-muted);
     }
 
-    .question-textarea.required {
-        border: solid 1px #c62445 !important;
+    &:focus {
+        outline: none;
+        border-color: var(--kb-input-focus-border);
     }
+}
+
+.question-textarea.required {
+    border: 1px solid var(--red-color) !important;
+}
 
 .fake-input {
     height: 37px;
@@ -176,18 +186,19 @@
 
 .answer {
     min-height: 37px;
-    // max-height: auto;
-    max-height: 190px; // nk
-    border-radius: 6px;
-    border: solid 1px #ccc;
-    padding: 6px 12px 6px;
+    max-height: 190px;
+    border-radius: var(--btn-border-radius);
+    border: 1px solid var(--kb-border);
+    background-color: var(--kb-surface);
+    color: var(--kb-text);
+    padding: 6px 12px;
     cursor: text;
-    // overflow: hidden;
-    overflow: auto; // nk
+    overflow: auto;
     transition: max-height 0.5s ease-out;
     margin-bottom: 6px;
-    font-size: 14px;
-    line-height: 1.4;
+    font-family: var(--content-font-family);
+    font-size: 13px;
+    line-height: 1.5;
 }
 
 .answer-loading {
@@ -231,16 +242,33 @@
 
 .answer-title {
     margin-bottom: 3px;
-    font-size: 14px;
-    font-weight: 400;
-    // color: rgb(98, 119, 140) !important;
-    color: #000000de !important;
-
+    font-family: var(--content-font-family);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--kb-text) !important;
 }
 
-.answer-title  span { 
+.answer-title span {
     font-style: italic;
-    color: #647491;
+    color: var(--kb-text-muted);
+}
+
+.adds-kb-input {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--kb-input-border);
+    border-radius: 0;
+    color: var(--kb-text);
+    font-family: var(--content-font-family);
+
+    &::placeholder {
+        color: var(--kb-text-muted);
+    }
+
+    &:focus {
+        outline: none;
+        border-bottom-color: var(--kb-input-focus-border);
+    }
 }
 
 .form--container {

@@ -33,6 +33,7 @@ import { RoleService } from 'app/services/role.service';
 import { RolesService } from 'app/services/roles.service';
 import { PERMISSIONS } from 'app/utils/permissions.constants';
 import { isRequestVisibleToAgent } from 'app/utils/request-visibility.util';
+import { SatPopover } from '@ncstate/sat-popover';
 
 const Swal = require('sweetalert2')
 
@@ -171,6 +172,8 @@ export class WsRequestsListComponent extends WsSharedComponent implements OnInit
   reassignment_timeout: number; // reassignment_delay
   CHAT_LIMIT_IS_ENABLED: boolean // key chat_limit_on
   maximum_chats: number; // key max_agent_assigned_chat
+  chatLimitPopoverCloseTimeout: any;
+  activeOptionPopover: SatPopover | null = null;
   AUTOMATIC_UNAVAILABLE_STAUS_IS_ENABLED: boolean; // automatic_unavailable_status_on
   chats_reassigned: number // key automatic_idle_chats
   AGENTS_CAN_SEE_ONLY_OWN_CONVS: boolean
@@ -1185,6 +1188,32 @@ getProjectUserRole() {
     }
   }
 
+
+  // Popover opzioni conversazione su hover: si apre al mouseenter e si chiude con un
+  // leggero ritardo, così il mouse può passare dal pulsante al popover
+  openChatLimitPopover(popover: SatPopover) {
+    clearTimeout(this.chatLimitPopoverCloseTimeout);
+    if (this.activeOptionPopover && this.activeOptionPopover !== popover && this.activeOptionPopover.isOpen()) {
+      this.activeOptionPopover.close();
+    }
+    this.activeOptionPopover = popover;
+    if (!popover.isOpen()) {
+      popover.open();
+    }
+  }
+
+  scheduleCloseChatLimitPopover(popover: SatPopover) {
+    this.chatLimitPopoverCloseTimeout = setTimeout(() => {
+      popover.close();
+      if (this.activeOptionPopover === popover) {
+        this.activeOptionPopover = null;
+      }
+    }, 150);
+  }
+
+  cancelCloseChatLimitPopover() {
+    clearTimeout(this.chatLimitPopoverCloseTimeout);
+  }
 
   goToProjectSettings_Smartassignment() {
     this.logger.log('[WS-REQUESTS-LIST] HAS CLICKED goToProjectSettings_Smartassignment');

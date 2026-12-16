@@ -8375,6 +8375,64 @@ extractUrls(text: string): string[] {
     return this.EMAIL_REPLY_CHAIN_MARKERS.some(rx => rx.test(text));
   }
 
+  private readonly GROUP_MAX_GAP_MS = 60 * 1000;
+
+  private isGroupable(message: any): boolean {
+    return !!message && message.attributes?.subtype !== 'info' && message.attributes?.subtype !== 'info/support';
+  }
+
+  private isSameDay(a: any, b: any): boolean {
+    if (!a?.createdAt || !b?.createdAt) {
+      return true;
+    }
+    const da = new Date(a.createdAt);
+    const db = new Date(b.createdAt);
+    return da.getFullYear() === db.getFullYear() &&
+      da.getMonth() === db.getMonth() &&
+      da.getDate() === db.getDate();
+  }
+
+  /** True if the message at index i starts a new calendar day in the conversation. */
+  isNewDay(i: number): boolean {
+    if (!this.messagesList || !this.messagesList[i]?.createdAt) {
+      return false;
+    }
+    if (i === 0) {
+      return true;
+    }
+    return !this.isSameDay(this.messagesList[i - 1], this.messagesList[i]);
+  }
+
+  private canGroup(a: any, b: any): boolean {
+    if (!this.isGroupable(a) || !this.isGroupable(b)) {
+      return false;
+    }
+    if (a.sender !== b.sender) {
+      return false;
+    }
+    if (!this.isSameDay(a, b)) {
+      return false;
+    }
+    const gap = Math.abs(new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return !isNaN(gap) && gap <= this.GROUP_MAX_GAP_MS;
+  }
+
+  /** True if the message at index i continues the group of the previous message. */
+  isSameGroupAsPrevious(i: number): boolean {
+    if (!this.messagesList || i <= 0) {
+      return false;
+    }
+    return this.canGroup(this.messagesList[i - 1], this.messagesList[i]);
+  }
+
+  /** True if the message at index i is followed by another message of the same group. */
+  isSameGroupAsNext(i: number): boolean {
+    if (!this.messagesList || i >= this.messagesList.length - 1) {
+      return false;
+    }
+    return this.canGroup(this.messagesList[i], this.messagesList[i + 1]);
+  }
+
   /**
    * Returns the current expanded/collapsed state of an inbound email
    * message. Defaults to false (collapsed = cleaned view).

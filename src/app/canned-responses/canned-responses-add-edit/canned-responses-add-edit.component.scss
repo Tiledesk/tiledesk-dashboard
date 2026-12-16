@@ -298,6 +298,90 @@ button.close {
   border-radius: 0 0 6px 6px;
 }
 
+// --------------------------------------------------------------
+// Tipografia (modal #myModal) su design tokens
+// --------------------------------------------------------------
+:host {
+  font-family: var(--font-family);
+}
+
+.modal-content,
+.modal-body,
+.modal-footer {
+  font-family: var(--font-family);
+}
+
+.modal-title {
+  font-family: var(--font-family);
+  font-size: var(--section-title-size);
+  line-height: var(--section-title-leading);
+  font-weight: var(--section-title-weight);
+  letter-spacing: var(--section-title-tracking);
+  color: var(--text-primary);
+}
+
+#canned-response-title,
+.canned-response-texarea {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
+}
+
+.error-message {
+  font-family: var(--font-family);
+  font-size: var(--helper-size);
+  line-height: var(--helper-leading);
+  font-weight: var(--helper-weight);
+  color: var(--red-color);
+}
+
+.canned-fields-col {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-primary);
+}
+
+.canned-res-name {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  color: var(--text-primary);
+}
+
+.canned-custom-hint,
+.canned-custom-hint span {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+}
+
+.canned-custom-desc {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  color: var(--text-secondary);
+}
+
+.custom-label__canned_response {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+}
+
+.add_custom_field_in_msg_btn {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+}
+
 // .center_modal {
 
 //   position: absolute;

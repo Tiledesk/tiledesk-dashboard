@@ -1,5 +1,9 @@
 @import "../../assets/sass/md/_variables.scss";
 
+:host {
+  font-family: var(--font-family);
+}
+
 // input[type="text"] {
 //   /* min-width: 307px !important; */
 //   height: 36px;
@@ -43,7 +47,7 @@
   -ms-user-select: none;
   user-select: none;
   padding-top: 3px;
-  font-family: 'Poppins';
+  font-family: var(--font-family);
 }
 
 /* Hide the browser's default checkbox */
@@ -75,7 +79,7 @@
 
 /* When the checkbox is checked, add a blue background */
 .container input:checked~.checkmark {
-  background-color: var(--blue-light);
+  background-color: var(--kb-accent);
 }
 
 /* Create the checkmark/indicator (hidden when not checked) */
@@ -305,13 +309,12 @@ input:checked+.slider:before {
   border-left-width: 5px;
   border-radius: 12px;
   margin: 0 auto;
-  font-family: var(--header-font-family);
-  font-size: 14px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
 }
 
 .info {
-  border-left-color: var(--blue-20); // #5bc0de;
-  // background-color: rgba(91, 192, 222, 0.1);
+  border-left-color: var(--kb-accent);
 }
 
 // END - CUSTOM NOTIFICATION
@@ -881,6 +884,8 @@ button.close {
 .header-buttons {
   display: flex;
   flex-direction: row;
+  align-items: center;
+  gap: 12px;
 }
 
 .custom-button {
@@ -888,8 +893,9 @@ button.close {
   color: white;
   border: none;
   height: 36px;
-  border-radius: 999px;
-  font-weight: 400;
+  border-radius: var(--btn-border-radius, 8px);
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
   display: flex;
   align-items: center;
   min-width: 90px;
@@ -897,13 +903,11 @@ button.close {
 }
 
 .custom-button.save {
-  // background: #397dff;
-  background: var(--blue-light);
+  background: var(--kb-accent);
   padding: 0 12px;
   margin-left: 8px;
 
   &:hover {
-    // background: #256ffd;
     opacity: .8;
   }
 }
@@ -972,12 +976,27 @@ button.close {
 // }
 
 .slot-description {
-  // width: 70%;
   min-width: 460px;
-  font-size: 13px;
-  font-weight: 300;
-  color: var(--secondary-text-color); // #92aab7;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--text-secondary);
   margin-bottom: 5px;
+}
+
+.hours-inline-docs-link {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: 400;
+  color: var(--kb-accent);
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .template-content {
@@ -1004,7 +1023,7 @@ button.close {
 // }
 
 .selector-bar {
-  font-family: 'Poppins';
+  font-family: var(--font-family);
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -1012,18 +1031,17 @@ button.close {
 
 .mat-menu-custom-btn>.mat-icon {
   margin-right: 0;
-  color: var(--blue-20);
+  color: var(--kb-accent);
   margin-top: 1px;
   font-size: 21px;
   width: 20px;
 }
 
 .mat-menu-custom-btn>span {
-  // background-color: var(--blue-light);
-  // border-color: var(--blue-light);
   padding: 6px;
-  color: var(--blue-20);
+  color: var(--kb-accent);
   border-radius: 4px;
+  font-family: var(--font-family);
   font-weight: 400;
 }
 
@@ -1034,8 +1052,12 @@ button.close {
   gap: 6px;
 
   .slot-name {
-    font-size: 24px;
-    font-weight: 400;
+    font-family: var(--font-family);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
+    font-weight: var(--page-title-weight);
+    letter-spacing: var(--page-title-tracking);
+    color: var(--text-primary);
   }
 }
 
@@ -1051,13 +1073,14 @@ button.close {
   .link {
     display: flex;
     align-items: center;
-    color: var(--blue-20);
+    color: var(--kb-accent);
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     font-weight: 400;
     margin-right: 4px;
     cursor: pointer;
 
     &:hover {
-      // color: #269ef4;
       text-decoration: underline;
     }
   }
@@ -1087,8 +1110,9 @@ button.close {
   padding: 4px;
   border-radius: 4px;
   border: solid 1px #62666d3b;
-  font-size: 14px;
-  color: #333;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  color: var(--text-primary);
 }
 
 // Reset padding on table cell when wrapping
@@ -1130,9 +1154,12 @@ button.close {
 }
 
 .time-input-label {
-  color: #7695a5;
-  font-size: 14px;
-  font-weight: 400;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
   cursor: pointer;
   white-space: nowrap;
   padding-right: 4px;
@@ -1153,34 +1180,30 @@ button.close {
  border-radius: 12px;
 }
 
-.link-to-docs-wpr {
-  margin-bottom: 16px;
-}
-.link-to-docs-wpr > div > div > span > svg {
-  fill: var(--blue-light);
-  vertical-align: middle;
-} 
-
-.link-to-docs {
-  // background-color: rgb(241, 241, 241);
-  margin-right: 0px;
-  margin-left: 0px;
-  margin-left: -14px;
-  // padding-bottom: 12px;
-  // padding-top: 12px;
-  padding: 10px 0px;
-}
-
 .custom-anchor-to-docs {
-  color: var(--blue-light); // #0f62ff !important;
-  vertical-align: middle;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--btn-border-radius, 8px);
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
+  line-height: 20px;
+  color: var(--kb-accent);
   cursor: pointer;
-  margin-left: 8px;
   text-decoration: none;
-}
+  transition: background-color 0.15s ease;
 
-.custom-anchor-to-docs:hover {
-  text-decoration: underline;
+  svg {
+    flex-shrink: 0;
+    color: var(--kb-accent);
+  }
+
+  &:hover,
+  &:focus {
+    color: var(--kb-accent);
+    background-color: rgba(21, 101, 192, 0.08);
+    text-decoration: none;
+  }
 }

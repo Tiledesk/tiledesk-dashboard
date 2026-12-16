@@ -73,10 +73,12 @@
                 matTooltipPosition="below"
                 matTooltipHideDelay="100"
                 #tooltip="matTooltip">
-                <i class="material-icons"
+                <svg class="lucide lucide-circle-alert navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
                   style="vertical-align: middle; color:#f44336; cursor:pointer; position: relative; top: 2px">
-                  error_outline
-                </i>
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" x2="12" y1="8" y2="12" />
+                  <line x1="12" x2="12.01" y1="16" y2="16" />
+                </svg>
               </span>
             </a>
           </li>
@@ -155,6 +157,80 @@
             </a>
           </li>
         </ng-container>
+        <!--  ------------------------------------------------ -->
+        <!--  ------ PROJECTS  DROPDOWN ------ -->
+        <!--  ------------------------------------------------ -->
+        <ng-container *ngIf="PERMISSION_TO_CHANGE_PROJECT">
+          <li *ngIf="project" class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle project-dropdown" href="javascript:void(0)" id="navbarProjectsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span style="text-transform: none"> {{ project.name }} </span>
+              <svg class="lucide lucide-chevron-down navbar-lucide-icon project-caret-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </a>
+
+            <ul class="dropdown-menu" style="max-height: 240px;overflow-y: auto;">
+
+
+              <!--  ------------------------------------------------ -->
+              <!--  ALL PROJECTS -->
+              <!--  ------------------------------------------------ -->
+              <li>
+                <a class="dropdown-item" (click)="goToProjects()" style="cursor: pointer">
+                  <i class="material-icons" style="padding-right: 5px; margin-bottom: 2px; font-size: 20px">view_list</i>
+                  {{ 'NavBar.ViewAllProjects' | translate }}
+                </a>
+              </li>
+
+
+              <!--  ------------------------------------------------ -->
+              <!--  ADD PROJECT -->
+              <!--  ------------------------------------------------ -->
+              <li id="navbar_create_prjct" *ngIf="MT === true">
+                <a class="dropdown-item" (click)="goToCreateProject()" style="cursor: pointer">
+                  <i class="material-icons"
+                    style="padding-right: 5px; margin-bottom: 2px; font-size: 20px">add_circle_outline </i>
+                  {{ 'AddProject' | translate }}
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+
+              <!--  ------------------------------------------------ -->
+              <!--  RECENT PROJECTS -->
+              <!--  ------------------------------------------------ -->
+              <li>
+                <span class="dropdown-item-text" style="padding-left: 24px;font-size: 12px; color: rgb(118,149,165);font-weight: 400">
+                  {{ 'RecentProjects' | translate }}
+                </span>
+              </li>
+
+
+              <li *ngFor="let prjct of projects?.slice() | slice:0:5; let i=index">
+                <a class="dropdown-item" (click)="goToHome(prjct, prjct?.id_project, prjct?.role, prjct?.id_project?._id)"
+                  [ngClass]="{'li-selected' : prjct?.id_project?._id === projectId }" style="cursor: pointer">
+
+                  <span> {{ prjct?.id_project?.name }} </span>
+                </a>
+              </li>
+
+              <ng-container *ngIf="projects?.length > 5">
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                  <span class="dropdown-item-text" style="padding-left: 24px;font-size: 12px; color: rgb(118,149,165);font-weight: 400">
+                    {{ 'OtherProjects' | translate}}
+                  </span>
+                </li>
+
+                <li *ngFor="let prjct of projects?.slice() | slice:5:10; let i=index">
+                  <a class="dropdown-item" (click)="goToHome(prjct, prjct?.id_project, prjct?.role, prjct?.id_project?._id)" style="cursor: pointer">
+                    {{ prjct?.id_project?.name }}
+                  </a>
+                </li>
+              </ng-container>
+            </ul>
+          </li>
+        </ng-container>  
+        <li *ngIf="project" class="navbar-divider" aria-hidden="true"></li>
 
         <!-- -------------------------------------------- -->
         <!-- Quote - usage stats  indicator -->
@@ -168,14 +244,14 @@
               [matMenuTriggerFor]="menu" (menuClosed)="onQuotasMenuClosed()"
               [ngClass]="{'quote-modal-btn-no-left-padding': prjct_profile_type === 'free', 'quote-modal-btn-active': isOpenCurrentUsageMenu}"
               (click)="onOpenQuoteMenu()">
-              <mat-icon class="data-usage-icon" [ngClass]="{'data-usage-icon-active': isOpenCurrentUsageMenu}">
-                donut_large
-              </mat-icon>
+              <svg class="lucide lucide-chart-pie navbar-lucide-icon data-usage-icon" [ngClass]="{'data-usage-icon-active': isOpenCurrentUsageMenu}" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+              </svg>
               <span>{{ 'CurrentUsage' | translate }}</span>
-              <mat-icon class="quote-caret-icon" [class.quote-caret-icon--up]="isOpenCurrentUsageMenu"
-                aria-hidden="true">
-                arrow_drop_down
-              </mat-icon>
+              <svg class="lucide lucide-chevron-down navbar-lucide-icon quote-caret-icon" [class.quote-caret-icon--up]="isOpenCurrentUsageMenu" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </a>
           
             <mat-menu #menu="matMenu" class="quotas-usage-menu" xPosition="before">
@@ -596,8 +672,7 @@
                 <!-- ------------ -->
 
                 <div class="quotas-upgrade-btn-wpr">
-                  <button *ngIf="isVisiblePay" class="btn upgrade--btn" (click)="goToPricing()">
-                    <span class="material-icons-outlined">bolt</span>
+                  <button *ngIf="isVisiblePay" matRipple class="btn upgrade--btn" (click)="goToPricing()">
                     {{ "Pricing.UpgradePlan" | translate }}
                   </button>
                 </div>
@@ -616,7 +691,10 @@
         <!-- <ng-container class="operating-hours">
           <li *ngIf="project">
             <a class="tool_tip" style="cursor: pointer;" *ngIf="!OPERATING_HOURS_ACTIVE" (click)="goToOperatingHours()">
-              <i class="material-icons" style="color:#AAA">access_time</i>
+              <svg class="lucide lucide-clock navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#AAA">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
           
               <p class="d-lg-none d-md-none">operatinghoursoff</p>
               <div class="bottom" style="text-align: center; padding: 4px; border-radius: 3px; text-transform: none; min-width: fit-content; white-space: nowrap;">
@@ -625,7 +703,10 @@
               </div>
             </a>
             <a class="tool_tip" style="cursor: pointer;" *ngIf="OPERATING_HOURS_ACTIVE" (click)="goToOperatingHours()">
-              <i class="material-icons" style="color:#3ea9f5">access_time</i>
+              <svg class="lucide lucide-clock navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#3ea9f5">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M12 6v6l4 2" />
+              </svg>
               <p class="d-lg-none d-md-none">operatinghourson</p>
               <div class="bottom" style="text-align: center; padding: 4px; border-radius: 3px;">
                 {{ 'OperatingHoursAreEnabled' | translate }}
@@ -647,12 +728,14 @@
         <!-- test site btn -->
         <!-- ------------------------------------------------------ -->
         <ng-container class="test-site" *ngIf="PERMISSION_TO_SIMULATE_CONVERSATION">
-          <li *ngIf="project" matTooltipClass="custom-mat-tooltip-navbar"
+          <li *ngIf="project" class="navbar-icon-item" matTooltipClass="custom-mat-tooltip-navbar"
             matTooltip="{{ 'VisitorsPage.SimulateVisitor' | translate }}" #tooltip="matTooltip"
             matTooltipPosition='above' matTooltipHideDelay="100">
             <a role="button">
               <button class="simulate-visitor-btn" (click)="testWidgetPage()">
-                <i class="material-icons">play_arrow</i>
+                <svg class="lucide lucide-play navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+                </svg>
               </button>
 
             </a>
@@ -664,113 +747,49 @@
         <!--  ------------------------------------------------ -->
         <!--  Sound on / off -->
         <!--  ------------------------------------------------ -->
-        <li *ngIf="project">
+        <li *ngIf="project" class="navbar-icon-item">
           <a style="cursor: pointer;" *ngIf="NOTIFICATION_SOUND === 'enabled'" (click)="soundOFF()">
-            <i class="material-icons">volume_up</i>
+            <svg class="lucide lucide-volume-2 navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+              <path d="M16 9a5 5 0 0 1 0 6" />
+              <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+            </svg>
           </a>
           <a style="cursor: pointer;" *ngIf="NOTIFICATION_SOUND === 'disabled'" (click)="soundON()">
-            <i class="material-icons">volume_off</i>
+            <svg class="lucide lucide-volume-x navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" />
+              <path d="m16.5 14.5 5-5" />
+              <path d="m16.5 9.5 5 5" />
+            </svg>
             <!-- <p class="d-lg-none d-md-none">soundoff</p> -->
           </a>
         </li>
 
-        <!--  ------------------------------------------------ -->
-        <!--  ------ PROJECTS  DROPDOWN ------ -->
-        <!--  ------------------------------------------------ -->
-        <ng-container *ngIf="PERMISSION_TO_CHANGE_PROJECT">
-          <li *ngIf="project" class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle project-dropdown" href="javascript:void(0)" id="navbarProjectsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <span style="text-transform: none"> {{ project.name }} </span>
-              <!-- Bootstrap 5 automatically adds caret with dropdown-toggle class -->
-            </a>
-
-            <ul class="dropdown-menu" style="max-height: 240px;overflow-y: auto;">
-
-
-              <!--  ------------------------------------------------ -->
-              <!--  ALL PROJECTS -->
-              <!--  ------------------------------------------------ -->
-              <li>
-                <a class="dropdown-item" (click)="goToProjects()" style="cursor: pointer">
-                  <i class="material-icons" style="padding-right: 5px; margin-bottom: 2px; font-size: 20px">view_list</i>
-                  {{ 'NavBar.ViewAllProjects' | translate }}
-                </a>
-              </li>
-
-
-              <!--  ------------------------------------------------ -->
-              <!--  ADD PROJECT -->
-              <!--  ------------------------------------------------ -->
-              <li id="navbar_create_prjct" *ngIf="MT === true">
-                <a class="dropdown-item" (click)="goToCreateProject()" style="cursor: pointer">
-                  <i class="material-icons"
-                    style="padding-right: 5px; margin-bottom: 2px; font-size: 20px">add_circle_outline </i>
-                  {{ 'AddProject' | translate }}
-                </a>
-              </li>
-              <li><hr class="dropdown-divider"></li>
-
-              <!--  ------------------------------------------------ -->
-              <!--  RECENT PROJECTS -->
-              <!--  ------------------------------------------------ -->
-              <li>
-                <span class="dropdown-item-text" style="padding-left: 24px;font-size: 12px; color: rgb(118,149,165);font-weight: 400">
-                  {{ 'RecentProjects' | translate }}
-                </span>
-              </li>
-
-
-              <li *ngFor="let prjct of projects?.slice() | slice:0:5; let i=index">
-                <a class="dropdown-item" (click)="goToHome(prjct, prjct?.id_project, prjct?.role, prjct?.id_project?._id)"
-                  [ngClass]="{'li-selected' : prjct?.id_project?._id === projectId }" style="cursor: pointer">
-
-                  <span> {{ prjct?.id_project?.name }} </span>
-                </a>
-              </li>
-
-              <ng-container *ngIf="projects?.length > 5">
-                <li><hr class="dropdown-divider"></li>
-                <li>
-                  <span class="dropdown-item-text" style="padding-left: 24px;font-size: 12px; color: rgb(118,149,165);font-weight: 400">
-                    {{ 'OtherProjects' | translate}}
-                  </span>
-                </li>
-
-                <li *ngFor="let prjct of projects?.slice() | slice:5:10; let i=index">
-                  <a class="dropdown-item" (click)="goToHome(prjct, prjct?.id_project, prjct?.role, prjct?.id_project?._id)" style="cursor: pointer">
-                    {{ prjct?.id_project?.name }}
-                  </a>
-                </li>
-              </ng-container>
-            </ul>
-          </li>
-        </ng-container>  
 
         <!-- -------------------------------------------- -->
         <!-- Sleekplan -->
         <!-- -------------------------------------------- -->
-        <ng-container *ngIf="isVisiblePay" style="position: relative;">
-          <li *ngIf="project">
+        <ng-container *ngIf="isVisiblePay">
+          <li *ngIf="project" class="navbar-icon-item" style="position: relative;">
             <a>
-              <button class="give-feedback" (click)="openFeedback()">
+              <button class="give-feedback" (click)="openFeedback()" style="position: relative;">
 
-                <i class="material-icons">notifications</i>
-                
+                <svg class="lucide lucide-bell navbar-lucide-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.268 21a2 2 0 0 0 3.464 0" />
+                  <path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+                </svg>
+
+                <div *ngIf="newChangelogCount === true" class="changelog-count">
+                  <span>
+                    1
+                  </span>
+                </div>
+
               </button>
 
             </a>
 
           </li>
-          <!-- *ngIf="newChangelogCount" -->
-          <!-- newChangelogCount >  {{newChangelogCount }} -->
-          <div *ngIf="project">
-            <div *ngIf="newChangelogCount === true" class="changelog-count">
-              <span>
-                1
-              </span>
-
-            </div>
-          </div>
 
         </ng-container>
 

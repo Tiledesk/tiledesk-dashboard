@@ -730,9 +730,10 @@ input[type="text"]:disabled {
 }
 
 .on-off-enabled-disabled-lbl-wpr {
-  color: #737376;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
   margin-left: 6px;
-  font-size: 13px;
+  font-size: var(--label-size);
   font-weight: 400;
   border-radius: 4px;
   position: relative;
@@ -1960,20 +1961,24 @@ button.buttonRounded:hover {
 }
 
 .widget-label {
-  font-size: 12px !important;
+  font-family: var(--font-family);
+  font-size: var(--label-size) !important;
+  color: var(--text-secondary);
 }
 
 .widget-appearance-section {
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
-  font-weight: 600;
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
   margin-bottom: 4px;
   font-size: 14px;
 }
 
 .card-title {
   text-transform: none;
-  color: #566787;
-  font-family: "Poppins", "Roboto", "Arial", sans-serif;
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
   height: 30px;
   font-size: 16px;
 }
@@ -2191,13 +2196,13 @@ button.buttonRounded:hover {
 
 .widget-section-header__title-underlined {
   text-transform: none;
-  color: #566787;
+  color: var(--text-primary);
   margin-bottom: 0px;
   height: 40px !important;
   position: relative;
-  font-family: var(--header-font-family); // "Poppins", "Roboto", "Arial", sans-serif;
-  // font-size: 18px;
-  font-size: 18px;
+  font-family: var(--font-family);
+  font-weight: var(--label-weight);
+  font-size: 16px;
   margin-top: 10px;
   // border-bottom: 2px solid #3ea9f5; // decommenta queto se usi senza icona
   margin-left: 45px; // commenta queto se usi senza icona
@@ -2315,25 +2320,27 @@ button.buttonRounded:hover {
 }
 
 .widget-settings-control-head-label {
-  font-size: 14px !important;
-  color: #566787 !important;
+  font-size: var(--label-size) !important;
+  line-height: var(--label-leading) !important;
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary) !important;
   text-align: left;
   padding-bottom: 12px;
-  font-family: var(--header-font-family);
-  font-weight: 500 !important;
+  font-family: var(--font-family);
+  font-weight: var(--label-weight) !important;
   padding-left: 0px;
   padding-bottom: 5px;
 }
 
 .widget-settings-control-head-label-info {
-  font-family: var(--header-font-family);
-  color: #566787 !important;
+  font-family: var(--font-family);
+  color: var(--text-secondary) !important;
   text-align: left;
   padding: 6px 12px;
   background: #e7f3ff;
   font-weight: 400 !important;
   line-height: 20px !important;
-  font-size: 12px !important;
+  font-size: var(--label-size) !important;
   cursor: pointer;
   margin-bottom: 12px !important;
   border-radius: var(--card-border-radius);
@@ -2345,9 +2352,9 @@ button.buttonRounded:hover {
   margin-top: 3px;
   font-weight: 400 !important;
   line-height: 1.5em;
-  font-size: 12px !important;
-  font-family: var(--header-font-family);
-  color: var(--secondary-text-color);
+  font-size: var(--label-size) !important;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
   text-align: left;
 }
 
@@ -2490,12 +2497,12 @@ button.buttonRounded:hover {
 }
 
 .nw-onoffswitch-checkbox:checked+.nw-onoffswitch-label {
-  background-color: var(--accent-text-color); // #3ea9f5;
+  background-color: var(--kb-accent);
 }
 
 .nw-onoffswitch-checkbox:checked+.nw-onoffswitch-label,
 .nw-onoffswitch-checkbox:checked+.nw-onoffswitch-label:before {
-  border-color: var(--accent-text-color); //#3ea9f5;
+  border-color: var(--kb-accent);
 }
 
 .nw-onoffswitch-checkbox:checked+.nw-onoffswitch-label:before {
@@ -2529,9 +2536,9 @@ button.buttonRounded:hover {
   height: 25px;
   padding: 0;
   line-height: 25px;
-  border: 2px solid var(--accent-text-color);
+  border: 2px solid var(--kb-accent);
   border-radius: 25px;
-  background-color: var(--accent-text-color);
+  background-color: var(--kb-accent);
   transition: background-color 0.3s ease-in;
 }
 
@@ -2545,7 +2552,7 @@ button.buttonRounded:hover {
   top: 0;
   bottom: 0;
   right: 0px;
-  border: 2px solid var(--accent-text-color);
+  border: 2px solid var(--kb-accent);
   border-radius: 25px;
   transition: all 0.3s ease-in 0s;
 }
@@ -2600,7 +2607,8 @@ button.buttonRounded:hover {
 }
 
 .switch-field input:checked+label {
-  background-color: #3ea9f5;
+  background-color: var(--kb-accent);
+  border-color: var(--kb-accent);
   box-shadow: none;
   color: #fff;
 }
@@ -2659,20 +2667,21 @@ button.buttonRounded:hover {
 
 .current-language-text {
   color: #3ecf8e;
-  font-family: var(--header-font-family); // "Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   font-weight: 400;
-  font-size: 14px;
+  font-size: var(--body-size);
 }
 
 .language-name {
-  font-family: var(--header-font-family); //"Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
   font-weight: 400;
   flex: 1 1 0px;
-  font-size: 14px;
+  font-size: var(--body-size);
+  color: var(--text-primary);
 }
 
 .selected-language-name {
-  font-weight: 500;
+  font-weight: var(--label-weight);
 }
 
 .preview-language-icon {
@@ -2684,7 +2693,7 @@ button.buttonRounded:hover {
 
 .preview-button-text {
   line-height: 42px;
-  font-family: var(--header-font-family); //"Poppins", "Roboto", "Arial", sans-serif;
+  font-family: var(--font-family);
 }
 
 // ./end new switch left / right widget alignment
@@ -2758,9 +2767,10 @@ button.buttonRounded:hover {
   // margin-bottom: 16px;
   // padding-left: 42px;
   // padding-right: 42px;
-  font-size: 18px;
-  font-weight: 600;
-  font-family: var(--header-font-family); //"Poppins", "Roboto", "Arial", sans-serif;
+  font-size: 16px;
+  font-weight: var(--label-weight);
+  font-family: var(--font-family);
+  color: var(--text-primary);
   padding-left: 0px;
   border-bottom-color: #ececec;
   // padding-top: 30px;
@@ -2847,19 +2857,6 @@ button.buttonRounded:hover {
 //   margin-right: 6px;
 // }
 
-.configure-urls-withelist-btn {
-    border: 1px solid var(--blue-20);
-    border-radius: 9999px;
-    background: var(--blue-20);
-    color: #fff;
-    font-family: 'Poppins';
-    font-size: 12px;
-    padding: 4px 16px;
-    text-transform: none;
-    box-shadow: unset;
-    height: 40px;
-}
-
 // .configure-urls-pattern-btn-wpr {
 //    margin-top: 6px;
 //     margin-top: 6px;
@@ -2914,16 +2911,18 @@ pre {
   background: #eee;
   padding: 6px 9px;
   border-radius: 50%;
+  font-family: var(--font-family);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: var(--label-weight);
   margin-right: 8px;
 }
 
 .install-widget-step-text {
   display: table-cell;
   vertical-align: top;
-  color: #525f7f;
-  font-size: 14px;
+  font-family: var(--font-family);
+  color: var(--text-secondary);
+  font-size: var(--body-size);
   font-weight: 400;
 }
 
@@ -3125,8 +3124,9 @@ pre {
 
 .widget-live-test-text {
   cursor: pointer;
-  font-family: var(--header-font-family); //"Poppins", "Roboto", "Arial", sans-serif;
-  font-size: 18px;
+  font-family: var(--font-family);
+  font-size: 16px;
+  font-weight: var(--label-weight);
   color: #1bb978;
 }
 
@@ -3146,7 +3146,7 @@ pre {
 }
 
 .install-widget-with-tag-manager-link {
-  color: #0f62ff;
+  color: var(--kb-accent);
   cursor: pointer;
 }
 
@@ -3170,34 +3170,43 @@ pre {
 }
 
 .widget-set-up-link-to-docs-wpr {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border-radius: var(--btn-border-radius);
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 400;
-  margin-bottom: 6px;
   line-height: 20px;
-  // background-color: rgb(241, 241, 241);
-  // padding: 15px;
-  padding: 7px 0px;
+  color: var(--kb-accent);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.widget-set-up-link-to-docs-wpr:hover {
+  background-color: rgba(21, 101, 192, 0.08);
+}
+
+.widget-set-up-link-to-docs-wpr > svg {
+  flex-shrink: 0;
+  color: var(--kb-accent);
 }
 
 .widget-set-up-link-to-docs {
-  margin-left: 8px;
-  vertical-align: middle;
-  color: var(--blue-light);
+  margin-left: 0;
+  color: var(--kb-accent);
   font-size: 14px;
   font-weight: 400;
-  cursor: pointer;
 }
 
 .widget-set-up-link-to-docs:hover {
-  text-decoration: underline;
-}
-
-.widget-set-up-link-to-docs-wpr>span>svg {
-  fill: var(--blue-light);
+  text-decoration: none;
 }
 
 .anchor-to-multilanguage-section {
-  color: #0f62ff;
+  color: var(--kb-accent);
   cursor: pointer;
 }
 
@@ -3206,7 +3215,8 @@ pre {
 }
 
 .add-languages-link {
-  color: #039be5;
+  color: var(--kb-accent);
+  font-weight: var(--label-weight);
   cursor: pointer;
 }
 
@@ -3516,22 +3526,29 @@ pre {
 }
 
 .unauthorized-page-title {
-    font-family: var(--header-font-family);
-    color: var(--text-color);
-    font-weight: 400;
+    font-family: var(--font-family);
+    color: var(--text-primary);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
+    font-weight: var(--page-title-weight);
 }
 
 .unauthorized-page-subtitle {
-    color: var(--secondary-text-color);
+    font-family: var(--font-family);
+    color: var(--text-secondary);
+    font-size: var(--subtitle-size);
+    line-height: var(--subtitle-leading);
 }
 
 /* Allowed extentions
 /* ************************* */
 .option-description {
+    font-family: var(--font-family);
     font-weight: 400;
+    color: var(--text-secondary);
     margin-bottom: 6px;
     margin-top: 5px;
-    font-size: 14px;
+    font-size: var(--label-size);
 }
 .extensions-container {
   display: flex;
@@ -3561,7 +3578,7 @@ pre {
   flex-shrink: 0;
 
   label {
-    color: #566787 !important;
+    color: var(--text-secondary) !important;
     margin-bottom: 0;
     padding-left: 12px;
   }
@@ -3572,12 +3589,22 @@ pre {
     left: auto;
     top: auto;
     padding-left: 6px;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
     font-weight: 400;
-    color: #3c4858;
+    color: var(--text-primary);
     line-height: 18px;
     white-space: nowrap;
   }
+}
+
+:host ::ng-deep .radio input[type="radio"]:checked ~ .circle {
+  border-color: var(--kb-accent) !important;
+}
+
+:host ::ng-deep .radio input[type="radio"]:checked ~ .check,
+:host ::ng-deep .radio input[type="radio"]:checked ~ .check:after {
+  background-color: var(--kb-accent) !important;
 }
 
 .extensions-material-radio--compact label {
@@ -3615,8 +3642,9 @@ pre {
   padding: 4px 4px 4px 8px;
   border-radius: 12px;
   background: #e3e9f6;
-  font-size: 14px;
-  font-family: var(--header-font-family);
+  font-size: var(--body-size);
+  font-family: var(--font-family);
+  color: var(--text-primary);
 }
 
 .extension-chip button {
@@ -3647,11 +3675,11 @@ pre {
 }
 
 .option-row > .add-extensions-btn {
-  background: var(--blue-20) !important;
-  border: 1px solid var(--blue-20);
+  background: var(--kb-accent) !important;
+  border: 1px solid var(--kb-accent);
   height: 36px;
-  border-top-right-radius: 5px;
-  border-bottom-right-radius: 5px;
+  border-top-right-radius: var(--btn-border-radius);
+  border-bottom-right-radius: var(--btn-border-radius);
   margin-left: -8px;
   cursor: pointer;
 }

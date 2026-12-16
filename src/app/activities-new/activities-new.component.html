@@ -6,7 +6,7 @@
           <div class="card-content" style="font-size: 14px;">
             <div class="row">
               <div class="col-sm-4 activities-new-filter__date-col">
-                <label class="col-12 col-sm-12" style="text-align: left; color:#7695a5;">
+                <label class="col-12 col-sm-12" style="text-align: left;">
                   {{ 'HistoryPage.DateRange' | translate }}
                 </label>
                 <div class="row">
@@ -36,7 +36,7 @@
               </div>
 
               <div class="col-sm-4">
-                <label class="col-12 col-sm-12" style="text-align: left; color: #7695a5 !important;padding-left:2px">
+                <label class="col-12 col-sm-12" style="text-align: left; padding-left: 2px;">
                   {{ 'HistoryPage.Agent' | translate }}
                 </label>
                 <ng-select name="agent" [(ngModel)]="selectedAgentId" [clearable]="false">
@@ -49,7 +49,7 @@
 
               <div class="col-sm-4">
                 <label class="col-12 col-sm-12 activity-label"
-                  style="text-align: left; color: #7695a5 !important;padding-left:2px">
+                  style="text-align: left; padding-left: 2px;">
                   {{ 'ActivitiesNew.ActivityType' | translate }}
                 </label>
                 <ng-select [(ngModel)]="selectedActivities" [clearable]="true" [multiple]="true"

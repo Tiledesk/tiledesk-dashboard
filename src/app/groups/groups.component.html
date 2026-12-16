@@ -41,25 +41,6 @@
         <ng-container *ngIf="permissionChecked">
           <ng-container *ngIf="isAuthorized; else unauthorizedTpl">
 
-            <div class="row" *ngIf="hideHelpLink">
-              <div class="col-12"> 
-                <div class="help-link" style="margin-left: 25px;">
-                  <span>
-
-                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"
-                      fill="none" style="vertical-align: middle;">
-                      <path
-                        d="M260-320q47 0 91.5 10.5T440-278v-394q-41-24-87-36t-93-12q-36 0-71.5 7T120-692v396q35-12 69.5-18t70.5-6Zm260 42q44-21 88.5-31.5T700-320q36 0 70.5 6t69.5 18v-396q-33-14-68.5-21t-71.5-7q-47 0-93 12t-87 36v394Zm-40 118q-48-38-104-59t-116-21q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740q51-30 106.5-45T700-800q52 0 102 12t96 36q11 5 16.5 15t5.5 21v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-60 0-116 21t-104 59ZM280-494Z" />
-                    </svg>
-                  </span>
-                  <a (click)="goToGroupsDoc()">
-
-                    {{ 'LearnHowCreateAGroup' | translate }}
-                  </a>
-               </div>
-              </div>
-            </div>
-
             <!-- New group list -->
             <div class="row">
               <div class="col-12">
@@ -68,7 +49,20 @@
 
                   <div class="container-flex">
                     <div class="flex-left">
-                      
+                      <a *ngIf="hideHelpLink"
+                        class="custom-anchor-to-docs"
+                        (click)="goToGroupsDoc()"
+                        [matTooltip]="'LearnHowCreateAGroup' | translate"
+                        matTooltipClass="custom-mat-tooltip"
+                        matTooltipPosition="above">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true">
+                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span>{{ 'LearnMore' | translate }}</span>
+                      </a>
                     </div>
 
                     <div class="flex-center">
@@ -77,10 +71,10 @@
                           [(ngModel)]="searchTerm" 
                           (ngModelChange)="filterGroups($event)"
                           placeholder="Search for a group..." 
-                          class="search-input" style="height: 40px;
+                          class="search-input" style="height: 36px;
                               padding: 5px 15px;
                               border: 1px solid lightgrey;
-                              border-radius: 9999px;width: 100%;font-size: 14px;">
+                              border-radius: 9999px;width: 100%;">
                       </div>
                     </div>
 
@@ -111,7 +105,7 @@
                   <div class="no-groups-wpr" *ngIf="groupsList && groupsList.length === 0">
 
 
-                    <p style="font-size:1em; margin-bottom: 0px; color:#7695a5; font-weight: 400">
+                    <p class="no-groups-msg">
                       {{ 'GroupsPage.NoGroups' | translate }}
                     </p>
 
@@ -426,7 +420,7 @@
                           <tr *ngIf="groupsList && groupsList.length === 0">
                             <td colspan="5" style="text-align: center; padding-top: 16px;">
                               <!-- color: #ff5252   -->
-                              <p style="font-size:1em; margin-bottom: 0px; color:#7695a5; font-weight: 400">
+                              <p class="no-groups-msg">
                                 {{ 'GroupsPage.NoGroups' | translate }}
                               </p>
                             </td>
@@ -587,7 +581,7 @@
           <!-- <button type="button" class="close" aria-label="Close" (click)="onCloseDeleteModal()">
             <span aria-hidden="true">&times;</span>
           </button> -->
-          <h4 class="modal-title warning" style="font-size: 14px;">
+          <h4 class="modal-title warning">
             <span class="modal-header-icon-wpr">
               <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="none">
                 <path
@@ -601,7 +595,7 @@
             </span>
           </h4>
         </div>
-        <div class="modal-body" style="font-size: 14px;">
+        <div class="modal-body">
           <p class="modal-body--content">
 
             {{ "GroupsPage.AreYouSureDeleteGroup" | translate }}
@@ -638,7 +632,7 @@
         <!-- <button type="button" class="close" aria-label="Close" (click)="onCloseDidableModal()">
           <span aria-hidden="true">&times;</span>
         </button> -->
-        <h4 class="modal-title warning" style="font-size: 14px;">
+        <h4 class="modal-title warning">
           <span class="modal-header-icon-wpr">
             <svg xmlns="http://www.w3.org/2000/svg" height="20px" viewBox="0 -960 960 960" width="20px" fill="none">
               <path
@@ -651,7 +645,7 @@
         </h4>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="onCloseDidableModal()"></button>
       </div>
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
         <p class="modal-body--content">
           {{'AreYouSure' | translate }}?
          
@@ -682,7 +676,7 @@
           <span aria-hidden="true">&times;</span>
         </button> -->
 
-        <h4 class="modal-title warning" style="font-size: 14px;">
+        <h4 class="modal-title warning">
 
           <span class="modal-header-icon-wpr" style="background-color: #d1e3fb;">
             <mat-icon>undo</mat-icon>
@@ -695,7 +689,7 @@
 
       </div>
 
-      <div class="modal-body" style="font-size: 14px;">
+      <div class="modal-body">
         <p class="modal-body--content">
           {{'AreYouSure' | translate }}?
         </p>
