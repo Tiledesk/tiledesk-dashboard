@@ -83,3 +83,49 @@ describe('KeycloakSessionService (pages, account actions, logout, failed page)',
     saved.forEach((n) => document.body.appendChild(n));
   });
 });
+
+describe('KeycloakSessionService (autologin URL, logout race)', () => {
+  async function ready2(path?: string) {
+    const fake = fakeAuthSession();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode: 'keycloak', SERVER_BASE_URL: 'http://api/', keycloak: { url: 'http://kc', realm: 'tiledesk', clientId: 'dashboard' } }) } },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
+        { provide: HttpBackend, useValue: { handle: () => of(new HttpResponse({ body: { _id: 'u1' } })) } },
+        KeycloakSessionService,
+      ],
+    });
+    const ks = TestBed.inject(KeycloakSessionService);
+    let seen = '';
+    const orig = fake.session.loginIfNeeded;
+    fake.session.loginIfNeeded = async () => { seen = window.location.pathname; return orig.call(fake.session); };
+    if (path) { window.history.replaceState(null, '', path); }
+    await ks.start();
+    return { ks, fake, seen: () => seen };
+  }
+  const original = window.location.pathname;
+  afterEach(() => window.history.replaceState(null, '', original));
+
+  it('an autologin link loses its token before anything redirects', async () => {
+    const base = new URL(document.baseURI).pathname;
+    const r = await ready2(base + 'autologin/project%2Fp1%2Fhome/SECRETTOKEN');
+    expect(r.seen()).toBe(base + 'project/p1/home');
+    expect(window.location.href).not.toContain('SECRET');
+  });
+
+  it('other URLs are left alone', async () => {
+    const base = new URL(document.baseURI).pathname;
+    const r = await ready2(base + 'projects');
+    expect(r.seen()).toBe(base + 'projects');
+  });
+
+  it('while a logout is under way, login and reauthenticate are no-ops', async () => {
+    const r = await ready2();
+    await r.ks.logout();
+    await r.ks.goLogin();
+    await r.ks.expired();
+    expect(r.fake.calls.login.length).toBe(0);
+    expect(r.fake.calls.reauth.length).toBe(0);
+  });
+});

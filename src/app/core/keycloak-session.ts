@@ -102,6 +102,7 @@ export class KeycloakSessionService {
       return 'legacy';
     }
     ensureKeycloakPolyfills();
+    this.stripAutologinFromUrl();
     const kc = cfg.keycloak || {};
     this.session = this.factory({
       url: kc.url,
@@ -146,7 +147,7 @@ export class KeycloakSessionService {
    * redirected once in that case.
    */
   async expired(): Promise<void> {
-    if (!this.session || this.expiredHandled) {
+    if (!this.session || this.expiredHandled || this.loggingOut) {
       return;
     }
     this.expiredHandled = true;
@@ -160,6 +161,23 @@ export class KeycloakSessionService {
       this.expiredHandled = false; // not stuck: a later attempt gets its own guard check
       this.showFailed();
     }
+  }
+
+  /**
+   * An old `autologin/<route>/<token>` link opened without a Keycloak session: the URL (which Keycloak would be told to
+   * come back to) is replaced by the target route before anything redirects, so the token never leaves this page.
+   */
+  private stripAutologinFromUrl(): void {
+    const base = new URL(document.baseURI).pathname;
+    const path = window.location.pathname;
+    const rest = path.indexOf(base) === 0 ? path.substring(base.length) : path.replace(/^\//, '');
+    const m = /^autologin\/([^/]*(?:%2F[^/]*)*)\/[^/]+\/?$/i.exec(rest);
+    if (!m) {
+      return;
+    }
+    let route = '';
+    try { route = decodeURIComponent(m[1]).replace(/^\/+/, ''); } catch (e) { route = ''; }
+    window.history.replaceState(window.history.state, '', base + route);
   }
 
   showFailed(): void {
@@ -183,6 +201,9 @@ export class KeycloakSessionService {
 
   /** The Keycloak login page (also where its reset-password flow starts). */
   async goLogin(): Promise<void> {
+    if (this.loggingOut) {
+      return; // a logout is under way: do not race it with a login
+    }
     await this.session?.login({ redirectUri: this.homeUrl() });
   }
 

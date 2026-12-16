@@ -4,6 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser'
 import { Location } from '@angular/common';
 import { AppStoreService } from 'app/services/app-store.service';
+import { KeycloakSessionService } from '../../core/keycloak-session';
 import { AppLaunchService } from 'app/services/app-launch.service';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -49,10 +50,20 @@ export class AppStoreInstallComponent implements OnInit {
     private router: Router,
     private logger: LoggerService,
     private roleService: RoleService,
+    private keycloakSession: KeycloakSessionService,
   ) {
     // console.log('Here app-store-install!!!')
     this.getRouteParams();
 
+  }
+
+  /** The message posted to the app iframe; the token only in a legacy session (never posted in a Keycloak one). */
+  installMessage(app): any {
+    const msg: any = { appname: app.title, request: this.project }
+    if (!AppLaunchService.appForStoreApp(app) && !this.keycloakSession.active) {
+      msg.token = this.TOKEN
+    }
+    return msg
   }
 
   ngOnInit() {
@@ -203,11 +214,7 @@ export class AppStoreInstallComponent implements OnInit {
             input !== null && input.tagName === 'IFRAME';
 
           if (isIFrame(iframe) && iframe.contentWindow) {
-            const msg: any = { appname: app.title, request: self.project }
-            if (!AppLaunchService.appForStoreApp(app)) {
-              msg.token = self.TOKEN
-            }
-            iframe.contentWindow.postMessage(msg, '*');
+            iframe.contentWindow.postMessage(self.installMessage(app), '*');
           }
         }
       });
