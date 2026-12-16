@@ -4,6 +4,8 @@
 FROM node:14-alpine as builder
 
 COPY package.json package-lock.json ./
+## @tiledesk/auth-web is a file: dependency (vendor/*.tgz): it must be there before npm ci
+COPY vendor ./vendor
 
 ## Storing node modules on a separate layer will prevent unnecessary npm installs at each build
 

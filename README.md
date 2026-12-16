@@ -325,6 +325,45 @@ REMOTE_JS_SRC=YOUR_CUSTOM_SCRIPT_URL
 
 ```
 
+# Sign-in modes (Keycloak)
+
+The dashboard signs people in either the legacy way (its own login page, `tiledesk_token`/`user` in localStorage) or
+through Keycloak. The mode is runtime configuration: `dashboard-config.json` (generated from
+`src/dashboard-config-template.json` by `envsubst` in the Docker image), or the `environment*.ts` files when
+`remoteConfig` is `false`.
+
+| Env var | Config key | Value |
+|---|---|---|
+| `AUTH_MODE` | `authMode` | `legacy`, `dual` or `keycloak`. Missing, empty or anything else means `legacy` (exactly today's behaviour). |
+| `KEYCLOAK_URL` | `keycloak.url` | Public browser URL of Keycloak, e.g. `https://sso.example.com`. Required in `dual`/`keycloak` (a missing one is logged). |
+| `KEYCLOAK_REALM` | `keycloak.realm` | Default `tiledesk`. |
+| `KEYCLOAK_CLIENT_ID` | `keycloak.clientId` | Default `dashboard` (the public PKCE client of the realm). |
+
+An empty value keeps the default, so an unset `KEYCLOAK_REALM`/`KEYCLOAK_CLIENT_ID` never becomes `""`. With
+`remoteConfig: false` set `authMode` and `keycloak: { url, realm, clientId }` in `environment*.ts`.
+
+In `dual` and `keycloak` the dashboard signs in only through Keycloak (check-sso on load, then the Keycloak login,
+registration and reset-password pages); tokens live in memory only, never in localStorage/sessionStorage or a URL; an
+old `#/autologin/<route>/<token>` link loses the token before anything redirects.
+
+- **Realm client.** The `dashboard` client must list `https://<host>/dashboard/*` in the redirect URIs and the
+  post-logout redirect URIs, plus the web origin.
+- **silent-check-sso.html** is served at the app base (`<base href>silent-check-sso.html`; copied from
+  `@tiledesk/auth-web` by `angular.json`).
+- **Which requests get the token.** Only `SERVER_BASE_URL` (the tiledesk-server API) receives
+  `Authorization: Bearer <token>`; the websocket gets it as a sub-protocol. Any other host never gets it: a hand-built
+  header that carries the Keycloak token to another host is removed, and app iframes are not sent the token.
+- **Known gaps** (closed by later plans): the agent app (chat21-ionic) opened from the dashboard still expects the
+  legacy shared token; the analytics embed and the voice proxy refuse Keycloak tokens; account deletion in a Keycloak
+  session; Chat21 messaging in `keycloak` mode.
+- **HTTPS.** keycloak-js needs a secure context (Web Crypto for PKCE): serve the dashboard over HTTPS; only
+  `http://localhost` and `http://127.0.0.1` work over plain HTTP. Otherwise sign-in fails and the dashboard shows its
+  "Sign-in failed" page.
+- **Keycloak unreachable.** Existing tokens keep working until they expire; then the dashboard shows "Can't reach the
+  sign-in service" with a Retry button (never a redirect loop).
+- **Docker build.** `@tiledesk/auth-web` is a vendored tarball (`vendor/tiledesk-auth-web-<version>.tgz`, a `file:`
+  dependency): the Dockerfile copies `vendor/` before `npm ci`.
+
 # Autologin 
 To auto login pass the JWT token as a query parameter of your Dashboard url as in the following example:
 
