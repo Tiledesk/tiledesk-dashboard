@@ -69,7 +69,8 @@ import { CreditsPipe } from 'app/credits/credits.pipe';
     SidebarUserMenuComponent,
     SmallSidebarComponent,
     UnservedNotificationsComponent,
-    TranslateModule
+    TranslateModule,
+    MatTooltipModule,
   ],
   providers: [
 

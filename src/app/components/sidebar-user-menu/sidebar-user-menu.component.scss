@@ -52,21 +52,52 @@
 
 .sum-busy-badge {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
-  width: 18px;
-  height: 18px;
+  right: -3px;
+  bottom: -3px;
+  z-index: 2;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  background-color: var(--sidebar-user-detail-section-background);
+  background-color: #fff;
   color: #feb92c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: default;
+  pointer-events: auto;
 
   .material-icons {
-    font-size: 14px;
-    width: 14px;
-    height: 14px;
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+    line-height: 12px;
+    pointer-events: none;
+  }
+
+  .sum-busy-tip {
+    display: none;
+    position: absolute;
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    padding: 6px 8px;
+    border-radius: 2px;
+    background-color: #2d323e;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 400;
+    font-family: var(--header-font-family);
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    text-transform: none;
+  }
+
+  &:hover .sum-busy-tip {
+    display: block;
   }
 }
 
