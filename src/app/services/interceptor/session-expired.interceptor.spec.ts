@@ -4,6 +4,9 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { AppConfigService } from '../app-config.service';
 import { AuthService } from '../../core/auth.service';
 import { SessionExpiredInterceptor } from './session-expired.interceptor';
+import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
+import { fakeAuthSession } from '../../testing/fake-auth-session';
+import { AuthExpired } from '@tiledesk/auth-web';
 
 const STORED_TOKEN = 'JWT stored';
 
@@ -60,5 +63,90 @@ describe('SessionExpiredInterceptor', () => {
     expect(failWith('http://api/auth/signin', 401).status).toBe(401);
     expect(failWith('http://other/service', 401).status).toBe(401);
     expect(auth.signOut).not.toHaveBeenCalled();
+  });
+});
+
+
+describe('SessionExpiredInterceptor in a Keycloak session', () => {
+  let http: HttpClient;
+  let backend: HttpTestingController;
+  let auth: { signOut: jasmine.Spy };
+  let fake: ReturnType<typeof fakeAuthSession>;
+
+  beforeEach(async () => {
+    auth = { signOut: jasmine.createSpy('signOut') };
+    fake = fakeAuthSession();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: SessionExpiredInterceptor, multi: true },
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode: 'keycloak', SERVER_BASE_URL: 'http://api/', keycloak: { url: 'k', realm: 'r', clientId: 'c' } }) } },
+        { provide: AuthService, useValue: auth },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session }
+      ]
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    const ks = TestBed.inject(KeycloakSessionService);
+    (ks as any).raw = { get: () => ({ toPromise: () => Promise.resolve({ _id: 'u1' }) }) };
+    await ks.start();
+    localStorage.setItem('tiledesk_token', STORED_TOKEN); // a stale legacy key must not trigger the legacy branch
+  });
+
+  afterEach(() => {
+    localStorage.removeItem('tiledesk_token');
+    backend.verify();
+  });
+
+  const tick = () => new Promise((r) => setTimeout(r, 10));
+
+  it('401 from the API: one retry with token(); the retry succeeding hands the caller the response', async () => {
+    let body: any;
+    http.get('http://api/P1/requests', { headers: new HttpHeaders({ Authorization: STORED_TOKEN }) }).subscribe((b) => body = b);
+    backend.expectOne('http://api/P1/requests').flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    const retry = backend.match('http://api/P1/requests');
+    // the retry carries the Bearer token of the session
+    expect(retry.length).toBe(1);
+    expect(retry[0].request.headers.get('Authorization')).toBe('Bearer kc-token-1');
+    retry[0].flush({ ok: true });
+    expect(body).toEqual({ ok: true });
+    expect(fake.calls.login.length).toBe(0);
+    expect(auth.signOut).not.toHaveBeenCalled();
+  });
+
+  it('401 again on the retry: exactly one login, no legacy signOut, legacy keys untouched', async () => {
+    let errors = 0;
+    for (let i = 0; i < 3; i++) {
+      http.get('http://api/P1/r' + i).subscribe({ error: () => errors++ });
+      backend.expectOne('http://api/P1/r' + i).flush({}, { status: 401, statusText: 'x' });
+    }
+    await tick();
+    backend.match((r) => true).forEach((r) => r.flush({}, { status: 401, statusText: 'x' }));
+    expect(fake.calls.login.length).toBe(1);
+    expect(errors).toBe(0);
+    expect(auth.signOut).not.toHaveBeenCalled();
+    expect(localStorage.getItem('tiledesk_token')).toBe(STORED_TOKEN);
+  });
+
+  it('refresh fails (AuthExpired) on the retry: one login', async () => {
+    (fake.session as any).token = async () => { throw new AuthExpired(); };
+    http.get('http://api/P1/requests').subscribe({ error: () => fail('no error burst') });
+    backend.expectOne('http://api/P1/requests').flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    expect(fake.calls.login.length).toBe(1);
+  });
+
+  it('401 from sign-in endpoints / other hosts, and non-401 errors, pass through', async () => {
+    const errs: number[] = [];
+    http.post('http://api/auth/signin', {}).subscribe({ error: (e) => errs.push(e.status) });
+    backend.expectOne('http://api/auth/signin').flush({}, { status: 401, statusText: 'x' });
+    http.get('http://other/service').subscribe({ error: (e) => errs.push(e.status) });
+    backend.expectOne('http://other/service').flush({}, { status: 401, statusText: 'x' });
+    http.get('http://api/P1/x').subscribe({ error: (e) => errs.push(e.status) });
+    backend.expectOne('http://api/P1/x').flush({}, { status: 503, statusText: 'x' });
+    await tick();
+    expect(errs).toEqual([401, 401, 503]);
+    expect(fake.calls.login.length).toBe(0);
   });
 });

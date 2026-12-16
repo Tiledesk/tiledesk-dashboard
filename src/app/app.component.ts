@@ -40,7 +40,6 @@ import { SleekplanService } from './services/sleekplan.service';
 import { SleekplanApiService } from './services/sleekplan-api.service';
 import { StripeLoaderService } from './services/stripe-loader.service';
 import { RewardfulLoaderService } from './services/rewardful-loader.service';
-// import { KeycloakService } from './services/keycloak.service';¶
 
 // import { UsersService } from './services/users.service';
 
@@ -115,7 +114,6 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         private sleekplanApiService: SleekplanApiService,
         private stripeLoader: StripeLoaderService,
         private rewardfulLoader: RewardfulLoaderService,
-        // private keycloakService: KeycloakService,
         private localDbService: LocalDbService,
         private materialDesignInit: MaterialDesignInitService
         // public usersService: UsersService,
@@ -576,17 +574,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         this.listenToSwPostMessage();
 
         this.listenToPostMessage();
-        // this.keycloakInit()
         // this.getCurrentProject()
     }
-
-    // keycloakInit() {
-    //     this.keycloakService.init().then(authenticated => {
-    //         if (!authenticated) {
-    //             this.logger.log('[APP-COMPONENT] 🔑 Login required');
-    //         }
-    //     });
-    // }
 
 
 

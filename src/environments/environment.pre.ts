@@ -1,5 +1,7 @@
 export const environment = {
   production: true,
+  authMode: 'legacy',
+  keycloak: { url: '', realm: 'tiledesk', clientId: 'dashboard' },
   remoteConfig: true,
   remoteConfigUrl: './dashboard-config.json',
   VERSION: require('../../package.json').version,

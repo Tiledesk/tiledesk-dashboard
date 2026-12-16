@@ -391,7 +391,8 @@ import { SleekplanApiService } from './services/sleekplan-api.service';
 import { LogoutModalComponent } from './auth/logout-modal/logout-modal.component';
 import { UnauthorizedToUpgradeComponent } from './auth/unauthorized-to-upgrade/unauthorized-to-upgrade.component';
 import { RolesService } from './services/roles.service';
-// import { KeycloakService } from './services/keycloak.service';
+import { KeycloakAuthInterceptor } from './services/interceptor/keycloak-auth.interceptor';
+import { KeycloakSessionService, startKeycloakSession } from './core/keycloak-session';
 import { HttpStatsService } from './services/http-stats.service';
 import { HttpStatsDashboardComponent } from './http-stats-dashboard/http-stats-dashboard.component';
 import { MaintenancePageComponent } from './auth/maintenance-page/maintenance-page.component';
@@ -417,7 +418,7 @@ export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
 
-const appInitializerFn = (appConfig: AppConfigService, brandService: BrandService) => {
+const appInitializerFn = (appConfig: AppConfigService, brandService: BrandService, keycloakSession: KeycloakSessionService) => {
   return async () => {
     // console.log('APP INITIALIZED')
     
@@ -441,6 +442,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
 
     if (environment.remoteConfig) {
       await appConfig.loadAppConfig();
+      await startKeycloakSession(keycloakSession); // no-op in legacy mode
       await brandService.loadBrand();
       // let customLogger = new LoggerService(appConfig);
       let chatEngine = appConfig.getConfig().chatEngine
@@ -461,6 +463,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
       return;
     } else {
       // return brandService.loadBrand();
+      await startKeycloakSession(keycloakSession); // no-op in legacy mode
       await brandService.loadBrand();
 
       let chatEngine = appConfig.getConfig().chatEngine
@@ -779,6 +782,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
   ],
   providers: [
     { provide: MAT_DATE_LOCALE, useValue: 'en-GB' },
+    { provide: HTTP_INTERCEPTORS, useClass: KeycloakAuthInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: LogRequestsInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: SessionExpiredInterceptor, multi: true },
     {
@@ -795,7 +799,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
       provide: APP_INITIALIZER,
       useFactory: appInitializerFn,
       multi: true,
-      deps: [AppConfigService, BrandService]
+      deps: [AppConfigService, BrandService, KeycloakSessionService]
     },
     // {
     //   provide: APP_INITIALIZER,
@@ -843,7 +847,6 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     SleekplanService,
     SleekplanApiService,
     RolesService,
-    // KeycloakService,
     HttpStatsService,
     { provide: LocationStrategy, useClass: HashLocationStrategy }
   ],

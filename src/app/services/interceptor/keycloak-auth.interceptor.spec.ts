@@ -1,0 +1,115 @@
+import { TestBed } from '@angular/core/testing';
+import { HTTP_INTERCEPTORS, HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { AppConfigService } from '../app-config.service';
+import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
+import { KeycloakAuthInterceptor } from './keycloak-auth.interceptor';
+import { fakeAuthSession } from '../../testing/fake-auth-session';
+
+describe('KeycloakAuthInterceptor', () => {
+  let http: HttpClient;
+  let backend: HttpTestingController;
+  let ks: KeycloakSessionService;
+  let fake: ReturnType<typeof fakeAuthSession>;
+
+  function setup(authMode: string, sessionOver: any = {}) {
+    fake = fakeAuthSession(sessionOver);
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: HTTP_INTERCEPTORS, useClass: KeycloakAuthInterceptor, multi: true },
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode, SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' } }) } },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
+      ],
+    });
+    http = TestBed.inject(HttpClient);
+    backend = TestBed.inject(HttpTestingController);
+    ks = TestBed.inject(KeycloakSessionService);
+  }
+  /** Make the service "signed in" without GET users: start() with a stubbed user fetch. */
+  async function signIn() {
+    (ks as any).raw = { get: () => ({ toPromise: () => Promise.resolve({ _id: 'u1' }) }) };
+    expect(await ks.start()).toBe('ready');
+  }
+  const tick = () => new Promise((r) => setTimeout(r, 10)); // token() is async
+  afterEach(() => backend.verify());
+
+  const hosts: Array<[string, boolean]> = [
+    ['http://api.tiledesk.com/v2/P1/requests', true],
+    ['http://api.tiledesk.com/v2/users', true],
+    ['http://api.tiledesk.com/v2', true],
+    ['http://api.tiledesk.com/v2x/steal', false],            // prefix only as a string
+    ['http://api.tiledesk.com.evil/v2/P1', false],
+    ['http://api.tiledesk.com@evil.com/v2/P1', false],
+    ['http://evil.com/?http://api.tiledesk.com/v2/', false],
+    ['http://api.tiledesk.com/v2/../other', false],
+    ['http://api.tiledesk.com/v2/%2e%2e/other', false],
+    ['https://api.tiledesk.com/v2/P1', false],                // other scheme/origin
+    ['http://api.tiledesk.com:8080/v2/P1', false],
+    ['http://other.example/api', false],
+    ['./assets/i18n/en.json', false],                         // relative -> the dashboard's own origin
+    ['//evil.com/v2/', false],
+  ];
+  ['dual', 'keycloak'].forEach((mode) => {
+    hosts.forEach(([url, gets]) => {
+      it(mode + ': ' + url + (gets ? ' gets' : ' does not get') + ' the Keycloak token', async () => {
+        setup(mode);
+        await signIn();
+        http.get(url, { headers: new HttpHeaders({ Authorization: 'x-user-supplied' }) }).subscribe();
+        await tick();
+        const req = backend.expectOne((r) => r.url === url);
+        if (gets) {
+          expect(req.request.headers.get('Authorization')).toBe('Bearer kc-token-1');
+        } else {
+          expect(req.request.headers.get('Authorization')).toBe('x-user-supplied');   // untouched
+        }
+        req.flush({});
+      });
+    });
+  });
+
+  it('overwrites a hand-built JWT header and adds the header when there is none', async () => {
+    setup('keycloak');
+    await signIn();
+    http.get('http://api.tiledesk.com/v2/P1/requests', { headers: new HttpHeaders({ Authorization: 'JWT legacy.token' }) }).subscribe();
+    http.get('http://api.tiledesk.com/v2/P1/bots').subscribe();
+    await tick();
+    const a = backend.expectOne('http://api.tiledesk.com/v2/P1/requests');
+    const b = backend.expectOne('http://api.tiledesk.com/v2/P1/bots');
+    expect(a.request.headers.getAll('Authorization')).toEqual(['Bearer kc-token-1']);
+    expect(b.request.headers.get('Authorization')).toBe('Bearer kc-token-1');
+    a.flush({}); b.flush({});
+  });
+
+  it('uses the current token at send time (after a refresh)', async () => {
+    setup('keycloak');
+    await signIn();
+    fake.setToken('kc-token-2');
+    http.get('http://api.tiledesk.com/v2/P1/x').subscribe();
+    await tick();
+    const r = backend.expectOne('http://api.tiledesk.com/v2/P1/x');
+    expect(r.request.headers.get('Authorization')).toBe('Bearer kc-token-2');
+    r.flush({});
+  });
+
+  it('legacy: pass-through (header untouched, session never asked for a token)', () => {
+    setup('legacy');
+    http.get('http://api.tiledesk.com/v2/P1/x', { headers: new HttpHeaders({ Authorization: 'JWT legacy' }) }).subscribe();
+    const r = backend.expectOne('http://api.tiledesk.com/v2/P1/x');
+    expect(r.request.headers.get('Authorization')).toBe('JWT legacy');
+    expect(fake.calls.token).toBe(0);
+    r.flush({});
+  });
+
+  it('refresh failure (AuthExpired): request is not sent, one login, no error burst', async () => {
+    setup('keycloak');
+    await signIn();
+    (fake.session as any).token = async () => { throw new (await import('@tiledesk/auth-web')).AuthExpired(); };
+    let errors = 0;
+    for (let i = 0; i < 3; i++) { http.get('http://api.tiledesk.com/v2/P1/x' + i).subscribe({ error: () => errors++ }); }
+    await new Promise((r) => setTimeout(r, 20));
+    backend.expectNone((r) => true);
+    expect(errors).toBe(0);
+    expect(fake.calls.login.length).toBe(1);
+  });
+});

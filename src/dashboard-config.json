@@ -1,4 +1,10 @@
 {
+  "authMode": "legacy",
+  "keycloak": {
+    "url": "",
+    "realm": "tiledesk",
+    "clientId": "dashboard"
+  },
   "t2y12PruGU9wUtEGzBJfolMIgK": "${FEATURES_TOKEN}",
   "WIDGET_BASE_URL": "${WIDGET_LOCATION}",
   "botcredendialsURL": "${BOT_CREDENTIAL_URL}",

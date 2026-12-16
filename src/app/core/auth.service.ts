@@ -31,6 +31,7 @@ import { CachePuService } from 'app/services/cache/cache-pu.service'
 import { DepartmentsCacheService } from 'app/services/cache/departments-cache.service'
 import { SleekplanSsoService } from 'app/services/sleekplan-sso.service'
 import { SleekplanService } from 'app/services/sleekplan.service'
+import { KeycloakSessionService } from './keycloak-session'
 // UsersService and RolesService are loaded inside projectSelected() (require)
 // so this module can finish initializing. A top-level import cycles back through
 // FaqKbService / RolesService before this class exists.
@@ -121,7 +122,8 @@ export class AuthService {
     private cachePuService: CachePuService,
     private departmentsCacheService: DepartmentsCacheService,
     private sleekplanSsoService: SleekplanSsoService,
-    private sleekplanService: SleekplanService
+    private sleekplanService: SleekplanService,
+    private keycloakSession: KeycloakSessionService
     // private projectService: ProjectService,
     // public myapp: AppComponent
     // private prjctPlanService: ProjectPlanService,
@@ -145,7 +147,12 @@ export class AuthService {
     this.APP_IS_DEV_MODE = isDevMode()
     // this.logger.log('[AUTH-SERV] ====== isDevMode ', this.APP_IS_DEV_MODE);
 
-    this.checkIfExistStoredUserAndPublish()
+    if (this.keycloakSession.active) {
+      // Keycloak session: the user comes from GET users (KeycloakSessionService), never from localStorage.
+      this.user_bs.next(this.keycloakSession.user)
+    } else {
+      this.checkIfExistStoredUserAndPublish()
+    }
     this.checkStoredProjectAndPublishIfPublishedProjectIsNull()
 
     this.logger.log('[AUTH-SERV] appConfigService.getConfig().pushEngine 1 ', appConfigService.getConfig().pushEngine)
@@ -270,6 +277,7 @@ export class AuthService {
   // CALLED BY AUTOLOGIN AFTER  getCurrentAuthenticatedUser(JWT)
   // --------------------------------------------------------------------------------------
   publishSSOloggedUser() {
+    if (this.keycloakSession.active) { return }
     const storedUser = localStorage.getItem('user')
     // this.logger.log('[AUTH-SERV] publishSSOloggedUser storedUser ', storedUser)
     if (storedUser !== null) {
@@ -288,6 +296,14 @@ export class AuthService {
         }
       })
     }
+  }
+
+  /** The current user as JSON: from memory in a Keycloak session, else the legacy `user` key (as always). */
+  storedUserJson(): string | null {
+    if (this.keycloakSession.active) {
+      return this.user_bs.value ? JSON.stringify(this.user_bs.value) : null
+    }
+    return localStorage.getItem('user')
   }
 
   checkIfFCMIsSupported() {
@@ -718,8 +734,10 @@ export class AuthService {
         this.user_bs.next(user)
 
         // SET USER IN LOCAL STORAGE
-        localStorage.setItem('user', JSON.stringify(user))
-        localStorage.setItem('tiledesk_token', user.token) // x autologin of Chat ionic
+        if (!this.keycloakSession.active) {
+          localStorage.setItem('user', JSON.stringify(user))
+          localStorage.setItem('tiledesk_token', user.token) // x autologin of Chat ionic
+        }
         this.logger.log('[AUTH-SERV] > USER ', user)
 
         ///////////////////
@@ -942,8 +960,10 @@ export class AuthService {
     // REPUBLISH THE (UPDATED) USER OBJECT
     this.user_bs.next(updated_user)
 
-    // RESET THE (UPDATED) USER OBJECT IN LOCAL STORAGE
-    localStorage.setItem('user', JSON.stringify(updated_user))
+    // RESET THE (UPDATED) USER OBJECT IN LOCAL STORAGE (never in a Keycloak session)
+    if (!this.keycloakSession.active) {
+      localStorage.setItem('user', JSON.stringify(updated_user))
+    }
   }
 
   ////// SUPER USER AUTH //////

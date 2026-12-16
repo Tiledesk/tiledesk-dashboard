@@ -36,7 +36,7 @@ export class RoleService {
     }
 
     this.logger.log('[ROLE-SERV] checkRoleForCurrentProject is called by ', calledby)
-    const storedUser = localStorage.getItem('user')
+    const storedUser = this.auth.storedUserJson()
     this.logger.log('[ROLE-SERV] storedUser ', storedUser)
     let userId = ''
     if (storedUser) {

@@ -1,5 +1,7 @@
 export const environment = {
     production: true,
+    authMode: 'legacy',
+    keycloak: { url: '', realm: 'tiledesk', clientId: 'dashboard' },
     t2y12PruGU9wUtEGzBJfolMIgK: 'PAY:T-ANA:T-ACT:T-TRI:T-GRO:T-DEP:T-OPH:T-MTL:T-DGF:T-NAT:T-CAR:T-V1L:T-PSA:T-MTT:T-SUP:T-LBS:T-APP:T-DEV:T-NOT:T-RAS:T',
     VERSION: require('../../package.json').version,
     widgetUrl: 'https://widget.tiledesk.com/v4/launch.js',

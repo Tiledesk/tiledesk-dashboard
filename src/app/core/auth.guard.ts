@@ -18,6 +18,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 
 // import { RequestsMsgsComponent } from '../requests-msgs/requests-msgs.component';
 // import { HomeComponent } from '../home/home.component';
+import { KeycloakSessionService } from './keycloak-session';
 
 // CanDeactivate<RequestsMsgsComponent | HomeComponent>
 @Injectable()
@@ -59,6 +60,7 @@ export class AuthGuard implements CanActivate {
     public localDbService: LocalDbService,
     public appConfigService: AppConfigService,
     private _httpClient: HttpClient,
+    private keycloakSession: KeycloakSessionService,
   ) {
     this.logger.log('[AUTH-GUARD] hello !!!')
 
@@ -334,6 +336,16 @@ export class AuthGuard implements CanActivate {
  canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
   this.logger.log('[AUTH-GUARD] SSO - CAN ACTIVATE state ', state);
   this.logger.log('[AUTH-GUARD] - user ', this.user);
+
+  if (this.keycloakSession.active) {
+    // Keycloak session: the user is always there after the initializer. The ?token=/JWT autologin and the
+    // wannago redirect are legacy-only; a missing user means the session is gone -> one login redirect.
+    if (this.user) {
+      return true;
+    }
+    this.keycloakSession.expired();
+    return false;
+  }
 
   const url = state.url;
   const decodeCurrentUrl = decodeURIComponent(url);

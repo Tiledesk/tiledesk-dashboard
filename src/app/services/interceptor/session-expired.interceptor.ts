@@ -6,10 +6,11 @@ import {
   HttpInterceptor,
   HttpErrorResponse
 } from '@angular/common/http';
-import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { from, NEVER, Observable, throwError } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { AppConfigService } from '../app-config.service';
 import { AuthService } from '../../core/auth.service';
+import { KeycloakSessionService } from '../../core/keycloak-session';
 
 /**
  * Signs the user out when tiledesk-server rejects the stored session token
@@ -32,12 +33,59 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     return next.handle(request).pipe(
       catchError((error: unknown) => {
+        const keycloak = this.keycloakSession();
+        if (keycloak && keycloak.active) {
+          return this.onKeycloakError(keycloak, request, next, error);
+        }
         if (error instanceof HttpErrorResponse && error.status === 401 && this.isStoredSessionRejected(request)) {
           this.signOut();
         }
         return throwError(error);
       })
     );
+  }
+
+  private keycloakSession(): KeycloakSessionService | undefined {
+    try {
+      return this.injector.get(KeycloakSessionService);
+    } catch (err) {
+      return undefined;
+    }
+  }
+
+  /**
+   * Keycloak session: a 401 from the API is retried once with token() (a refresh if it is due); if the retry is
+   * rejected too, or the refresh fails (AuthExpired), there is exactly one login redirect. Never signs out through
+   * the legacy path and never touches the legacy keys.
+   */
+  private onKeycloakError(keycloak: KeycloakSessionService, request: HttpRequest<any>, next: HttpHandler, error: unknown): Observable<HttpEvent<any>> {
+    if (!(error instanceof HttpErrorResponse) || error.status !== 401 || !this.isApiRequest(keycloak, request)) {
+      return throwError(error);
+    }
+    return from(keycloak.session.token()).pipe(
+      switchMap((token) => next.handle(request.clone({ setHeaders: { Authorization: 'Bearer ' + token } }))),
+      catchError((retryError: unknown) => {
+        if (keycloak.isAuthExpired(retryError) || (retryError instanceof HttpErrorResponse && retryError.status === 401)) {
+          keycloak.expired();
+          return NEVER;
+        }
+        return throwError(retryError);
+      })
+    );
+  }
+
+  private isApiRequest(keycloak: KeycloakSessionService, request: HttpRequest<any>): boolean {
+    if (!keycloak.matches(request.url)) {
+      return false;
+    }
+    let serverBaseUrl: string;
+    try {
+      serverBaseUrl = this.injector.get(AppConfigService).getConfig().SERVER_BASE_URL;
+    } catch (err) {
+      return false;
+    }
+    const path = request.url.indexOf(serverBaseUrl) === 0 ? request.url.substring(serverBaseUrl.length) : '';
+    return !/^\/?auth\//.test(path);
   }
 
   private isStoredSessionRejected(request: HttpRequest<any>): boolean {

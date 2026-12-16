@@ -35,6 +35,7 @@
             "polyfills": "src/polyfills.ts",
             "assets": [
               "src/assets",
+              { "glob": "silent-check-sso.html", "input": "node_modules/@tiledesk/auth-web/assets", "output": "/" },
               "src/firebase-config.json",
               "src/dashboard-config-template.json",
               "src/dashboard-config.json",
