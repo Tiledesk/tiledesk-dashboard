@@ -2,6 +2,21 @@ import { Injectable } from '@angular/core';
 
 import { environment } from '../../environments/environment';
 import { HttpBackend, HttpClient } from '@angular/common/http';
+import { resolveMode, usesKeycloak } from '@tiledesk/auth-web';
+
+/**
+ * The remote config replaces `environment` wholesale, so an unset KEYCLOAK_REALM / KEYCLOAK_CLIENT_ID (envsubst gives "")
+ * would become "": keep the defaults (`tiledesk`, `dashboard`). A dual/keycloak config without KEYCLOAK_URL is logged.
+ */
+export function withKeycloakDefaults(config: any): any {
+  const kc = (config && config.keycloak) || {};
+  const val = (v: any, d: string) => (typeof v === 'string' && v.trim() ? v.trim() : d);
+  config.keycloak = { ...kc, url: val(kc.url, ''), realm: val(kc.realm, 'tiledesk'), clientId: val(kc.clientId, 'dashboard') };
+  if (usesKeycloak(resolveMode(config.authMode)) && !config.keycloak.url) {
+    console.error('[APP-CONFIG-SERVICE] authMode "' + config.authMode + '" needs KEYCLOAK_URL (keycloak.url): it is missing or empty');
+  }
+  return config;
+}
 
 @Injectable()
 export class AppConfigService {
@@ -86,7 +101,7 @@ export class AppConfigService {
         // console.log('[APP-CONFIG-SERVICE] loadAppConfig allconfig !!!! does not exist wsUrlRel');
       }
 
-      this.appConfig = allconfig;
+      this.appConfig = withKeycloakDefaults(allconfig);
       // console.log('[APP-CONFIG-SERVICE] - loadAppConfig allconfig !!!! does not exist wsUrlRel');
       // return this.appConfig;
 

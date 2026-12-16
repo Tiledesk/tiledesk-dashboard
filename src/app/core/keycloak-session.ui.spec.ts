@@ -70,6 +70,23 @@ describe('KeycloakSessionService (pages, account actions, logout, failed page)',
     expect(b.ks.impersonator()).toBeUndefined();
   });
 
+  it('Keycloak unreachable: the failed page says the sign-in service cannot be reached, offers Retry (a reload), never redirects', async () => {
+    const { ks, fake } = await ready();
+    const saved = Array.from(document.body.childNodes);
+    const reload = spyOn(ks, 'reload');
+    ks.showUnavailable();
+    ks.showUnavailable(); // idempotent
+    expect(document.body.textContent).toContain("Can't reach the sign-in service");
+    const buttons = Array.from(document.body.querySelectorAll('button'));
+    expect(buttons.map((b) => b.textContent)).toEqual(['Retry']);
+    (buttons[0] as HTMLButtonElement).click();
+    expect(reload).toHaveBeenCalledTimes(1);
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
+    document.body.innerHTML = '';
+    saved.forEach((n) => document.body.appendChild(n));
+  });
+
   it('the failed page offers Sign in and Sign out; Sign out is the RP logout', async () => {
     const { ks, fake } = await ready();
     const saved = Array.from(document.body.childNodes);   // the failed page replaces the body: give it back to jasmine
@@ -112,6 +129,36 @@ describe('KeycloakSessionService (autologin URL, logout race)', () => {
     const r = await ready2(base + 'autologin/project%2Fp1%2Fhome/SECRETTOKEN');
     expect(r.seen()).toBe(base + 'project/p1/home');
     expect(window.location.href).not.toContain('SECRET');
+  });
+
+  it('a hash-routed autologin link (#/autologin/<route>/<token>, the dashboard\'s HashLocationStrategy) loses its token too', async () => {
+    const base = new URL(document.baseURI).pathname;
+    let seenHash = '';
+    const fake = fakeAuthSession();
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        { provide: AppConfigService, useValue: { getConfig: () => ({ authMode: 'keycloak', SERVER_BASE_URL: 'http://api/', keycloak: { url: 'http://kc', realm: 'tiledesk', clientId: 'dashboard' } }) } },
+        { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
+        { provide: HttpBackend, useValue: { handle: () => of(new HttpResponse({ body: { _id: 'u1' } })) } },
+        KeycloakSessionService,
+      ],
+    });
+    const ks = TestBed.inject(KeycloakSessionService);
+    const orig = fake.session.loginIfNeeded;
+    fake.session.loginIfNeeded = async () => { seenHash = window.location.href; return orig.call(fake.session); };
+    window.history.replaceState(null, '', base + '#/autologin/project%2Fp1%2Fhome/SECRETTOKEN');
+    await ks.start();
+    expect(seenHash).not.toContain('SECRET');
+    expect(window.location.hash).toBe('#/project/p1/home');
+  });
+
+  it('an autologin route that would leave the origin (%5Cevil.com) never throws and never leaves the token', async () => {
+    const base = new URL(document.baseURI).pathname;
+    const r = await ready2(base + 'autologin/%5Cevil.com/SECRETTOKEN');
+    expect(window.location.href).not.toContain('SECRET');
+    expect(window.location.origin).toBe(new URL(document.baseURI).origin);
+    expect(r.ks.active).toBe(true);
   });
 
   it('other URLs are left alone', async () => {

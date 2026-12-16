@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, Inject } from '@angular/core';
 import { HttpBackend, HttpClient, HttpHeaders } from '@angular/common/http';
 import {
   AuthExpired,
+  AuthUnavailable,
   AuthSession,
   AuthSessionConfig,
   createAuthSession,
@@ -58,6 +59,7 @@ export class KeycloakSessionService {
   private signedIn = false;
   private expiredHandled = false;
   private loggingOut = false;
+  private unavailableShown = false;
   private raw: HttpClient;
   private allowed: ((url: string, base?: string) => boolean) | undefined;
   private apiBase = '';
@@ -169,15 +171,33 @@ export class KeycloakSessionService {
    */
   private stripAutologinFromUrl(): void {
     const base = new URL(document.baseURI).pathname;
+    const re = /^autologin\/([^/]*(?:%2F[^/]*)*)\/[^/?]+\/?(?:\?.*)?$/i;
+    const routeOf = (m: RegExpExecArray): string => {
+      try { return decodeURIComponent(m[1]).replace(/^[\/\\]+/, ''); } catch (e) { return ''; }
+    };
+    // HashLocationStrategy (the dashboard's): `.../dashboard/#/autologin/<route>/<token>`.
+    const hm = re.exec(window.location.hash.replace(/^#\/?/, ''));
+    if (hm) {
+      this.replaceUrl(window.location.pathname + window.location.search + '#/' + routeOf(hm), base);
+      return;
+    }
+    // Path form (a server rewrite or an old link): `.../dashboard/autologin/<route>/<token>`.
     const path = window.location.pathname;
     const rest = path.indexOf(base) === 0 ? path.substring(base.length) : path.replace(/^\//, '');
-    const m = /^autologin\/([^/]*(?:%2F[^/]*)*)\/[^/]+\/?$/i.exec(rest);
+    const m = re.exec(rest);
     if (!m) {
       return;
     }
-    let route = '';
-    try { route = decodeURIComponent(m[1]).replace(/^\/+/, ''); } catch (e) { route = ''; }
-    window.history.replaceState(window.history.state, '', base + route);
+    this.replaceUrl(base + routeOf(m), base);
+  }
+
+  /** replaceState that never throws (a route like `\\evil.com` would be cross-origin: SecurityError); falls back to the base. */
+  private replaceUrl(url: string, base: string): void {
+    try {
+      window.history.replaceState(window.history.state, '', url);
+    } catch (err) {
+      try { window.history.replaceState(window.history.state, '', base); } catch (e) { /* leave it */ }
+    }
   }
 
   showFailed(): void {
@@ -186,6 +206,25 @@ export class KeycloakSessionService {
 
   isAuthExpired(err: unknown): boolean {
     return err instanceof AuthExpired;
+  }
+
+  /** token() failed because Keycloak cannot be reached and the access token is past its expiry (not a sign-out). */
+  isAuthUnavailable(err: unknown): boolean {
+    return err instanceof AuthUnavailable || (!!err && (err as any).code === 'AUTH_UNAVAILABLE');
+  }
+
+  /** The failed page for an unreachable Keycloak: "Can't reach the sign-in service" + Retry (a reload). Once. */
+  showUnavailable(): void {
+    if (this.unavailableShown) {
+      return;
+    }
+    this.unavailableShown = true;
+    showSignInFailed(this, 'unavailable');
+  }
+
+  /** Retry of the unavailable page: reload the app (a fresh check-sso; never a redirect from here). */
+  reload(): void {
+    window.location.reload();
   }
 
   /** The app's own base URL (no hash, no query): where Keycloak sends people back after login, logout or an account action. */
@@ -258,10 +297,23 @@ export async function startKeycloakSession(ks: KeycloakSessionService): Promise<
   await new Promise<void>(() => { /* halt the bootstrap */ });
 }
 
-function showSignInFailed(ks: KeycloakSessionService): void {
+function showSignInFailed(ks: KeycloakSessionService, reason: 'failed' | 'unavailable' = 'failed'): void {
   const box = document.createElement('div');
   box.setAttribute('style', 'font-family:sans-serif;max-width:480px;margin:15vh auto;text-align:center');
   const msg = document.createElement('p');
+  if (reason === 'unavailable') {
+    // Keycloak is unreachable and the token has expired: not a sign-out, so no Sign in redirect; a reload retries.
+    msg.textContent = "Can't reach the sign-in service. Check your connection and retry.";
+    const retry = document.createElement('button');
+    retry.textContent = 'Retry';
+    retry.onclick = () => { ks.reload(); };
+    box.appendChild(msg);
+    box.appendChild(retry);
+    document.body.innerHTML = '';
+    document.body.appendChild(box);
+    return;
+  }
+  // Also shown when the page is not a secure context (plain HTTP other than localhost): keycloak-js cannot run there.
   msg.textContent = 'Sign-in failed. Please try again.';
   const btn = document.createElement('button');
   btn.textContent = 'Sign in';

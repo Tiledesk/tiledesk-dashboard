@@ -1457,10 +1457,43 @@ export class AuthService {
     } catch (err) {
       this.logger.error('[AUTH-SERV] tiledesk_widget_logout err ', err)
     }
+    const userId = this.keycloakSession.user && this.keycloakSession.user._id
     this.webSocketClose()
     this.user_bs.next(null)
     this.project_bs.next(null)
-    void this.keycloakSession.logout()
+    // Same cleanup as the legacy sign-out (pushEngine firebase): this browser stops receiving the person's notifications.
+    const cleanup = this.appConfigService.getConfig().pushEngine === 'firebase' && !this.APP_IS_DEV_MODE && this.FCM_Supported === true
+      ? this.fcmTokenForSignOut().then((fcm) => (fcm && userId ? this.removeFcmInstance(userId, fcm) : undefined))
+      : undefined
+    if (!cleanup) {
+      void this.keycloakSession.logout()
+      return
+    }
+    // Capped: a slow or offline Firebase never blocks the logout.
+    const capped = Promise.race([cleanup, new Promise((r) => setTimeout(r, 3000))])
+    capped
+      .catch((err) => this.logger.error('[AUTH-SERV] Keycloak sign-out - FCM instance removal failed ', err))
+      .then(() => { void this.keycloakSession.logout() })
+  }
+
+  /** The FCM token of this browser (known since login, else asked to Firebase), or undefined. */
+  private fcmTokenForSignOut(): Promise<string | undefined> {
+    if (this.FCMcurrentToken !== undefined) {
+      return Promise.resolve(this.FCMcurrentToken)
+    }
+    try {
+      return firebase.messaging()
+        .getToken({ vapidKey: this.appConfigService.getConfig().firebase.vapidKey })
+        .then((t) => t || undefined, () => undefined)
+    } catch (err) {
+      return Promise.resolve(undefined)
+    }
+  }
+
+  /** Removes this browser's push instance of the user (the node removeInstanceIdAndSignout removes in legacy). */
+  removeFcmInstance(userId: string, fcmToken: string): Promise<void> {
+    const ref = '/apps/tilechat/users/' + userId + '/instances//' + fcmToken
+    return firebase.database().ref().child(ref).remove()
   }
 
   removeInstanceIdAndSignout(calledby, FCMcurrentToken, userId) {

@@ -68,6 +68,10 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
         if (keycloak.isAuthExpired(retryError)) {
           return NEVER; // auth-web already did the one login
         }
+        if (keycloak.isAuthUnavailable(retryError)) {
+          keycloak.showUnavailable(); // Keycloak unreachable past exp: never a redirect
+          return NEVER;
+        }
         if (retryError instanceof HttpErrorResponse && retryError.status === 401) {
           void keycloak.expired(); // guarded reauthenticate (or the failed page)
           return NEVER;

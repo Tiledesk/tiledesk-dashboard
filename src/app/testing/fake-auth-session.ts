@@ -1,10 +1,11 @@
-import { AuthSession, AuthExpired, KeycloakLike } from '@tiledesk/auth-web';
+import { AuthSession, AuthExpired, AuthUnavailable, KeycloakLike } from '@tiledesk/auth-web';
 
 /** A scripted @tiledesk/auth-web session for specs (no keycloak-js). */
-export function fakeAuthSession(over: Partial<{ outcome: string; token: string; tokens: string[]; failToken: boolean; reauth: string; claims: any }> = {}) {
+export function fakeAuthSession(over: Partial<{ outcome: string; token: string; tokens: string[]; failToken: boolean; unavailable: boolean; reauth: string; claims: any }> = {}) {
   const calls = { login: [] as any[], reauth: [] as any[], register: 0, logout: [] as any[], actions: [] as any[], loginIfNeeded: 0, token: 0 };
   const onTokenCbs: Array<(t: string) => void> = [];
   let current = over.token || 'kc-token-1';
+  const issued: string[] = [current]; // like auth-web's ring of recently issued tokens
   const session: any = {
     init: async () => true,
     loginIfNeeded: async () => { calls.loginIfNeeded++; return over.outcome || 'signed-in'; },
@@ -15,9 +16,15 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
     token: async () => {
       calls.token++;
       if (over.failToken) { throw new AuthExpired(); }
+      if (over.unavailable) { throw new AuthUnavailable(); }
       return current;
     },
     tokenSync: () => current,
+    isSessionToken: (v: string) => {
+      if (typeof v !== 'string') { return false; }
+      const bare = v.trim().replace(/^(bearer|jwt)\s*/i, '');
+      return !!bare && issued.slice(-5).indexOf(bare) !== -1;
+    },
     onToken: (cb: (t: string) => void) => { onTokenCbs.push(cb); return () => { }; },
     onExpired: () => () => { },
     claims: () => over.claims || ({ sub: 's1' }),
@@ -25,8 +32,8 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
   } as AuthSession;
   return {
     session, calls,
-    refresh: (t: string) => { current = t; onTokenCbs.forEach((cb) => cb(t)); },
-    setToken: (t: string) => { current = t; },
+    refresh: (t: string) => { current = t; issued.push(t); onTokenCbs.forEach((cb) => cb(t)); },
+    setToken: (t: string) => { current = t; issued.push(t); },
   };
 }
 

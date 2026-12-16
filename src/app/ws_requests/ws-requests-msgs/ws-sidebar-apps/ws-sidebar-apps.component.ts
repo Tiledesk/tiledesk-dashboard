@@ -9,6 +9,7 @@ import { AuthService } from 'app/core/auth.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LocalDbService } from 'app/services/users-local-db.service';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 @Component({
   selector: 'appdashboard-ws-sidebar-apps',
   templateUrl: './ws-sidebar-apps.component.html',
@@ -54,7 +55,20 @@ export class WsSidebarAppsComponent implements OnInit, AfterViewInit, OnDestroy 
     public appStoreService: AppStoreService,
     public auth: AuthService,
     public usersLocalDbService: LocalDbService,
+    private keycloakSession: KeycloakSessionService,
   ) { }
+
+  /**
+   * The message posted to an app iframe (targetOrigin '*'). Legacy: with the token, as today. Keycloak session: never
+   * the token (a third-party page must not receive the person's access token).
+   */
+  appMessage(apptitle: string, request: any): any {
+    const msg: any = { appname: apptitle, request: request }
+    if (!this.keycloakSession.active) {
+      msg.token = this.TOKEN
+    }
+    return msg
+  }
 
   ngOnInit() {
     this.getIfRouteUrlIsRequestForPanel();
@@ -306,7 +320,7 @@ export class WsSidebarAppsComponent implements OnInit, AfterViewInit, OnDestroy 
 
       if (isIFrame(iframe) && iframe.contentWindow) {
         // const msg = { appname: apptitle, request: JSON.stringify(this.request) }
-        const msg = { appname: apptitle, request: this.request, token: this.TOKEN  }
+        const msg = this.appMessage(apptitle, this.request)
         iframe.contentWindow.postMessage(msg, '*');
 
         // if (this.REQUEST_HAS_CHANGED === true) {
@@ -324,7 +338,7 @@ export class WsSidebarAppsComponent implements OnInit, AfterViewInit, OnDestroy 
             // console.log('[WS-SIDEBAR-APPS] - +++++>  REQUEST HAS CHANGED ', haschanged)
             this.REQUEST_HAS_CHANGED = haschanged
             if (this.REQUEST_HAS_CHANGED !== null) {
-              const msg = { appname: apptitle, request: this.current_value, token: this.TOKEN }
+              const msg = this.appMessage(apptitle, this.current_value)
               iframe.contentWindow.postMessage(msg, '*');
             }
 

@@ -37,6 +37,36 @@ describe('AuthService in a Keycloak session', () => {
     expect(localStorage.getItem('user')).toBe('{"_id":"legacy"}');   // not ours to touch in this session
   });
 
+  it('signOut with pushEngine firebase: removes this browser\'s FCM instance first (as the legacy sign-out), then the RP logout', async () => {
+    const s = svc(true);
+    s.appConfigService = { getConfig: () => ({ pushEngine: 'firebase', firebaseAuth: false }) };
+    s.APP_IS_DEV_MODE = false;
+    s.FCM_Supported = true;
+    s.FCMcurrentToken = 'fcm-1';
+    let release!: () => void;
+    const removed = spyOn(s, 'removeFcmInstance').and.returnValue(new Promise<void>((r) => { release = r; }));
+    s.signOut('navbar');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(removed).toHaveBeenCalledWith('u1', 'fcm-1');
+    expect(s.keycloakSession.logout).not.toHaveBeenCalled();
+    release();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.keycloakSession.logout).toHaveBeenCalledTimes(1);
+    expect(s.firebaseSignout).not.toHaveBeenCalled();
+  });
+
+  it('signOut with pushEngine firebase: a failing FCM removal still logs out', async () => {
+    const s = svc(true);
+    s.appConfigService = { getConfig: () => ({ pushEngine: 'firebase', firebaseAuth: false }) };
+    s.APP_IS_DEV_MODE = false;
+    s.FCM_Supported = true;
+    s.FCMcurrentToken = 'fcm-1';
+    spyOn(s, 'removeFcmInstance').and.returnValue(Promise.reject(new Error('offline')));
+    s.signOut('navbar');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.keycloakSession.logout).toHaveBeenCalledTimes(1);
+  });
+
   it('legacy: signOut goes the legacy way and never calls Keycloak', () => {
     const s = svc(false);
     s.signOut('navbar');

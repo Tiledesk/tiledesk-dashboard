@@ -1,6 +1,37 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from '../../services/app-config.service';
 import { LogLevel } from '../../utils/util';
+
+// A JWT (three base64url parts, header starting `eyJ`), with an optional `Bearer`/`JWT` scheme in front.
+const JWT_RE = /\b((?:Bearer|JWT)\s*)?eyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
+function redactString(v: string): string {
+  return v.replace(JWT_RE, (_m: string, scheme?: string) => (scheme ? scheme.trim() + ' ' : '') + '<redacted>');
+}
+
+/**
+ * Never print an access token: strings lose their JWTs; a plain object with a token-carrying string field is logged as
+ * a shallow copy with that field redacted (the object itself is not touched). Everything else is returned as is.
+ */
+export function redactTokens(v: any): any {
+  if (typeof v === 'string') {
+    return redactString(v);
+  }
+  if (v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) === Object.prototype) {
+    let copy: any;
+    for (const k of Object.keys(v)) {
+      const f = v[k];
+      if (typeof f === 'string') {
+        const r = redactString(f);
+        if (r !== f) {
+          copy = copy || { ...v };
+          copy[k] = r;
+        }
+      }
+    }
+    return copy || v;
+  }
+  return v;
+}
 @Injectable()
 
 
@@ -78,31 +109,31 @@ export class LoggerService {
 
   error(...message: any[]) {
     if (this.logLevel >= LogLevel.ERROR) {
-      console.error(message)
+      console.error(message.map(redactTokens))
     }
   }
 
   warn(...message: any[]) {
     if (this.logLevel >= LogLevel.WARN) {
-      console.warn(message)
+      console.warn(message.map(redactTokens))
     }
   }
 
   info(...message: any[]) {
     if (this.logLevel >= LogLevel.INFO) {
-      console.info(message)
+      console.info(message.map(redactTokens))
     }
   }
 
   debug(...message: any[]) {
     if (this.logLevel >= LogLevel.DEBUG) {
-      console.debug(message)
+      console.debug(message.map(redactTokens))
     }
   }
 
   log(...message: any[]) {
     if (this.logLevel >= LogLevel.DEBUG) {
-      console.log(message)
+      console.log(message.map(redactTokens))
     }
   }
 

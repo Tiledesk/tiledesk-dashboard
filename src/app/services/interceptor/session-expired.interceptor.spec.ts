@@ -6,7 +6,7 @@ import { AuthService } from '../../core/auth.service';
 import { SessionExpiredInterceptor } from './session-expired.interceptor';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
 import { fakeAuthSession, fakeKeycloak } from '../../testing/fake-auth-session';
-import { AuthExpired, createAuthSession } from '@tiledesk/auth-web';
+import { AuthExpired, AuthUnavailable, createAuthSession } from '@tiledesk/auth-web';
 
 const STORED_TOKEN = 'JWT stored';
 
@@ -135,6 +135,18 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     http.get('http://api/P1/requests').subscribe({ error: () => fail('no error burst') });
     backend.expectOne('http://api/P1/requests').flush({}, { status: 401, statusText: 'x' });
     await tick();
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
+  });
+
+  it('Keycloak unreachable on the retry (AuthUnavailable): the "can\'t reach" page, no login, no error burst', async () => {
+    const ks = TestBed.inject(KeycloakSessionService);
+    const unavailable = spyOn(ks, 'showUnavailable');
+    (fake.session as any).token = async () => { throw new AuthUnavailable(); };
+    http.get('http://api/P1/requests').subscribe({ error: () => fail('no error burst') });
+    backend.expectOne('http://api/P1/requests').flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    expect(unavailable).toHaveBeenCalledTimes(1);
     expect(fake.calls.login.length).toBe(0);
     expect(fake.calls.reauth.length).toBe(0);
   });

@@ -6,6 +6,7 @@ import { BrandService } from 'app/services/brand.service';
 import { TranslateService } from '@ngx-translate/core';
 import { AuthService } from 'app/core/auth.service';
 import { User } from 'app/models/user-model';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 
 @Component({
   selector: 'appdashboard-onboarding-widget',
@@ -28,7 +29,8 @@ export class OnboardingWidgetComponent implements OnInit {
     public brandService: BrandService,
     public translate: TranslateService,
     private auth: AuthService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private keycloakSession: KeycloakSessionService
   ) {
     // super(translate);
     const brand = brandService.getBrand();
@@ -61,10 +63,15 @@ export class OnboardingWidgetComponent implements OnInit {
   }
 
   onLoaded(event){
-    this.widgetIframe.nativeElement.contentWindow.postMessage({
+    const msg: any = {
         onBoardingProjectId: this.projectId, 
         token: this.user.token,
         baseUrl: this.navigationBaseUrl
-      }, '*')
+      }
+    if (this.keycloakSession.active) {
+      // Posted with targetOrigin '*' to a third-party page: never the Keycloak access token.
+      delete msg.token
+    }
+    this.widgetIframe.nativeElement.contentWindow.postMessage(msg, '*')
   }
 }

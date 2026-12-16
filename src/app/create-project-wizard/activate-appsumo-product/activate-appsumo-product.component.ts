@@ -175,11 +175,17 @@ export class ActivateAppsumoProductComponent extends WidgetSetUpBaseComponent im
         }
       }
     });
-    const storedUser = localStorage.getItem('user');
-    this.logger.log('[ACTIVATE-APPSUMO-PRODUCT] - storedUser', storedUser)
+    // Legacy: localStorage.user, as before. Keycloak session: the in-memory user (localStorage.user is never written
+    // there, so reading it would reload forever).
+    const storedUser = this.auth.storedUserJson();
+    this.logger.log('[ACTIVATE-APPSUMO-PRODUCT] - storedUser present', !!storedUser)
     if (!storedUser) {
-      window.location.reload();
+      this.reloadPage();
     }
+  }
+
+  reloadPage() {
+    window.location.reload();
   }
 
  

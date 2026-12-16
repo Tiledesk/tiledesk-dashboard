@@ -1163,7 +1163,16 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         if (this.keycloakSession.active) {
             WS_URL = this.appConfigService.getConfig().wsUrl
             const ks = this.keycloakSession
-            this.webSocketJs.setProtocolsProvider(async () => wsProtocols(await ks.session.token()))
+            this.webSocketJs.setProtocolsProvider(async () => {
+                try {
+                    return wsProtocols(await ks.session.token())
+                } catch (err) {
+                    if (ks.isAuthUnavailable(err)) {
+                        ks.showUnavailable() // Keycloak unreachable past exp: the "can't reach" page, never a redirect
+                    }
+                    throw err
+                }
+            })
         } else {
             WS_URL = this.appConfigService.getConfig().wsUrl + '?token=' + user.token
         }

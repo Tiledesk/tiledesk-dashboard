@@ -5,7 +5,7 @@ import { AppConfigService } from '../app-config.service';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
 import { KeycloakAuthInterceptor } from './keycloak-auth.interceptor';
 import { fakeAuthSession, fakeKeycloak } from '../../testing/fake-auth-session';
-import { AuthExpired, createAuthSession } from '@tiledesk/auth-web';
+import { AuthExpired, AuthUnavailable, createAuthSession } from '@tiledesk/auth-web';
 
 describe('KeycloakAuthInterceptor', () => {
   let http: HttpClient;
@@ -67,6 +67,61 @@ describe('KeycloakAuthInterceptor', () => {
         req.flush({});
       });
     });
+  });
+
+  // R9 / B-I1: services that hand-build Authorization for their own hosts (WhatsApp, the app store, bot credentials,
+  // the analytics embed, executions) copy the person's token; off the allow-list the interceptor removes it.
+  const offList = [
+    'https://tiledesk-whatsapp-connector.example.com/ext/templates', 'https://tiledesk-apps.example.com/api/apps',
+    'https://tiledesk-apps.example.comapi/apps', 'https://botcredentials.example.com/v1/x', 'https://rasa.example.com/creds',
+    'https://analytics.example.com/embed', 'https://executions.example.com/api/runs',
+    'http://api.tiledesk.com.evil/v2/P1', 'http://api.tiledesk.com/v2x/steal', './assets/i18n/en.json', '//evil.com/v2/',
+  ];
+  ['dual', 'keycloak'].forEach((mode) => {
+    offList.forEach((url) => {
+      it(mode + ': ' + url + ' loses a hand-built Keycloak token (Bearer, JWT, bare, Bearer<token>, stale) and keeps other credentials', async () => {
+        setup(mode);
+        await signIn();
+        fake.setToken('kc-token-2'); // kc-token-1 is now a stale copy a service kept (user.token snapshot)
+        const cases: Array<[string, string | null]> = [
+          ['Bearer kc-token-2', null], ['JWT kc-token-2', null], ['kc-token-2', null], ['Bearerkc-token-2', null],
+          ['Bearer kc-token-1', null],
+          ['Bearer sk-third-party-key', 'Bearer sk-third-party-key'], ['Basic dXNlcjpwYXNz', 'Basic dXNlcjpwYXNz'],
+        ];
+        for (const [sent, expected] of cases) {
+          http.get(url, { headers: new HttpHeaders({ Authorization: sent, 'x-other': 'kept' }) }).subscribe();
+          await tick();
+          const req = backend.expectOne((r) => r.url === url);
+          expect(req.request.headers.get('Authorization')).toBe(expected);
+          expect(req.request.headers.get('x-other')).toBe('kept');
+          req.flush({});
+        }
+        expect(fake.calls.token).toBe(0);
+      });
+    });
+  });
+
+  it('legacy: a header that looks like a session token is not touched off the allow-list', () => {
+    setup('legacy');
+    http.get('https://tiledesk-apps.example.com/api/apps', { headers: new HttpHeaders({ Authorization: 'Bearer kc-token-1' }) }).subscribe();
+    const r = backend.expectOne('https://tiledesk-apps.example.com/api/apps');
+    expect(r.request.headers.get('Authorization')).toBe('Bearer kc-token-1');
+    r.flush({});
+  });
+
+  it('Keycloak unreachable past exp (AuthUnavailable): request not sent, the "can\'t reach" page, never a login', async () => {
+    setup('keycloak');
+    await signIn();
+    const unavailable = spyOn(ks, 'showUnavailable');
+    fake.session.token = async () => { throw new AuthUnavailable(); };
+    const errors: any[] = [];
+    http.get('http://api.tiledesk.com/v2/P1/a').subscribe({ error: (e) => errors.push(e) });
+    await tick();
+    backend.expectNone(() => true);
+    expect(errors).toEqual([]);
+    expect(unavailable).toHaveBeenCalled();
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
   });
 
   it('overwrites a hand-built JWT header and adds the header when there is none', async () => {
