@@ -14,7 +14,9 @@
   text-align: center;
   padding: 5px 5px;
   border-radius: 5px;
-  font-size: 12px !important;
+  font-family: var(--font-family);
+  font-size: var(--text-sm) !important;
+  font-weight: var(--font-weight-normal);
   /* Position the tooltip text */
   position: absolute;
   z-index: 1;
@@ -59,15 +61,25 @@ body {
 // Table
 table {
   width: 100%;
+  font-family: var(--font-family);
+
   th {
     text-align: left;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--border-color, #e4e4e7);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    color: var(--text-secondary);
+    padding: 10px 8px;
   }
-  th,
+
   td {
-    padding: 0.4em;
-    font-family: 'Poppins','Roboto', 'Arial', sans-serif;
-    font-weight: 400;
+    padding: 10px 8px;
+    font-family: var(--font-family);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
+    font-weight: var(--body-weight);
+    color: var(--text-primary);
   }
 }
 
@@ -144,4 +156,11 @@ table.fold-table {
 
 .btn_in_accordion_table.open {
   color: #ffffff !important;
+}
+
+.btn_in_accordion_table:not(.open),
+.btn_in_accordion_table:not(.open):hover,
+.btn_in_accordion_table:not(.open):focus {
+  color: var(--kb-accent) !important;
+  background: transparent !important;
 }

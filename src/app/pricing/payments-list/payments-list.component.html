@@ -1,15 +1,10 @@
-<div class="navbar-brand" [ngStyle]="{'margin-top':isChromeVerGreaterThan100 === true ? '-30px' : '6px' }" style="position: relative;z-index:1050">
-  <i class="material-icons" style="vertical-align: middle !important; cursor: pointer;"
-    (click)="goBack()">keyboard_arrow_left</i>
-  {{ "ProjectEditPage.Payments" | translate }}
-  </div>
-  <div class="main-content" style="padding-top: 0px;margin-top: 35px;">
+  <div class="main-content" style="padding-top: 0px;">
     <div class="container-fluid">
       <div class="row">
 
 
         <div class="col-md-12" style="display: none;">
-          <div class="card card--no-border">
+          <div class="card card--no-border" style="margin-top: 0px;">
             <loading-spinner *ngIf="showSpinner"></loading-spinner>
 
             <div *ngIf="!showSpinner" class="card-content table-responsive" style="padding-bottom:5px">
@@ -163,7 +158,7 @@
         <!-- ------------------------------------------------------- -->
         <div class="row">
           <div class="col-md-12">
-            <div class="card  card--no-border">
+            <div class="card  card--no-border" style="margin-top: 0px;">
               <loading-spinner *ngIf="showSpinner"></loading-spinner>
               <div *ngIf="!showSpinner" class="card-content table-responsive" style="padding-bottom:5px">
                 <!-- fold-table -->
@@ -185,12 +180,12 @@
                         <td>{{ subscription?.object?.data?.object?.id }}</td>
                         <td>
                           <span *ngIf="subscription?.object?.data.object.billing_reason === 'subscription_create'">
-                            <span style="font-size:14px; line-height:21px;">
+                            <span>
                               {{ 'SubscriptionCreated' | translate }}
                             </span>
                           </span>
                           <span *ngIf="subscription?.object?.data.object.billing_reason === 'subscription_cycle'">
-                            <span style="font-size:14px; line-height:21px;">
+                            <span>
                               {{ 'SubscriptionRenewed' | translate }}
                             </span>
                           </span>
@@ -215,7 +210,7 @@
                             (click)='$event.stopPropagation();viewRecepit(subscription?.object?.data?.object?.hosted_invoice_url)'>
                             <i class="material-icons accordion_table_icon" id="icon_{{subscription?.object?.id}}">open_in_new</i>
                             <span class="tooltiptext-custom"
-                              style="text-transform:none;line-height: 1.4;font-weight: 200;">
+                              style="text-transform:none;line-height: 1.4;">
                               {{ 'ViewInvoice' | translate }}
                             </span>
                           </button>
@@ -224,7 +219,7 @@
                             (click)='$event.stopPropagation();viewInvoice(subscription?.object?.data?.object?.invoice_pdf)'>
                             <i class="material-icons accordion_table_icon"  id="icon_{{subscription?.object?.id}}">save_alt</i>
                             <span class="tooltiptext-custom"
-                              style="text-transform:none;line-height: 1.4;font-weight: 200;">
+                              style="text-transform:none;line-height: 1.4;">
                               {{ 'DownloadInvoice' | translate }}
                             </span>
                           </button>

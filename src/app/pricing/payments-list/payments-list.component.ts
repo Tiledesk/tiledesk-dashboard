@@ -7,16 +7,17 @@ import { Location } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { LoggerService } from '../../services/logger/logger.service';
 import { TranslateService } from '@ngx-translate/core';
+import { NavigationService } from 'app/services/navigation.service';
 @Component({
   selector: 'appdashboard-payments-list',
   templateUrl: './payments-list.component.html',
   styleUrls: ['./payments-list.component.scss']
 })
-// , OnDestroy
-export class PaymentsListComponent implements OnInit {
+export class PaymentsListComponent implements OnInit, OnDestroy {
   subscription_payments: any;
   showSpinner = true;
   subscription: Subscription;
+  private backSub?: Subscription;
   isChromeVerGreaterThan100: boolean
   constructor(
     private auth: AuthService,
@@ -25,6 +26,7 @@ export class PaymentsListComponent implements OnInit {
     public location: Location,
     private logger: LoggerService,
     private translate: TranslateService,
+    private navSvc: NavigationService,
 
   ) { }
 
@@ -32,7 +34,14 @@ export class PaymentsListComponent implements OnInit {
    
     this.getProjectPlan();
     this.getBrowserVersion();
+    this.backSub = this.navSvc.onBack().subscribe(() => {
+      this.goBack();
+    });
     // this.getLanguage()
+  }
+
+  ngOnDestroy() {
+    this.backSub?.unsubscribe();
   }
 
   getLanguage() {
