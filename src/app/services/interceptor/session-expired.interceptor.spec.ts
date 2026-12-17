@@ -179,6 +179,20 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     expect(fake.calls.reauth.length).toBe(0);
     expect(fake.calls.login.length).toBe(0);
   });
+
+  it('401 from a project-scoped /<projectid>/modules/... route (behind authenticate()): retried, then one reauthenticate', async () => {
+    // The modules exclusion is anchored at the API root: P1/modules/triggers is a normal API route.
+    let errors = 0;
+    http.get('http://api/P1/modules/triggers').subscribe({ error: () => errors++ });
+    backend.expectOne('http://api/P1/modules/triggers').flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    const retry = backend.match('http://api/P1/modules/triggers');
+    expect(retry.length).toBe(1);
+    retry[0].flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    expect(fake.calls.reauth.length).toBe(1);
+    expect(errors).toBe(0);
+  });
 });
 
 
