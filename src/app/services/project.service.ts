@@ -1216,6 +1216,7 @@ export class ProjectService {
       this._httpclient.put(this.SERVER_BASE_PATH + "projects/" + this.projectID, { "settings.retentionDays": retentionDays }, { headers: headers })
         .toPromise().then((res) => {
           this.projectCacheService.clearProjectCache(this.projectID);
+          this.cacheService.clearAllProjectsCache();
           this.logger.log('[PROJECT-SERV][DEBUG] saveRetentionDays success', {
             projectId: this.projectID,
             retentionDays,

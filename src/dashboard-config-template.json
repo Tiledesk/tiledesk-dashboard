@@ -38,6 +38,7 @@
   "activityExpirationTime": "${ACTIVITY_EXPIRATION_TIME}",
   "defaultTableMaxSizeBytes": "${DEFAULT_TABLE_MAX_SIZE_BYTES}",
   "kbCrawlMaxSeconds": "${KB_CRAWL_MAX_SECONDS}",
+  "defaultRetentionDays": "${DEFAULT_RETENTION_DAYS}",
   "firebase": {
     "apiKey": "${FIREBASE_APIKEY}",
     "authDomain": "${FIREBASE_AUTHDOMAIN}",

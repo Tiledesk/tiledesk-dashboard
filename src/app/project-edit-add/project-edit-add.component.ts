@@ -1676,25 +1676,30 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
       } else {
         // this.logger.log('displayModalBanVisitor HERE 5 ')
         // this.presentModalOnlyOwnerCanManageAdvancedProjectSettings()
-        this.notify.presentDialogNoPermissionToViewThisSection()
+        this.notify.presentDialogNoPermissionToViewThisSection(
+          false,
+          'YouDontHavePermissionsToViewThisSectionOnlyOwnerOrDedicated',
+        );
       }
     } else {
       this.notify._displayContactUsModal(true, 'upgrade_plan');
     }
   }
 
-  goToProjectSettings_RetentionPolicy() { 
+  goToProjectSettings_RetentionPolicy() {
+    this.logger.log('[PRJCT-EDIT-ADD] - HAS CLICKED goToProjectSettings_RetentionPolicy isVisiblePaymentTab ', this.isVisiblePaymentTab, 'overridePay ', this.overridePay , 'PERMISSION_TO_VIEW_RETENTION ', this.PERMISSION_TO_VIEW_RETENTION);
     if ((this.isVisiblePaymentTab && !this.overridePay) || (!this.isVisiblePaymentTab && this.overridePay)) {
-      if (this.USER_ROLE !== 'agent') {
+      if ((this.USER_ROLE === 'owner') || (this.USER_ROLE !== 'owner' && this.USER_ROLE !== 'admin' && this.USER_ROLE !== 'agent' && this.PERMISSION_TO_VIEW_RETENTION)) {
         this.router.navigate(['project/' + this.id_project + '/project-settings/retention'])
-      }  else {
-        // this.logger.log('goToProjectSettings_Security HERE 5 ')
-        this.presentModalAgentCannotManageAvancedSettings()
+      } else {
+        this.notify.presentDialogNoPermissionToViewThisSection(
+          false,
+          'YouDontHavePermissionsToViewThisSectionOnlyOwnerOrDedicated',
+        );
       }
     } else {
       this.notify._displayContactUsModal(true, 'upgrade_plan');
     }
-    
   }
 
   goToProjectSettings_Advanced() {
@@ -2081,7 +2086,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability trialExpired ', trialExpired);
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability projectProfileType ', projectProfileType);
     this.isAvailableRetention = true;
-     this.retention_t_params = { 'plan_name': PLAN_NAME.EE }
+     this.retention_t_params = { 'plan_name': PLAN_NAME.F }
      if (projectProfileType === 'free') {
       if (trialExpired === false) {
         // Trial active
@@ -2144,7 +2149,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
 
           // Business (ex Team) sub active
         } else if (profileName === PLAN_NAME.EE) {
-          this.isAvailableRetention = true;
+          this.isAvailableRetention = false;
           this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability  isAvailableRetention', this.isAvailableRetention, '  profileName  ', profileName, 'trialExpired ', trialExpired, 'projectProfileType ', projectProfileType, 'isActiveSubscription ', isActiveSubscription)
 
           // Custom sub active
@@ -2200,7 +2205,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
       }
     }
 
-    this.syncRetentionItemsForPlan();
+    this.applyRetentionSelectionFromProjectAndPlan();
   }
 
   /** Rebuild ng-select items from plan restrictions; does not reset the user selection. */
@@ -2232,18 +2237,40 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   /**
-   * Apply retentionDays loaded from getProjectById only.
-   * Values not in `messages_retention` (set via API) get a temporary "(Custom)" option.
+   * Restricted plan (`isAvailableRetention = false`): only 1 month (30) and 3 months (90)
+   * are selectable. Other periods stay disabled (upsell unchanged).
+   * Selection priority: server `settings.retentionDays` when present (and allowed if restricted);
+   * otherwise `environment.defaultRetentionDays` from app config.
    */
-  private applyRetentionFromServer(): void {
-    if (this.isAvailableRetention === false) {
+  private applyRetentionSelectionFromProjectAndPlan(): void {
+    const restricted = this.isAvailableRetention === false;
+    const restrictedAllowedValues = [30, 90];
+    const configDefaultDays = Number(this.appConfigService.getConfig()?.defaultRetentionDays);
+    const fallbackDefaultDays = Number.isFinite(configDefaultDays) ? configDefaultDays : 90;
+
+    this.messages_retention_items = this.messages_retention.map((item) => ({
+      name: item.name,
+      value: item.value,
+      disabled: restricted && !restrictedAllowedValues.includes(item.value),
+    }));
+
+    if (restricted) {
+      const savedDays = this.retentionDaysLoadedFromServer
+        ? this.pendingRetentionSelection
+        : null;
+      this.selectedRetention =
+        savedDays != null && restrictedAllowedValues.includes(savedDays)
+          ? savedDays
+          : (restrictedAllowedValues.includes(fallbackDefaultDays)
+            ? fallbackDefaultDays
+            : 90);
       return;
     }
 
     if (this.retentionDaysLoadedFromServer && this.pendingRetentionSelection !== null) {
       this.selectedRetention = this.pendingRetentionSelection;
     } else {
-      this.selectedRetention = -1;
+      this.selectedRetention = fallbackDefaultDays;
     }
 
     const allowedRetentionValues = new Set(this.messages_retention.map((item) => item.value));
@@ -2252,7 +2279,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
         // Custom API value: ensure the extra option exists, keep selection.
         this.syncRetentionItemsForPlan();
       } else {
-        this.selectedRetention = -1;
+        this.selectedRetention = fallbackDefaultDays;
       }
     }
   }
@@ -3707,8 +3734,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
             this.retentionDaysLoadedFromServer = false;
             this.logger.log('[PRJCT-EDIT-ADD] retentionDays no value from server');
           }
-          this.syncRetentionItemsForPlan();
-          this.applyRetentionFromServer();
+          this.applyRetentionSelectionFromProjectAndPlan();
 
           this.logger.log('[PRJCT-EDIT-ADD][DEBUG] retention after applyRetentionFromServer', {
             route: this.router.url,
@@ -3751,8 +3777,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
           this.extensions = this.defautAllowedExtentions.split(',').map(v => v.trim());
           this.pendingRetentionSelection = null;
           this.retentionDaysLoadedFromServer = false;
-          this.syncRetentionItemsForPlan();
-          this.applyRetentionFromServer();
+          this.applyRetentionSelectionFromProjectAndPlan();
           this.logger.log('[PRJCT-EDIT-ADD] allowed_upload_extentions  (else 2) extensions', this.extensions) 
           this.logger.log('[PRJCT-EDIT-ADD] allowed_upload_extentions  (else 2) selectedOption', this.selectedOption) 
           this.logger.log('[PRJCT-EDIT-ADD] allow_send_emoji this.isAllowedSendEmoji (else 2) ', this.isAllowedSendEmoji) 
@@ -4053,32 +4078,56 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     })
   }
 
-  onSelectRetention(value: any): void {
-    if (this.isAvailableRetention === false && value !== 30) {
-      this.selectedRetention = 30;
-      return;
-    }
-    this.selectedRetention = value;
-    this.pendingRetentionSelection = value;
-    this.retentionDaysLoadedFromServer = true;
-    this.syncRetentionItemsForPlan();
+  /**
+   * Save only opens the confirmation Swal.
+   * The PUT runs only when the user clicks Continue in the dialog.
+   */
+  openRetentionSaveConfirm(): void {
+    this.translate.get([
+      'MessageRetentionChangeTitle',
+      'MessageRetentionChangeIntro',
+      'MessageRetentionChangeWarning',
+      'MessageRetentionChangeConfirm',
+      'MessageRetentionChangeContinue',
+      'Cancel',
+    ]).subscribe((translations) => {
+      const html = [
+        `<p>${translations['MessageRetentionChangeIntro']}</p>`,
+        `<p>${translations['MessageRetentionChangeWarning']}</p>`,
+        `<p>${translations['MessageRetentionChangeConfirm']}</p>`,
+      ].join('');
 
+      Swal.fire({
+        title: translations['MessageRetentionChangeTitle'],
+        html,
+        icon: 'warning',
+        showCloseButton: false,
+        showCancelButton: true,
+        confirmButtonText: translations['MessageRetentionChangeContinue'],
+        cancelButtonText: translations['Cancel'],
+        reverseButtons: true,
+        focusConfirm: false,
+      }).then((result) => {
+        if (result.isConfirmed) {
+          this.saveRetentionDays();
+        }
+      });
+    });
+  }
+
+  private saveRetentionDays(): void {
     this.logger.log('[PRJCT-EDIT-ADD] selectedRetention ', this.selectedRetention);
     this.projectService.saveRetentionDays(this.selectedRetention).then((result) => {
-      this.logger.log("[PRJCT-EDIT-ADD] - SAVE RETENTION DAYS result: ", result)
+      this.logger.log('[PRJCT-EDIT-ADD] - SAVE RETENTION DAYS result: ', result);
 
-      this.logger.log('[PRJCT-EDIT-ADD][DEBUG] onSelectRetention saved', {
-        selectedRetention: this.selectedRetention,
-        saveResult: result,
-      });
-
-      this.notify.showWidgetStyleUpdateNotification(this.updateSuccessMsg, 2, 'done')
-
-      this.cacheService.clearAllProjectsCache()
+      this.pendingRetentionSelection = this.selectedRetention;
+      this.retentionDaysLoadedFromServer = true;
+      this.notify.showWidgetStyleUpdateNotification(this.updateSuccessMsg, 2, 'done');
+      this.cacheService.clearAllProjectsCache();
     }).catch((err) => {
-      this.logger.error("[PRJCT-EDIT-ADD] -  SAVE RETENTION DAYS ERROR: ", err)
-      this.notify.showWidgetStyleUpdateNotification(this.updateErrorMsg, 4, 'report_problem')
-    })
+      this.logger.error('[PRJCT-EDIT-ADD] -  SAVE RETENTION DAYS ERROR: ', err);
+      this.notify.showWidgetStyleUpdateNotification(this.updateErrorMsg, 4, 'report_problem');
+    });
   }
 
   // -------
