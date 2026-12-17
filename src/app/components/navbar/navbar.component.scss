@@ -25,8 +25,26 @@
     color: var(--navbar-text-color, #e2e8f0) !important;
   }
 
-  .navbar-nav li:not(#usage-stats):not(#upgrade-plan-btn-wpr) :is(a, button, i, span, mat-icon, svg.lucide):not(.dropdown-menu *):not(.changelog-count *) {
+  .navbar-nav li:not(#usage-stats):not(#upgrade-plan-btn-wpr):not(#expired-subscription-indicator) :is(a, button, i, span, mat-icon, svg.lucide):not(.dropdown-menu *):not(.changelog-count *) {
     color: var(--navbar-text-color, #e2e8f0) !important;
+  }
+
+  #expired-subscription-indicator:not(.hide-expired-subscription-indicator) {
+    display: inline-flex;
+    align-items: center;
+
+    > a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    span,
+    svg.lucide {
+      display: inline-flex;
+      align-items: center;
+      color: #f44336;
+    }
   }
 
   svg.navbar-lucide-icon {

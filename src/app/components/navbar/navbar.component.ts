@@ -640,6 +640,10 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
       this.currentTitle = null;
       this.currentIcon = null;
     }
+    else if (cleanUrl.indexOf('/payments') !== -1 && cleanUrl.indexOf('/project-settings/payments') === -1) {
+      this.currentTitle = 'ProjectEditPage.Payments';
+      this.currentIcon = this.getSanitizedKeyboardArrowLeft();
+    }
 
 
     else if (this.isSettingsSidebarRoute(cleanUrl)) {
