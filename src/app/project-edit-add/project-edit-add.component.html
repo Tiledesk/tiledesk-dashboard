@@ -1990,7 +1990,7 @@
                             <div class="upsell-for-retention-wpr" *ngIf="!isAvailableRetention">
                               <div class="upsell-for-retention-text">
                                 {{'UpgradePlanForRetention' | translate: retention_t_params}}
-                                <span class="upsell-for-retention" (click)="goToPricing('business')"> 
+                                <span class="upsell-for-retention" (click)="goToPricing()"> 
                                      {{ 'Pricing.UpgradeYourPlan' | translate }}!
                                 </span>
                               </div>
