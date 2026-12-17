@@ -163,6 +163,22 @@ describe('SessionExpiredInterceptor in a Keycloak session', () => {
     expect(errs).toEqual([401, 401, 503]);
     expect(fake.calls.login.length).toBe(0);
   });
+
+  it('401 from a server module with its own auth (modules/apps, modules/whatsapp): passes through, no retry, no reauthenticate', async () => {
+    // tiledesk-server mounts its pubmodules without authenticate(): /modules/apps (tiledesk-apps) checks the legacy
+    // secret only, so it answers 401 to every Keycloak token. That says nothing about the session; treating it as
+    // "session rejected" sent the dashboard (and the agent app embedding it) into an endless login redirect loop.
+    const errs: number[] = [];
+    http.get('http://api/modules/apps/api/installation/P1').subscribe({ error: (e) => errs.push(e.status) });
+    backend.expectOne('http://api/modules/apps/api/installation/P1').flush({}, { status: 401, statusText: 'x' });
+    http.post('http://api/modules/whatsapp/newtest', {}).subscribe({ error: (e) => errs.push(e.status) });
+    backend.expectOne('http://api/modules/whatsapp/newtest').flush({}, { status: 401, statusText: 'x' });
+    await tick();
+    backend.expectNone(() => true);
+    expect(errs).toEqual([401, 401]);
+    expect(fake.calls.reauth.length).toBe(0);
+    expect(fake.calls.login.length).toBe(0);
+  });
 });
 
 

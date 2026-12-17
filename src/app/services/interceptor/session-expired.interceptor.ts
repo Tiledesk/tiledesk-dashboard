@@ -81,9 +81,15 @@ export class SessionExpiredInterceptor implements HttpInterceptor {
     );
   }
 
+  /**
+   * A request whose 401 means "the server no longer accepts this session". Not the sign-in endpoints, and not the
+   * server's modules (`modules/*`: tiledesk-server mounts them without its authenticate(), each checks tokens its own
+   * way; tiledesk-apps knows only the legacy secret, so it answers 401 to every Keycloak token, which would otherwise
+   * be one login redirect after another).
+   */
   private isApiRequest(keycloak: KeycloakSessionService, request: HttpRequest<any>): boolean {
     const path = keycloak.apiPath(request.url);
-    return path !== undefined && !/^\/?auth\//.test(path);
+    return path !== undefined && !/^\/?(auth|modules)\//.test(path);
   }
 
   private isStoredSessionRejected(request: HttpRequest<any>): boolean {
