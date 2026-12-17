@@ -298,7 +298,8 @@ html.td-assistant-enabled .navbar-nav > li#usage-stats > a.quote-modal-btn.quote
   .navbar-quota-alert-icon svg {
     width: 14px;
     height: 14px;
-    fill: #fbce33;
+    fill: none;
+    stroke: #fbce33;
   }
 
   /* Same outline info as Engaged conversations (home-flow__metric-info) */

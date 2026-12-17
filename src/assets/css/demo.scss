@@ -983,17 +983,18 @@ th {
 /* BTN UPGRADE PLAN
 /* ---------------------------- */
 .upgrade--btn {
-  background-color: transparent !important;
-  color: var(--blue-20) !important;
-  border: 2px solid var(--blue-20) !important;
+  background-color: var(--kb-accent) !important;
+  color: #ffffff !important;
+  border: none !important;
   border-radius: var(--btn-border-radius) !important;
-  font-family: var(--header-font-family) !important;
-  padding: 6px 20px !important;
-  box-shadow: unset !important;
-  text-transform: unset;
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  height: 45px;
+  font-family: var(--font-family) !important;
+  padding: 0 16px !important;
+  box-shadow: none !important;
+  text-transform: none !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--font-weight-medium) !important;
+  height: 36px;
+  line-height: 36px;
   vertical-align: middle;
 }
 
@@ -1002,8 +1003,9 @@ th {
 }
 
 .upgrade--btn:hover {
-  background-color: var(--blue-20) !important;
-  color: var(--primary-btn-color) !important;
+  background-color: var(--kb-accent) !important;
+  color: #ffffff !important;
+  opacity: 0.9;
 }
 
 
@@ -3523,22 +3525,24 @@ body .ng-dropdown-panel.ng-select-top .ng-dropdown-panel-items .ng-option:first-
 
 .demopage-title {
   margin-top: 10px;
-  margin-bottom: 5px;
+  margin-bottom: 8px;
   font-family: var(--header-font-family);
   text-align: center;
-  color: var(--blue-20);
-  line-height: 41px;
-  font-weight: 500;
-  font-size: 30px;
-  margin-top: 10px;
+  color: var(--kb-accent);
+  font-size: var(--text-3xl);
+  line-height: var(--leading-3xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-tighter);
 }
 
 .demopage-subtitle {
-  margin-top: 5px !important;
-  font-family: var(--header-font-family);
+  margin-top: 8px !important;
+  font-family: var(--content-font-family);
   text-align: center;
-  font-size: 21px;
-  font-weight: 400;
+  font-size: var(--text-md);
+  line-height: var(--leading-md);
+  font-weight: var(--body-weight);
+  color: var(--text-secondary);
 }
 
 // /* hide recaptcha badge*/
@@ -3991,14 +3995,25 @@ mat-expansion-panel .mat-expansion-panel-content .mat-expansion-panel-body {
 .swal2-title {
   padding-top: 12px !important;
   font-family: var(--header-font-family) !important;
-  font-weight: 500 !important;
-  line-height: 1.3em;
+  font-size: var(--text-xl) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  line-height: var(--leading-xl) !important;
+  letter-spacing: var(--tracking-tight) !important;
   color: var(--dialog-text-color) !important;
 }
 
 .swal2-html-container {
   color: var(--dialog-text-secondary) !important;
   font-family: var(--content-font-family) !important;
+  font-size: var(--body-size) !important;
+  font-weight: var(--body-weight) !important;
+  line-height: var(--body-leading) !important;
+
+  p {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+  }
 }
 
 .swal2-close:focus {
@@ -4020,16 +4035,36 @@ mat-expansion-panel .mat-expansion-panel-content .mat-expansion-panel-body {
   border-radius: var(--btn-border-radius) !important;
   background-color: var(--kb-accent) !important;
   font-family: var(--font-family) !important;
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 16px !important;
 }
 
 .swal2-actions>.swal2-cancel {
   border-radius: var(--btn-border-radius) !important;
   font-family: var(--content-font-family) !important;
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 16px !important;
 }
 
 .swal2-actions>.swal2-deny {
   border-radius: var(--btn-border-radius) !important;
   font-family: var(--content-font-family) !important;
+  font-size: var(--text-base) !important;
+  font-weight: var(--font-weight-medium) !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 16px !important;
+}
+
+.swal2-popup .swal2-icon {
+  font-size: 0.8em;
+  margin: 1.5em auto 0.6em;
 }
 
 div:where(.swal2-container) .swal2-select {
