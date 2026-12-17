@@ -263,12 +263,23 @@ export class KeycloakSessionService {
     this.navigate(url);
   }
 
-  /** RP-initiated logout (ends the SSO session for the other apps too), once. */
-  async logout(): Promise<void> {
+  /**
+   * RP-initiated logout (ends the SSO session for the other apps too), once. `before` (e.g. the push cleanup) runs
+   * with the logout guard already on, so no login or reauthenticate can start while it is pending; its failure
+   * never stops the logout.
+   */
+  async logout(before?: Promise<unknown>): Promise<void> {
     if (!this.session || this.loggingOut) {
       return;
     }
     this.loggingOut = true;
+    if (before) {
+      try {
+        await before;
+      } catch {
+        // the logout goes on
+      }
+    }
     try {
       await this.session.logout(this.homeUrl());
     } catch (err) {

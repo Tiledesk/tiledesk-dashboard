@@ -1469,11 +1469,11 @@ export class AuthService {
       void this.keycloakSession.logout()
       return
     }
-    // Capped: a slow or offline Firebase never blocks the logout.
+    // Capped: a slow or offline Firebase never blocks the logout. The logout starts now, so its guard blocks a
+    // login racing the cleanup (which would sign the person straight back in), and waits for the cleanup.
     const capped = Promise.race([cleanup, new Promise((r) => setTimeout(r, 3000))])
-    capped
       .catch((err) => this.logger.error('[AUTH-SERV] Keycloak sign-out - FCM instance removal failed ', err))
-      .then(() => { void this.keycloakSession.logout() })
+    void this.keycloakSession.logout(capped)
   }
 
   /** The FCM token of this browser (known since login, else asked to Firebase), or undefined. */

@@ -52,7 +52,9 @@ export class AppStoreService {
         this.TOKEN = user.token
         const TOKEN_NO_SPACES = user.token.replace(/ /g, '')
         // console.log('TOKEN_NO_SPACES ', TOKEN_NO_SPACES) 
-        this.TOKEN_NO_JWT_SUBSTRING = TOKEN_NO_SPACES.replace('JWT', '');
+        // Only the legacy "JWT" prefix: a Keycloak token's body can contain "JWT", and damaging it would
+        // hide it from the interceptor's off-allow-list strip.
+        this.TOKEN_NO_JWT_SUBSTRING = TOKEN_NO_SPACES.replace(/^JWT/, '');
         // console.log('TOKEN_NO_JWT_SUBSTRING ', this.TOKEN_NO_JWT_SUBSTRING) 
         this.userID = user._id
         // console.log('[APP-STORE-SERVICE] userID ', this.userID)

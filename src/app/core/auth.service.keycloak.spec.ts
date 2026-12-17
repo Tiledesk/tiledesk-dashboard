@@ -48,10 +48,17 @@ describe('AuthService in a Keycloak session', () => {
     s.signOut('navbar');
     await new Promise((r) => setTimeout(r, 0));
     expect(removed).toHaveBeenCalledWith('u1', 'fcm-1');
-    expect(s.keycloakSession.logout).not.toHaveBeenCalled();
+    // The logout starts at once (its guard blocks a racing login) and waits for the cleanup it was given.
+    expect(s.keycloakSession.logout).toHaveBeenCalledTimes(1);
+    const before = s.keycloakSession.logout.calls.mostRecent().args[0];
+    expect(before instanceof Promise).toBe(true);
+    let settled = false;
+    before.then(() => { settled = true; }, () => { settled = true; });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(settled).toBe(false);
     release();
     await new Promise((r) => setTimeout(r, 0));
-    expect(s.keycloakSession.logout).toHaveBeenCalledTimes(1);
+    expect(settled).toBe(true);
     expect(s.firebaseSignout).not.toHaveBeenCalled();
   });
 

@@ -128,6 +128,29 @@ describe('KeycloakSessionService (initializer)', () => {
     expect(fake.calls.reauth.length).toBe(2); // not stuck
   });
 
+  it('logout(before): the guard is on while "before" runs (no login, no reauthenticate), then one RP logout', async () => {
+    const ks = build({ ...kcCfg, authMode: 'keycloak' });
+    await ks.start();
+    let release!: () => void;
+    const before = new Promise<void>((r) => { release = r; });
+    const done = ks.logout(before);
+    await ks.goLogin();
+    await ks.expired();
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.reauth.length).toBe(0);
+    expect(fake.calls.logout.length).toBe(0);
+    release();
+    await done;
+    expect(fake.calls.logout.length).toBe(1);
+  });
+
+  it('logout(before): a failing "before" still logs out, once', async () => {
+    const ks = build({ ...kcCfg, authMode: 'keycloak' });
+    await ks.start();
+    await Promise.all([ks.logout(Promise.reject(new Error('offline'))), ks.logout()]);
+    expect(fake.calls.logout.length).toBe(1);
+  });
+
   it('relative SERVER_BASE_URL (/api/) is resolved against the page for the host rule', async () => {
     const ks = build({ ...kcCfg, SERVER_BASE_URL: '/api/', authMode: 'keycloak' });
     await ks.start();
