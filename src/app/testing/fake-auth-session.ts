@@ -25,7 +25,7 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
       const bare = v.trim().replace(/^(bearer|jwt)\s*/i, '');
       return !!bare && issued.slice(-5).indexOf(bare) !== -1;
     },
-    onToken: (cb: (t: string) => void) => { onTokenCbs.push(cb); return () => { }; },
+    onToken: (cb: (t: string) => void) => { onTokenCbs.push(cb); return () => { const i = onTokenCbs.indexOf(cb); if (i !== -1) { onTokenCbs.splice(i, 1); } }; },
     onExpired: () => () => { },
     claims: () => over.claims || ({ sub: 's1' }),
     accountActionUrl: async (a: any, r: any) => { calls.actions.push([a, r]); return 'http://kc/action?kc_action=' + a; },

@@ -5,7 +5,7 @@ import { AppConfigService } from '../app-config.service';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../../core/keycloak-session';
 import { KeycloakAuthInterceptor } from './keycloak-auth.interceptor';
 import { fakeAuthSession, fakeKeycloak } from '../../testing/fake-auth-session';
-import { AuthExpired, AuthUnavailable, createAuthSession } from '@tiledesk/auth-web';
+import { AuthExpired, AuthUnavailable, borrowParentSession, createAuthSession } from '@tiledesk/auth-web';
 
 describe('KeycloakAuthInterceptor', () => {
   let http: HttpClient;
@@ -33,7 +33,31 @@ describe('KeycloakAuthInterceptor', () => {
     expect(await ks.start()).toBe('ready');
   }
   const tick = () => new Promise((r) => setTimeout(r, 10)); // token() is async
-  afterEach(() => backend.verify());
+  afterEach(() => { backend.verify(); delete (window as any).__tiledeskKeycloakBridge; });
+
+  it('embedded in a page with a Keycloak session: the parent\'s token goes to the API, nothing is created or asked of Keycloak', async () => {
+    setup('keycloak');
+    const parent: any = {
+      token: async () => 'parent-token-1', tokenSync: () => 'parent-token-1', isSessionToken: (v: string) => v === 'Bearer parent-token-1',
+      onToken: () => () => { }, claims: () => ({ sub: 's' }), expired: async () => { }, logout: async () => { }
+    };
+    const win: any = { parent: { location: { origin: window.location.origin }, __tiledeskKeycloakBridge: parent }, location: { origin: window.location.origin }, addEventListener: () => { } };
+    spyOn(ks, 'borrowParent').and.callFake(() => borrowParentSession(win));
+    await signIn();
+    http.get('http://api.tiledesk.com/v2/P1/requests').subscribe();
+    await tick();
+    const api = backend.expectOne('http://api.tiledesk.com/v2/P1/requests');
+    expect(api.request.headers.get('Authorization')).toBe('Bearer parent-token-1');
+    api.flush({});
+    http.get('http://other.example/x', { headers: new HttpHeaders({ Authorization: 'Bearer parent-token-1' }) }).subscribe();
+    await tick();
+    const other = backend.expectOne('http://other.example/x');
+    expect(other.request.headers.has('Authorization')).toBe(false); // the parent's token is a session token here too
+    other.flush({});
+    expect(fake.calls.loginIfNeeded).toBe(0);
+    expect(fake.calls.login.length).toBe(0);
+    expect(fake.calls.token).toBe(0);
+  });
 
   const hosts: Array<[string, boolean]> = [
     ['http://api.tiledesk.com/v2/P1/requests', true],

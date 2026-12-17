@@ -4,6 +4,7 @@ import { HttpBackend, HttpRequest, HttpResponse, HttpErrorResponse } from '@angu
 import { of, throwError } from 'rxjs';
 import { AppConfigService } from '../services/app-config.service';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService, ensureKeycloakPolyfills } from './keycloak-session';
+import { borrowParentSession } from '@tiledesk/auth-web';
 import { fakeAuthSession } from '../testing/fake-auth-session';
 
 const USER_DOC = { _id: 'u1', email: 'a@b.c', firstname: 'A', lastname: 'B', emailverified: true };
@@ -33,7 +34,10 @@ describe('KeycloakSessionService (initializer)', () => {
   const kcCfg = { SERVER_BASE_URL: 'http://api/', keycloak: { url: 'http://kc', realm: 'tiledesk', clientId: 'dashboard' } };
 
   beforeEach(() => { localStorage.removeItem('user'); localStorage.removeItem('tiledesk_token'); });
-  afterEach(() => { localStorage.removeItem('user'); localStorage.removeItem('tiledesk_token'); });
+  afterEach(() => {
+    localStorage.removeItem('user'); localStorage.removeItem('tiledesk_token');
+    delete (window as any).__tiledeskKeycloakBridge; // every top-level keycloak start() publishes one: never leak it into the next spec
+  });
 
   ['legacy', '', undefined, 'bogus', 'kerberos', null].forEach((mode) => {
     it('mode ' + JSON.stringify(mode) + ' is legacy: no session created, keycloak-js never touched', async () => {
@@ -161,6 +165,149 @@ describe('KeycloakSessionService (initializer)', () => {
     expect(ks.matches('http://evil.example/api/P1')).toBe(false);
     expect(ks.apiPath('/api/auth/signin')).toBe('auth/signin');
     expect(ks.apiPath('/api/P1/x')).toBe('P1/x');
+  });
+
+  describe('embedded in a same-origin page (the studio, the agent app)', () => {
+    /** A parent page's bridge, scripted (functions only, as auth-web publishes it). */
+    function parentBridge(over: any = {}) {
+      const cbs: Array<(t: string) => void> = [];
+      const b: any = {
+        token: jasmine.createSpy('token').and.callFake(async () => b.current),
+        tokenSync: () => b.current,
+        isSessionToken: (v: string) => v === 'Bearer ' + b.current,
+        onToken: (cb: any) => { cbs.push(cb); return () => { cbs.splice(cbs.indexOf(cb), 1); }; },
+        claims: () => ({ sub: 's1', impersonator: { username: 'admin1' } }),
+        expired: jasmine.createSpy('expired').and.returnValue(Promise.resolve()),
+        logout: jasmine.createSpy('logout').and.returnValue(Promise.resolve()),
+        current: 'parent-token-1',
+        push: (t: string) => { b.current = t; cbs.forEach((cb) => cb(t)); },
+        ...over
+      };
+      return b;
+    }
+    /** The frame window: its same-origin parent publishes `bridge` (or nothing). */
+    function embeddedIn(ks: KeycloakSessionService, bridge: any) {
+      const pagehide: Array<() => void> = [];
+      const parent: any = { location: { origin: window.location.origin } };
+      if (bridge) { parent.__tiledeskKeycloakBridge = bridge; }
+      const win: any = {
+        parent, location: { origin: window.location.origin },
+        addEventListener: (n: string, fn: () => void) => { if (n === 'pagehide') { pagehide.push(fn); } },
+        firePagehide: () => pagehide.forEach((fn) => fn())
+      };
+      spyOn(ks, 'borrowParent').and.callFake(() => borrowParentSession(win));
+      return win;
+    }
+
+    it('borrows the parent session: no session of its own, no init, no login page', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      embeddedIn(ks, parentBridge());
+      expect(await ks.start()).toBe('ready');
+      expect(factory).not.toHaveBeenCalled();
+      expect(fake.calls.loginIfNeeded).toBe(0);
+      expect(fake.calls.login.length).toBe(0);
+      const req: HttpRequest<any> = backend.handle.calls.mostRecent().args[0];
+      expect(req.headers.get('Authorization')).toBe('Bearer parent-token-1');
+      expect(ks.user).toEqual({ ...USER_DOC, token: 'Bearer parent-token-1' });
+      expect(ks.active).toBe(true);
+      expect(await ks.session.token()).toBe('parent-token-1');
+      expect(ks.impersonator()).toEqual({ username: 'admin1' });
+      expect(ks.matches('http://api/P1/x')).toBe(true);
+    });
+
+    it('does not publish a bridge of its own, and follows the parent refreshes', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      const bridge = parentBridge();
+      embeddedIn(ks, bridge);
+      await ks.start();
+      expect((window as any).__tiledeskKeycloakBridge).toBeUndefined();
+      bridge.push('parent-token-2');
+      expect(ks.user.token).toBe('Bearer parent-token-2');
+    });
+
+    it('drops its subscription to the parent refreshes on pagehide', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      const bridge = parentBridge();
+      const win = embeddedIn(ks, bridge);
+      await ks.start();
+      win.firePagehide();
+      bridge.push('parent-token-2');
+      expect(ks.user.token).toBe('Bearer parent-token-1');
+    });
+
+    it('expired() and logout() are the parent\'s: never a login or reauthenticate in the frame', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      const bridge = parentBridge();
+      embeddedIn(ks, bridge);
+      await ks.start();
+      await Promise.all([ks.expired(), ks.expired()]);
+      await ks.logout();
+      expect(bridge.expired).toHaveBeenCalledTimes(1);
+      expect(bridge.logout).toHaveBeenCalledTimes(1);
+      expect(fake.calls.login.length).toBe(0);
+      expect(fake.calls.reauth.length).toBe(0);
+      expect(fake.calls.logout.length).toBe(0);
+    });
+
+    it('a parent token() failure is AuthExpired, an unreachable Keycloak stays AuthUnavailable (by code)', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      const bridge = parentBridge();
+      embeddedIn(ks, bridge);
+      await ks.start();
+      bridge.token.and.callFake(async () => { throw new Error('expired'); });
+      let err: any;
+      try { await ks.session.token(); } catch (e) { err = e; }
+      expect(ks.isAuthExpired(err)).toBe(true);
+      bridge.token.and.callFake(async () => { throw Object.assign(new Error('unreachable'), { code: 'AUTH_UNAVAILABLE' }); });
+      try { await ks.session.token(); } catch (e) { err = e; }
+      expect(ks.isAuthUnavailable(err)).toBe(true);
+      expect(ks.isAuthExpired(err)).toBe(false);
+    });
+
+    it('a parent without a bridge (e.g. legacy): behaves as today, its own session and login', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      embeddedIn(ks, undefined);
+      expect(await ks.start()).toBe('ready');
+      expect(factory).toHaveBeenCalledTimes(1);
+      expect(fake.calls.loginIfNeeded).toBe(1);
+      expect((window as any).__tiledeskKeycloakBridge).toBeDefined();
+    });
+
+    it('stays legacy in a legacy-mode frame whatever the parent offers', async () => {
+      const ks = build({ ...kcCfg, authMode: 'legacy' });
+      embeddedIn(ks, parentBridge());
+      expect(await ks.start()).toBe('legacy');
+      expect(ks.borrowParent).not.toHaveBeenCalled();
+      expect(ks.active).toBe(false);
+    });
+  });
+
+  describe('the top page publishes a bridge for its same-origin frames', () => {
+    it('token, tokenSync, onToken, expired and logout of its own session', async () => {
+      const ks = build({ ...kcCfg, authMode: 'keycloak' });
+      await ks.start();
+      const bridge = (window as any).__tiledeskKeycloakBridge;
+      expect(Object.keys(window)).not.toContain('__tiledeskKeycloakBridge');
+      expect(await bridge.token()).toBe('kc-token-1');
+      expect(bridge.tokenSync()).toBe('kc-token-1');
+      expect(bridge.isSessionToken('Bearer kc-token-1')).toBe(true);
+      const seen: string[] = [];
+      const off = bridge.onToken((t: string) => seen.push(t));
+      fake.refresh('kc-token-2');
+      off();
+      fake.refresh('kc-token-3');
+      expect(seen).toEqual(['kc-token-2']);
+      await bridge.expired();
+      expect(fake.calls.reauth.length).toBe(1);
+      await bridge.logout();
+      expect(fake.calls.logout.length).toBe(1);
+    });
+
+    it('is not published in legacy', async () => {
+      const ks = build({ ...kcCfg, authMode: 'legacy' });
+      await ks.start();
+      expect((window as any).__tiledeskKeycloakBridge).toBeUndefined();
+    });
   });
 
   it('polyfills Promise.withResolvers and URLSearchParams.size only when missing', () => {

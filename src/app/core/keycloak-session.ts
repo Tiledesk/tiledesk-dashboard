@@ -1,8 +1,6 @@
 import { Injectable, InjectionToken, Inject } from '@angular/core';
 import { HttpBackend, HttpClient, HttpHeaders } from '@angular/common/http';
 import {
-  AuthExpired,
-  AuthUnavailable,
   AuthSession,
   AuthSessionConfig,
   createAuthSession,
@@ -10,8 +8,13 @@ import {
   resolveMode,
   usesKeycloak,
   AuthMode,
+  LoginOutcome,
   AccountAction,
   ImpersonatorInfo,
+  borrowParentSession,
+  isAuthExpired,
+  isAuthUnavailable,
+  publishSessionBridge,
 } from '@tiledesk/auth-web';
 import { AppConfigService } from '../services/app-config.service';
 
@@ -63,6 +66,7 @@ export class KeycloakSessionService {
   private raw: HttpClient;
   private allowed: ((url: string, base?: string) => boolean) | undefined;
   private apiBase = '';
+  private isBorrowed = false;
 
   constructor(
     private appConfigService: AppConfigService,
@@ -96,6 +100,14 @@ export class KeycloakSessionService {
     return abs.indexOf(this.apiBase) === 0 ? abs.substring(this.apiBase.length) : '';
   }
 
+  /**
+   * The same-origin parent's session (auth-web's bridge) when this page is embedded in a page that has a Keycloak session
+   * (the studio, the agent app); undefined for a top page, a cross-origin parent, or a parent without a bridge (e.g. in legacy).
+   */
+  borrowParent(): AuthSession | undefined {
+    return borrowParentSession(window);
+  }
+
   /** Resolve the mode, create the session, sign in (check-sso, else the Keycloak login page) and load the user. */
   async start(): Promise<KeycloakStartOutcome> {
     const cfg: any = this.appConfigService.getConfig() || {};
@@ -106,16 +118,26 @@ export class KeycloakSessionService {
     ensureKeycloakPolyfills();
     this.stripAutologinFromUrl();
     const kc = cfg.keycloak || {};
-    this.session = this.factory({
-      url: kc.url,
-      realm: kc.realm,
-      clientId: kc.clientId,
-      silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
-    });
     // A stale legacy `user`/`tiledesk_token` is simply ignored here (and never read in a Keycloak session):
     // it is not deleted, other apps on this origin may still be in a legacy session.
 
-    const outcome = await this.session.loginIfNeeded();
+    // Embedded in a same-origin page that has a Keycloak session: BORROW it (no keycloak-js, no login in the frame, no
+    // loop marker of our own). Without one, this page runs its own session as it always did.
+    const borrowed = this.borrowParent();
+    let outcome: LoginOutcome;
+    if (borrowed) {
+      this.session = borrowed;
+      this.isBorrowed = true;
+      outcome = 'signed-in';
+    } else {
+      this.session = this.factory({
+        url: kc.url,
+        realm: kc.realm,
+        clientId: kc.clientId,
+        silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
+      });
+      outcome = await this.session.loginIfNeeded();
+    }
     if (outcome !== 'signed-in') {
       return outcome;
     }
@@ -135,10 +157,15 @@ export class KeycloakSessionService {
     // SERVER_BASE_URL may be relative (dev-env: `/api/`): hostRule only takes absolute entries.
     this.apiBase = new URL(cfg.SERVER_BASE_URL, document.baseURI).href;
     this.allowed = hostRule([this.apiBase]);
+    // (A borrowed session drops this subscription on pagehide by itself.)
     this.session.onToken((t) => {
       // In place and without re-emitting user_bs: subscribers must not reload on every silent refresh.
       this.user.token = 'Bearer ' + t;
     });
+    if (!this.isBorrowed) {
+      // Same-origin frames of this page (the dashboard is embedded by the studio and the agent app) borrow from here.
+      publishSessionBridge(this.session, window, { expired: () => this.expired(), logout: () => this.logout() });
+    }
     this.signedIn = true;
     return 'ready';
   }
@@ -205,12 +232,12 @@ export class KeycloakSessionService {
   }
 
   isAuthExpired(err: unknown): boolean {
-    return err instanceof AuthExpired;
+    return isAuthExpired(err);
   }
 
   /** token() failed because Keycloak cannot be reached and the access token is past its expiry (not a sign-out). */
   isAuthUnavailable(err: unknown): boolean {
-    return err instanceof AuthUnavailable || (!!err && (err as any).code === 'AUTH_UNAVAILABLE');
+    return isAuthUnavailable(err);
   }
 
   /** The failed page for an unreachable Keycloak: "Can't reach the sign-in service" + Retry (a reload). Once. */
