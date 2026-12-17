@@ -57,10 +57,13 @@
                     (click)="editOperatingHours.toggle();" matTooltipClass="custom-mat-tooltip"
                     [matTooltip]="'AdjustOperatingHours' | translate" #tooltip="matTooltip" matTooltipPosition='below'
                     matTooltipHideDelay="100">
-                    <mat-icon style="position: relative;top: -2px;"
+                    <svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
                       [ngClass]="{'oph-disabled': !OPERATING_HOURS_ACTIVE || DISPLAY_OPH_AS_DISABLED, 'oph-enabled': OPERATING_HOURS_ACTIVE && !DISPLAY_OPH_AS_DISABLED }">
-                      date_range
-                    </mat-icon>
+                      <path d="M8 2v4" />
+                      <path d="M16 2v4" />
+                      <rect width="18" height="18" x="3" y="4" rx="2" />
+                      <path d="M3 10h18" />
+                    </svg>
                   </button>
 
                   <sat-popover #editOperatingHours id="edit-operating-hours" horizontalAlign="center"
@@ -76,7 +79,12 @@
                           <button mat-mini-fab aria-label="Button with a date_range icon"
                             [ngClass]="{'oph-btn-disabled': !OPERATING_HOURS_ACTIVE || DISPLAY_OPH_AS_DISABLED, 'oph-btn-enabled': OPERATING_HOURS_ACTIVE && !DISPLAY_OPH_AS_DISABLED }"
                             style="box-sizing: unset; cursor: default ;" disabled>
-                            <mat-icon style="color: #fff;position: relative;top: -2px;">date_range</mat-icon>
+                            <svg class="lucide lucide-calendar" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: #fff;">
+                              <path d="M8 2v4" />
+                              <path d="M16 2v4" />
+                              <rect width="18" height="18" x="3" y="4" rx="2" />
+                              <path d="M3 10h18" />
+                            </svg>
                           </button>
                         </div>
 
@@ -102,7 +110,10 @@
                         </div>
                         <button tabindex="-1" mat-icon-button color="primary" aria-label="Button with a settings icon"
                           (click)="goToOperatingHours()">
-                          <mat-icon>settings</mat-icon>
+                          <svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
                         </button>
                       </div>
                     </div>
@@ -120,9 +131,17 @@
                   matTooltipPosition='below' 
                   matTooltipHideDelay="100">
                   <!-- <span class="mat-button-wrapper"> -->
-                  <mat-icon>
-                    tune
-                  </mat-icon>
+                  <svg class="lucide lucide-sliders-horizontal" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="21" x2="14" y1="4" y2="4" />
+                    <line x1="10" x2="3" y1="4" y2="4" />
+                    <line x1="21" x2="12" y1="12" y2="12" />
+                    <line x1="8" x2="3" y1="12" y2="12" />
+                    <line x1="21" x2="16" y1="20" y2="20" />
+                    <line x1="12" x2="3" y1="20" y2="20" />
+                    <line x1="14" x2="14" y1="2" y2="6" />
+                    <line x1="8" x2="8" y1="10" y2="14" />
+                    <line x1="16" x2="16" y1="18" y2="22" />
+                  </svg>
                   <!-- <span class="ml-2 button-dashlet-settings">
                       <!- - {{'ViewOption' | translate}} - ->
                       View Options
@@ -243,7 +262,10 @@
             <header class="home-quota-banner__header">
               <div class="home-quota-banner__header-meta">
                 <span class="home-quota-banner__eyebrow">
-                  <mat-icon class="home-quota-banner__eyebrow-icon" aria-hidden="true">donut_large</mat-icon>
+                  <svg class="lucide lucide-chart-pie home-quota-banner__eyebrow-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                  </svg>
                   <span>{{ 'CurrentUsage' | translate }}</span>
                 </span>
                 <span class="home-quota-banner__dot" *ngIf="quotaResetEndDateLabel" aria-hidden="true">·</span>
@@ -272,9 +294,10 @@
                         (mouseenter)="openQuotaHelp('conversations')"
                         (mouseleave)="scheduleCloseQuotaHelp()"
                         (click)="$event.stopPropagation()">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-                          <path
-                            d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" />
+                        <svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                          <path d="M12 9v4" />
+                          <path d="M12 17h.01" />
                         </svg>
                       </span>
                       <ng-template
@@ -341,9 +364,10 @@
                         (mouseenter)="openQuotaHelp('tokens')"
                         (mouseleave)="scheduleCloseQuotaHelp()"
                         (click)="$event.stopPropagation()">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-                          <path
-                            d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" />
+                        <svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                          <path d="M12 9v4" />
+                          <path d="M12 17h.01" />
                         </svg>
                       </span>
                       <ng-template
@@ -411,9 +435,10 @@
                         (mouseenter)="openQuotaHelp('agent_tokens')"
                         (mouseleave)="scheduleCloseQuotaHelp()"
                         (click)="$event.stopPropagation()">
-                        <svg *ngIf="agentTokensUsage.runnedOut" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-                          <path
-                            d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" />
+                        <svg *ngIf="agentTokensUsage.runnedOut" class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                          <path d="M12 9v4" />
+                          <path d="M12 17h.01" />
                         </svg>
                         <mat-icon *ngIf="!agentTokensUsage.runnedOut" aria-hidden="true">info_outline</mat-icon>
                       </span>
@@ -481,9 +506,10 @@
                         (mouseenter)="openQuotaHelp('email')"
                         (mouseleave)="scheduleCloseQuotaHelp()"
                         (click)="$event.stopPropagation()">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-                          <path
-                            d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" />
+                        <svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                          <path d="M12 9v4" />
+                          <path d="M12 17h.01" />
                         </svg>
                       </span>
                       <ng-template
@@ -552,9 +578,10 @@
                         (mouseenter)="openQuotaHelp('voice')"
                         (mouseleave)="scheduleCloseQuotaHelp()"
                         (click)="$event.stopPropagation()">
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">
-                          <path
-                            d="M256 32c14.2 0 27.3 7.5 34.5 19.8l216 368c7.3 12.4 7.3 27.7 .2 40.1S486.3 480 472 480L40 480c-14.3 0-27.6-7.7-34.7-20.1s-7-27.8 .2-40.1l216-368C228.7 39.5 241.8 32 256 32zm0 128c-13.3 0-24 10.7-24 24l0 112c0 13.3 10.7 24 24 24s24-10.7 24-24l0-112c0-13.3-10.7-24-24-24zm32 224a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z" />
+                        <svg class="lucide lucide-triangle-alert" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
+                          <path d="M12 9v4" />
+                          <path d="M12 17h.01" />
                         </svg>
                       </span>
                       <ng-template
@@ -614,7 +641,10 @@
             <header class="home-quota-banner__header">
               <div class="home-quota-banner__header-meta">
                 <span class="home-quota-banner__eyebrow">
-                  <mat-icon class="home-quota-banner__eyebrow-icon" aria-hidden="true">donut_large</mat-icon>
+                  <svg class="lucide lucide-chart-pie home-quota-banner__eyebrow-icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
+                    <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
+                  </svg>
                   <span>{{ 'CurrentUsage' | translate }}</span>
                 </span>
                 <span class="home-quota-banner__dot" *ngIf="quotaResetEndDateLabel" aria-hidden="true">·</span>
@@ -639,6 +669,18 @@
               <div class="home-quote-container">
                 <div class="home-quote-content">
                   <p class="quote-title">{{'AiTokens' | translate: tparams}}</p>
+                  <div class="quote-count">
+                    <div class="quota-skel-count"></div>
+                  </div>
+                  <div class="home-quote-progress-row">
+                    <div class="quota-skel-bar"></div>
+                    <div class="quota-skel-pct"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="home-quote-container">
+                <div class="home-quote-content">
+                  <p class="quote-title">{{'AiAgentTokens' | translate: tparams}}</p>
                   <div class="quote-count">
                     <div class="quota-skel-count"></div>
                   </div>
