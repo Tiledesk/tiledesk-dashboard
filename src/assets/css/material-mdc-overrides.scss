@@ -860,11 +860,11 @@ $td-slide-toggle-thumb-shadow:
   box-shadow: unset;
   position: relative;
   top: -1px;
-  color: var(--icon-btn) !important;
+  color: var(--kb-accent) !important;
 
   mat-icon,
   .mat-icon {
-    color: var(--icon-btn) !important;
+    color: var(--kb-accent) !important;
     position: relative !important;
     top: -1px !important;
   }
