@@ -95,7 +95,8 @@
 .home-quick-card__icon svg {
   width: 22px;
   height: 22px;
-  fill: currentColor;
+  fill: none;
+  stroke: currentColor;
 }
 
 .home-quick-card--flows {
@@ -350,7 +351,7 @@
   align-items: center;
   gap: 2px;
   max-width: 100%;
-  color: #039be5;
+  color: var(--kb-accent);
   font-weight: 400;
   white-space: nowrap;
   overflow: visible;
@@ -361,7 +362,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #039be5;
+  color: var(--kb-accent);
   font: inherit;
   font-size: 13px;
   font-weight: 400;
@@ -396,7 +397,7 @@
   height: 14px;
   font-size: 14px;
   line-height: 14px;
-  color: #039be5;
+  color: var(--kb-accent);
 }
 
 .home-quick-card__chevron {
