@@ -87,40 +87,35 @@
                (prjct_profile_type === 'free' && trial_expired === true))  &&
                (projectUsersLength + countOfPendingInvites > seatsLimit))"> -->
                   <div class="card-content alert-number-of-teammates-exceeds"
-                    style="background: #f44336;color: #fff;text-align: center;"
                     *ngIf="(prjct_profile_type === 'free') && (projectUsersLength + countOfPendingInvites > seatsLimit)">
                     <span class="msg-alert">
                       {{ 'NumberOfTeammatesExceedsThePlan_2' | translate: tParamsPlanAndSeats }}
                     </span>
                     <!-- (click)="openModalTrialExpired() presentContactUsModal()" -->
-                    <div class="upgrade--plan-btn-wpr" style="text-align: center;">
+                    <div class="upgrade--plan-btn-wpr">
                       <!-- upgrade--plan-btn -->
-                      <button class="btn btn-white-rounded" (click)="presentGoToPricingModal()">
+                      <button type="button" class="btn alert-number-of-teammates-exceeds-btn" (click)="presentGoToPricingModal()">
                         {{ "Pricing.UpgradePlan" | translate }}
                       </button>
                     </div>
                   </div>
 
                   <div class="card-content alert-number-of-teammates-exceeds"
-                    style="background: #f44336;color: #fff;text-align: center;"
                     *ngIf="(prjct_profile_type === 'payment' && subscription_is_active === true) && (projectUsersLength + countOfPendingInvites > seatsLimit)">
                     <span class="msg-alert">
                       {{ 'NumberOfTeammatesExceedsThePlan_2' | translate: tParamsPlanAndSeats }}
                     </span>
                     <!-- (click)="openModalTrialExpired() presentContactUsModal()" -->
-                    <div class="upgrade--plan-btn-wpr" style="text-align: center;">
+                    <div class="upgrade--plan-btn-wpr">
                       <!-- upgrade--plan-btn -->
-                      <button class="btn btn-white-rounded" (click)="presentContactUsModal()">
+                      <button type="button" class="btn alert-number-of-teammates-exceeds-btn" (click)="presentContactUsModal()">
                         {{ "Pricing.UpgradePlan" | translate }}
                       </button>
                     </div>
                   </div>
 
-                  <div class="card-content  alert-number-of-teammates-exceeds"
-                    style="background: #f44336;color: #fff;text-align: center;"
+                  <div class="card-content alert-number-of-teammates-exceeds"
                     *ngIf="(prjct_profile_type === 'payment' && subscription_is_active === false) && (projectUsersLength + countOfPendingInvites > PLAN_SEATS.free)">
-
-
                     <span class="msg-alert">{{ "Pricing.YourSubscriptionToThe" | translate}}
                       <span style="text-transform: capitalize">
                         {{ prjct_profile_name }}
@@ -131,15 +126,14 @@
                         *ngIf="projectUsersLength + countOfPendingInvites > PLAN_SEATS.free">
                         {{'NumberOfTeammatesExceedsThePlan' | translate: tParamsFreePlanSeatsNum}}
                       </span>
-
-                      <div class="upgrade--plan-btn-wpr" style="text-align: center;">
-                        <!-- upgrade--plan-btn -->
-                        <button class="btn btn-white-rounded" (click)="openModalSubsExpired()">
-                          {{ "Pricing.UpgradePlan" | translate }}
-                        </button>
-                      </div>
                     </span>
 
+                    <div class="upgrade--plan-btn-wpr">
+                      <!-- upgrade--plan-btn -->
+                      <button type="button" class="btn alert-number-of-teammates-exceeds-btn" (click)="openModalSubsExpired()">
+                        {{ "Pricing.UpgradePlan" | translate }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
