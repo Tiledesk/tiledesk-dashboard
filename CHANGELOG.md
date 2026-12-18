@@ -1,5 +1,11 @@
 # tiledesk-dashboard
 
+### 2.11.3
+- Adds the ability to manage message retention from project settings
+- Restyles SweetAlert confirmation dialogs
+- Restyles the payment and teammate-limit banners
+- Restyles the Home when the vibe coder is off
+
 ### 2.11.2
 - Restyles the dashboard with the new design
 
