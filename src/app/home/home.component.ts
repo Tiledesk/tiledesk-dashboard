@@ -389,6 +389,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   PERMISSION_TO_VIEW_KB: boolean;
   PERMISSION_TO_ADD_KB_CONTENTS: boolean;
   PERMISSION_TO_VIEW_ANALYTICS: boolean;
+  PERMISSION_TO_VIEW_LEADS: boolean;
   PERMISSION_TO_VIEW_WA_BRODCAST: boolean;
   PERMISSION_TO_VIEW_TEAMMATES: boolean;
   PERMISSION_TO_READ_TEAMMATE_DETAILS: boolean;
@@ -804,6 +805,17 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
           // Custom roles: permission depends on matchedPermissions
           this.PERMISSION_TO_VIEW_ANALYTICS = status.matchedPermissions.includes(PERMISSIONS.ANALYTICS_READ);
           this.logger.log('[HOME] - Custom role (3) role', status.role, 'PERMISSION_TO_VIEW_ANALYTICS:', this.PERMISSION_TO_VIEW_ANALYTICS);
+        }
+
+        // -------------------------------
+        // PERMISSION_TO_VIEW_LEADS
+        // -------------------------------
+        if (status.role === 'owner' || status.role === 'admin') {
+          this.PERMISSION_TO_VIEW_LEADS = true;
+        } else if (status.role === 'agent') {
+          this.PERMISSION_TO_VIEW_LEADS = false;
+        } else {
+          this.PERMISSION_TO_VIEW_LEADS = status.matchedPermissions.includes(PERMISSIONS.LEADS_READ);
         }
 
         // -------------------------------

@@ -6,7 +6,7 @@
     position: relative;
     top: -55px;
     // box-shadow: 0 2px 2px rgba(0, 0, 60, 0.08);
-    padding-bottom: 5px;
+    padding-bottom: 0;
     float: left;
     height: 50px;
     padding-left: 0px;
@@ -22,8 +22,8 @@
     padding: 15px;
     list-style: none;
     position: relative;
-    display: block;   
-    height: 52px;
+    display: block;
+    height: 50px;
     cursor: pointer;
 }
 
@@ -62,7 +62,7 @@
 
   .border-from-center {
     &:hover {
-      color: var(--blue-20);
+      color: var(--kb-accent);
     }
 
     &::before,
@@ -75,7 +75,7 @@
     }
 
     &::before {
-      border-bottom: 5px solid var(--blue-20);
+      border-bottom: 2px solid var(--kb-accent);
       transform: scale3d(0, 1, 1);
     }
 
@@ -87,13 +87,13 @@
   }
 
   .li-active {
-    border-bottom: 5px solid var(--blue-20) !important;
-    color: var(--blue-20) !important;
+    border-bottom: 2px solid var(--kb-accent) !important;
+    color: var(--kb-accent) !important;
     cursor: default !important;
   }
 
   li.li-active a {
-    color: var(--blue-20) !important;
+    color: var(--kb-accent) !important;
   }
 }
 
