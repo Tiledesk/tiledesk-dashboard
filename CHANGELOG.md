@@ -5,6 +5,7 @@
 - Restyles SweetAlert confirmation dialogs
 - Restyles the payment and teammate-limit banners
 - Restyles the Home when the vibe coder is off
+- Restyles the Analytics (legacy) pages typography and the Metrics tabs to match the new design
 
 ### 2.11.2
 - Restyles the dashboard with the new design
