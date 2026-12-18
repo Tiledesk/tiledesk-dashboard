@@ -4670,5 +4670,17 @@
     "OwnerPermissionRequired": "Autorizzazione del proprietario richiesta",
     "OnlyOwnersCanPurchaseExtraCredits": "Solo i proprietari del progetto possono acquistare crediti aggiuntivi. Contatta il proprietario del progetto per aggiungere altri crediti",
     "SentMessages": "Messaggi inviati",
-    "NoContact": "Nessun contatto"
+    "NoContact": "Nessun contatto",
+    "SsoApp": {
+        "UnknownApp": "Questa app non può accedere con Tiledesk.",
+        "MissingRequest": "La richiesta di accesso manca o è scaduta. Riapri {{app}} per riprovare.",
+        "NoProjects": "Non fai ancora parte di un progetto Tiledesk, quindi non puoi aprire {{app}}.",
+        "Unavailable": "{{app}} non risponde in questo momento. Riprova tra poco.",
+        "InvalidRequest": "La richiesta di accesso non è valida. Riapri {{app}} per riprovare.",
+        "ChooseProject": "Apri {{app}}",
+        "ChooseProjectHint": "Scegli il progetto Tiledesk da aprire in {{app}}.",
+        "Opening": "Apro {{app}}…",
+        "Cancel": "Annulla",
+        "BackToProjects": "Vai ai tuoi progetti"
+    }
 }

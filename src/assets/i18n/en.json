@@ -5075,5 +5075,17 @@
     "BookADemo": "Book a demo",
     "ContactUsToChangeYourPlan": "Looking to upgrade your plan?",
     "OwnerPermissionRequired": "Owner permission required",
-    "OnlyOwnersCanPurchaseExtraCredits": "Only project owners can purchase additional credits. Please contact the project owner to add more credits"
+    "OnlyOwnersCanPurchaseExtraCredits": "Only project owners can purchase additional credits. Please contact the project owner to add more credits",
+    "SsoApp": {
+        "UnknownApp": "This app cannot sign in with Tiledesk.",
+        "MissingRequest": "The sign-in request is missing or has expired. Open {{app}} again to retry.",
+        "NoProjects": "You are not in any Tiledesk project yet, so you cannot open {{app}}.",
+        "Unavailable": "{{app}} is not answering right now. Try again in a moment.",
+        "InvalidRequest": "The sign-in request is not valid. Open {{app}} again to retry.",
+        "ChooseProject": "Open {{app}}",
+        "ChooseProjectHint": "Choose the Tiledesk project to open in {{app}}.",
+        "Opening": "Opening {{app}}…",
+        "Cancel": "Cancel",
+        "BackToProjects": "Go to your projects"
+    }
 }

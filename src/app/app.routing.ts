@@ -153,6 +153,7 @@ import { CnpIsMobileComponent } from './create-new-project/cnp-is-mobile/cnp-is-
 import { CnpTemplatesComponent } from './create-new-project/cnp-templates/cnp-templates.component';
 import { OnboardingWelcomeComponent } from './create-new-project/onboarding-welcome/onboarding-welcome.component';
 import { BuildFromWebsiteComponent } from './create-new-project/build-from-website/build-from-website.component';
+import { SsoAppComponent } from './sso-app/sso-app.component';
 import { RoleGuard } from './core/role.guard';
 import { UnauthorizedToUpgradeComponent } from './auth/unauthorized-to-upgrade/unauthorized-to-upgrade.component';
 import { MaintenancePageComponent } from './auth/maintenance-page/maintenance-page.component';
@@ -1610,6 +1611,9 @@ export const appRoutes: Routes = [
 
   // Prompt from website: /build?prompt=... (no AuthGuard; prompt saved before login redirect)
   { path: 'build', component: BuildFromWebsiteComponent },
+  // Single sign-on for the apps on their own domain (Calendo): /sso/calendo?progetto=&state=&code_challenge=&return_to=
+  // (no AuthGuard: the request is saved before the login redirect, see app-sso.util)
+  { path: 'sso/:app', component: SsoAppComponent },
   { path: 'onboarding', component: OnboardingWelcomeComponent, canActivate: [AuthGuard] }, // wizard
   // Prompt written on the website: /build?prompt=... -> saved, then the last project's Home with the
   // vibe coder field filled. No AuthGuard: the prompt has to be saved before any redirect to the login.

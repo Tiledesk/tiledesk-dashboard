@@ -1,0 +1,26 @@
+<div class="sso-app">
+  <div class="sso-app__box">
+    <ng-container *ngIf="error; else working">
+      <p class="sso-app__title">{{ appName || 'Tiledesk' }}</p>
+      <p class="sso-app__text">{{ error | translate: { app: appName } }}</p>
+      <button type="button" class="btn btn-primary" (click)="cancel()">{{ 'SsoApp.BackToProjects' | translate }}</button>
+    </ng-container>
+
+    <ng-template #working>
+      <ng-container *ngIf="projects && !sending; else spinner">
+        <p class="sso-app__title">{{ 'SsoApp.ChooseProject' | translate: { app: appName } }}</p>
+        <p class="sso-app__text">{{ 'SsoApp.ChooseProjectHint' | translate: { app: appName } }}</p>
+        <ul class="sso-app__list">
+          <li *ngFor="let p of projects">
+            <button type="button" class="sso-app__project" (click)="choose(p)">{{ p.name }}</button>
+          </li>
+        </ul>
+        <button type="button" class="btn btn-default" (click)="cancel()">{{ 'SsoApp.Cancel' | translate }}</button>
+      </ng-container>
+      <ng-template #spinner>
+        <div class="sso-app__spinner" aria-hidden="true"></div>
+        <p class="sso-app__text">{{ 'SsoApp.Opening' | translate: { app: appName } }}</p>
+      </ng-template>
+    </ng-template>
+  </div>
+</div>
