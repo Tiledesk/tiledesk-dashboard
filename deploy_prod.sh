@@ -16,7 +16,7 @@ node --max_old_space_size=8192 node_modules/@angular/cli/bin/ng build --configur
 cd dist
 aws s3 sync . s3://panel.tiledesk.com/v3/dashboard/ --cache-control max-age=172800 --exclude "index.html" --exclude "assets/i18n/*" --exclude "dashboard-config.json"
 aws s3 sync . s3://panel.tiledesk.com/v3/dashboard/ --cache-control "no-cache, must-revalidate" --exclude "*" --include "index.html" --include "assets/i18n/*" --include "dashboard-config.json"
-aws s3 sync . s3://panel.tiledesk.com/v3/dashboard/$version --cache-control max-age=172800 --include "index.html" --include "assets/i18n/*" --include "dashboard-config.json"
+aws s3 sync . s3://panel.tiledesk.com/v3/dashboard/$version --cache-control max-age=172800 --exclude "index.html" --exclude "assets/i18n/*" --exclude "dashboard-config.json"
 aws s3 sync . s3://panel.tiledesk.com/v3/dashboard/$version --cache-control "no-cache, must-revalidate" --exclude "*" --include "index.html" --include "assets/i18n/*" --include "dashboard-config.json"
 cd ..
 
