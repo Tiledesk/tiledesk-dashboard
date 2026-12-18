@@ -1,9 +1,7 @@
 # tiledesk-dashboard
 
-# features-2612/calendo-sso 18/12/2026
-- **added** (features-2612/calendo-sso): `/sso/calendo` page: Calendo opens with the Tiledesk login (any method) through a single-use code with PKCE; the Tiledesk token never reaches Calendo's domain
-- **added** (features-2612/calendo-sso): project picker when Calendo does not say which project to open
-- **changed** (features-2612/calendo-sso): after Google/SSO login the autologin goes back to an app waiting for single sign-on in the same tab
+### 2.7.289-stage
+- Adds the `/sso/calendo` page: Calendo opens with the Tiledesk login through a single-use code
 
 ### 2.7.288-stage
 - Restyle sidebar and replace user profile drawer with new user menu panel
