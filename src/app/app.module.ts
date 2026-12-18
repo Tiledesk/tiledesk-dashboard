@@ -429,7 +429,8 @@ import { MaintenancePageComponent } from './auth/maintenance-page/maintenance-pa
 // console.log('************** APPMODULE ******************');
 // AoT requires an exported function for factories
 export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+  const version = environment.VERSION || Date.now();
+  return new TranslateHttpLoader(http, './assets/i18n/', `.json?v=${version}`);
 }
 
 const appInitializerFn = (appConfig: AppConfigService, brandService: BrandService) => {

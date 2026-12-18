@@ -27,7 +27,8 @@ cd dist
 
 
 ####### tiledesk in version subfolder with cache control
-aws s3 sync --cache-control max-age=172800 . s3://tiledesk-dashboard-pre/dashboard/int
+aws s3 sync . s3://tiledesk-dashboard-pre/dashboard/int --cache-control max-age=172800 --exclude "index.html" --exclude "assets/i18n/*" --exclude "dashboard-config.json"
+aws s3 sync . s3://tiledesk-dashboard-pre/dashboard/int --cache-control "no-cache, must-revalidate" --exclude "*" --include "index.html" --include "assets/i18n/*" --include "dashboard-config.json"
 # aws s3 sync ./index.html s3://tiledesk-dashboard-pre/dashboard/ --exclude='*' --include='/index.html'
 # aws cloudfront create-invalidation --distribution-id E2DTAKWHWQ7C3J --paths "/*"
 echo new version deployed on s3://tiledesk-dashboard-pre/dashboard/int
