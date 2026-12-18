@@ -58,7 +58,7 @@
     "humanize-duration": "^3.27.1",
     "humanize-duration-ts": "^2.1.1",
     "install": "^0.13.0",
-    "@tiledesk/auth-web": "file:vendor/tiledesk-auth-web-0.2.1.tgz",
+    "@tiledesk/auth-web": "file:vendor/tiledesk-auth-web-0.3.0.tgz",
     "keycloak-js": ">=26.2.5 <27",
     "leaflet": "^1.7.1",
     "libphonenumber-js": "^1.12.10",

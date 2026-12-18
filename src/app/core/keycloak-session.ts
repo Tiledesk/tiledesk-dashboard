@@ -130,12 +130,17 @@ export class KeycloakSessionService {
       this.isBorrowed = true;
       outcome = 'signed-in';
     } else {
-      this.session = this.factory({
+      const sessionCfg: AuthSessionConfig = {
         url: kc.url,
         realm: kc.realm,
         clientId: kc.clientId,
         silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
-      });
+      };
+      if (this.mode === 'keycloak') {
+        // The embedded agent app borrows this session: its realtime chat needs the chat21 scope. dual passes no scope.
+        sessionCfg.scope = 'openid chat21';
+      }
+      this.session = this.factory(sessionCfg);
       outcome = await this.session.loginIfNeeded();
     }
     if (outcome !== 'signed-in') {

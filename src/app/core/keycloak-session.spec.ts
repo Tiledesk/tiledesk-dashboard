@@ -71,6 +71,18 @@ describe('KeycloakSessionService (initializer)', () => {
     });
   });
 
+  it("keycloak: the session requests scope 'openid chat21' (the embedded agent app needs live chat21)", async () => {
+    const ks = build({ ...kcCfg, authMode: 'keycloak' });
+    await ks.start();
+    expect(factory.calls.mostRecent().args[0].scope).toBe('openid chat21');
+  });
+
+  it('dual: no scope key at all (0.2.1 call shape)', async () => {
+    const ks = build({ ...kcCfg, authMode: 'dual' });
+    await ks.start();
+    expect('scope' in factory.calls.mostRecent().args[0]).toBe(false);
+  });
+
   it('keeps user.token current on refresh (same object, no new user)', async () => {
     const ks = build({ ...kcCfg, authMode: 'keycloak' });
     await ks.start();

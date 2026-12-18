@@ -19,6 +19,7 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
       if (over.unavailable) { throw new AuthUnavailable(); }
       return current;
     },
+    forceRefresh: async () => current,
     tokenSync: () => current,
     isSessionToken: (v: string) => {
       if (typeof v !== 'string') { return false; }
