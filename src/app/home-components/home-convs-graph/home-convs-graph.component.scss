@@ -136,11 +136,14 @@
 
 .graph-title {
     font-family: var(--header-font-family);
-    // margin-bottom: 12px;
     -webkit-font-smoothing: antialiased;
     -moz-font-smoothing: antialiased;
     -o-font-smoothing: antialiased;
-    font-weight: 400;
+    font-size: var(--text-xl) !important;
+    font-weight: var(--font-weight-semibold) !important;
+    line-height: var(--leading-xl) !important;
+    letter-spacing: var(--tracking-tight) !important;
+    color: #fff;
 }
 
 .graph-footer {
@@ -148,31 +151,33 @@
 }
 
 .graph-footer-num {
-    font-size: 26px;
+    font-size: var(--text-3xl);
     margin-bottom: 3px;
     margin-top: 0; // Assicura che non ci sia margin-top che taglia il numero
     padding-top: 0; // Assicura che non ci sia padding-top
-    line-height: 1.2; // Aumenta line-height per evitare che i numeri vengano tagliati
+    line-height: var(--leading-3xl);
+    letter-spacing: var(--tracking-tight);
     font-family: var(--header-font-family);
     -webkit-font-smoothing: antialiased;
     -moz-font-smoothing: antialiased;
     -o-font-smoothing: antialiased;
-    font-weight: 400;
+    font-weight: var(--font-weight-semibold);
     display: block; // Assicura che sia un block element
     overflow: visible; // Assicura che il contenuto non venga tagliato
 }
 
 .graph-footer-text {
-    font-family: var(--header-font-family);
+    font-family: var(--content-font-family);
     -webkit-font-smoothing: antialiased;
     -moz-font-smoothing: antialiased;
     -o-font-smoothing: antialiased;
-    font-weight: 400;
-    font-size: 14px;
+    font-weight: var(--body-weight);
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
 }
 
 .home-percentage-symbol {
-    font-size: 21px;
+    font-size: var(--text-xl);
 }
 
 // @media (min-width: 600px) {
@@ -265,12 +270,14 @@
 // background-color: rgba(255, 255, 255, 0.2);
 .period-switch-btn {
     background-color: transparent;
-    padding: 9px 20px;
+    padding: 8px 16px;
     border-radius: 9999px;
     color: #fff;
-    font-weight: 400;
+    font-family: var(--header-font-family);
+    font-weight: var(--font-weight-medium);
     border: unset;
-    font-size: 14px;
+    font-size: var(--body-size);
+    line-height: var(--body-leading);
 }
 
 .period-switch-btn:hover {

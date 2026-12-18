@@ -17,12 +17,12 @@
     padding-top: 24px;
     font-size: 18px;
     //color: #fff;
-    font-family:'Poppins', 'Roboto',  'Arial', sans-serif;
+    font-family: var(--header-font-family);
 }
 
 .chart-container{
     //background-color: #1e88e5;
-    font-family: 'Poppins', 'Roboto',  'Arial', sans-serif;
+    font-family: var(--font-family);
 }
 
 
@@ -33,7 +33,7 @@
     margin-left: 0px!important; 
     margin-right: 0px!important; 
     border-bottom: 1px solid #eff3f5!important;
-    font-family: 'Poppins', 'Roboto',  'Arial', sans-serif;
+    font-family: var(--font-family);
 }
 
 
@@ -177,6 +177,6 @@
     line-height: 0;
     padding-top: 94px;
     color: #073f74;
-    font-family: 'Poppins', 'Roboto',  'Arial', sans-serif;
+    font-family: var(--header-font-family);
     font-weight: 400;
 }

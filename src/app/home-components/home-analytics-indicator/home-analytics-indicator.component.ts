@@ -20,6 +20,7 @@ export class HomeAnalyticsIndicatorComponent implements OnInit {
   @Input() public USER_ROLE: string;
   @Output() trackUserAction = new EventEmitter();
   @Input() public PERMISSION_TO_VIEW_ANALYTICS: boolean;
+  @Input() public PERMISSION_TO_VIEW_LEADS: boolean;
   countOfActiveContacts: number;
   countOfVisitors: number;
   countOfLastMonthMsgs: number;
@@ -186,7 +187,9 @@ export class HomeAnalyticsIndicatorComponent implements OnInit {
 
   goToContacts() {
     this.trackUserAction.emit({action:'Go to contacts',actionRes: null })
-    this.router.navigate(['project/' + this.projectId + '/contacts']);
+    if (this.USER_ROLE !== 'agent' && this.PERMISSION_TO_VIEW_LEADS) {
+      this.router.navigate(['project/' + this.projectId + '/contacts']);
+    }
   }
 
 }
