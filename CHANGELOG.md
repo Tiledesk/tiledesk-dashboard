@@ -1,11 +1,11 @@
 # tiledesk-dashboard
 
-# features-2612/calendo-impostazioni 19/12/2026
-- **added** (features-2612/calendo-impostazioni): «Calendar» section in the project settings (`project/:projectid/calendar`, owner and admin): Calendo's calendars with the default one, name, color, time zone, visibility, opening hours, default length and step of the times offered; new calendar, make default, archive
-- **added** (features-2612/calendo-impostazioni): visit types per calendar (length, pause after, instructions, bookable by AI agents), saved as a whole list
-- **added** (features-2612/calendo-impostazioni): «Connect Google Calendar» in a popup (full page when the browser blocks it): automatic link when the account has one calendar, otherwise a choice with the primary one preselected; status, «Reconnect», change calendar, unlink, disconnect the account
-- **added** (features-2612/calendo-impostazioni): `?collega=google` on the section (link of the vibe coder) starts the Google connection at once
-- **added** (features-2612/calendo-impostazioni): `calendoApiUrl` in the dashboard config replaces `<origin>/mcp-tools/calendo/api` (local development); needs tiledesk-mcp-tools 0.6.0-rc22
+### 2.7.290-stage
+- **added** (features-2612/calendo-impostazioni): «Calendar» section in the project settings: Calendo calendars, hours, length and step
+- **added** (features-2612/calendo-impostazioni): visit types per calendar (length, pause, instructions, bookable by AI agents)
+- **added** (features-2612/calendo-impostazioni): «Connect Google Calendar» with choice of the calendar, reconnect and unlink
+- **added** (features-2612/calendo-impostazioni): `?collega=google` starts the Google connection (vibe coder link)
+- **added** (features-2612/calendo-impostazioni): `calendoApiUrl` in the dashboard config (needs tiledesk-mcp-tools 0.6.0-rc22)
 
 ### 2.7.289-stage
 - Adds the `/sso/calendo` page: Calendo opens with the Tiledesk login through a single-use code
