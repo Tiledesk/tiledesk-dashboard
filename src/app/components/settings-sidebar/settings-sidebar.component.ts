@@ -63,6 +63,7 @@ export class SettingsSidebarComponent implements OnInit {
   WEBHOOK_ROUTE_IS_ACTIVE: boolean;
   SMTP_ROUTE_IS_ACTIVE: boolean;
   OPERATING_HOURS_ROUTE_IS_ACTIVE: boolean;
+  CALENDAR_ROUTE_IS_ACTIVE: boolean;
   KNOWLEDGE_BASES_ROUTE_IS_ACTIVE: boolean;
   AUTOMATIONS_ROUTE_IS_ACTIVE: boolean;
   INTEGRATIONS_ROUTE_IS_ACTIVE: boolean;
@@ -1072,6 +1073,10 @@ export class SettingsSidebarComponent implements OnInit {
     this.router.navigate(['project/' + this.project._id + '/installation'])
   }
 
+  goToCalendar() {
+    this.router.navigate(['project/' + this.project._id + '/calendar'])
+  }
+
   goToOperatingHours() {
     // routerLink="project/{{ project._id }}/hours"
     this.router.navigate(['project/' + this.project._id + '/hours'])
@@ -1333,6 +1338,8 @@ export class SettingsSidebarComponent implements OnInit {
       this.CHATBOT_ROUTE_IS_ACTIVE = false
       this.logger.log( '[SETTING-SIDEBAR] - CHATBOT_ROUTE_IS_ACTIVE  ', this.CHATBOT_ROUTE_IS_ACTIVE)
     }
+
+    this.CALENDAR_ROUTE_IS_ACTIVE = this.route.indexOf('/calendar') !== -1
 
     if (this.route.indexOf('/hours') !== -1) {
       this.OPERATING_HOURS_ROUTE_IS_ACTIVE = true

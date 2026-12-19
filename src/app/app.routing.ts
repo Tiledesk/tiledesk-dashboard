@@ -999,6 +999,14 @@ export const appRoutes: Routes = [
   },
   // { path: 'project/:projectid/hours', component: HoursComponent, canActivate: [AuthGuard, ProjectProfileGuard] }, // now lazy
 
+  // Calendar (Calendo): calendars, hours, visit types, Google Calendar link
+  {
+    path: 'project/:projectid/calendar',
+    loadChildren: () => import('app/calendar-settings/calendar-settings.module').then(m => m.CalendarSettingsModule),
+    canActivate: [AuthGuard, RoleGuard],
+    data: [{ roles: ['owner', 'admin'] }]
+  },
+
   // Working hours demo page
   {
     path: 'project/:projectid/hours-demo',

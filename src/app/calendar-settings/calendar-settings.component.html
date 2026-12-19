@@ -1,0 +1,218 @@
+<div class="main-content" style="padding-top:0px; padding-right: 5px;margin-left: -5px;">
+
+  <div class="page-title--sidebar-settings"
+    [ngClass]="{'page-title--sidebar-settings_opened':IS_OPEN_SETTINGS_SIDEBAR, 'page-title--sidebar-settings_closed':!IS_OPEN_SETTINGS_SIDEBAR }">
+    {{ 'CalendarSettings.Title' | translate }}
+  </div>
+
+  <div class="container-fluid" style="padding-left: 0px;padding-right: 5px;">
+    <div class="content-wpr" style="display: flex;">
+      <appdashboard-settings-sidebar></appdashboard-settings-sidebar>
+
+      <div class="template-content cal-page">
+
+        <loading-spinner *ngIf="loading"></loading-spinner>
+
+        <div class="cal-card" *ngIf="!loading && loadError">
+          <p class="cal-error">{{ loadError | translate }}</p>
+          <button class="btn btn-primary cal-btn" (click)="load()">{{ 'CalendarSettings.Retry' | translate }}</button>
+        </div>
+
+        <ng-container *ngIf="!loading && settings">
+
+          <!-- Intro and calendars -->
+          <div class="cal-card">
+            <div class="cal-intro">
+              <p>{{ 'CalendarSettings.Intro' | translate }}</p>
+              <a *ngIf="settings.app_url" class="btn btn-white cal-btn" [href]="settings.app_url" target="_blank" rel="noopener">
+                {{ 'CalendarSettings.OpenCalendo' | translate }}
+              </a>
+            </div>
+            <p *ngIf="!canEdit" class="cal-note">{{ 'CalendarSettings.ReadOnly' | translate }}</p>
+
+            <div class="cal-tabs">
+              <button *ngFor="let c of settings.calendars" class="cal-tab" [class.cal-tab--active]="c.id === selected?.id" (click)="select(c)">
+                <span class="cal-dot" [style.background]="c.color"></span>
+                {{ c.name }}
+                <span *ngIf="c.default" class="cal-chip">{{ 'CalendarSettings.Default' | translate }}</span>
+                <span *ngIf="c.google" class="cal-chip" [ngClass]="'cal-chip--' + c.google.status">Google</span>
+              </button>
+              <button *ngIf="canEdit && !showNewCalendar" class="cal-tab cal-tab--add" (click)="showNewCalendar = true">
+                + {{ 'CalendarSettings.NewCalendar' | translate }}
+              </button>
+              <span *ngIf="showNewCalendar" class="cal-new">
+                <input class="form-control" maxlength="120" [(ngModel)]="newCalendarName" (keyup.enter)="createCalendar()"
+                  [placeholder]="'CalendarSettings.NewCalendarName' | translate">
+                <button class="btn btn-primary cal-btn" [disabled]="!newCalendarName.trim()" (click)="createCalendar()">{{ 'CalendarSettings.Create' | translate }}</button>
+                <button class="btn btn-white cal-btn" (click)="showNewCalendar = false; newCalendarName = ''">{{ 'Cancel' | translate }}</button>
+              </span>
+            </div>
+          </div>
+
+          <ng-container *ngIf="selected && form">
+
+            <!-- Google Calendar -->
+            <div class="cal-card">
+              <h4 class="cal-h">{{ 'CalendarSettings.GoogleTitle' | translate }}</h4>
+              <p class="cal-help">{{ 'CalendarSettings.GoogleHelp' | translate }}</p>
+
+              <p *ngIf="!settings.google_enabled" class="cal-note">{{ 'CalendarSettings.GoogleOff' | translate }}</p>
+
+              <ng-container *ngIf="settings.google_enabled">
+                <div *ngIf="selected.google as g" class="cal-google">
+                  <div>
+                    <div class="cal-google-name">{{ g.calendar_name || g.calendar_id }}</div>
+                    <div class="cal-help">{{ g.account_email }}</div>
+                    <div class="cal-status" [ngClass]="'cal-status--' + g.status">
+                      {{ ('CalendarSettings.Status_' + g.status) | translate }}
+                      <span *ngIf="g.status !== 'attivo' && g.error"> · {{ g.error }}</span>
+                    </div>
+                  </div>
+                  <div class="cal-actions" *ngIf="canEdit">
+                    <button *ngIf="g.status !== 'attivo'" class="btn btn-primary cal-btn" [disabled]="googleBusy" (click)="connectGoogle()">
+                      {{ 'CalendarSettings.Reconnect' | translate }}
+                    </button>
+                    <button *ngIf="g.status === 'attivo'" class="btn btn-white cal-btn" [disabled]="googleBusy" (click)="chooseGoogleCalendar(g.account_id)">
+                      {{ 'CalendarSettings.ChangeCalendar' | translate }}
+                    </button>
+                    <button class="btn btn-white cal-btn" [disabled]="googleBusy" (click)="unlinkGoogle()">{{ 'CalendarSettings.Unlink' | translate }}</button>
+                  </div>
+                </div>
+
+                <div *ngIf="!selected.google && canEdit" class="cal-actions">
+                  <button class="btn btn-primary cal-btn" [disabled]="googleBusy" (click)="connectGoogle()">
+                    {{ 'CalendarSettings.ConnectGoogle' | translate }}
+                  </button>
+                  <button *ngIf="activeAccount" class="btn btn-white cal-btn" [disabled]="googleBusy" (click)="chooseGoogleCalendar(activeAccount.id)">
+                    {{ 'CalendarSettings.UseAccount' | translate: { email: activeAccount.email } }}
+                  </button>
+                </div>
+
+                <div *ngIf="choice" class="cal-choice">
+                  <p>{{ 'CalendarSettings.ChooseGoogle' | translate }}</p>
+                  <label *ngFor="let c of choice.calendars" class="cal-radio" [class.cal-radio--disabled]="linkedName(c)">
+                    <input type="radio" name="googleCalendar" [value]="c.id" [(ngModel)]="choice.selected" [disabled]="!!linkedName(c)">
+                    {{ c.name }}
+                    <span *ngIf="c.primary" class="cal-chip">{{ 'CalendarSettings.Primary' | translate }}</span>
+                    <span *ngIf="linkedName(c) as other" class="cal-help">· {{ 'CalendarSettings.LinkedTo' | translate: { name: other } }}</span>
+                  </label>
+                  <div class="cal-actions">
+                    <button class="btn btn-primary cal-btn" [disabled]="googleBusy || !choice.selected" (click)="linkChosen()">{{ 'CalendarSettings.Link' | translate }}</button>
+                    <button class="btn btn-white cal-btn" (click)="choice = null">{{ 'Cancel' | translate }}</button>
+                  </div>
+                </div>
+
+                <div *ngIf="settings.google_accounts.length && canEdit" class="cal-accounts">
+                  <div class="cal-help">{{ 'CalendarSettings.Accounts' | translate }}</div>
+                  <div *ngFor="let a of settings.google_accounts" class="cal-account">
+                    <span>{{ a.email }}</span>
+                    <span class="cal-status" [ngClass]="'cal-status--' + a.status">{{ ('CalendarSettings.Status_' + a.status) | translate }}</span>
+                    <button class="btn btn-link cal-link" [disabled]="googleBusy" (click)="removeAccount(a)">{{ 'CalendarSettings.RemoveAccount' | translate }}</button>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- General, hours, booking -->
+            <div class="cal-card">
+              <h4 class="cal-h">{{ 'CalendarSettings.General' | translate }}</h4>
+              <fieldset [disabled]="!canEdit">
+                <div class="cal-grid">
+                  <label>{{ 'CalendarSettings.Name' | translate }}
+                    <input class="form-control" maxlength="120" [(ngModel)]="form.name">
+                  </label>
+                  <label>{{ 'CalendarSettings.Color' | translate }}
+                    <input type="color" class="cal-color" [(ngModel)]="form.color">
+                  </label>
+                  <label class="cal-wide">{{ 'CalendarSettings.Description' | translate }}
+                    <textarea class="form-control" rows="2" maxlength="2000" [(ngModel)]="form.description"></textarea>
+                  </label>
+                  <label>{{ 'CalendarSettings.Timezone' | translate }}
+                    <select class="form-control" [(ngModel)]="form.timezone">
+                      <option *ngFor="let tz of timezones" [value]="tz">{{ tz }}</option>
+                    </select>
+                  </label>
+                  <label>{{ 'CalendarSettings.Visibility' | translate }}
+                    <select class="form-control" [(ngModel)]="form.visibility">
+                      <option value="busy_only">{{ 'CalendarSettings.VisibilityBusy' | translate }}</option>
+                      <option value="full">{{ 'CalendarSettings.VisibilityFull' | translate }}</option>
+                    </select>
+                  </label>
+                </div>
+
+                <h4 class="cal-h">{{ 'CalendarSettings.Booking' | translate }}</h4>
+                <div class="cal-grid">
+                  <label>{{ 'CalendarSettings.Duration' | translate }}
+                    <input type="number" class="form-control" min="5" max="1440" [(ngModel)]="form.duration_minutes">
+                  </label>
+                  <label>{{ 'CalendarSettings.Step' | translate }}
+                    <select class="form-control" [(ngModel)]="form.step_minutes">
+                      <option *ngFor="let s of steps" [ngValue]="s">{{ s }} min</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="cal-help">{{ 'CalendarSettings.StepHelp' | translate }}</p>
+
+                <h4 class="cal-h">{{ 'CalendarSettings.Hours' | translate }}</h4>
+                <div class="cal-day" *ngFor="let d of form.days">
+                  <label class="cal-day-name">
+                    <input type="checkbox" [(ngModel)]="d.open"> {{ d.label }}
+                  </label>
+                  <div class="cal-ranges" *ngIf="d.open; else closedTpl">
+                    <span class="cal-range" *ngFor="let r of d.ranges; let i = index">
+                      <input type="time" class="form-control" [(ngModel)]="r.from">
+                      <span>–</span>
+                      <input type="time" class="form-control" [(ngModel)]="r.to">
+                      <button *ngIf="canEdit" class="btn btn-link cal-link" (click)="removeRange(d, i)" title="{{ 'Delete' | translate }}">×</button>
+                    </span>
+                    <button *ngIf="canEdit && d.ranges.length < 6" class="btn btn-link cal-link" (click)="addRange(d)">+ {{ 'CalendarSettings.AddRange' | translate }}</button>
+                  </div>
+                  <ng-template #closedTpl><span class="cal-help">{{ 'CalendarSettings.Closed' | translate }}</span></ng-template>
+                </div>
+              </fieldset>
+
+              <div class="cal-actions cal-actions--end" *ngIf="canEdit">
+                <button *ngIf="!selected.default" class="btn btn-link cal-link" (click)="makeDefault()">{{ 'CalendarSettings.MakeDefault' | translate }}</button>
+                <button *ngIf="!selected.default" class="btn btn-link cal-link cal-link--danger" (click)="archive()">{{ 'CalendarSettings.Archive' | translate }}</button>
+                <button class="btn btn-primary cal-btn" [disabled]="saving" (click)="saveCalendar()">{{ 'Save' | translate }}</button>
+              </div>
+            </div>
+
+            <!-- Visit types -->
+            <div class="cal-card">
+              <h4 class="cal-h">{{ 'CalendarSettings.VisitTypes' | translate }}</h4>
+              <p class="cal-help">{{ 'CalendarSettings.VisitTypesHelp' | translate }}</p>
+              <fieldset [disabled]="!canEdit">
+                <div class="cal-type cal-type--head" *ngIf="visitTypes.length">
+                  <span>{{ 'CalendarSettings.TypeName' | translate }}</span>
+                  <span>{{ 'CalendarSettings.TypeDuration' | translate }}</span>
+                  <span>{{ 'CalendarSettings.TypePause' | translate }}</span>
+                  <span>{{ 'CalendarSettings.TypeInstructions' | translate }}</span>
+                  <span>{{ 'CalendarSettings.TypeAgent' | translate }}</span>
+                  <span></span>
+                </div>
+                <div class="cal-type" *ngFor="let v of visitTypes; let i = index; let last = last">
+                  <input class="form-control" maxlength="80" [(ngModel)]="v.name" [placeholder]="'CalendarSettings.TypeNamePlaceholder' | translate">
+                  <input type="number" class="form-control" min="5" max="1440" [(ngModel)]="v.duration_minutes">
+                  <input type="number" class="form-control" min="0" max="240" [(ngModel)]="v.pause_after_minutes">
+                  <input class="form-control" maxlength="2000" [(ngModel)]="v.instructions">
+                  <input type="checkbox" [(ngModel)]="v.bookable_by_agent">
+                  <span class="cal-type-actions" *ngIf="canEdit">
+                    <button class="btn btn-link cal-link" [disabled]="i === 0" (click)="moveVisitType(i, -1)">↑</button>
+                    <button class="btn btn-link cal-link" [disabled]="last" (click)="moveVisitType(i, 1)">↓</button>
+                    <button class="btn btn-link cal-link cal-link--danger" (click)="removeVisitType(i)">×</button>
+                  </span>
+                </div>
+                <p *ngIf="!visitTypes.length" class="cal-help">{{ 'CalendarSettings.NoVisitTypes' | translate }}</p>
+              </fieldset>
+              <div class="cal-actions cal-actions--end" *ngIf="canEdit">
+                <button class="btn btn-link cal-link" (click)="addVisitType()">+ {{ 'CalendarSettings.AddVisitType' | translate }}</button>
+                <button class="btn btn-primary cal-btn" [disabled]="savingTypes" (click)="saveVisitTypes()">{{ 'Save' | translate }}</button>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>
