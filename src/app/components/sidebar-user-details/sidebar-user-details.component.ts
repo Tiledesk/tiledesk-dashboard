@@ -165,7 +165,7 @@ export class SidebarUserDetailsComponent implements OnInit {
     this.getWsCurrentUserIsBusy$()
     this.getBrowserVersion()
     // this.setNotificationSound();
-    // this.listenToProjectUser()
+    this.listenToProjectUser();
     // this.checkLogoutVisibility();
     // this.getQueryParams(); // tiledesk_logOut: disabilitato su questo branch
     this.setupUserDetailsCloseObserver();
