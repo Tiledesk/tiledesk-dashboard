@@ -33,11 +33,9 @@
       <p class="sn-readonly" *ngIf="!settings.can_edit">{{ 'Executions.StopNotice.ReadOnly' | translate }}</p>
 
       <div class="sn-actions" *ngIf="settings.can_edit">
-        <button type="button" class="btn btn-primary sn-save" [disabled]="!canSave" (click)="save()">
+        <button type="button" class="btn btn-tdblu-no-boxshadow sn-save" [disabled]="!canSave" (click)="save()">
           {{ 'Executions.StopNotice.Save' | translate }}
         </button>
-        <span class="sn-saved" *ngIf="saved" role="status">{{ 'Executions.StopNotice.Saved' | translate }}</span>
-        <span class="sn-error sn-failed" *ngIf="saveFailed" role="alert">{{ 'Executions.StopNotice.SaveFailed' | translate }}</span>
       </div>
     </div>
   </div>

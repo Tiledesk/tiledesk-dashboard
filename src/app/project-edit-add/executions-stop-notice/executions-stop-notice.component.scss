@@ -1,32 +1,194 @@
-.sn-row { margin-top: 32px; }
-.sn-intro { font-size: 14px; color: #5d6b82; margin: 8px 0 16px; }
-.sn-field { margin-bottom: 16px; }
-/* same ON/OFF switch as the project settings page (.onoffswitch), scoped here */
-.sn-switch { position: relative; width: 90px; user-select: none; }
-.sn-switch-checkbox { position: absolute; opacity: 0; width: 0; height: 0; }
-.sn-switch-label { display: block; overflow: hidden; cursor: pointer; border: 1px solid #d9d9d9; border-radius: 22px; margin: 0; }
-.sn-switch-inner { display: block; width: 200%; margin-left: -100%; transition: margin 0.3s ease-in 0s; }
-.sn-switch-inner:before, .sn-switch-inner:after {
-  display: block; float: left; width: 50%; height: 30px; padding: 0; line-height: 30px;
-  font-size: 14px; font-family: Trebuchet, Arial, sans-serif; font-weight: bold; box-sizing: border-box;
+.sn-row {
+  margin-top: 32px;
+  font-family: var(--font-family);
 }
-.sn-switch-inner:before { content: "ON"; padding-left: 10px; color: #4caf50; }
-.sn-switch-inner:after { content: "OFF"; padding-right: 10px; color: #f44336; text-align: right; }
+
+.sn-intro {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--body-weight);
+  color: var(--kb-text-secondary);
+  margin: 8px 0 16px;
+}
+
+.sn-field {
+  margin: 8px 0 8px;
+}
+
+/* Aligned to .onoffswitch in project-edit-add.component.scss */
+.sn-switch {
+  position: relative;
+  width: 60px;
+  user-select: none;
+}
+
+.sn-switch-checkbox {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.sn-switch-label {
+  display: block;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid var(--kb-surface);
+  border-radius: 20px;
+  margin: 0;
+}
+
+.sn-switch-inner {
+  display: block;
+  width: 200%;
+  margin-left: -100%;
+  transition: margin 0.3s ease-in 0s;
+}
+
+.sn-switch-inner:before,
+.sn-switch-inner:after {
+  display: block;
+  float: left;
+  width: 50%;
+  height: 24px;
+  padding: 0;
+  line-height: 24px;
+  font-size: var(--text-xs);
+  font-family: var(--font-family);
+  font-weight: var(--font-weight-semibold);
+  box-sizing: border-box;
+}
+
+.sn-switch-inner:before {
+  content: "ON";
+  padding-left: 8px;
+  background-color: var(--kb-accent);
+  color: #ffffff;
+}
+
+.sn-switch-inner:after {
+  content: "OFF";
+  padding-right: 8px;
+  background-color: var(--kb-surface-subtle);
+  color: var(--kb-text-muted);
+  text-align: right;
+}
+
 .sn-switch-knob {
-  display: block; width: 22px; height: 22px; margin: 5px; background: #f44336; position: absolute;
-  top: 0; bottom: 0; right: 56px; border: 1px solid #d9d9d9; border-radius: 22px; transition: all 0.3s ease-in 0s;
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 5px;
+  background: #ffffff;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 32px;
+  border: 2px solid #ffffff;
+  border-radius: 20px;
+  transition: all 0.3s ease-in 0s;
 }
-.sn-switch-checkbox:checked + .sn-switch-label .sn-switch-inner { margin-left: 0; }
-.sn-switch-checkbox:checked + .sn-switch-label .sn-switch-knob { right: 0; background: #4caf50; }
-.sn-switch-checkbox:focus-visible + .sn-switch-label { outline: 2px solid #1a73e8; outline-offset: 2px; }
-.sn-switch-checkbox:disabled + .sn-switch-label { cursor: default; opacity: 0.6; }
-.sn-label { display: block; font-weight: 400; font-size: 14px; margin-bottom: 4px; }
-.sn-textarea { width: 100%; border: 1px solid #c9d0de; border-radius: 8px; padding: 8px 10px; font-size: 14px; resize: vertical; }
-.sn-textarea.sn-invalid { border-color: #d93025; }
-.sn-textarea:disabled { background: #f3f5f9; color: #5d6b82; }
-.sn-count { font-size: 12px; color: #5d6b82; text-align: right; }
-.sn-error { margin-top: 4px; font-size: 13px; color: #d93025; }
-.sn-readonly { font-size: 13px; color: #5d6b82; }
-.sn-actions { display: flex; align-items: center; gap: 12px; }
-.sn-actions .sn-error { margin-top: 0; }
-.sn-saved { font-size: 14px; color: #1e8e3e; }
+
+.sn-switch-checkbox:checked + .sn-switch-label .sn-switch-inner {
+  margin-left: 0;
+}
+
+.sn-switch-checkbox:checked + .sn-switch-label .sn-switch-knob {
+  right: 0;
+}
+
+.sn-switch-checkbox:focus-visible + .sn-switch-label {
+  outline: 2px solid var(--kb-accent);
+  outline-offset: 2px;
+}
+
+.sn-switch-checkbox:disabled + .sn-switch-label {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sn-label {
+  display: block;
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--label-weight);
+  color: var(--kb-text);
+  margin-bottom: 6px;
+}
+
+.sn-textarea {
+  width: 100%;
+  border: 1px solid var(--kb-border);
+  border-radius: var(--btn-border-radius);
+  padding: 8px 10px;
+  background: var(--kb-surface);
+  color: var(--kb-text);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  resize: vertical;
+  transition: border-color 0.15s ease;
+
+  &:focus {
+    outline: none;
+    border-color: var(--kb-accent);
+  }
+}
+
+.sn-textarea.sn-invalid {
+  border-color: #dc2626;
+}
+
+.sn-textarea:disabled {
+  background: var(--kb-surface-subtle);
+  color: var(--kb-text-muted);
+  cursor: not-allowed;
+}
+
+.sn-count {
+  margin-top: 4px;
+  font-family: var(--font-family);
+  font-size: var(--text-xs);
+  line-height: var(--leading-xs);
+  color: var(--kb-text-muted);
+  text-align: right;
+}
+
+.sn-error {
+  margin-top: 4px;
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: #dc2626;
+}
+
+.sn-readonly {
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  line-height: var(--leading-sm);
+  color: var(--kb-text-muted);
+}
+
+.sn-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sn-save {
+  margin: 0;
+}
+
+.sn-actions .sn-error {
+  margin-top: 0;
+}
+
+.sn-saved {
+  font-family: var(--font-family);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: #16a34a;
+}
