@@ -131,6 +131,33 @@
     </div>
   </div>
 
+  <!-- Centro di assistenza / Info (apre popover laterale) -->
+  <div class="sum-divider"></div>
+  <div class="sum-section">
+    <button type="button" class="sum-item"
+      [class.sum-item--active]="helpPopoverOpen"
+      (click)="toggleHelpPopover($event)"
+      [attr.aria-expanded]="helpPopoverOpen">
+      <svg *ngIf="isVisibleSupportMenu" class="lucide lucide-life-buoy sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m4.93 4.93 4.24 4.24" />
+        <path d="m14.83 9.17 4.24-4.24" />
+        <path d="m14.83 14.83 4.24 4.24" />
+        <path d="m9.17 14.83-4.24 4.24" />
+        <circle cx="12" cy="12" r="4" />
+      </svg>
+      <svg *ngIf="!isVisibleSupportMenu" class="lucide lucide-info sum-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 16v-4" />
+        <path d="M12 8h.01" />
+      </svg>
+      <span class="sum-item-label">{{ isVisibleSupportMenu ? ('HelpCenter' | translate) : 'Info' }}</span>
+      <svg class="lucide lucide-chevron-right sum-icon sum-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m9 18 6-6-6-6" />
+      </svg>
+    </button>
+  </div>
+
   <!-- Logout -->
   <ng-container *ngIf="logoutBtnVisible">
     <div class="sum-divider"></div>
@@ -145,6 +172,44 @@
       </button>
     </div>
   </ng-container>
+</div>
+
+<!-- Popover laterale Centro di assistenza / Info -->
+<div class="sum-help-popover" *ngIf="helpPopoverOpen"
+  [style.top.px]="helpPopoverPosition.top"
+  [style.left.px]="helpPopoverPosition.left"
+  (click)="$event.stopPropagation()">
+  <ng-container *ngIf="isVisibleSupportMenu">
+    <div class="sum-help-popover-items">
+      <button type="button" class="sum-item" *ngFor="let item of HELP_MENU_ITEMS"
+        (click)="onHelpItemClick(item)">
+        <span class="sum-item-label">{{ item.label | translate }}</span>
+        <svg *ngIf="item.src" class="lucide lucide-external-link sum-icon sum-icon--external" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 3h6v6" />
+          <path d="M10 14 21 3" />
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+        </svg>
+      </button>
+    </div>
+    <div class="sum-divider"></div>
+  </ng-container>
+
+  <div class="sum-help-popover-footer">
+    <div class="sum-help-version">&copy; {{ currentYear }} {{ companyName }} ver {{ version }}</div>
+    <div class="sum-help-legal" *ngIf="isVisibleSupportMenu">
+      <a *ngIf="display_terms_and_conditions_link && terms_and_conditions_url"
+        [href]="terms_and_conditions_url" target="_blank" rel="noopener noreferrer"
+        (click)="closeHelpPopover()">{{ 'TermsAndConditions' | translate }}</a>
+      <span *ngIf="display_terms_and_conditions_link && terms_and_conditions_url && ((display_dpa && dpa_url) || privacy_policy_url)" class="sum-help-legal-sep">&middot;</span>
+      <a *ngIf="display_dpa && dpa_url"
+        [href]="dpa_url" target="_blank" rel="noopener noreferrer"
+        (click)="closeHelpPopover()">DPA</a>
+      <span *ngIf="display_dpa && dpa_url && privacy_policy_url" class="sum-help-legal-sep">&middot;</span>
+      <a *ngIf="privacy_policy_url"
+        [href]="privacy_policy_url" target="_blank" rel="noopener noreferrer"
+        (click)="closeHelpPopover()">{{ privacy_policy_link_text }}</a>
+    </div>
+  </div>
 </div>
 
 <!-- Sottomenu stato progetto (MPA) -->
