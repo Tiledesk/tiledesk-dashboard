@@ -96,6 +96,7 @@ export class SidebarUserDetailsComponent implements OnInit {
   public logoutBtnVisible: boolean;
   public editProfileBtnVisible: boolean;
   PERMISSION_TO_LOGOUT: boolean;
+  PERMISSION_TO_CHANGE_PROJECT: boolean;
 
   projects: ProjectUser[] = [];
   selectedProjectForStatus: ProjectUser | null = null;
@@ -235,6 +236,15 @@ export class SidebarUserDetailsComponent implements OnInit {
           } else {
             this.PERMISSION_TO_LOGOUT = true
             this.logger.log('[SIDEBAR-USER-DETAILS] - Project user has a default role ', status.role, 'PERMISSION_TO_LOGOUT ', this.PERMISSION_TO_LOGOUT);
+          }
+
+          // -------------------------------
+          // PERMISSION_TO_CHANGE_PROJECT
+          // -------------------------------
+          if (status.role !== 'owner' && status.role !== 'admin' && status.role !== 'agent') {
+            this.PERMISSION_TO_CHANGE_PROJECT = status.matchedPermissions.includes(PERMISSIONS.CHANGE_PROJECT);
+          } else {
+            this.PERMISSION_TO_CHANGE_PROJECT = true;
           }
   
         });
@@ -793,6 +803,12 @@ export class SidebarUserDetailsComponent implements OnInit {
         this.logger.log('[SIDEBAR-USER-DETAILS] - PROJECT-USER UPDATED  * COMPLETE *');
         this.cachePuService.clearPuCache()
       });
+  }
+
+  // Lista/cambio progetto visibile solo con flag MPA e permesso CHANGE_PROJECT.
+  // Senza permesso resta solo il selettore dello stato di disponibilità.
+  get showProjectSwitcher(): boolean {
+    return this.isVisibleMPA && this.PERMISSION_TO_CHANGE_PROJECT === true;
   }
 
   toggleProjectsDropdown() {
