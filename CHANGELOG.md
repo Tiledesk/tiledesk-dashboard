@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.12.0
+- Analytics in a Keycloak session (`dual`/`keycloak`): the dashboard no longer asks `/embed-token` and the analytics iframe URL carries no token; the analytics API origin (`analyticsApiBase`) receives the session token, and the dashboard posts it to the iframe (`ANALYTICS_TOKEN`, to the `analyticsEmbedBase` origin only) on load and when the iframe asks for a refresh. Legacy sessions keep the embed token flow
+
 ### 2.11.1
 - Disable self-service signup
 

@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, shareReplay, tap } from 'rxjs/operators';
+import { from, Observable, of, throwError } from 'rxjs';
+import { catchError, map, shareReplay, tap } from 'rxjs/operators';
+import { KeycloakSessionService } from '../core/keycloak-session';
 import { AppConfigService } from './app-config.service';
 import { LoggerService } from './logger/logger.service';
 
@@ -36,8 +37,53 @@ export class AnalyticsEmbedService {
   constructor(
     private http: HttpClient,
     private appConfigService: AppConfigService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private keycloak: KeycloakSessionService
   ) {}
+
+  /** In a Keycloak session the analytics API takes the session token itself: no embed token, no token in the iframe URL. */
+  get keycloakSession(): boolean {
+    return this.keycloak.active;
+  }
+
+  /** Origin of `analyticsEmbedBase` (the only target and the only accepted sender of the token messages); '' if unusable. */
+  embedOrigin(): string {
+    const embedBase = this.appConfigService.getConfig()?.analyticsEmbedBase as string | undefined;
+    if (!embedBase) {
+      return '';
+    }
+    try {
+      const origin = new URL(embedBase, window.location.origin).origin;
+      return origin && origin !== 'null' ? origin : '';
+    } catch {
+      return '';
+    }
+  }
+
+  /**
+   * Keycloak session: posts `{type:'ANALYTICS_TOKEN', token, projectId}` with the CURRENT session token to the iframe,
+   * targetOrigin = the embed origin (never '*'). The token is read from the session on every call and not kept.
+   */
+  async postSessionTokenToEmbed(iframe: HTMLIFrameElement | undefined | null, projectId: string | null): Promise<void> {
+    const target = this.embedOrigin();
+    const win = iframe?.contentWindow;
+    if (!target || !win || !projectId || !this.keycloak.active) {
+      return;
+    }
+    try {
+      const token = await this.keycloak.session!.token();
+      win.postMessage({ type: 'ANALYTICS_TOKEN', token, projectId }, target);
+    } catch (err) {
+      this.logger.error('[AnalyticsEmbedService] session token not available for the analytics iframe');
+    }
+  }
+
+  /** True for a message that comes from this iframe's window AND from the analytics embed origin. */
+  isFromEmbed(event: MessageEvent, iframe: HTMLIFrameElement | undefined | null): boolean {
+    const origin = this.embedOrigin();
+    const win = iframe?.contentWindow;
+    return !!origin && !!win && event.source === win && event.origin === origin;
+  }
 
   /** Queue a KB chart click to forward to the analytics iframe after navigation. */
   queueKbChartClick(payload: {
@@ -123,6 +169,14 @@ export class AnalyticsEmbedService {
     const base = this.analyticsApiBase;
     if (!base) {
       return throwError(new Error('analyticsApiBase is not configured'));
+    }
+
+    if (this.keycloak.active) {
+      // Keycloak session: never /embed-token. The caller gets the current session token (read now, not cached here);
+      // the interceptor sets the same Bearer on the analytics API request anyway.
+      return from(this.keycloak.session!.token()).pipe(
+        map((token) => ({ token, expires_in: 300, type: 'Bearer' }))
+      );
     }
 
     const key = this.embedTokenCacheKey(projectId, tiledeskJwt);

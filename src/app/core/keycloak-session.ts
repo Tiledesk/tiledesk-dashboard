@@ -65,6 +65,7 @@ export class KeycloakSessionService {
   private unavailableShown = false;
   private raw: HttpClient;
   private allowed: ((url: string, base?: string) => boolean) | undefined;
+  private allowedApi: ((url: string, base?: string) => boolean) | undefined;
   private apiBase = '';
   private isBorrowed = false;
 
@@ -86,15 +87,15 @@ export class KeycloakSessionService {
     return usesKeycloak(this.mode);
   }
 
-  /** Does the Keycloak token go to this URL (the tiledesk-server API only)? */
+  /** Does the Keycloak token go to this URL (the tiledesk-server API and the analytics API)? */
   matches(url: string): boolean {
     return !!this.allowed && this.allowed(url, window.location.href);
   }
 
   /** The API-relative path of an API URL (`P1/x`, `auth/signin`), or undefined when the URL is not the API. */
   apiPath(url: string): string | undefined {
-    if (!this.matches(url)) {
-      return undefined;
+    if (!this.allowedApi || !this.allowedApi(url, window.location.href)) {
+      return undefined; // the analytics API is allowed for the token but is not the tiledesk-server API
     }
     const abs = new URL(url, window.location.href).href;
     return abs.indexOf(this.apiBase) === 0 ? abs.substring(this.apiBase.length) : '';
@@ -161,7 +162,15 @@ export class KeycloakSessionService {
     }
     // SERVER_BASE_URL may be relative (dev-env: `/api/`): hostRule only takes absolute entries.
     this.apiBase = new URL(cfg.SERVER_BASE_URL, document.baseURI).href;
-    this.allowed = hostRule([this.apiBase]);
+    this.allowedApi = hostRule([this.apiBase]);
+    const allow = [this.apiBase];
+    if (typeof cfg.analyticsApiBase === 'string' && cfg.analyticsApiBase.trim()) {
+      try {
+        // Absolute or relative (resolved against the page); the analytics API accepts the Keycloak person token.
+        allow.push(new URL(cfg.analyticsApiBase.trim().replace(/\/+$/, '') + '/', document.baseURI).href);
+      } catch (err) { /* an unusable analyticsApiBase simply stays off the list */ }
+    }
+    this.allowed = hostRule(allow);
     // (A borrowed session drops this subscription on pagehide by itself.)
     this.session.onToken((t) => {
       // In place and without re-emitting user_bs: subscribers must not reload on every silent refresh.

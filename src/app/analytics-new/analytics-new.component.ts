@@ -96,6 +96,9 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
   onAnalyticsIframeLoad(): void {
     // Spinner covers token fetch + iframe boot; clear only when embed has loaded.
     this.loading = false;
+    if (this.embedService.keycloakSession) {
+      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId);
+    }
     this.flushPendingKbChartClickToIframe();
   }
 
@@ -152,6 +155,13 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
 
     this.loading = true;
     this.tokenError = false;
+    if (this.embedService.keycloakSession) {
+      // Keycloak session: no embed token and no token in the URL; the token goes by postMessage once the iframe loads.
+      const timezone = this.resolveProjectTimezone();
+      const sep = embedBase.includes('?') ? '&' : '?';
+      this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`${embedBase}${sep}timezone=${encodeURIComponent(timezone)}`);
+      return;
+    }
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
       next: (resp) => {
         console.log('[AnalyticsNew] resp ', resp);
@@ -181,6 +191,10 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
     if (!this.projectId || !this.tiledeskJwt) {
       return;
     }
+    if (this.embedService.keycloakSession) {
+      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId);
+      return;
+    }
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
       next: (resp) => {
         const iframe = this.analyticsIframeRef?.nativeElement;
@@ -200,6 +214,9 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
 
   private handleMessage = (event: MessageEvent): void => {
     if (event.data?.type === 'ANALYTICS_TOKEN_REFRESH_NEEDED') {
+      if (this.embedService.keycloakSession && !this.embedService.isFromEmbed(event, this.analyticsIframeRef?.nativeElement)) {
+        return; // only the analytics iframe, from the analytics embed origin
+      }
       this.sendRefreshedToken();
     }
   };

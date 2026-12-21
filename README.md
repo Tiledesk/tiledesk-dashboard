@@ -350,12 +350,16 @@ old `#/autologin/<route>/<token>` link loses the token before anything redirects
   post-logout redirect URIs, plus the web origin.
 - **silent-check-sso.html** is served at the app base (`<base href>silent-check-sso.html`; copied from
   `@tiledesk/auth-web` by `angular.json`).
-- **Which requests get the token.** Only `SERVER_BASE_URL` (the tiledesk-server API) receives
-  `Authorization: Bearer <token>`; the websocket gets it as a sub-protocol. Any other host never gets it: a hand-built
+- **Which requests get the token.** Only `SERVER_BASE_URL` (the tiledesk-server API) and `analyticsApiBase` (the
+  analytics API) receive `Authorization: Bearer <token>`; the websocket gets it as a sub-protocol. Any other host never gets it: a hand-built
   header that carries the Keycloak token to another host is removed, and app iframes are not sent the token.
 - **Known gaps** (closed by later plans): the agent app (chat21-ionic) opened from the dashboard still expects the
-  legacy shared token; the analytics embed and the voice proxy refuse Keycloak tokens; account deletion in a Keycloak
+  legacy shared token; the voice proxy refuses Keycloak tokens; account deletion in a Keycloak
   session; Chat21 messaging in `keycloak` mode.
+- **Analytics.** In a Keycloak session the dashboard never calls `/embed-token` and the analytics iframe URL has no
+  token: the dashboard posts `{type:'ANALYTICS_TOKEN', token, projectId}` to the iframe, with the origin of
+  `analyticsEmbedBase` as target, on load and when the iframe sends `ANALYTICS_TOKEN_REFRESH_NEEDED` (accepted only
+  from that iframe and origin). Legacy sessions keep the embed token flow.
 - **HTTPS.** keycloak-js needs a secure context (Web Crypto for PKCE): serve the dashboard over HTTPS; only
   `http://localhost` and `http://127.0.0.1` work over plain HTTP. Otherwise sign-in fails and the dashboard shows its
   "Sign-in failed" page.
