@@ -1802,14 +1802,14 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
 
-  presentModalFeautureAvailableOnlyWithPlanC() {
+  presentModalFeautureAvailableOnlyWithPlanC(text: string = this.cPlanOnly) {
     // this.logger.log('here presentModalFeautureAvailableOnlyWithPlanC')
     // const el = document.createElement('div')
     // el.innerHTML = this.cPlanOnly
     Swal.fire({
       // content: el,
       title: this.upgradePlan,
-      text: this.cPlanOnly,
+      text: text,
       showCloseButton: false,
       showCancelButton: true,
       confirmButtonText: this.upgradePlan,
@@ -2058,7 +2058,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability trialExpired ', trialExpired);
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability projectProfileType ', projectProfileType);
     this.isAvailableRetention = true;
-     this.retention_t_params = { 'plan_name': PLAN_NAME.F }
+     this.retention_t_params = { 'plan_name': PLAN_NAME.EE }
      if (projectProfileType === 'free') {
       if (trialExpired === false) {
         // Trial active
@@ -2119,9 +2119,9 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
           this.isAvailableRetention = false;
           this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability  isAvailableRetention', this.isAvailableRetention, '  profileName  ', profileName, 'trialExpired ', trialExpired, 'projectProfileType ', projectProfileType, 'isActiveSubscription ', isActiveSubscription)
 
-          // Business (ex Team) sub active
+          // Business (ex Team) sub active: custom retention days, like Custom
         } else if (profileName === PLAN_NAME.EE) {
-          this.isAvailableRetention = false;
+          this.isAvailableRetention = true;
           this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability  isAvailableRetention', this.isAvailableRetention, '  profileName  ', profileName, 'trialExpired ', trialExpired, 'projectProfileType ', projectProfileType, 'isActiveSubscription ', isActiveSubscription)
 
           // Custom sub active
@@ -3311,6 +3311,9 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
             this.presentModalFeautureAvailableOnlyWithPlanC()
           } else if (fromPlan === 'business') {
             this.presentModalFeautureAvailableOnlyWithPlanB()
+          } else if (fromPlan === 'retention') {
+            // Retention upsell: the lowest plan with custom retention days is Business
+            this.presentModalFeautureAvailableOnlyWithPlanC(this.translate.instant('AvailableWithThePlan', { plan_name: PLAN_NAME.EE }))
           }
         }
       } else {

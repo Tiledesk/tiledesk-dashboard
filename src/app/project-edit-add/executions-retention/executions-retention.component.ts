@@ -1,5 +1,7 @@
-import { Component, Inject, Input, OnInit } from '@angular/core';
+import { Component, Inject, Input, OnInit, Optional } from '@angular/core';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
+import { NotifyService } from 'app/core/notify.service';
 import { RetentionSettings } from 'app/bots/executions/executions.models';
 import { ExecutionsService } from 'app/services/executions.service';
 import { LoggerService } from 'app/services/logger/logger.service';
@@ -40,7 +42,55 @@ function daysKey(key: string, days: number): string {
       <button mat-button type="button" class="mat-dialog-ok-btn rcd-confirm" (click)="dialogRef.close(true)">{{ "Executions.Retention.ConfirmAction" | translate }}</button>
     </mat-dialog-actions>
   `,
-  styles: [`.rcd { max-width: 460px; } .rcd p { margin: 0 0 8px; }`]
+  styles: [`
+    :host {
+      display: block;
+      font-family: var(--font-family);
+    }
+    [mat-dialog-title] {
+      font-family: var(--font-family);
+      font-size: 16px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--kb-text);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+    .rcd {
+      max-width: 460px;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      line-height: var(--body-leading);
+      color: var(--kb-text-secondary);
+    }
+    .rcd p {
+      margin: 0 0 8px;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      line-height: var(--body-leading);
+    }
+    .rcd .rcd-undo {
+      margin-bottom: 0;
+      font-weight: var(--font-weight-medium);
+      color: var(--kb-text);
+    }
+    mat-dialog-actions {
+      gap: 8px;
+      padding-top: 16px;
+    }
+    mat-dialog-actions button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 14px;
+      line-height: 1;
+      font-family: var(--font-family);
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      border-radius: var(--btn-border-radius);
+      text-transform: none;
+    }
+  `]
 })
 export class RetentionConfirmDialogComponent {
   constructor(
@@ -81,7 +131,9 @@ export class ExecutionsRetentionComponent implements OnInit {
   constructor(
     private executions: ExecutionsService,
     private dialog: MatDialog,
-    private logger: LoggerService
+    private logger: LoggerService,
+    @Optional() private translate?: TranslateService,
+    @Optional() private notify?: NotifyService
   ) { }
 
   ngOnInit() {
@@ -145,7 +197,12 @@ export class ExecutionsRetentionComponent implements OnInit {
   private put(body: { trace_days: number; data_days: number }) {
     this.saving = true;
     this.executions.putRetention(this.projectId, body).subscribe({
-      next: (s) => { this.saving = false; this.apply(s); this.saved = true; },
+      next: (s) => {
+        this.saving = false;
+        this.apply(s);
+        this.saved = true;
+        this.notify?.showWidgetStyleUpdateNotification(this.translate ? this.translate.instant('ProjectEditPage.NotificationMsgs.UpdateProjectSuccess') : 'Saved', 2, 'done');
+      },
       error: (err) => {
         this.saving = false;
         const e = err && err.error;
@@ -153,6 +210,7 @@ export class ExecutionsRetentionComponent implements OnInit {
           this.fieldError = e.field;
         } else {
           this.saveFailed = true;
+          this.notify?.showWidgetStyleUpdateNotification(this.translate ? this.translate.instant('ProjectEditPage.NotificationMsgs.UpdateProjectError') : 'Error', 4, 'report_problem');
         }
       }
     });

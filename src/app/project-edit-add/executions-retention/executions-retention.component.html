@@ -46,11 +46,9 @@
       <p class="er-readonly" *ngIf="!settings.can_edit">{{ 'Executions.Retention.ReadOnly' | translate }}</p>
 
       <div class="er-actions" *ngIf="settings.can_edit">
-        <button type="button" class="btn btn-primary er-save" [disabled]="!canSave" (click)="save()">
+        <button type="button" class="btn btn-tdblu-no-boxshadow er-save" [disabled]="!canSave" (click)="save()">
           {{ 'Executions.Retention.Save' | translate }}
         </button>
-        <span class="er-saved" *ngIf="saved" role="status">{{ 'Executions.Retention.Saved' | translate }}</span>
-        <span class="er-error er-failed" *ngIf="saveFailed" role="alert">{{ 'Executions.Retention.SaveFailed' | translate }}</span>
       </div>
     </div>
   </div>

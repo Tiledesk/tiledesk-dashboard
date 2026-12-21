@@ -1,5 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, Optional } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { NotifyService } from 'app/core/notify.service';
 import { STOP_NOTICE_MAX, StopNoticeSettings } from 'app/bots/executions/executions.models';
 import { ExecutionsService } from 'app/services/executions.service';
 import { LoggerService } from 'app/services/logger/logger.service';
@@ -32,7 +33,8 @@ export class ExecutionsStopNoticeComponent implements OnInit {
   constructor(
     private executions: ExecutionsService,
     private translate: TranslateService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    @Optional() private notify?: NotifyService
   ) { }
 
   ngOnInit() {
@@ -89,7 +91,12 @@ export class ExecutionsStopNoticeComponent implements OnInit {
     this.textError = false;
     this.saving = true;
     this.executions.putStopNotice(this.projectId, { enabled: this.enabled, text: this.normalizedText }).subscribe({
-      next: (s) => { this.saving = false; this.apply(s); this.saved = true; },
+      next: (s) => {
+        this.saving = false;
+        this.apply(s);
+        this.saved = true;
+        this.notify?.showWidgetStyleUpdateNotification(this.translate.instant('ProjectEditPage.NotificationMsgs.UpdateProjectSuccess'), 2, 'done');
+      },
       error: (err) => {
         this.saving = false;
         const e = err && err.error;
@@ -97,6 +104,7 @@ export class ExecutionsStopNoticeComponent implements OnInit {
           this.textError = true;
         } else {
           this.saveFailed = true;
+          this.notify?.showWidgetStyleUpdateNotification(this.translate.instant('ProjectEditPage.NotificationMsgs.UpdateProjectError'), 4, 'report_problem');
         }
       }
     });
