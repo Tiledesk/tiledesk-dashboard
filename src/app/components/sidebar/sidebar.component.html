@@ -62,7 +62,7 @@
     <!-- ------------------------------------------- -->
     <!-- CHAT  -->
     <!-- ------------------------------------------- -->
-    <!-- <div matTooltipClass="sb-mat-tooltip" matTooltip="Chat" #tooltip="matTooltip" matTooltipPosition='right'
+    <div matTooltipClass="sb-mat-tooltip" matTooltip="Chat" #tooltip="matTooltip" matTooltipPosition='right'
       matTooltipHideDelay="100" routerLinkActive="item-active" 
       [class.item-active]="CONVERSATION_DETAIL_ROUTE_IS_ACTIVE">
 
@@ -70,29 +70,9 @@
         [routerLink]="project ? ['/project', project._id, 'conversation-detail'] : ['/conversation-detail']"
         (click)="openChat()">
         <span id="openchat-span">
-          <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="none">
-            <path d="M80-80v-720q0-33 23.5-56.5T160-880h640q33 0 56.5 23.5T880-800v480q0 33-23.5 56.5T800-240H240L80-80Zm126-240h594v-480H160v525l46-45Zm-46 0v-480 480Z"/>
-          </svg>
-        </span>
-        <span *ngIf="new_messages_count !== null && new_messages_count > 0 "
-          class="new-messages-count">{{new_messages_count}} </span>
-      </a>
-    </div> -->
-
-    <!-- ------------------------------------------- -->
-    <!-- CHAT old no iframe   -->
-    <!-- ------------------------------------------- -->
-    <div matTooltipClass="sb-mat-tooltip" matTooltip="Chat" #tooltip="matTooltip" matTooltipPosition='right'
-      matTooltipHideDelay="100">
-      <a id="openchat-a" #openchatbtn class="customAncor" target="_self" href="{{ CHAT_BASE_URL }}"
-        (click)="openChat()">
-        <span id="openchat-span">
-         
-
           <svg class="lucide lucide-message-circle" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />
           </svg>
-
         </span>
         <span *ngIf="new_messages_count !== null && new_messages_count > 0 "
           class="new-messages-count">{{new_messages_count}} </span>
