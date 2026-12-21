@@ -359,7 +359,9 @@ old `#/autologin/<route>/<token>` link loses the token before anything redirects
 - **Analytics.** In a Keycloak session the dashboard never calls `/embed-token` and the analytics iframe URL has no
   token: the dashboard posts `{type:'ANALYTICS_TOKEN', token, projectId}` to the iframe, with the origin of
   `analyticsEmbedBase` as target, on load and when the iframe sends `ANALYTICS_TOKEN_REFRESH_NEEDED` (accepted only
-  from that iframe and origin). Legacy sessions keep the embed token flow.
+  from that iframe and origin; the answer is `session.forceRefresh()`, so it is a really new token). Legacy sessions
+  keep the embed token flow (the refresh message also carries `projectId`). `getEmbedToken` keeps a Keycloak branch
+  that returns the session token: the KB / flow charts use it in every mode.
 - **HTTPS.** keycloak-js needs a secure context (Web Crypto for PKCE): serve the dashboard over HTTPS; only
   `http://localhost` and `http://127.0.0.1` work over plain HTTP. Otherwise sign-in fails and the dashboard shows its
   "Sign-in failed" page.

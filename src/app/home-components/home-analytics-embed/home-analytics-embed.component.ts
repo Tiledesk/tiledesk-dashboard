@@ -116,6 +116,13 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
     this.loading = true;
     this.tokenError = false;
     if (this.embedService.keycloakSession) {
+      if (!this.embedService.embedOrigin()) {
+        // No usable embed origin: the token could not be posted to the iframe, so do not build one.
+        this.loading = false;
+        this.configError = true;
+        this.logger.error('[HomeAnalyticsEmbed] analyticsEmbedBase has no usable origin');
+        return;
+      }
       // Keycloak session: no embed token and no token in the URL; the token goes by postMessage once the iframe loads.
       const sep = embedBase.includes('?') ? '&' : '?';
       this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`${embedBase}${sep}context=home`);
@@ -146,14 +153,16 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
       return;
     }
     if (this.embedService.keycloakSession) {
-      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId);
+      // Answer to the iframe's refresh request: a really new token (forceRefresh), not the cached one.
+      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId, true);
       return;
     }
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
       next: (resp) => {
         const iframe = this.analyticsIframeRef?.nativeElement;
         iframe?.contentWindow?.postMessage(
-          { type: 'ANALYTICS_TOKEN', token: resp.token },
+          // projectId too: the analytics web requires it in keycloak and uses it in legacy/dual.
+          { type: 'ANALYTICS_TOKEN', token: resp.token, projectId: this.projectId },
           this.postMessageTargetOrigin
         );
         if (this.refreshTimer) {

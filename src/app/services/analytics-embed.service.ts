@@ -63,15 +63,22 @@ export class AnalyticsEmbedService {
   /**
    * Keycloak session: posts `{type:'ANALYTICS_TOKEN', token, projectId}` with the CURRENT session token to the iframe,
    * targetOrigin = the embed origin (never '*'). The token is read from the session on every call and not kept.
+   * `fresh`: answer to the iframe's ANALYTICS_TOKEN_REFRESH_NEEDED — `session.forceRefresh()` (auth-web 0.3.1), because
+   * `token()` only refreshes under 30 s of validity and the iframe asks 60 s before exp (it would get the same token).
    */
-  async postSessionTokenToEmbed(iframe: HTMLIFrameElement | undefined | null, projectId: string | null): Promise<void> {
+  async postSessionTokenToEmbed(
+    iframe: HTMLIFrameElement | undefined | null,
+    projectId: string | null,
+    fresh = false
+  ): Promise<void> {
     const target = this.embedOrigin();
     const win = iframe?.contentWindow;
     if (!target || !win || !projectId || !this.keycloak.active) {
       return;
     }
     try {
-      const token = await this.keycloak.session!.token();
+      const session = this.keycloak.session!;
+      const token = fresh && typeof session.forceRefresh === 'function' ? await session.forceRefresh() : await session.token();
       win.postMessage({ type: 'ANALYTICS_TOKEN', token, projectId }, target);
     } catch (err) {
       this.logger.error('[AnalyticsEmbedService] session token not available for the analytics iframe');
@@ -173,7 +180,9 @@ export class AnalyticsEmbedService {
 
     if (this.keycloak.active) {
       // Keycloak session: never /embed-token. The caller gets the current session token (read now, not cached here);
-      // the interceptor sets the same Bearer on the analytics API request anyway.
+      // the interceptor sets the same Bearer on the analytics API request anyway. Kept on purpose: the KB / flow charts
+      // (knowledge-base.service.ts) call getEmbedToken in every mode. `expires_in` 300 is nominal (the realm access-token
+      // lifespan), not read from the token; callers must not schedule on it in a Keycloak session.
       return from(this.keycloak.session!.token()).pipe(
         map((token) => ({ token, expires_in: 300, type: 'Bearer' }))
       );

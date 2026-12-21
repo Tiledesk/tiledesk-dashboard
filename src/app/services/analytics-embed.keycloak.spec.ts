@@ -11,6 +11,7 @@ import { AuthService } from '../core/auth.service';
 import { AUTH_SESSION_FACTORY, KeycloakSessionService } from '../core/keycloak-session';
 import { KeycloakAuthInterceptor } from './interceptor/keycloak-auth.interceptor';
 import { AnalyticsNewComponent } from '../analytics-new/analytics-new.component';
+import { HomeAnalyticsEmbedComponent } from '../home-components/home-analytics-embed/home-analytics-embed.component';
 import { fakeAuthSession } from '../testing/fake-auth-session';
 
 @Pipe({ name: 'translate' })
@@ -26,16 +27,16 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
   let http: HttpClient;
   let ks: KeycloakSessionService;
 
-  function setup(authMode: string, signedIn: boolean) {
+  function setup(authMode: string, signedIn: boolean, embedBase: string = EMBED) {
     fake = fakeAuthSession({ token: 'kc-session-token' });
     const cfg = {
-      authMode, SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', analyticsApiBase: API, analyticsEmbedBase: EMBED,
+      authMode, SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', analyticsApiBase: API, analyticsEmbedBase: embedBase,
       keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' }
     };
     const user_bs = new BehaviorSubject<any>({ _id: 'u1', token: signedIn ? 'Bearer kc-session-token' : 'JWT legacy.jwt.value' });
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      declarations: [AnalyticsNewComponent, TranslateStubPipe],
+      declarations: [AnalyticsNewComponent, HomeAnalyticsEmbedComponent, TranslateStubPipe],
       schemas: [NO_ERRORS_SCHEMA],
       providers: [
         { provide: HTTP_INTERCEPTORS, useClass: KeycloakAuthInterceptor, multi: true },
@@ -56,7 +57,11 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     expect(await ks.start()).toBe('ready');
   }
   const tick = () => new Promise((r) => setTimeout(r, 10));
-  afterEach(() => backend.verify());
+  afterEach(() => {
+    backend.verify();
+    // A signed-in session publishes its bridge on window; never leak it into other spec files (random order).
+    delete (window as any).__tiledeskKeycloakBridge;
+  });
 
   it('keycloak session: no embed-token request', async () => {
     setup('keycloak', true);
@@ -149,5 +154,87 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     const src = (fixture.componentInstance.embedUrl as any).changingThisBreaksApplicationSecurity as string;
     expect(src).toContain('?token=embed.jwt');
     fixture.destroy();
+  });
+
+  // ── Plan 9 final fix wave ──────────────────────────────────────────────────────────────────
+
+  function mountHome(projectId = 'P1') {
+    const fixture = TestBed.createComponent(HomeAnalyticsEmbedComponent);
+    fixture.componentInstance.projectId = projectId;
+    fixture.componentInstance.ngOnInit();
+    return fixture;
+  }
+
+  it('keycloak: a refresh request is answered with session.forceRefresh(), load with token() (A-I3)', async () => {
+    setup('keycloak', true);
+    await signIn();
+    const force = jasmine.createSpy('forceRefresh').and.callFake(async () => { fake.setToken('kc-forced'); return 'kc-forced'; });
+    (fake.session as any).forceRefresh = force;
+    const fixture = mountComponent();
+    const win = fakeIframe(fixture);
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    await tick();
+    expect(force).not.toHaveBeenCalled();
+    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
+    await tick();
+    expect(force).toHaveBeenCalledTimes(1);
+    const [msg, target] = win.postMessage.calls.mostRecent().args;
+    expect(msg.token === 'kc-forced').toBe(true);
+    expect(msg.projectId).toBe('P1');
+    expect(target).toBe(EMBED_ORIGIN);
+    fixture.destroy();
+  });
+
+  it('home embed, keycloak: a refresh request is answered with session.forceRefresh()', async () => {
+    setup('keycloak', true);
+    await signIn();
+    const force = jasmine.createSpy('forceRefresh').and.callFake(async () => 'kc-forced');
+    (fake.session as any).forceRefresh = force;
+    const fixture = mountHome();
+    const win = fakeIframe(fixture);
+    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
+    await tick();
+    expect(force).toHaveBeenCalledTimes(1);
+    expect(win.postMessage.calls.mostRecent().args[0].projectId).toBe('P1');
+    expect(win.postMessage.calls.mostRecent().args[1]).toBe(EMBED_ORIGIN);
+    fixture.destroy();
+  });
+
+  it('legacy: the refreshed embed token message carries projectId (A-I1)', async () => {
+    setup('legacy', false);
+    const fixture = mountComponent();
+    backend.expectOne(API + '/api/v1/embed-token').flush({ token: 'embed.jwt', expires_in: 3600, type: 'Bearer' });
+    const win = fakeIframe(fixture);
+    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
+    await tick();
+    expect(win.postMessage).toHaveBeenCalledTimes(1);
+    const [msg] = win.postMessage.calls.mostRecent().args;
+    expect(msg.type).toBe('ANALYTICS_TOKEN');
+    expect(msg.projectId).toBe('P1');
+    fixture.destroy();
+  });
+
+  it('home embed, legacy: the refreshed embed token message carries projectId (A-I1)', async () => {
+    setup('legacy', false);
+    const fixture = mountHome();
+    backend.expectOne(API + '/api/v1/embed-token').flush({ token: 'embed.jwt', expires_in: 3600, type: 'Bearer' });
+    const win = fakeIframe(fixture);
+    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
+    await tick();
+    expect(win.postMessage.calls.mostRecent().args[0].projectId).toBe('P1');
+    fixture.destroy();
+  });
+
+  it('keycloak: an unusable embed origin shows configError and builds no iframe', async () => {
+    setup('keycloak', true, 'http://');
+    await signIn();
+    const fixture = mountComponent();
+    expect(fixture.componentInstance.configError).toBe(true);
+    expect(fixture.componentInstance.embedUrl).toBeNull();
+    fixture.destroy();
+    const home = mountHome();
+    expect(home.componentInstance.configError).toBe(true);
+    expect(home.componentInstance.embedUrl).toBeNull();
+    home.destroy();
   });
 });
