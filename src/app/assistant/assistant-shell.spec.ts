@@ -8,7 +8,7 @@ import { ASSISTANT_BAR_HEIGHT, ASSISTANT_CARD_GAP, ASSISTANT_WIDTH_KEY } from '.
 
 /** The dashboard shell around the assistant, measured with the real global styles (demo.scss and
  *  material-dashboard are in the karma build): a shared bar across the window, then
- *  [assistant card] [sidebar rail] [main content]. */
+ *  [sidebar rail] [main content] [assistant card]. */
 describe('Assistant shell layout', () => {
   let panel: ComponentFixture<AssistantPanelComponent>;
   let toggle: ComponentFixture<AssistantToggleComponent>;
@@ -18,6 +18,9 @@ describe('Assistant shell layout', () => {
   const root = document.documentElement;
   const BAR = ASSISTANT_BAR_HEIGHT;
   const GAP = ASSISTANT_CARD_GAP;
+  /** The rail is 52px wide (sidebar component); the column is 420px (the default width). */
+  const RAIL = 52;
+  const COLUMN = 420;
 
   const rect = (sel: string) => (document.querySelector(sel) as HTMLElement).getBoundingClientRect();
   const nav = () => rect('.wrapper .main-panel nav.navbar');
@@ -32,8 +35,8 @@ describe('Assistant shell layout', () => {
     shell = document.createElement('div');
     shell.innerHTML = `
       <div class="wrapper">
-        <div class="sidebar"><app-sidebar><div class="logo" style="min-height:60px;width:70px"></div>
-          <div id="sidebar_wrapper" class="sidebar-wrapper"></div></app-sidebar></div>
+        <div class="sidebar"><app-sidebar><div class="logo" style="min-height:60px;width:52px"></div>
+          <div id="sidebar_wrapper" class="sidebar-wrapper" style="width:52px"></div></app-sidebar></div>
         <div class="user-details-sidebar"></div>
         <div class="main-panel">
           <app-navbar><nav class="navbar navbar-absolute" style="height:61px"><div class="container-fluid">
@@ -111,20 +114,20 @@ describe('Assistant shell layout', () => {
       expect(getComputedStyle(document.querySelector('.wrapper .navbar')).visibility).toBe('visible');
     });
 
-    it('open: [card] [rail] [content] under the bar; only the rail and content move', () => {
+    it('open: [rail] [content] [card] under the bar; the rail stays and only the content narrows', () => {
       state.open$.next(true);
       render();
       const card = rect('.assistant-card');
-      expect(card.left).toBe(GAP);
+      expect(card.left).toBe(root.clientWidth - COLUMN + GAP);
       expect(card.top).toBe(BAR + GAP);
-      expect(card.right).toBe(420 - GAP);
+      expect(card.right).toBe(root.clientWidth - GAP);
       expect(card.bottom).toBe(root.clientHeight - GAP);
       expect(getComputedStyle(document.querySelector('.assistant-card')).borderTopLeftRadius).toBe('8px');
-      expect(rail().left).toBe(420);
-      expect(rail().top).toBe(BAR + GAP);
-      expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('8px');
-      expect(rect('.wrapper > .main-panel').left).toBe(490);
-      // Light grey page, dark bar in the sidebar colour, two white cards 8px from the window edge, the bar and each other.
+      expect(rail().left).toBe(0);
+      expect(rail().top).toBe(BAR);
+      expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('0px');
+      expect(rect('.wrapper > .main-panel').left).toBe(RAIL);
+      // Light grey page, dark bar in the sidebar colour; the rail and the content are flush, the assistant card floats.
       expect(getComputedStyle(document.body).backgroundColor).toBe('rgb(239, 242, 246)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(45, 50, 62)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(255, 255, 255)');
@@ -133,15 +136,15 @@ describe('Assistant shell layout', () => {
       expect(getComputedStyle(pill).backgroundColor).toBe('rgba(0, 0, 0, 0)');
       expect(getComputedStyle(pill.querySelector('span')).color).toBe('rgb(255, 255, 255)');
       const content = rect('.wrapper > .main-panel');
-      expect(content.top).toBe(BAR + GAP);
-      expect(content.right).toBe(root.clientWidth - GAP);
-      expect(content.bottom).toBe(root.clientHeight - GAP);
+      expect(content.top).toBe(BAR);
+      expect(content.right).toBe(root.clientWidth - COLUMN);
+      expect(content.bottom).toBe(root.clientHeight);
       const rs = getComputedStyle(document.querySelector('.wrapper > .main-panel'));
       expect(rs.backgroundColor).toBe('rgb(255, 255, 255)');
-      expect([rs.borderTopRightRadius, rs.borderBottomRightRadius]).toEqual(['8px', '8px']);
+      expect([rs.borderTopRightRadius, rs.borderBottomRightRadius]).toEqual(['0px', '0px']);
       const ls = getComputedStyle(document.querySelector('.wrapper > .sidebar'));
-      expect([ls.borderTopLeftRadius, ls.borderBottomLeftRadius]).toEqual(['8px', '8px']);
-      expect(rail().bottom).toBe(root.clientHeight - GAP);
+      expect([ls.borderTopLeftRadius, ls.borderBottomLeftRadius]).toEqual(['0px', '0px']);
+      expect(rail().bottom).toBe(root.clientHeight);
     });
 
     it('open: settings pages keep the tabs row inside the card, under a title that does not overlap it', () => {
@@ -166,7 +169,7 @@ describe('Assistant shell layout', () => {
       const grip = rect('.assistant-resize-handle .assistant-resize-grip');
       expect(grip.width).toBe(4);
       expect(grip.height).toBe(24);
-      expect(grip.left + grip.width / 2).toBe(420 - GAP / 2);
+      expect(grip.left + grip.width / 2).toBe(root.clientWidth - COLUMN + GAP / 2);
       const handle = document.querySelector('.assistant-resize-handle') as HTMLElement;
       expect(getComputedStyle(handle).cursor).toBe('col-resize');
       expect(handle.tabIndex).toBe(0);
@@ -208,7 +211,8 @@ describe('Assistant shell layout', () => {
     const btn = (): HTMLButtonElement => toggle.nativeElement.querySelector('button.assistant-toggle');
 
     it('is a sparkle button showing the open state', () => {
-      expect(btn().textContent).toContain('auto_awesome');
+      expect(btn().querySelector('svg.lucide-sparkles')).not.toBeNull();
+      expect(btn().textContent).toContain('Ask AI');
       expect(btn().getAttribute('aria-pressed')).toBe('false');
       expect(btn().classList).not.toContain('active');
       state.open$.next(true);

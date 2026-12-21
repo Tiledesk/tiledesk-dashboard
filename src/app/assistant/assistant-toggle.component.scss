@@ -3,55 +3,70 @@
   display: contents;
 }
 
+.assistant-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--navbar-border-color, #e4e4e7);
+  margin: 0 8px;
+  list-style: none;
+  flex-shrink: 0;
+}
+
+.navbar-assistant-item {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+
 .assistant-toggle {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid transparent;
+  gap: 7px;
+  height: 24px;
+  padding: 0 10px 0 3px;
+  border: 1px solid var(--navbar-border-color, #e4e4e7);
   border-radius: 8px;
-  background: transparent;
-  color: #647491;
+  background: var(--navbar-background-color, #ffffff);
+  color: var(--navbar-text-color, #18181b);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
-  .material-icons {
-    font-size: 22px;
-  }
-
   &:hover {
-    background: #eff2f6;
-    color: #1e2129;
+    background: var(--navbar-menu-hover-background, rgba(0, 0, 0, 0.04));
   }
 
   &:focus-visible {
-    outline: 2px solid var(--blue-20, #2196f3);
+    outline: 2px solid var(--kb-accent, #2196f3);
     outline-offset: 1px;
   }
 
-  // Open: the toggle shows it. The toggle is a dark brand tint with a brand outline and a light brand
-  // icon (>= 7:1 on the tint); the plain brand blue is only ~3:1 against white.
   &.active {
-    background: color-mix(in srgb, var(--blue-20, #2196f3) 25%, var(--sidebar-header-background, #2d323e));
-    border-color: var(--blue-20, #2196f3);
-    color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
+    border-color: var(--kb-accent, #2196f3);
+    background: color-mix(in srgb, var(--kb-accent, #2196f3) 10%, var(--navbar-background-color, #ffffff));
   }
 }
 
-// On the dark bar (open or closed) the rest states read as light-on-dark.
-:host-context(html.td-assistant-enabled) .assistant-toggle {
-  &:not(.active) {
-    color: #fff;
-  }
+.assistant-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #93c5fd;
+  flex-shrink: 0;
 
-  &:not(.active):hover {
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
+  svg.lucide {
+    width: 14px;
+    height: 14px;
   }
+}
 
-  &:focus-visible {
-    outline-color: color-mix(in srgb, var(--blue-20, #2196f3) 55%, #fff);
-  }
+.assistant-toggle__label {
+  color: inherit;
 }

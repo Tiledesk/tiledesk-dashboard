@@ -38,8 +38,9 @@ export function travelTarget(offset: string, viewport: { width: number; height: 
   const raw = (offset || '').trim();
   const column = raw === '100vw' ? viewport.width
     : Number.isFinite(parseFloat(raw)) && raw.endsWith('px') ? parseFloat(raw) : ASSISTANT_DEFAULT_WIDTH;
-  const cardLeft = ASSISTANT_CARD_GAP;
-  const cardRight = column - ASSISTANT_CARD_GAP;
+  // The column is at the right edge of the window.
+  const cardLeft = viewport.width - column + ASSISTANT_CARD_GAP;
+  const cardRight = viewport.width - ASSISTANT_CARD_GAP;
   const width = Math.max(0, Math.min(sourceWidth, Math.round((cardRight - cardLeft) * 0.85)));
   const right = cardRight - BUBBLE_INSET;
   const bottom = viewport.height - ASSISTANT_CARD_GAP - COMPOSER_ALLOWANCE;
@@ -47,7 +48,7 @@ export function travelTarget(offset: string, viewport: { width: number; height: 
 }
 
 /** The "extrapolation" from Home's box into the assistant: a copy of the message leaves the box and
- *  lands in the panel on the left while the dashboard stays on the right. Purely decorative: the message
+ *  lands in the panel on the right while the dashboard stays on the left. Purely decorative: the message
  *  itself goes through the chat protocol, and under prefers-reduced-motion nothing moves. */
 @Injectable({ providedIn: 'root' })
 export class AssistantTravel {

@@ -1,6 +1,6 @@
-// A column under the shared bar (the navbar, 61px) at the left of the window, holding a white card
-// with an 8px gap to the window edge, the bar and the sidebar rail. The rail and the content move right
-// by the column's width (see "Dashboard assistant" in assets/css/demo.scss); the bar does not move.
+// A column under the shared bar (the navbar, 61px) at the right of the window, holding a white card
+// with an 8px gap to the window edge, the bar and the content. The content narrows by the column's width
+// (see "Dashboard assistant" in assets/css/demo.scss); the sidebar rail and the bar do not move.
 // Hidden by moving it off screen and with visibility, never display:none, so the iframe stays mounted.
 $bar: 61px;
 $gap: 8px;
@@ -8,13 +8,13 @@ $gap: 8px;
 .assistant-panel {
   position: fixed;
   top: $bar;
-  left: 0;
+  right: 0;
   bottom: 0;
   // Above the content, below .cdk-overlay-container (1050): dialogs and menus still paint above it.
   z-index: 1040;
   padding: $gap $gap $gap $gap;
   box-sizing: border-box;
-  transform: translateX(-100%);
+  transform: translateX(100%);
   visibility: hidden;
   transition: transform 0.2s ease, visibility 0s linear 0.2s;
 
@@ -26,7 +26,7 @@ $gap: 8px;
 
   // Expanded, or a window too narrow for a side column: the card fills the area under the bar.
   &.full {
-    right: 0;
+    left: 0;
   }
 
   // The iframe must not swallow the pointer while the handle is dragged across it.
@@ -59,14 +59,14 @@ $gap: 8px;
   border: 0;
 }
 
-// Fills the gap between the card and the rail (its left is the column's width); a slim grip in the
+// Fills the gap between the content and the card (its right is the column's width); a slim grip in the
 // middle says it can be dragged. Above the rail (1052) so its edge can be grabbed too.
 .assistant-resize-handle {
   position: fixed;
   top: $bar;
   bottom: 0;
   width: $gap + 2px;
-  margin-left: -($gap + 1px);
+  margin-right: -($gap + 1px);
   z-index: 1053;
   display: flex;
   align-items: center;

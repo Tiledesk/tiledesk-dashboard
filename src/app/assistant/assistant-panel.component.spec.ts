@@ -273,11 +273,12 @@ describe('AssistantPanelComponent', () => {
       expect(h.tabIndex).toBe(0);
       expect(h.getAttribute('aria-valuemin')).toBe('360');
       expect(h.getAttribute('aria-valuemax')).toBe('540');
-      expect(keydown('ArrowRight').defaultPrevented).toBe(true);
+      // The grip is at the column's left edge: ArrowLeft widens it.
+      expect(keydown('ArrowLeft').defaultPrevented).toBe(true);
       expect(offset()).toBe('436px');
       expect(localStorage.getItem(ASSISTANT_WIDTH_KEY)).toBe('436');
       expect(handle().getAttribute('aria-valuenow')).toBe('436');
-      keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft'); keydown('ArrowLeft');
+      keydown('ArrowRight'); keydown('ArrowRight'); keydown('ArrowRight'); keydown('ArrowRight'); keydown('ArrowRight');
       expect(offset()).toBe('360px');
       keydown('End');
       expect(offset()).toBe('540px');
@@ -291,15 +292,16 @@ describe('AssistantPanelComponent', () => {
       openPanel();
       const frame: HTMLIFrameElement = q('iframe');
       expect(getComputedStyle(frame).pointerEvents).toBe('auto');
-      pointer(handle(), 'pointerdown', 420);
+      // The column is at the right edge: the width is the distance from the pointer to the window's right edge.
+      pointer(handle(), 'pointerdown', 1500);
       fixture.detectChanges();
       expect(getComputedStyle(frame).pointerEvents).toBe('none');
       expect(root.classList).toContain('td-assistant-resizing');
-      pointer(document, 'pointermove', 610);
+      pointer(document, 'pointermove', 1310);
       expect(offset()).toBe('610px');
-      pointer(document, 'pointermove', 5000);
+      pointer(document, 'pointermove', 0);
       expect(offset()).toBe('720px');
-      pointer(document, 'pointerup', 5000);
+      pointer(document, 'pointerup', 0);
       fixture.detectChanges();
       expect(getComputedStyle(frame).pointerEvents).toBe('auto');
       expect(root.classList).not.toContain('td-assistant-resizing');

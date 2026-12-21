@@ -5,7 +5,7 @@
       <iframe #frame *ngIf="mounted" class="assistant-frame" title="Assistant" allow="clipboard-write; microphone"></iframe>
     </div>
   </div>
-  <div *ngIf="open && !full" class="assistant-resize-handle" [class.active]="resizing" [style.left.px]="width"
+  <div *ngIf="open && !full" class="assistant-resize-handle" [class.active]="resizing" [style.right.px]="width"
     role="separator" aria-orientation="vertical" aria-label="Resize assistant" tabindex="0"
     [attr.aria-valuenow]="width" [attr.aria-valuemin]="minWidth" [attr.aria-valuemax]="maxWidth"
     (pointerdown)="onHandlePointerDown($event)" (keydown)="onHandleKeydown($event)">

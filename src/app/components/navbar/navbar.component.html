@@ -4,8 +4,6 @@
 <nav class="navbar navbar-absolute">
 
   <div class="container-fluid">
-    <!-- Assistant toggle (Ctrl/Cmd+Shift+K): at the left of the shared bar; renders nothing when the assistant is off. -->
-    <appdashboard-assistant-toggle class="navbar-assistant-toggle" [label]="'AssistantPanelToggle' | translate"></appdashboard-assistant-toggle>
     <!-- Bootstrap 5: navbar-header removed, navbar-brand directly in container-fluid -->
     <a class="navbar-brand" href="javascript:void(0)" 
        [ngStyle]="{'font-weight': '400', 'padding-left': (isSettingsIcon() && !IS_OPEN_SETTINGS_SIDEBAR) ? '0' : null, 'padding-right': (isSettingsIcon() && !IS_OPEN_SETTINGS_SIDEBAR) ? '0' : null}">
@@ -249,9 +247,6 @@
               [matMenuTriggerFor]="menu" (menuClosed)="onQuotasMenuClosed()"
               [ngClass]="{'quote-modal-btn-no-left-padding': prjct_profile_type === 'free', 'quote-modal-btn-active': isOpenCurrentUsageMenu}"
               (click)="onOpenQuoteMenu()">
-              <mat-icon *ngIf="credits" class="data-usage-icon" [ngClass]="{'data-usage-icon-active': isOpenCurrentUsageMenu}">
-                auto_awesome
-              </mat-icon>
               <svg *ngIf="!credits" class="lucide lucide-chart-pie navbar-lucide-icon data-usage-icon" [ngClass]="{'data-usage-icon-active': isOpenCurrentUsageMenu}" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z" />
                 <path d="M21.21 15.89A10 10 0 1 1 8 2.83" />
@@ -261,7 +256,7 @@
                 [class.credits-chip--warning]="credits.billing?.status === 'payment_failed'">
                 {{ credits.balance?.available | credits }} {{ 'Credits.CreditsShort' | translate }}
               </span>
-              <svg class="lucide lucide-chevron-down navbar-lucide-icon quote-caret-icon" [class.quote-caret-icon--up]="isOpenCurrentUsageMenu" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg *ngIf="!credits" class="lucide lucide-chevron-down navbar-lucide-icon quote-caret-icon" [class.quote-caret-icon--up]="isOpenCurrentUsageMenu" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </a>
@@ -883,6 +878,9 @@
           </li>
 
         </ng-container>
+
+        <!-- Assistant toggle (Ctrl/Cmd+Shift+K): renders divider + Ask AI pill when the assistant is enabled. -->
+        <appdashboard-assistant-toggle class="navbar-assistant-toggle" [label]="'AssistantPanelToggle' | translate"></appdashboard-assistant-toggle>
 
         <!-- <li *ngIf="!project">
           <a style="cursor: pointer;" (click)="goToProjects()">

@@ -7,10 +7,10 @@ import {
 } from './assistant-layout';
 import { AssistantState } from './assistant-state';
 
-/** A column at the left, under the shared bar, holding the chat iframe in a card; the sidebar rail and
- *  the content move right beside it. The dashboard draws nothing in it but the resize grip in the gap
- *  before the rail. Closing only hides it, so
- *  the iframe and the host stay alive and the conversation with them. */
+/** A column at the right, under the shared bar, holding the chat iframe in a card; the content narrows to
+ *  make room and the sidebar rail stays where it is. The dashboard draws nothing in it but the resize grip
+ *  in the gap before the content. Closing only hides it, so the iframe and the host stay alive and the
+ *  conversation with them. */
 @Component({
   selector: 'appdashboard-assistant-panel',
   templateUrl: './assistant-panel.component.html',
@@ -113,7 +113,7 @@ export class AssistantPanelComponent implements OnDestroy {
     event.preventDefault();
     try { (event.target as HTMLElement).setPointerCapture?.(event.pointerId); } catch { /* synthetic pointer */ }
     this.resizing = true;
-    this.grabDelta = this.width - event.clientX;
+    this.grabDelta = this.width - (window.innerWidth - event.clientX);
     document.documentElement.classList.add(ASSISTANT_RESIZING_CLASS);
     // Moves only touch this column and one CSS variable: keep them out of app-wide change detection.
     this.zone.runOutsideAngular(() => {
@@ -126,8 +126,9 @@ export class AssistantPanelComponent implements OnDestroy {
   onHandleKeydown(event: KeyboardEvent): void {
     let next: number | null = null;
     switch (event.key) {
-      case 'ArrowLeft': next = this.width - ASSISTANT_KEY_STEP; break;
-      case 'ArrowRight': next = this.width + ASSISTANT_KEY_STEP; break;
+      // The grip sits at the column's left edge: moving left widens it, moving right narrows it.
+      case 'ArrowLeft': next = this.width + ASSISTANT_KEY_STEP; break;
+      case 'ArrowRight': next = this.width - ASSISTANT_KEY_STEP; break;
       case 'Home': next = this.minWidth; break;
       case 'End': next = this.maxWidth; break;
     }
@@ -139,8 +140,8 @@ export class AssistantPanelComponent implements OnDestroy {
 
   private dragTo(clientX: number): void {
     if (!this.resizing) { return; }
-    // The column starts at the window's left edge, so the pointer's x (plus where it grabbed) is the width.
-    this.setWidth(clientX + this.grabDelta);
+    // The column ends at the window's right edge, so the distance from the pointer to that edge (plus where it grabbed) is the width.
+    this.setWidth(window.innerWidth - clientX + this.grabDelta);
     this.cd.detectChanges();
   }
 

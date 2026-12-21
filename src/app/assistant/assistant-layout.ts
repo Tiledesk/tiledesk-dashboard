@@ -1,6 +1,6 @@
 /** While the assistant exists, the dashboard's navbar is a shared bar across the whole window and,
- *  under it, [assistant card] [sidebar rail] [main content]. Opening moves only the rail and the
- *  content right by the column's width; the bar stays. The shell's CSS reads one custom property and a
+ *  under it, [sidebar rail] [main content] [assistant card]. Opening narrows only the content from the
+ *  right by the column's width; the rail and the bar stay. The shell's CSS reads one custom property and a
  *  few classes on <html> (see "Dashboard assistant" in assets/css/demo.scss). */
 
 export const ASSISTANT_WIDTH_KEY = 'dashboard.assistant.width';

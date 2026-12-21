@@ -25,7 +25,7 @@
     color: var(--navbar-text-color, #e2e8f0) !important;
   }
 
-  .navbar-nav li:not(#usage-stats):not(#upgrade-plan-btn-wpr):not(#expired-subscription-indicator) :is(a, button, i, span, mat-icon, svg.lucide):not(.dropdown-menu *):not(.changelog-count *) {
+  .navbar-nav li:not(#usage-stats):not(#upgrade-plan-btn-wpr):not(#expired-subscription-indicator):not(.navbar-assistant-item) :is(a, button, i, span, mat-icon, svg.lucide):not(.dropdown-menu *):not(.changelog-count *) {
     color: var(--navbar-text-color, #e2e8f0) !important;
   }
 
