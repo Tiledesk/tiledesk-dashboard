@@ -1,5 +1,9 @@
 # tiledesk-dashboard
 
+### 2.11.5
+- Moves the Help Center to the user menu, where it opens a side panel with the help links, the version and the legal links
+- Shows the project switcher in the user menu only to users with the Change project permission
+
 ### 2.11.4
 - Adds the ability to manage the retention of conversation messages and executions
 
