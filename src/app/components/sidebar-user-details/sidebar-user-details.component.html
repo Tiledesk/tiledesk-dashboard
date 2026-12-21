@@ -86,11 +86,11 @@
 
                                             <!-- [ngStyle]="{'margin-top':isChromeVerGreaterThan100 === true ? '-64px' : '6px' }"> -->
     <section class="availability-section"
-      [ngClass]="{ 'availability-section--mpa': isVisibleMPA, 'availability-section--no-mpa': !isVisibleMPA }"
-      [ngStyle]="{'width': isVisibleMPA === false ? '192px' : ''}">
+      [ngClass]="{ 'availability-section--mpa': showProjectSwitcher, 'availability-section--no-mpa': !showProjectSwitcher }"
+      [ngStyle]="{'width': showProjectSwitcher ? '' : '192px'}">
        
         <!--  (change)="changeAvailabilityState(selectedStatus)"  -->
-        <ng-container *ngIf="!isVisibleMPA" id="availability_dropdown_container">
+        <ng-container *ngIf="!showProjectSwitcher" id="availability_dropdown_container">
             <ng-select style="text-align: left;width: 100%;" 
             (change)="changeAvailabilityStateInUserDetailsSidebar(selectedStatus)" 
             [(ngModel)]="selectedStatus" 
@@ -117,7 +117,7 @@
             </ng-select>
         </ng-container>
 
-        <ng-container *ngIf="isVisibleMPA && projects?.length > 0" id="projects_dropdown_container">
+        <ng-container *ngIf="showProjectSwitcher && projects?.length > 0" id="projects_dropdown_container">
             <div class="projects-dropdown-wrapper">
                 <button class="btn projects-dropdown-toggle" (click)="toggleProjectsDropdown()">
                     <span class="projects-dropdown-toggle-label">

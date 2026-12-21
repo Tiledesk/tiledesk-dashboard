@@ -548,66 +548,11 @@
       </div>
     </ng-container>
 
-    <div class="sidebar-separator">
-      <!-- <i class="material-symbols-outlined sidebar-icons">
-        check_indeterminate_small
-      </i> -->
-      <svg xmlns="http://www.w3.org/2000/svg" height="20px" width="20px" viewBox="0 -960 960 960" fill="none">
-        <path d="M240-440v-80h480v80H240Z" />
-      </svg>
-    </div>
-
-    <!-- ---------------------------------------- -->
-    <!-- @ Support   matTooltip="{{companyName}}" -->
-    <!-- ---------------------------------------- -->
-    <div class="sb-last-item" [class.item-active]="SUPPORT_ROUTE_IS_ACTIVE" id="support"
-      matTooltipClass="sb-mat-tooltip"
-      [matTooltip]="isVisibleSupportMenu ? ( 'HelpCenter' | translate ) : (companyName + ' - ver. ' + version)" #tooltip="matTooltip"
-      matTooltipPosition='right' matTooltipHideDelay="100" routerLinkActive="active" (click)="stopScroll()">
-
-      <a id="support-anchor" *ngIf="isVisibleSupportMenu" class="customAncor" [matMenuTriggerFor]="menuSupport"
-        style="cursor: pointer;">
-        <span>
-          <!-- height="20px" width="20px" -->
-          <svg class="lucide lucide-life-buoy" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" />
-            <path d="m4.93 4.93 4.24 4.24" />
-            <path d="m14.83 9.17 4.24-4.24" />
-            <path d="m14.83 14.83 4.24 4.24" />
-            <path d="m9.17 14.83-4.24 4.24" />
-            <circle cx="12" cy="12" r="4" />
-          </svg>
-        </span>
-        <!-- <i class="material-symbols-outlined sidebar-icons">
-          support
-        </i> -->
-      </a>
-      <!-- margin-bottom: 5px; margin-left: 2px;-->
-      <a *ngIf="!isVisibleSupportMenu" class="customAncor" [href]="companySiteUrl" target="_blank">
-        <img [src]="companyLogoNoText" class="img-fluid" style="width: 24px; height: auto;  margin-right: 2px;" />
-      </a>
-    </div>
   </div>
 
 </div>
 
 
-<!-- SIDEBAR MENU OPTIONS-->
-<mat-menu #menuSupport="matMenu" class="menuElementSupport" xPosition="before">
-  <ng-template matMenuContent>
-
-    <!-- {{ INFO_MENU_ITEMS | json}} -->
-    <ng-container *ngFor="let item of INFO_MENU_ITEMS">
-      <button *ngIf="item.status === 'active'" mat-menu-item (click)="onMenuOptionFN(item)">
-        <mat-icon>{{item.icon}}</mat-icon>
-        <span>{{item.label | translate}} </span>
-      </button>
-    </ng-container>
-    <div class="mat-menu-footer">
-      &copy; {{test | date: 'yyyy'}} {{companyName}} ver {{version}}
-    </div>
-  </ng-template>
-</mat-menu>
 
 
 <!-- MODAL - LOGOUT WINDOWS -->

@@ -161,18 +161,6 @@ div > a > i {
   color: var(--sidebar-icon-color);
 }
 
-.sidebar-separator > svg > path {
-  fill: var(--sidebar-inactive-icon);
-}
-
-.sidebar-separator:hover > svg > path {
-  fill: var(--sidebar-inactive-icon);
-}
-
-// .sidebar-separator >  svg {
-//   color: var(--sidebar-icon-color);
-// }
-
 
 svg:hover path,
 svg:hover ellipse {
