@@ -111,7 +111,7 @@ export class SidebarUserDetailsComponent implements OnInit {
     public auth: AuthService,
     private logger: LoggerService,
     private translate: TranslateService,
-    private router: Router,
+    protected router: Router,
     public appConfigService: AppConfigService,
     private usersService: UsersService,
     private uploadImageService: UploadImageService,
