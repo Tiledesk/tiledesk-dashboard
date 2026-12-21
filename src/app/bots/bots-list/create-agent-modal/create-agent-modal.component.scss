@@ -94,7 +94,7 @@
         border: 1px solid var(--home-vbc-border);
         border-radius: 12px;
         background: var(--home-vbc-surface);
-        box-shadow: none;
+        box-shadow: 0 1px 3px #1018281a, 0 1px 2px #1018280f;
         outline: none;
 
         &:focus-within {
