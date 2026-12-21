@@ -1,5 +1,8 @@
 # tiledesk-dashboard
 
+### 2.11.4
+- Adds the ability to manage the retention of conversation messages and executions
+
 ### 2.11.3
 - Restyles SweetAlert confirmation dialogs
 - Restyles the payment and teammate-limit banners
