@@ -1,5 +1,14 @@
 # tiledesk-dashboard
 
+### 2.7.291-stage
+- Restyles the dashboard with a new design
+- Moves the dashboard assistant panel to the right side, with a flush layout and a compact Ask AI button in the navbar
+- Restores the chat in the in-app conversation-detail iframe
+- Adds message retention settings with save confirmation in project settings
+- Groups consecutive chat messages by sender in conversation detail
+- Adds one-time launch codes for the Telegram, Messenger and Twilio SMS channels
+- Fixes the HTTP error handling for WhatsApp integrations
+
 ### 2.7.290-stage
 - **added** (features-2612/calendo-impostazioni): «Calendar» section in the project settings: Calendo calendars, hours, length and step
 - **added** (features-2612/calendo-impostazioni): visit types per calendar (length, pause, instructions, bookable by AI agents)
