@@ -21,14 +21,14 @@
 .sidebar-wrapper {
   position: relative;
   // height: calc(100vh - 44px);
-  height: calc(100vh - 60px);
+  height: calc(100vh - 61px);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: none;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 52px;
+  width: var(--sidebar-width, 52px);
   z-index: 4;
   transition-property: top, bottom, width;
   transition-duration: 0.2s, 0.2s, 0.35s;
@@ -83,6 +83,7 @@
       justify-content: center;
       align-items: center;
       cursor: pointer;
+      text-decoration: none !important;
     }
     span{
       display: flex;
@@ -160,19 +161,6 @@ div > a > i {
   // color: #a9afbb;
   color: var(--sidebar-icon-color);
 }
-
-.sidebar-separator > svg > path {
-  fill: var(--sidebar-inactive-icon);
-}
-
-.sidebar-separator:hover > svg > path {
-  fill: var(--sidebar-inactive-icon);
-}
-
-// .sidebar-separator >  svg {
-//   color: var(--sidebar-icon-color);
-// }
-
 
 svg:hover path,
 svg:hover ellipse {
@@ -539,8 +527,9 @@ button.close {
 .logo {
   background-color: var(--sidebar-header-background) !important;
   padding-bottom: 5px;
-  min-height: 60px;
-  width: 52px; // for SMALL SIDEBAR (52px, Tidio reference)
+  min-height: 61px;
+  width: var(--sidebar-width, 52px);
+  transition: width 0.35s ease;
 }
 
 .logo-img-wpr {
@@ -1641,4 +1630,204 @@ div.item-active a span svg.lucide *,
 .item-active svg.lucide * {
   fill: none !important;
   stroke: currentColor !important;
+}
+
+// -----------------------------------------------------------------------------
+// Expandable sidebar (Replit / ChatGPT pattern)
+// -----------------------------------------------------------------------------
+.nav-custom > div > a > span.sb-item-label,
+.sb-item-label {
+  display: none;
+  font-family: var(--font-family);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--sidebar-icon-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+:host-context(body.sidebar-expanded) {
+  .logo {
+    // Raise the logo stacking context so the projects popover (child of .logo)
+    // paints above .sidebar-wrapper (z-index 4, later in DOM).
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px 0 8px;
+
+    .avatar-container {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      flex-shrink: 0;
+      order: 2;
+    }
+  }
+
+  .sb-project-dropdown-btn {
+    order: 1;
+  }
+
+  .sb-project-dropdown-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--sidebar-project-pill-background, #f1f5f9);
+    color: var(--sidebar-color, var(--sidebar-icon-color));
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover:not(:disabled),
+    &.sb-project-dropdown-btn--open {
+      background-color: var(--sidebar-project-pill-hover, #e2e8f0);
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: 1;
+    }
+  }
+
+  .sb-project-dropdown-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .sb-project-dropdown-caret {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    opacity: 0.75;
+  }
+
+  .nav-custom {
+    align-items: stretch;
+    padding: 0 8px;
+
+    > div {
+      justify-content: flex-start;
+      width: 100%;
+
+      > a {
+        width: 100%;
+        justify-content: flex-start;
+        padding: 0 10px;
+        gap: 10px;
+      }
+
+      &:hover > a .sb-item-label {
+        color: var(--sidebar-hover-icon-color);
+      }
+    }
+  }
+
+  div.item-active > a .sb-item-label,
+  div.is-active > a .sb-item-label {
+    color: var(--sidebar-active-icon);
+    font-weight: 500;
+  }
+
+  .nav-custom > div > a > span.sb-item-label,
+  .sb-item-label {
+    display: inline-block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sidebar-beta-badge {
+    right: 10px;
+    left: auto;
+  }
+}
+
+.sb-projects-popover {
+  position: fixed;
+  top: 61px;
+  left: 8px;
+  z-index: 1060;
+  min-width: 210px;
+  max-width: 260px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 4px 0;
+  border-radius: 8px;
+  background-color: var(--navbar-menu-background, #fff);
+  border: 1px solid var(--navbar-menu-border-color, rgba(0, 0, 0, 0.08));
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.14), 0 2px 6px rgba(16, 24, 40, 0.06);
+  color: var(--navbar-menu-text-color, #1e293b);
+
+  .sb-projects-popover-item {
+    width: 100%;
+    min-height: 34px;
+    padding: 6px 14px;
+    border: none;
+    background: transparent;
+    color: var(--navbar-menu-text-color, #1e293b);
+    font-family: var(--font-family);
+    font-size: 13px;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover,
+    &:focus,
+    &:active {
+      background-color: var(--navbar-menu-hover-background);
+      color: var(--navbar-menu-check-color);
+      outline: none;
+    }
+
+    &.sb-projects-menu-item--selected {
+      background-color: var(--navbar-menu-hover-background);
+      color: var(--navbar-menu-check-color);
+      font-weight: 500;
+    }
+  }
+
+  .sb-projects-popover-item-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+
+  .sb-projects-menu-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .sb-projects-menu-divider {
+    height: 1px;
+    margin: 4px 0;
+    background-color: var(--navbar-menu-border-color, rgba(0, 0, 0, 0.08));
+  }
+
+  .sb-projects-menu-label {
+    padding: 4px 14px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--home-vbc-text-muted, #7695a5);
+    pointer-events: none;
+  }
 }

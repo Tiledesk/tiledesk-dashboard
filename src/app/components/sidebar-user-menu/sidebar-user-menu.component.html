@@ -37,9 +37,9 @@
   </div>
 
   <!-- Sezione disponibilità -->
-  <div class="sum-divider" *ngIf="!isVisibleMPA || (isVisibleMPA && projects?.length > 0)"></div>
+  <div class="sum-divider" *ngIf="!showProjectSwitcher || (showProjectSwitcher && projects?.length > 0)"></div>
 
-  <div class="sum-section sum-section--status" *ngIf="!isVisibleMPA" id="availability_dropdown_container">
+  <div class="sum-section sum-section--status" *ngIf="!showProjectSwitcher" id="availability_dropdown_container">
     <ng-select
       style="text-align: left; width: 100%;"
       class="sum-status-select"
@@ -61,7 +61,7 @@
     </ng-select>
   </div>
 
-  <div class="sum-section sum-section--status" *ngIf="isVisibleMPA && projects?.length > 0" id="projects_dropdown_container">
+  <div class="sum-section sum-section--status" *ngIf="showProjectSwitcher && projects?.length > 0" id="projects_dropdown_container">
     <div class="sum-projects-dropdown" [class.open]="openDropdownProjects">
       <button type="button" class="sum-projects-trigger" (click)="toggleProjectsDropdown()">
         <span class="sum-projects-trigger-left">
