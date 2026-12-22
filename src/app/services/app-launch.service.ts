@@ -27,6 +27,19 @@ const LAUNCH_CODE_STORE_APPS = {
   [APPS_TITLE.TWILIO_SMS]: INTEGRATIONS_KEYS.TWILIO_SMS
 };
 
+/**
+ * Did the apps API (tiledesk-apps, which knows only the legacy tokens) turn a Keycloak session away?
+ * dual: 401, or 403 without a token. keycloak mode: any 4xx, because without its own key the server does not mount the
+ * apps API at all and the request falls through to the project routes, which answer 400.
+ */
+export function isRefusedByAppsApi(session: { active: boolean; mode?: string }, err: any): boolean {
+  const status = err && err.status;
+  if (!session.active || !status) {
+    return false;
+  }
+  return session.mode === 'keycloak' ? status >= 400 && status < 500 : status === 401 || status === 403;
+}
+
 @Injectable({
   providedIn: 'root'
 })

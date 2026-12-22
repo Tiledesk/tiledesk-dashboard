@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { Subscription } from 'rxjs'
 import { KeycloakSessionService } from '../core/keycloak-session'
+import { isRefusedByAppsApi } from '../services/app-launch.service';
 import { LoggerService } from '../services/logger/logger.service';
 import { NotifyService } from 'app/core/notify.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -403,7 +404,7 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
     }, (error) => {
       this.logger.error('[APP-STORE] - getApps ERROR  ', error);
       this.showSpinner = false;
-      this.appsRefused = this.keycloakSession.active && !!error && (error.status === 401 || error.status === 403);
+      this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error);
     }, () => {
       this.logger.log('[APP-STORE] getApps * COMPLETE *');
       this.getInstallations().then((res: any) => {

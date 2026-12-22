@@ -14,7 +14,7 @@ import { ProjectPlanService } from 'app/services/project-plan.service';
 import { PLAN_NAME } from 'app/utils/util';
 import { AppStoreService } from 'app/services/app-store.service';
 import { KeycloakSessionService } from 'app/core/keycloak-session';
-import { AppLaunchService } from 'app/services/app-launch.service';
+import { AppLaunchService, isRefusedByAppsApi } from 'app/services/app-launch.service';
 import { environment } from 'environments/environment';
 import { AppConfigService } from 'app/services/app-config.service';
 
@@ -372,6 +372,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   }
 
   async getApps() {
+    this.appsRefused = false;
 
     return new Promise((resolve) => {
       this.appService.getApps().subscribe((response: any) => {
@@ -506,7 +507,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       }, (error) => {
         this.logger.error("--> error getting apps: ", error)
         if (this.keycloakSession.active) {
-          this.appsRefused = error && (error.status === 401 || error.status === 403);
+          this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error);
           resolve(false); // the other integrations do not need the apps
         }
       })

@@ -42,6 +42,7 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
     
     this.showSpinner = true;
     this.appUnavailable = false;
+    this.URL = undefined; // never the previous app's page while this one waits for its credential
     this.logger.log("id_project: ", this.id_project);
     this.logger.log("renderUlr: ", this.renderUrl);
 

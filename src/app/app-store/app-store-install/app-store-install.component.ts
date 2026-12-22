@@ -5,8 +5,9 @@ import { DomSanitizer } from '@angular/platform-browser'
 import { Location } from '@angular/common';
 import { AppStoreService } from 'app/services/app-store.service';
 import { KeycloakSessionService } from '../../core/keycloak-session';
-import { AppLaunchService } from 'app/services/app-launch.service';
-import { Subscription } from 'rxjs';
+import { AppLaunchService, isRefusedByAppsApi } from 'app/services/app-launch.service';
+import { EMPTY, Observable, Subject, Subscription } from 'rxjs';
+import { catchError, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { LoggerService } from '../../services/logger/logger.service';
 import { RoleService } from 'app/services/role.service';
@@ -20,6 +21,7 @@ import { RoleService } from 'app/services/role.service';
 export class AppStoreInstallComponent implements OnInit {
 
   subscription: Subscription;
+  private unsubscribe$: Subject<any> = new Subject<any>();
   URL: any;
   iframeHeight: any;
   actualHeight: any;
@@ -93,6 +95,8 @@ export class AppStoreInstallComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
     // if ( this.subscription) {
     // this.subscription.unsubscribe();
     // }
@@ -109,97 +113,104 @@ export class AppStoreInstallComponent implements OnInit {
 
 
   getRouteParams() {
-    // console.log("[APP-STORE-INSTALL] app url: NK", this.appurl);
+    // switchMap: going to another app drops whatever the previous one is still waiting for
+    this.route.params.pipe(
+      tap((params) => this.resetForApp(params)),
+      switchMap((params) => this.appStoreService.getAppDetail(params.appid).pipe(
+        catchError((err) => {
+          this.onAppDetailError(err);
+          return EMPTY;
+        }),
+        switchMap((res) => this.launch(params, res)),
+        catchError((err) => { // e.g. a broken app record: the next app must still open
+          this.logger.error('[APP-STORE-INSTALL] - unable to read the app: ', err && err.message);
+          return EMPTY;
+        })
+      )),
+      takeUntil(this.unsubscribe$)
+    ).subscribe();
+  }
+
+  private resetForApp(params: any) {
+    this.logger.log('[APP-STORE-INSTALL] - GET ROUTE PARAMS ', params);
+    this.projectId = params.projectid
     this.showSpinner = true;
-    this.route.params.subscribe((params) => {
-      this.projectId = params.projectid
-      this.appUnavailable = false;
-      this.logger.log('[APP-STORE-INSTALL] - GET ROUTE PARAMS ', params);
-      if (params.calledby && params.calledby === 'h') {
-        this.calledBy = 'home'
+    this.appUnavailable = false;
+    this.URL = undefined;
+    this.appurl = undefined;
+    const spinnerElem = document.querySelector('.stretchspinner_in_app_install');
+    if (spinnerElem) {
+      spinnerElem.classList.remove('hide-stretchspinner'); // the previous app's load hid it
+    }
+    if (params.calledby && params.calledby === 'h') {
+      this.calledBy = 'home'
+    }
+  }
+
+  private onAppDetailError(err: any) {
+    this.logger.error('[APP-STORE-INSTALL] - GET APP DETAIL ERROR ', err && err.status);
+    if (this.keycloakSession.active) {
+      this.showSpinner = false;
+      this.appUnavailable = isRefusedByAppsApi(this.keycloakSession, err);
+    }
+  }
+
+  /** Opens the app in the iframe, once per emitted user. */
+  private launch(params: any, res: any): Observable<any> {
+    this.logger.log("[APP-STORE-INSTALL] - GET APP DETAIL RESULT: ", res);
+    if (!res) {
+      this.logger.error('Error getting app details')
+      return EMPTY;
+    }
+    this.result = res;
+    this.app_title = this.result.title
+    this.setAppUrl(params.reason);
+
+    return this.auth.user_bs.pipe(switchMap((user) => {
+      if (!user || this.appurl === undefined) {
+        this.logger.log("[APP-STORE-INSTALL] - GET USER TOKEN: FAILED");
+        this.showSpinner = false;
+        return EMPTY;
       }
-
-      this.appStoreService.getAppDetail(params.appid).subscribe((res) => {
-        this.logger.log("[APP-STORE-INSTALL] - GET APP DETAIL RESULT: ", res);
-        if (res) {
-          this.result = res;
-          this.app_title = this.result.title
-
-          if (this.result.version === 'v1') {
-            this.appurl = this.result.installActionURL
-            this.reason = 'Manage'
-            // console.log("[APP-STORE-INSTALL] USE CASE MANAGE - appurl ", this.appurl);
-          } else if (this.result.version === 'v2' && params.reason === 'run') {
-            this.appurl = this.result.runURL
-            this.reason = 'Run'
-            // console.log("[APP-STORE-INSTALL] USE CASE RUN - appurl ", this.appurl);
-          } else if (this.result.version === 'v2' && params.reason === 'configure') {
-
-            this.appurl = this.result.installActionURL
-            // console.log("[APP-STORE-INSTALL] USE CASE CONFIGURE - appurl ", this.appurl);
-            this.reason = 'Configure'
-          } else if ((this.result.version === 'v2' || this.result.version === 'v1') && params.reason === 'detail') {
-            // console.log("[APP-STORE-INSTALL] HERE FOR DETAILS  ");
-            if (this.result.learnMore) {
-              const learnMoreParsed = JSON.parse(this.result.learnMore)
-              // console.log("[APP-STORE-INSTALL] HERE FOR DETAILS learnMoreParsed ", learnMoreParsed);
-              this.appurl = learnMoreParsed.url;
-              // console.log("[APP-STORE-INSTALL] HERE FOR DETAILS PARSED LEARN URL ", this.appurl);
-
-              this.reason = 'Detail'
-            }
-          }
-          this.auth.user_bs.subscribe((user) => {
-            if (user && this.appurl !== undefined) {
-              this.TOKEN = user.token
-
-              // use case 1 -> https://cms.tiledesk.com/
-              // use case 2 -> https://cms.tiledesk.com/?version=v3
-
-              let qsCharacterSeparator = ""
-              const appurlHasQueryParams = this.hasQueryParams(this.appurl)
-              // console.log('APP URL this.appurl', this.appurl)
-              // console.log('APP URL appurlHasQueryParams', appurlHasQueryParams)
-              if (appurlHasQueryParams === false) {
-                qsCharacterSeparator = '?'
-              } else {
-                qsCharacterSeparator = '&'
-              }
-              // this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(parsed_json.installActionURL + '?project_id=' + params.projectid + '&app_id=' + params.appid + '&token=' + this.TOKEN);
-              const launchApp = this.reason === 'Detail' ? undefined : AppLaunchService.appForStoreApp(this.result);
-              this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN).subscribe((credentials) => {
-                this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&' + credentials);
-                // console.log("[APP-STORE-INSTALL] - URL IFRAME: ", this.URL)
-                this.appUnavailable = false;
-                if (this.URL) {
-                  setTimeout(() => {
-                    this.getIframeHasLoaded(this.result)
-                  }, 0);
-
-                }
-              }, (err) => {
-                this.logger.error("[APP-STORE-INSTALL] - unable to open the app: ", err && err.message);
-                this.showSpinner = false;
-                this.appUnavailable = this.keycloakSession.active;
-              });
-
-            } else {
-              this.logger.log("[APP-STORE-INSTALL] - GET USER TOKEN: FAILED");
-              this.showSpinner = false;
-            }
-          });
-        } else {
-          this.logger.error('Error getting app details')
-        }
-      }, (err) => {
-        this.logger.error('[APP-STORE-INSTALL] - GET APP DETAIL ERROR ', err && err.status);
-        if (this.keycloakSession.active) {
-          // The apps API knows only the legacy tokens: it answers 401 (403 without a token) to a Keycloak session.
+      this.TOKEN = user.token
+      // use case 1 -> https://cms.tiledesk.com/
+      // use case 2 -> https://cms.tiledesk.com/?version=v3
+      const qsCharacterSeparator = this.hasQueryParams(this.appurl) ? '&' : '?'
+      const launchApp = this.reason === 'Detail' ? undefined : AppLaunchService.appForStoreApp(this.result);
+      return this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN).pipe(
+        tap((credentials) => {
+          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&' + credentials);
+          this.appUnavailable = false;
+          setTimeout(() => {
+            this.getIframeHasLoaded(this.result)
+          }, 0);
+        }),
+        catchError((err) => {
+          this.logger.error("[APP-STORE-INSTALL] - unable to open the app: ", err && err.message);
           this.showSpinner = false;
-          this.appUnavailable = err && (err.status === 401 || err.status === 403);
-        }
-      })
-    })
+          this.appUnavailable = this.keycloakSession.active;
+          return EMPTY;
+        })
+      );
+    }));
+  }
+
+  private setAppUrl(reason: string) {
+    if (this.result.version === 'v1') {
+      this.appurl = this.result.installActionURL
+      this.reason = 'Manage'
+    } else if (this.result.version === 'v2' && reason === 'run') {
+      this.appurl = this.result.runURL
+      this.reason = 'Run'
+    } else if (this.result.version === 'v2' && reason === 'configure') {
+      this.appurl = this.result.installActionURL
+      this.reason = 'Configure'
+    } else if (this.result.version === 'v2' && reason === 'detail') {
+      if (this.result.learnMore) {
+        this.appurl = JSON.parse(this.result.learnMore).url;
+        this.reason = 'Detail'
+      }
+    }
   }
 
   hasQueryParams(url) {
@@ -218,7 +229,9 @@ export class AppStoreInstallComponent implements OnInit {
         // let spinnerElem = document.getElementsByClassName("stretchspinner_in_app_install")  as HTMLCollectionOf<HTMLElement>;
         // self.logger.log('[APP-STORE-INSTALL] GET iframeDoc readyState spinnerElem', spinnerElem)
         // console.log('[APP-STORE-INSTALL] GET iframeDoc readyState spinnerElem', spinnerElem)
-        spinnerElem.classList.add("hide-stretchspinner")
+        if (spinnerElem) { // already gone when an earlier attempt failed
+          spinnerElem.classList.add("hide-stretchspinner")
+        }
 
         // console.log("[APP-STORE-INSTALL]  - app", app)
         if (app.version === 'v2' && app.where.appsstore === true) {

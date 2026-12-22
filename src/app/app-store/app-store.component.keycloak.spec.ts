@@ -39,7 +39,7 @@ describe('AppStoreComponent.installationUrl', () => {
 describe('AppStoreComponent: the apps API refuses the app list', () => {
   const APP = { _id: 'A1', title: 'Some app', description: 'd', createdBy: 'someone', version: 'v2', where: { appsstore: true } };
 
-  async function open(active: boolean, apps: Observable<any>) {
+  async function open(active: boolean, apps: Observable<any>, mode?: string) {
     TestBed.configureTestingModule({
       declarations: [AppStoreComponent],
       imports: [TranslateModule.forRoot()],
@@ -48,7 +48,7 @@ describe('AppStoreComponent: the apps API refuses the app list', () => {
         { provide: AppStoreService, useValue: { getApps: () => apps, getInstallation: () => Promise.resolve([]) } },
         { provide: LoggerService, useValue: { log: () => { }, error: () => { }, warn: () => { } } },
         { provide: BrandService, useValue: { getBrand: () => ({ DOCS: true }) } },
-        { provide: KeycloakSessionService, useValue: { active } },
+        { provide: KeycloakSessionService, useValue: { active, mode } },
         ...[Router, AuthService, NotifyService, ProjectPlanService, UsersService, AppConfigService, ActivatedRoute, FaqKbService,
           MatDialog, RoleService, RolesService].map((provide) => ({ provide, useValue: {} })),
       ]
@@ -69,6 +69,14 @@ describe('AppStoreComponent: the apps API refuses the app list', () => {
       expect(p.notice && p.notice.textContent).toContain('AppStoreAppsUnavailable');
       expect(p.spinner).toBeNull();
     });
+  });
+  it('keycloak mode: the apps API is not mounted (400) -> the notice, no spinner', async () => {
+    const p = await open(true, throwError({ status: 400 }), 'keycloak');
+    expect(p.notice && p.notice.textContent).toContain('AppStoreAppsUnavailable');
+    expect(p.spinner).toBeNull();
+  });
+  it('dual: 400 stays as it is, no notice', async () => {
+    expect((await open(true, throwError({ status: 400 }), 'dual')).notice).toBeNull();
   });
   it('keycloak: another error (500) stays as it is, no notice', async () => {
     const p = await open(true, throwError({ status: 500 }));
