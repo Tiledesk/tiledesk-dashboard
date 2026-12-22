@@ -1,5 +1,10 @@
 # tiledesk-dashboard
 
+### 2.11.6
+- Separates visibility controls for Twilio Voice and ElevenLabs integrations
+- Aligns visibility of the widget Voice streaming mode setting and button with ElevenLabs
+- Aligns the Save and Configure list buttons in Widget Setup to the design system typography
+
 ### 2.11.5
 - Moves the Help Center to the user menu, where it opens a side panel with the help links, the version and the legal links
 - Shows the project switcher in the user menu only to users with the Change project permission
