@@ -24,6 +24,7 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
   private refreshTimer?: ReturnType<typeof setTimeout>;
   private userSub?: Subscription;
   private routeSub?: Subscription;
+  private projectSub?: Subscription;
   private projectId: string | null = null;
   private tiledeskJwt: string | null = null;
   private postMessageTargetOrigin = '*';
@@ -79,6 +80,12 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
           this.fetchTokenAndSetUrl();
         }
       });
+      // The route can move before the project does: the URL waits for the route's project (its timezone).
+      this.projectSub = this.auth.project_bs.subscribe(() => {
+        if (this.embedRequestStarted && this.routeProject()) {
+          this.fetchTokenAndSetUrl();
+        }
+      });
     }
   }
 
@@ -101,6 +108,7 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
     }
     this.userSub?.unsubscribe();
     this.routeSub?.unsubscribe();
+    this.projectSub?.unsubscribe();
   }
 
   private setPostMessageTargetFromConfig(): void {
@@ -147,6 +155,13 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
    */
   private resolveProjectTimezone(): string {
     return resolveProjectTimezoneFromHours(this.auth.project_bs.getValue());
+  }
+
+  /** The current project when it is the route's one; null while it is still the previous project (or none). */
+  private routeProject(): any | null {
+    const project: any = this.auth.project_bs.getValue();
+    const id = project?._id ?? project?.id_project?._id ?? project?.id_project;
+    return id && id === this.projectId ? project : null;
   }
 
   private fetchTokenAndSetUrl(): void {
@@ -201,6 +216,11 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
    * (a new one would reload the iframe).
    */
   private showKeycloakEmbed(): void {
+    if (!this.routeProject()) {
+      // Another project's timezone would bucket and label the charts wrongly: wait for project_bs.
+      this.loading = true;
+      return;
+    }
     const url = this.embedService.keycloakEmbedUrl(this.projectId, undefined, this.resolveProjectTimezone());
     if (!url) {
       this.embedUrl = null;

@@ -29,6 +29,7 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
   let claims: any;
   let user_bs: BehaviorSubject<any>;
   let route: any;
+  let project_bs: BehaviorSubject<any>;
 
   function setup(authMode: string, signedIn: boolean, embedBase: string = EMBED) {
     fake = fakeAuthSession({ token: 'kc-session-token' });
@@ -41,6 +42,7 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
       keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' }
     };
     user_bs = new BehaviorSubject<any>({ _id: 'u1', token: signedIn ? 'Bearer kc-session-token' : 'JWT legacy.jwt.value' });
+    project_bs = new BehaviorSubject<any>({ _id: 'P1' });
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       declarations: [AnalyticsNewComponent, HomeAnalyticsEmbedComponent, TranslateStubPipe],
@@ -50,7 +52,7 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
         { provide: AppConfigService, useValue: { getConfig: () => cfg } },
         { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
         { provide: LoggerService, useValue: { log() { }, error() { }, warn() { }, debug() { } } },
-        { provide: AuthService, useValue: { user_bs, project_bs: new BehaviorSubject<any>({ _id: 'P1' }) } },
+        { provide: AuthService, useValue: { user_bs, project_bs } },
         { provide: ActivatedRoute, useValue: route },
         { provide: Router, useValue: { navigate() { } } },
       ],
@@ -172,13 +174,24 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
       const url = new URL(srcOf(fixture));
       expect(url.origin + url.pathname).toBe(EMBED);
       expect(url.searchParams.get('project_id')).toBe('P1');
-      expect(!!url.searchParams.get('timezone')).toBe(true); // the analytics ranges follow the project's timezone
+      // The analytics ranges follow the project's timezone; this project has none saved: the browser's.
+      expect(url.searchParams.get('timezone')).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
       expect(url.hash).toBe('#who=s1%7C');
       expect(/token/i.test(url.href)).toBe(false);
       fixture.destroy();
       const home = mountHome();
       expect(srcOf(home)).toBe(EMBED + '?project_id=P1&context=home#who=s1%7C');
       home.destroy();
+    });
+
+    it(`${mode}: the iframe gets the project's exact timezone, encoded`, async () => {
+      setup(mode, true);
+      project_bs.next({ _id: 'P1', operatingHours: JSON.stringify({ tzname: 'Etc/GMT+5' }) });
+      await signIn();
+      const fixture = mountComponent();
+      expect(new URL(srcOf(fixture)).searchParams.get('timezone')).toBe('Etc/GMT+5');
+      expect(srcOf(fixture)).toBe(EMBED + '?project_id=P1&timezone=Etc%2FGMT%2B5#who=s1%7C');
+      fixture.destroy();
     });
 
     it(`${mode}: no message with a token, on load or on a refresh request`, async () => {
@@ -219,6 +232,7 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     const fixture = mountComponent();
     fixture.componentInstance.onAnalyticsIframeLoad();
     goToProject('P2');
+    project_bs.next({ _id: 'P2' });
     expect(new URL(srcOf(fixture)).searchParams.get('project_id')).toBe('P2');
     expect(fixture.componentInstance.loading).toBe(true);
     fixture.destroy();
@@ -227,6 +241,33 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     home.componentInstance.ngOnChanges({ projectId: new SimpleChange('P1', 'P2', false) });
     expect(new URL(srcOf(home)).searchParams.get('project_id')).toBe('P2');
     home.destroy();
+  });
+
+  it("keycloak: after a project switch the iframe gets the new project's timezone, never the previous one's", async () => {
+    setup('keycloak', true);
+    project_bs.next({ _id: 'P1', operatingHours: JSON.stringify({ tzname: 'Europe/Rome' }) });
+    await signIn();
+    const fixture = mountComponent();
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    const first = srcOf(fixture);
+    expect(first).toBe(EMBED + '?project_id=P1&timezone=Europe%2FRome#who=s1%7C');
+    // The route moves first; the project is still the previous one: wait for it, build nothing yet.
+    goToProject('P2');
+    expect(srcOf(fixture)).toBe(first);
+    expect(fixture.componentInstance.loading).toBe(true);
+    project_bs.next({ _id: 'P2', operatingHours: { tzname: 'Etc/GMT+5' } });
+    expect(srcOf(fixture)).toBe(EMBED + '?project_id=P2&timezone=Etc%2FGMT%2B5#who=s1%7C');
+    // The same project again keeps the same iframe source.
+    const before = fixture.componentInstance.embedUrl;
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    project_bs.next({ ...project_bs.value });
+    expect(fixture.componentInstance.embedUrl === before).toBe(true);
+    // The project first, then the route: the new project's timezone too.
+    project_bs.next({ _id: 'P3', operatingHours: { tzname: 'Asia/Tokyo' } });
+    expect(srcOf(fixture)).toBe(EMBED + '?project_id=P2&timezone=Etc%2FGMT%2B5#who=s1%7C');
+    goToProject('P3');
+    expect(srcOf(fixture)).toBe(EMBED + '?project_id=P3&timezone=Asia%2FTokyo#who=s1%7C');
+    fixture.destroy();
   });
 
   it('keycloak: an unchanged URL keeps the same iframe source', async () => {
