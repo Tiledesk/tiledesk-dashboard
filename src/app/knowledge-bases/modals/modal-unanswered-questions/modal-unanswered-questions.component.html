@@ -18,9 +18,13 @@
   
         <button type="button" class="btn btn-outlined export-to-csv-btn" [matMenuTriggerFor]="unansweredExportFormatMenu">
           {{ 'Export' | translate }}
-          <span class="material-icons" style="vertical-align: middle; margin-left: 4px;">
-            save_alt
-          </span>
+          <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true" style="vertical-align: middle; margin-left: 6px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
         </button>
         <mat-menu #unansweredExportFormatMenu="matMenu">
           <button mat-menu-item type="button" (click)="downloadUnansweredQuestions('csv')">
@@ -35,9 +39,13 @@
       <div *ngIf="listMode === 'answered'" class="kb-stats-download" >
         <button type="button" class="btn btn-outlined export-to-csv-btn" [matMenuTriggerFor]="answeredExportFormatMenu">
           {{ 'Export' | translate }}
-          <span class="material-icons" style="vertical-align: middle; margin-left: 4px;">
-            save_alt
-          </span>
+          <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+            viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true" style="vertical-align: middle; margin-left: 6px;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" x2="12" y1="15" y2="3"></line>
+          </svg>
         </button>
         <mat-menu #answeredExportFormatMenu="matMenu">
           <button mat-menu-item type="button" (click)="downloadAnsweredQuestions('csv')">

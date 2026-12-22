@@ -138,7 +138,8 @@
             svg {
                 width: 18px;
                 height: 18px;
-                fill: var(--kb-text);
+                fill: none;
+                stroke: var(--kb-text);
             }
 
             &:hover {

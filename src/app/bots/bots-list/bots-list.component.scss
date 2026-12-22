@@ -652,7 +652,8 @@ input[type="checkbox"]:disabled {
   color: var(--text-primary) !important;
 
   svg {
-    fill: var(--text-primary);
+    stroke: var(--text-primary);
+    fill: none;
   }
 
   &:hover:not(:disabled) {
