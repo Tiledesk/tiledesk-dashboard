@@ -8,7 +8,7 @@
   <ng-container *ngIf="isAuthorized; else unauthorizedTplAuth"> -->
 
     <div style="height: 87px; position: relative;">
-      <ul class="bottom-nav" *ngIf="OPEN_RIGHT_SIDEBAR === false" style="top: 60px; position: absolute; width: 100%;">
+      <ul class="bottom-nav" *ngIf="OPEN_RIGHT_SIDEBAR === false" style="top: 50px; position: absolute; width: 100%;">
         <ng-container *ngIf="hasDefaultRole">
           <li *ngIf="ROLE_IS_AGENT === false" (click)="seeIamAgentRequests(seeAll = !seeAll)"
             class="btn-with-border-effect" [ngClass]="
