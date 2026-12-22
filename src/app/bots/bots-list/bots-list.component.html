@@ -1006,40 +1006,30 @@
                   </div>
                 </div>
 
-                <div class="pagination-controls" *ngIf="faqkbList && faqkbList.length > pageSize"> 
-                  
-                  <!-- <div class="input-group"> -->
+                <div class="card--footer" style="text-align:center" *ngIf="faqkbList && faqkbList.length > pageSize">
+                  <div class="input-group-wpr">
+                    <div class="contacts-paginantion">
+                      <div class="input-group">
+                        <span class="input-group-btn left-btn">
+                          <button [disabled]="currentPage === 1" class="btn btn-tdblu" type="button" (click)="prevPage()">
+                            <span class="material-icons">keyboard_arrow_left</span>
+                          </button>
+                        </span>
 
-                    <!-- <span class="input-group-btn" style="padding-right:0px;  padding-left: 0px;"> -->
-                      <button  class="btn " (click)="prevPage()" 
-                        style="border-bottom-right-radius: 0px !important; border-top-right-radius: 0px !important;    border-top-left-radius: 9999px !important;
-                          border-bottom-left-radius: 9999px !important;
-                          box-shadow: unset; background-color: var(--blue-20);"
-                        [disabled]="currentPage === 1">
-                        <!-- <span class="glyphicon glyphicon-chevron-left" aria-hidden="true"></span> -->
-                        <span class="material-icons">keyboard_arrow_left</span>
-                      </button>
-                    <!-- </span> -->
+                        <span class="input-group-btn center-btn">
+                          <button class="btn btn-tdblu" type="button">
+                            {{currentPage}} / {{totalPagesNo_roundToUp}}
+                          </button>
+                        </span>
 
-                    <!-- <span class="input-group-btn" style="padding-right:0px; padding-left: 0px;"> -->
-                      <button class="btn "  style="border-radius: 0px !important;pointer-events: none;  box-shadow: unset;
-                            background-color: var(--blue-20);"> 
-                        {{currentPage}} / {{totalPagesNo_roundToUp}}
-                      </button>
-                    <!-- </span> -->
-
-                    <!-- <span class="input-group-btn" style="padding-right:0px;  padding-left: 0px;"> -->
-                      <button class="btn" (click)="nextPage()" 
-                        style="border-bottom-left-radius: 0px !important; border-top-left-radius: 0px !important; border-bottom-right-radius: 9999px !important;
-                            box-shadow: unset;
-                            background-color: var(--blue-20);
-                            border-top-right-radius: 9999px !important;"
-                        [disabled]="currentPage * pageSize >= faqkbList.length">
-                       <!-- <span class="glyphicon glyphicon-chevron-right" aria-hidden="true"></span> -->
-                        <span class="material-icons">keyboard_arrow_right</span>
-                      </button>
-                    <!-- </span> -->
-                  <!-- </div> -->
+                        <span class="input-group-btn right-btn">
+                          <button [disabled]="currentPage * pageSize >= faqkbList.length" class="btn btn-primary" type="button" (click)="nextPage()">
+                            <span class="material-icons">keyboard_arrow_right</span>
+                          </button>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
               </div>
