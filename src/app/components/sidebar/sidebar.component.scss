@@ -1805,9 +1805,9 @@ div.item-active a span svg.lucide *,
     gap: 6px;
     flex: 1 1 auto;
     min-width: 0;
-    height: 34px;
+    height: 32px;
     padding: 0 10px 0 4px;
-    border: none;
+    border: 1px solid var(--sidebar-project-pill-border, rgba(0, 0, 0, 0.08));
     border-radius: 8px;
     background-color: transparent;
     color: var(--sidebar-color, var(--sidebar-icon-color));
@@ -1817,9 +1817,8 @@ div.item-active a span svg.lucide *,
     cursor: pointer;
     transition: background-color 0.15s ease;
 
-    &:hover:not(:disabled),
-    &.sb-project-dropdown-btn--open {
-      background-color: var(--sidebar-project-pill-hover, #e2e8f0);
+    &:hover:not(:disabled) {
+      background-color: var(--sidebar-bckgrnd-item-hover);
     }
 
     &:disabled {
@@ -1841,6 +1840,11 @@ div.item-active a span svg.lucide *,
     width: 15px;
     height: 15px;
     opacity: 0.75;
+    transition: transform 0.15s ease;
+  }
+
+  .sb-project-dropdown-btn--open .sb-project-dropdown-caret {
+    transform: rotate(180deg);
   }
 
   .nav-custom {
