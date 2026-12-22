@@ -20,7 +20,7 @@ describe('RoleService.checkRoleForCurrentProject without a published project', (
       storedUserJson: () => JSON.stringify(o.user === undefined ? { _id: 'u1' } : o.user),
       project_bs: new BehaviorSubject(o.project === undefined ? null : o.project),
     };
-    const s = new RoleService({ url: o.url || '/project/P1/app-store', navigate } as any, LOG as any, auth, users);
+    const s = new RoleService({ url: o.url || '/project/0123456789abcdef01234567/app-store', navigate } as any, LOG as any, auth, users);
     return { s, getMe, navigate };
   }
   const settled = (p: Promise<any>) => Promise.race([p.then((v) => ({ v }), (e) => ({ e })), new Promise((r) => setTimeout(() => r('pending'), 50))]);
@@ -28,12 +28,28 @@ describe('RoleService.checkRoleForCurrentProject without a published project', (
   it('no project yet: the project of the page address is used, and the check settles granted', async () => {
     const t = svc({});
     expect(await settled(t.s.checkRoleForCurrentProject('app-store'))).toEqual({ v: true });
-    expect(t.getMe.calls.mostRecent().args[1]).toBe('P1');
+    expect(t.getMe.calls.mostRecent().args[1]).toBe('0123456789abcdef01234567');
   });
   it('no project yet: a role left from another project is not trusted, the role is read for this one', async () => {
     const t = svc({ role: 'owner', me: of([{ role: 'agent', rolePermissions: [] }]) });
     expect(await settled(t.s.checkRoleForCurrentProject('app-store'))).toEqual({ v: false });
     expect(t.getMe).toHaveBeenCalled();
+  });
+  [
+    ['a crafted id that decodes into another path', '/project/0123456789abcdef01234567%2Fproject_users%2Fme%3Fx%3D/app-store'],
+    ['a malformed id', '/project/not-an-id/app-store'],
+    ['an id that is too long', '/project/0123456789abcdef012345678/app-store'],
+  ].forEach(([name, url]) => {
+    it(name + ' in the address: no project, refused, nothing asked', async () => {
+      const t = svc({ url });
+      expect(await settled(t.s.checkRoleForCurrentProject('app-store'))).toEqual({ v: false });
+      expect(t.getMe).not.toHaveBeenCalled();
+    });
+  });
+  it('a valid id followed by a query string in the address: that id is used, as is', async () => {
+    const t = svc({ url: '/project/0123456789abcdef01234567?x=%2F' });
+    expect(await settled(t.s.checkRoleForCurrentProject('app-store'))).toEqual({ v: true });
+    expect(t.getMe.calls.mostRecent().args[1]).toBe('0123456789abcdef01234567');
   });
   it('no project anywhere: refused, not an error', async () => {
     const t = svc({ url: '/projects' });

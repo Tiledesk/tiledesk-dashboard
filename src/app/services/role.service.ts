@@ -50,8 +50,10 @@ export class RoleService {
     if (published && published._id) {
       return published._id;
     }
-    const match = /^\/project\/([^\/?#]+)/.exec(this.router.url || '');
-    return match ? decodeURIComponent(match[1]) : undefined;
+    // Only an ObjectId taken as is from the raw path: the id goes into request URLs and navigation paths, so a decoded
+    // segment could name another path (e.g. %2F). Anything else means no project, so the check refuses.
+    const match = /^\/project\/([0-9a-fA-F]{24})(?=[\/?#]|$)/.exec(this.router.url || '');
+    return match ? match[1] : undefined;
   }
 
   private async checkRole(calledby) {

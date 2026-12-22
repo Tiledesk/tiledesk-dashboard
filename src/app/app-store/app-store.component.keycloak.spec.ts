@@ -52,7 +52,7 @@ describe('AppStoreComponent: the apps API refuses the app list', () => {
         ...[Router, AuthService, NotifyService, ProjectPlanService, UsersService, AppConfigService, ActivatedRoute, FaqKbService,
           MatDialog, RolesService].map((provide) => ({ provide, useValue: {} })),
         realRoleCheck
-          ? { provide: RoleService, useFactory: () => new RoleService({ url: '/project/P1/app-store' } as any, { log: () => { }, error: () => { } } as any,
+          ? { provide: RoleService, useFactory: () => new RoleService({ url: '/project/0123456789abcdef01234567/app-store' } as any, { log: () => { }, error: () => { } } as any,
             { storedUserJson: () => '{"_id":"u1"}', project_bs: new BehaviorSubject(null) } as any,
             { project_user_role_bs: new BehaviorSubject(''), projectUser_bs: new BehaviorSubject(null), getProjectUserByUserIdPassingProjectId: () => of([{ role: 'owner' }]) } as any) }
           : { provide: RoleService, useValue: {} },
