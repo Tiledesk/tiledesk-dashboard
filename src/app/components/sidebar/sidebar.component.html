@@ -1,54 +1,19 @@
 <!-- *ngIf="project"  -->
 <div class="logo">
 
-  <div id="sidebaravatar-img-wpr" class="avatar-container tiledesk-nav-avatar" (click)="openUserDetailSidePanel()"
-    [ngClass]="{'small-sidebar-avatar' : SIDEBAR_IS_SMALL === true }">
-
-    <!-- <img id="sidebaravatar-img" class="avatar"
-      *ngIf="userProfileImageExist === true || userImageHasBeenUploaded === true" [src]="getUserProfileImage()"
-      onerror="this.src='assets/img/no_image_user.png'" /> -->
-
-    <!-- --------------------------------------------------- -->
-    <!-- USECASE uploadEngine Firebase -->
-    <!-- --------------------------------------------------- -->
-    <img id="sidebaravatar-img"
-      *ngIf="(userProfileImageExist === true || userImageHasBeenUploaded === true) && UPLOAD_ENGINE_IS_FIREBASE"
-      class="avatar"
-      src="https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/profiles%2F{{currentUserId}}%2Fphoto.jpg?alt=media&{{timeStamp}}"
-      onerror="this.src='assets/img/no_image_user.png'" />
-
-    <!-- --------------------------------------------------- -->
-    <!-- USECASE uploadEngine Native -->
-    <!-- --------------------------------------------------- -->
-    <img id="sidebaravatar-img"
-      *ngIf="(userProfileImageExist === true || userImageHasBeenUploaded === true) && !UPLOAD_ENGINE_IS_FIREBASE"
-      class="avatar"
-      src="{{baseUrl}}files?path=uploads%2Fusers%2F{{currentUserId}}%2Fimages%2Fthumbnails_200_200-photo.jpg&{{timeStamp}}"
-      onerror="this.src='assets/img/no_image_user.png'" />
-
-    <div id="sidebaravatar-no-img" class="avatar"
-      *ngIf="userProfileImageExist !== true && userImageHasBeenUploaded !== true"
-      [ngStyle]="{'background':  'linear-gradient(rgb(255,255,255) -125%,' + user?.fillColour + ')'}">
-      <span id="sidebaravatar-altenative-user-avatar" class="sidebar-altenative-user-avatar">
-        {{ user?.fullname_initial }}
-      </span>
-    </div>
-    <div id="teammate-status-icon" *ngIf="project" class="status-icon" [ngClass]="{
-      'is-user-online' : IS_AVAILABLE === true && IS_INACTIVE === false, 
-      'is-user-offline' : IS_AVAILABLE === false && IS_INACTIVE === false, 
-      'is-user-inactive': IS_AVAILABLE === false && IS_INACTIVE === true, 
-      'small-sidebar-status-icon' : SIDEBAR_IS_SMALL === true  }">
-    </div>
-    <!--  Busy status, click to reset -->
-    <!-- (click)="presentDialogResetBusy()" -->
-    <div id="sidebaravatar-isbusy" *ngIf="IS_BUSY === true" class="sidebar--isBusy-icon-wpr"
-      matTooltipClass="sb-busy-mat-tooltip" matTooltip="{{'Busy' | translate}}" #tooltip="matTooltip"
-      matTooltipPosition='right' matTooltipHideDelay="100">
-      <span class="material-icons sidebar-is-busy-icon">
-        access_time
-      </span>
-    </div>
-  </div>
+  <button type="button" id="sidebar-expand-toggle" class="sb-expand-toggle"
+    (click)="toggleSidebarExpanded()" [attr.aria-expanded]="isSidebarExpanded">
+    <svg *ngIf="!isSidebarExpanded" class="lucide lucide-panel-left-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m14 9 3 3-3 3" />
+    </svg>
+    <svg *ngIf="isSidebarExpanded" class="lucide lucide-panel-left-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect width="18" height="18" x="3" y="3" rx="2" />
+      <path d="M9 3v18" />
+      <path d="m16 15-3-3 3-3" />
+    </svg>
+  </button>
 
   <ng-container *ngIf="isSidebarExpanded && project">
     <button
@@ -617,27 +582,57 @@
       </div>
     </ng-container>
 
-    <!-- ---------------------------------------- -->
-    <!-- @ Expand-Collapse sidebar toggle -->
-    <!-- ---------------------------------------- -->
-    <div class="sb-last-item" id="sidebar-expand-toggle"
-      (click)="toggleSidebarExpanded()">
-      <a class="customAncor" [attr.aria-expanded]="isSidebarExpanded">
-        <span>
-          <svg *ngIf="!isSidebarExpanded" class="lucide lucide-panel-left-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="18" height="18" x="3" y="3" rx="2" />
-            <path d="M9 3v18" />
-            <path d="m14 9 3 3-3 3" />
-          </svg>
-          <svg *ngIf="isSidebarExpanded" class="lucide lucide-panel-left-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="18" height="18" x="3" y="3" rx="2" />
-            <path d="M9 3v18" />
-            <path d="m16 15-3-3 3-3" />
-          </svg>
-        </span>
-      </a>
-    </div>
   </div>
+
+  <button type="button" id="sidebaravatar-user-footer" class="sb-user-footer"
+    (click)="openUserDetailSidePanel()" [title]="(user?.firstname || '') + ' ' + (user?.lastname || '')">
+    <span id="sidebaravatar-img-wpr" class="avatar-container tiledesk-nav-avatar sb-user-avatar"
+      [ngClass]="{'small-sidebar-avatar' : SIDEBAR_IS_SMALL === true }">
+      <img id="sidebaravatar-img"
+        *ngIf="(userProfileImageExist === true || userImageHasBeenUploaded === true) && UPLOAD_ENGINE_IS_FIREBASE"
+        class="avatar"
+        src="https://firebasestorage.googleapis.com/v0/b/{{storageBucket}}/o/profiles%2F{{currentUserId}}%2Fphoto.jpg?alt=media&{{timeStamp}}"
+        onerror="this.src='assets/img/no_image_user.png'" />
+
+      <img id="sidebaravatar-img"
+        *ngIf="(userProfileImageExist === true || userImageHasBeenUploaded === true) && !UPLOAD_ENGINE_IS_FIREBASE"
+        class="avatar"
+        src="{{baseUrl}}files?path=uploads%2Fusers%2F{{currentUserId}}%2Fimages%2Fthumbnails_200_200-photo.jpg&{{timeStamp}}"
+        onerror="this.src='assets/img/no_image_user.png'" />
+
+      <span id="sidebaravatar-no-img" class="avatar"
+        *ngIf="userProfileImageExist !== true && userImageHasBeenUploaded !== true"
+        [ngStyle]="{'background':  'linear-gradient(rgb(255,255,255) -125%,' + user?.fillColour + ')'}">
+        <span id="sidebaravatar-altenative-user-avatar" class="sidebar-altenative-user-avatar">
+          {{ user?.fullname_initial }}
+        </span>
+      </span>
+
+      <span id="teammate-status-icon" *ngIf="project" class="status-icon" [ngClass]="{
+        'is-user-online' : IS_AVAILABLE === true && IS_INACTIVE === false,
+        'is-user-offline' : IS_AVAILABLE === false && IS_INACTIVE === false,
+        'is-user-inactive': IS_AVAILABLE === false && IS_INACTIVE === true,
+        'small-sidebar-status-icon' : SIDEBAR_IS_SMALL === true  }">
+      </span>
+
+      <span id="sidebaravatar-isbusy" *ngIf="IS_BUSY === true" class="sidebar--isBusy-icon-wpr"
+        matTooltipClass="sb-busy-mat-tooltip" matTooltip="{{'Busy' | translate}}" #tooltip="matTooltip"
+        matTooltipPosition='right' matTooltipHideDelay="100">
+        <span class="material-icons sidebar-is-busy-icon">
+          access_time
+        </span>
+      </span>
+    </span>
+
+    <span class="sb-user-identity" *ngIf="isSidebarExpanded && user">
+      <span class="sb-user-name" [title]="(user?.firstname || '') + ' ' + (user?.lastname || '')">
+        {{ user?.firstname }} {{ user?.lastname }}
+      </span>
+      <span class="sb-user-email" [title]="user?.email || ''">
+        {{ user?.email }}
+      </span>
+    </span>
+  </button>
 
 </div>
 
