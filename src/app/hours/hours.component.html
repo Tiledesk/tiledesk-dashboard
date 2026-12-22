@@ -221,16 +221,14 @@
                         <thead>
                           <tr>
                             <th>
-                              <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Day" | translate }}
                               </span>
                             </th>
 
                             <th colspan="2">
-                              <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Status" | translate }}
                               </span>
@@ -247,8 +245,7 @@
 
                             <th>
                               <!--  color: #566787  -->
-                              <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Morning" | translate }}
                               </span>
@@ -257,21 +254,20 @@
                             <th></th>
 
                             <th>
-                              <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Afternoon" | translate }}
                               </span>
                             </th>
 
-                          <tr>
+                          </tr>
                         </thead>
 
                         <tbody>
                           <tr *ngFor="let d of days">
 
                             <td>
-                              <span style="color: #7695a5; font-weight: 400; font-size: 14px;"
+                              <span class="oh-day-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ d.weekday | translate}}
                               </span>
@@ -360,7 +356,7 @@
                                 class="btn btn-secondary btn-sm  btn-circle close_pm disabled"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 3px">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px">
                                   clear
                                 </i>
                               </button>
@@ -370,7 +366,7 @@
                                 class="btn btn-danger btn-sm  btn-circle close_pm" (click)="close_Pm(d?._id)"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 3px">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px">
                                   clear
                                 </i>
                               </button>
@@ -380,7 +376,7 @@
                                 class="btn btn-success btn-sm  btn-circle open_pm" (click)="open_Pm(d?._id)"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 2px;">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px;">
                                   add
                                 </i>
                               </button>

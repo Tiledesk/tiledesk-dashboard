@@ -1116,6 +1116,27 @@ button.close {
 }
 
 // Reset padding on table cell when wrapping
+.oh-table {
+  font-family: var(--font-family);
+
+  .oh-th-label {
+    font-family: var(--font-family);
+    font-size: var(--table-header-label-size);
+    line-height: var(--table-header-label-leading);
+    font-weight: var(--table-header-label-weight);
+    letter-spacing: var(--table-header-label-tracking);
+    color: var(--table-header-color);
+  }
+
+  .oh-day-label {
+    font-family: var(--font-family);
+    font-size: var(--table-row-size);
+    line-height: var(--table-row-leading);
+    font-weight: var(--table-row-weight);
+    color: var(--table-row-color);
+  }
+}
+
 .oh-table td.time-inputs-column {
   @media (max-width: 899px) {
     padding-left: 0 !important; // Remove left padding to ensure alignment
