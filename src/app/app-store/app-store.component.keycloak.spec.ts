@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { NotifyService } from 'app/core/notify.service';
 import { AppConfigService } from 'app/services/app-config.service';
 import { BrandService } from 'app/services/brand.service';
@@ -39,7 +39,7 @@ describe('AppStoreComponent.installationUrl', () => {
 describe('AppStoreComponent: the apps API refuses the app list', () => {
   const APP = { _id: 'A1', title: 'Some app', description: 'd', createdBy: 'someone', version: 'v2', where: { appsstore: true } };
 
-  async function open(active: boolean, apps: Observable<any>, mode?: string) {
+  async function open(active: boolean, apps: Observable<any>, mode?: string, realRoleCheck = false) {
     TestBed.configureTestingModule({
       declarations: [AppStoreComponent],
       imports: [TranslateModule.forRoot()],
@@ -50,12 +50,22 @@ describe('AppStoreComponent: the apps API refuses the app list', () => {
         { provide: BrandService, useValue: { getBrand: () => ({ DOCS: true }) } },
         { provide: KeycloakSessionService, useValue: { active, mode } },
         ...[Router, AuthService, NotifyService, ProjectPlanService, UsersService, AppConfigService, ActivatedRoute, FaqKbService,
-          MatDialog, RoleService, RolesService].map((provide) => ({ provide, useValue: {} })),
+          MatDialog, RolesService].map((provide) => ({ provide, useValue: {} })),
+        realRoleCheck
+          ? { provide: RoleService, useFactory: () => new RoleService({ url: '/project/P1/app-store' } as any, { log: () => { }, error: () => { } } as any,
+            { storedUserJson: () => '{"_id":"u1"}', project_bs: new BehaviorSubject(null) } as any,
+            { project_user_role_bs: new BehaviorSubject(''), projectUser_bs: new BehaviorSubject(null), getProjectUserByUserIdPassingProjectId: () => of([{ role: 'owner' }]) } as any) }
+          : { provide: RoleService, useValue: {} },
       ]
     });
     spyOn(AppStoreComponent.prototype, 'ngOnInit'); // only the list matters here
     const f = TestBed.createComponent(AppStoreComponent);
-    Object.assign(f.componentInstance, { permissionChecked: true, isAuthorized: true, projectId: 'P1' });
+    if (realRoleCheck) {
+      Object.assign(f.componentInstance, { projectId: 'P1' });
+      await f.componentInstance.checkPermissions();
+    } else {
+      Object.assign(f.componentInstance, { permissionChecked: true, isAuthorized: true, projectId: 'P1' });
+    }
     f.componentInstance.getApps();
     await new Promise((r) => setTimeout(r)); // the installations come after the list
     f.detectChanges();
@@ -72,6 +82,11 @@ describe('AppStoreComponent: the apps API refuses the app list', () => {
   });
   it('keycloak mode: the apps API is not mounted (400) -> the notice, no spinner', async () => {
     const p = await open(true, throwError({ status: 400 }), 'keycloak');
+    expect(p.notice && p.notice.textContent).toContain('AppStoreAppsUnavailable');
+    expect(p.spinner).toBeNull();
+  });
+  it('keycloak: before the dashboard has published the project, the page still opens its permission gate and shows the notice', async () => {
+    const p = await open(true, throwError({ status: 401 }), 'keycloak', true);
     expect(p.notice && p.notice.textContent).toContain('AppStoreAppsUnavailable');
     expect(p.spinner).toBeNull();
   });

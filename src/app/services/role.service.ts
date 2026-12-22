@@ -28,7 +28,33 @@ export class RoleService {
     this.logger.log('[ROLE-SERV] setOnUnauthorizedPage:', value);
   }
 
+  /**
+   * Whether the current person may open the page `calledby`. Always settles: granted (true), refused (false, also when
+   * the project or the role cannot be known), or undefined when there is no signed-in user or the check is skipped.
+   */
   async checkRoleForCurrentProject(calledby) {
+    try {
+      return await this.checkRole(calledby);
+    } catch (err) {
+      this.logger.error('[ROLE-SERV] checkRoleForCurrentProject failed, refused: ', err && err.message);
+      return false;
+    }
+  }
+
+  /**
+   * The project of the page: the published one, else the one in the page address. A page loaded directly runs its check
+   * before the project is published, and a URL navigation from the project list may never publish one.
+   */
+  private currentProjectId(): string | undefined {
+    const published = this.auth.project_bs.value;
+    if (published && published._id) {
+      return published._id;
+    }
+    const match = /^\/project\/([^\/?#]+)/.exec(this.router.url || '');
+    return match ? decodeURIComponent(match[1]) : undefined;
+  }
+
+  private async checkRole(calledby) {
     // Se siamo già sulla pagina /no-auth, non eseguire il controllo per evitare loop
     if (this.isOnUnauthorizedPage) {
       this.logger.log('[ROLE-SERV] checkRoleForCurrentProject SKIPPED: already on /no-auth page');
@@ -45,11 +71,14 @@ export class RoleService {
       userId = storedUserObject._id
       this.logger.log('[ROLE-SERV] checkRoleForCurrentProject > userId ', userId)
       const currentProject = this.auth.project_bs.value
-      // console.log('[ROLE-SERV] checkRoleForCurrentProject currentProject ', currentProject)
+      const projectId = this.currentProjectId()
+      if (!projectId) {
+        this.logger.log('[ROLE-SERV] checkRoleForCurrentProject: no current project, refused')
+        return false
+      }
 
-      const projectId = currentProject._id
-
-      const projectUserRole = this.usersService.project_user_role_bs.value
+      // The published role belongs to the published project only: without one, it is read for this project.
+      const projectUserRole = currentProject && currentProject._id ? this.usersService.project_user_role_bs.value : ''
       const projectUser_bs = this.usersService.projectUser_bs.value
       this.logger.log('[ROLE-SERV] checkRoleForCurrentProject projectUserRole ', projectUserRole)
       this.logger.log('[ROLE-SERV] checkRoleForCurrentProject projectUser_bs ', projectUser_bs)
@@ -681,7 +710,11 @@ export class RoleService {
       } else {
         this.logger.log('[ROLE-SERV] - checkRoleForCurrentProject  projectUserRole * Error *', projectUserRole)
         const _projectUser = await this.getProjectUser(userId, projectId)
-        const _projectUserRole = _projectUser['role']
+        const _projectUserRole = _projectUser && _projectUser['role']
+        if (!_projectUserRole) {
+          this.logger.log('[ROLE-SERV] - checkRoleForCurrentProject: the role could not be read, refused')
+          return false
+        }
         this.logger.log('[ROLE-SERV] - checkRoleForCurrentProject  _projectUserRole GET from remote', _projectUserRole)
         if (_projectUserRole === 'agent') {
           if (calledby === 'wsrequests' ||
@@ -1306,8 +1339,8 @@ export class RoleService {
       this.usersService.getProjectUserByUserIdPassingProjectId(currentUserId, prjct_id).subscribe((projectUser) => {
 
         this.logger.log('[ROLE-SERV] projectUser  ', projectUser)
-        this.logger.log('[ROLE-SERV] projectUser role', projectUser[0]['role'])
-        resolve(projectUser[0])
+        // An unexpected answer must not throw here: the promise would never settle.
+        resolve(Array.isArray(projectUser) ? projectUser[0] : undefined)
 
       }, (error) => {
         this.logger.error('[ROLE-SERV] getProjectUserRole --> ERROR:', error)
