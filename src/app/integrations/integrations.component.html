@@ -191,6 +191,10 @@
                                             (onDeleteIntegration)=integrationDeletedEvent($event)>
                                         </qapla-integration>
 
+                                        <div *ngIf="integrationSelectedType === 'unavailable'" class="app-unavailable" role="status">
+                                            <p>{{ 'AppStoreAppUnavailable' | translate }}</p>
+                                        </div>
+
                                         <ext-integration *ngIf="integrationSelectedType === 'external'"
                                             [integration]="selectedIntegration"
                                             [renderUrl]="renderUrl"

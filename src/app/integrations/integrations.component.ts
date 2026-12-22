@@ -13,6 +13,7 @@ import { BrandService } from 'app/services/brand.service';
 import { ProjectPlanService } from 'app/services/project-plan.service';
 import { PLAN_NAME } from 'app/utils/util';
 import { AppStoreService } from 'app/services/app-store.service';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 import { AppLaunchService } from 'app/services/app-launch.service';
 import { environment } from 'environments/environment';
 import { AppConfigService } from 'app/services/app-config.service';
@@ -71,6 +72,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   renderUrl: string;
   launchApp: string;
   availableApps = [];
+  /** Keycloak session only: the apps API refused it (it knows only the legacy tokens), so no app can be opened. */
+  appsRefused = false;
 
   isVisibleTelegram: boolean;
   trialExpired: boolean
@@ -100,7 +103,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
     private appService: AppStoreService,
     public appConfigService: AppConfigService,
     private roleService: RoleService,
-    public rolesService: RolesService
+    public rolesService: RolesService,
+    private keycloakSession: KeycloakSessionService
   ) {
     const _brand = this.brand.getBrand();
     this.logger.log("[INTEGRATION-COMP] brand: ", _brand);
@@ -501,6 +505,10 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
 
       }, (error) => {
         this.logger.error("--> error getting apps: ", error)
+        if (this.keycloakSession.active) {
+          this.appsRefused = error && (error.status === 401 || error.status === 403);
+          resolve(false); // the other integrations do not need the apps
+        }
       })
     })
   }
@@ -547,7 +555,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           this.launchApp = AppLaunchService.appForChannel(integration.key);
           this.logger.log("[INTEGRATIONS]- onIntegrationSelect integrationSelectedType", this.integrationSelectedType, ' showInIframe ', this.showInIframe)
         } else {
-          this.integrationSelectedType = "none";
+          this.integrationSelectedType = this.appsRefused ? "unavailable" : "none";
           this.showInIframe = false;
           this.logger.log("[INTEGRATIONS]- onIntegrationSelect no app for channel/voice; skip iframe", integration.key)
         }

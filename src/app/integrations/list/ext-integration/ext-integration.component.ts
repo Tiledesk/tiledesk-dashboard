@@ -3,6 +3,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { AuthService } from 'app/core/auth.service';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 import { AppLaunchService } from 'app/services/app-launch.service';
 import { LoggerService } from 'app/services/logger/logger.service';
 
@@ -19,13 +20,16 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
 
   URL: any;
   showSpinner: Boolean = true;
+  /** Keycloak session only: this app has no way to sign the person in, a notice is shown instead of it. */
+  appUnavailable = false;
   private urlSubscription: Subscription;
 
   constructor(
     private sanitizer: DomSanitizer,
     private auth: AuthService,
     private appLaunchService: AppLaunchService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private keycloakSession: KeycloakSessionService
   ) { }
 
   ngOnInit(): void {
@@ -37,6 +41,7 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
   ngOnChanges(): void {
     
     this.showSpinner = true;
+    this.appUnavailable = false;
     this.logger.log("id_project: ", this.id_project);
     this.logger.log("renderUlr: ", this.renderUrl);
 
@@ -57,6 +62,7 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
     }, (err) => {
       this.logger.error("[EXT-INTEGRATION] unable to open the app: ", err && err.message);
       this.showSpinner = false;
+      this.appUnavailable = this.keycloakSession.active;
     });
   }
 

@@ -1,7 +1,10 @@
 <div class="content">
 
     
-    <iframe allow="camera; microphone" id="i_frame" [src]="URL" style="width: 100%; height: calc(100vh - 160px);" frameBorder="0"
+    <div *ngIf="appUnavailable" class="app-unavailable" role="status">
+        <p>{{ 'AppStoreAppUnavailable' | translate }}</p>
+    </div>
+    <iframe *ngIf="!appUnavailable" allow="camera; microphone" id="i_frame" [src]="URL" style="width: 100%; height: calc(100vh - 160px);" frameBorder="0"
         allowfullscreen (load)="onIframeLoaded()">
     </iframe>
     <loading-spinner class="custom-spinner" *ngIf="showSpinner"></loading-spinner>
