@@ -2246,6 +2246,7 @@
         "YourEmailHasSuccess": "Ihre Email wurde erfolgreich bestätigt",
         "GoToCONSOLE": "ZUR KONSOLE"
     },
+    "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Nicht authorisierter Zugriff!",
         "OopsYouDontHave": "Oops! Sie haben keine Rechte um diese Seite zu sehen.",

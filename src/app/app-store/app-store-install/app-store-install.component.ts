@@ -29,6 +29,8 @@ export class AppStoreInstallComponent implements OnInit {
   result: any;
   TOKEN: string;
   showSpinner: boolean;
+  /** Keycloak session only: this app has no way to sign the person in, the page shows a notice instead of it. */
+  appUnavailable = false;
   project: any;
   projectId: string;
   isChromeVerGreaterThan100: boolean;
@@ -111,6 +113,7 @@ export class AppStoreInstallComponent implements OnInit {
     this.showSpinner = true;
     this.route.params.subscribe((params) => {
       this.projectId = params.projectid
+      this.appUnavailable = false;
       this.logger.log('[APP-STORE-INSTALL] - GET ROUTE PARAMS ', params);
       if (params.calledby && params.calledby === 'h') {
         this.calledBy = 'home'
@@ -167,6 +170,7 @@ export class AppStoreInstallComponent implements OnInit {
               this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN).subscribe((credentials) => {
                 this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&' + credentials);
                 // console.log("[APP-STORE-INSTALL] - URL IFRAME: ", this.URL)
+                this.appUnavailable = false;
                 if (this.URL) {
                   setTimeout(() => {
                     this.getIframeHasLoaded(this.result)
@@ -176,6 +180,7 @@ export class AppStoreInstallComponent implements OnInit {
               }, (err) => {
                 this.logger.error("[APP-STORE-INSTALL] - unable to open the app: ", err && err.message);
                 this.showSpinner = false;
+                this.appUnavailable = this.keycloakSession.active;
               });
 
             } else {
@@ -185,6 +190,13 @@ export class AppStoreInstallComponent implements OnInit {
           });
         } else {
           this.logger.error('Error getting app details')
+        }
+      }, (err) => {
+        this.logger.error('[APP-STORE-INSTALL] - GET APP DETAIL ERROR ', err && err.status);
+        if (this.keycloakSession.active) {
+          // The apps API knows only the legacy tokens: it answers 401 (403 without a token) to a Keycloak session.
+          this.showSpinner = false;
+          this.appUnavailable = err && (err.status === 401 || err.status === 403);
         }
       })
     })

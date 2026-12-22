@@ -10,6 +10,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { LocalDbService } from 'app/services/users-local-db.service';
 import { KeycloakSessionService } from 'app/core/keycloak-session';
+import { AppLaunchService } from 'app/services/app-launch.service';
 @Component({
   selector: 'appdashboard-ws-sidebar-apps',
   templateUrl: './ws-sidebar-apps.component.html',
@@ -68,6 +69,14 @@ export class WsSidebarAppsComponent implements OnInit, AfterViewInit, OnDestroy 
       msg.token = this.TOKEN
     }
     return msg
+  }
+
+  /**
+   * Keycloak session: an app known to need the person's token, which the sidebar no longer sends. The app record does
+   * not say who needs one, so only the launch-code apps are known; the others open without a token.
+   */
+  isAppUnavailable(app: any): boolean {
+    return this.keycloakSession.active && AppLaunchService.appForStoreApp(app) !== undefined;
   }
 
   ngOnInit() {

@@ -2244,6 +2244,7 @@
         "YourEmailHasSuccess": "Emailingiz muvaffaqiyatli tasdiqlandi",
         "GoToCONSOLE": "KONSOLIGA OCHISH"
     },
+    "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Ruxsatsiz kirish!",
         "OopsYouDontHave": "Voy! Sizda bu sahifaga kirishga ruxsat yo‘q.",

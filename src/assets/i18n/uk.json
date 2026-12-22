@@ -2245,6 +2245,7 @@
         "YourEmailHasSuccess": "Вашу електронну пошту успішно підтверджено",
         "GoToCONSOLE": "ПЕРЕЙТИ НА КОНСОЛЬ"
     },
+    "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Несанкціонований доступ!",
         "OopsYouDontHave": "Ой! Ви не маєте дозволу на доступ до цієї сторінки.",

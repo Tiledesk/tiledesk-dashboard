@@ -70,6 +70,10 @@ export class AppLaunchService {
     if (!app) {
       return kc ? throwError(new Error('This app cannot be opened with a Keycloak session')) : of(tokenParam);
     }
+    if (kc && this.keycloakSession.mode === 'keycloak') {
+      // The server retires launch codes in keycloak mode (410): the app would open without being able to sign in.
+      return throwError(new Error('Launch codes are retired in keycloak mode'));
+    }
     return this.createLaunchCode(projectId, app, token).pipe(
       map((res) => 'code=' + encodeURIComponent(res.code)),
       catchError((err) => {

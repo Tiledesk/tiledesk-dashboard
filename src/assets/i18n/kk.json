@@ -2245,6 +2245,7 @@
         "YourEmailHasSuccess": "Электрондық поштаңыз сәтті расталды",
         "GoToCONSOLE": "КОНСОЛЬЕ ӨТУ"
     },
+    "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Рұқсатсыз кіру!",
         "OopsYouDontHave": "Ой! Бұл бетке кіруге рұқсатыңыз жоқ.",

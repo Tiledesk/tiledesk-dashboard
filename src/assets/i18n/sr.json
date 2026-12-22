@@ -2246,6 +2246,7 @@
         "YourEmailHasSuccess": "Ваша е-пошта је успешно верификована",
         "GoToCONSOLE": "ИДИ НА КОНЗОЛУ"
     },
+    "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Неовлашћеног приступ!",
         "OopsYouDontHave": "Упс! Немате дозволу да приступите овој страници.",

@@ -32,4 +32,18 @@ describe('AppLaunchService.iframeCredentials in a Keycloak session', () => {
       expect(String(r.err && r.err.message)).not.toContain('Bearer t');
     });
   });
+
+  it('keycloak mode: a launch code can never be exchanged (410), so none is asked for', async () => {
+    const s: any = new AppLaunchService({ getConfig: () => ({ SERVER_BASE_URL: 'http://api/' }) } as any, { warn: () => { }, log: () => { } } as any, {} as any, { active: true, mode: 'keycloak' } as any);
+    const create = spyOn(s, 'createLaunchCode').and.returnValue(of({ code: 'c1', expires_in: 60 }));
+    const r = await get(s.iframeCredentials('P', 'whatsapp', 'Bearer t'));
+    expect(r.ok).toBeUndefined();
+    expect(r.err).toBeTruthy();
+    expect(create).not.toHaveBeenCalled();
+  });
+  it('dual: the launch code is kept', async () => {
+    const s: any = new AppLaunchService({ getConfig: () => ({ SERVER_BASE_URL: 'http://api/' }) } as any, { warn: () => { }, log: () => { } } as any, {} as any, { active: true, mode: 'dual' } as any);
+    spyOn(s, 'createLaunchCode').and.returnValue(of({ code: 'c1', expires_in: 60 }));
+    expect((await get(s.iframeCredentials('P', 'whatsapp', 'Bearer t'))).ok).toBe('code=c1');
+  });
 });

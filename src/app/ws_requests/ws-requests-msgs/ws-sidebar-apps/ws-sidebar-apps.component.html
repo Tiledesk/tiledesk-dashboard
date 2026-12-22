@@ -31,6 +31,10 @@
   <!-- [ngStyle]="{ 'height': app.iframeHeight + 'px'}" -->
   <div *ngIf="SIDEBAR_APPS_IN_CHAT_PANEL_MODE === false" class="dashbord-app-wpr">
     <div class="dashbord-app--wpr-f" *ngFor="let app of dashboardApps; let first = first;">
+      <div *ngIf="isAppUnavailable(app)" class="app-unavailable" role="status">
+        <strong>{{ app?.title }}</strong>
+        <p>{{ 'AppStoreAppUnavailable' | translate }}</p>
+      </div>
       <!-- [ngStyle]="{'height.px': dashboardIframeHeight}" -->
       <!-- [ngStyle]="{'height.px': webchatIframeHeight}" -->
       <!-- <iframe  *ngIf="dashboardApps?.length === 1" [src]="app.iframeUrl | sanitizeHtml" style="width:100%; min-height:390px; height: calc(100vh - 100px)" id="{{app._id}}" frameBorder="0"
@@ -41,13 +45,13 @@
       <!-- [ngStyle]="{'height.vh': frameHeightDashbordHeight}" -->
       <!-- min-height:390px -->
      
-      <iframe allow="camera; microphone" *ngIf="dashboardApps?.length === 1" [src]="app.iframeUrl | sanitizeHtml"
+      <iframe allow="camera; microphone" *ngIf="dashboardApps?.length === 1 && !isAppUnavailable(app)" [src]="app.iframeUrl | sanitizeHtml"
         style="width:100%; min-height:390px; height: calc(100vh + 100px)" id="{{app._id}}" frameBorder="0"
         allowfullscreen (load)="getIframeHasLoaded(app?._id, app?.title)"></iframe>
       <!-- <iframe  *ngIf="dashboardApps?.length > 1" [src]="app.iframeUrl | sanitizeHtml" style="width:100%; " id="{{app._id}}" frameBorder="0"
         allowfullscreen (load)="getIframeHasLoaded(app?._id, app?.title)" 
         [ngStyle]="{'height': first ? 'calc(' +frameHeightDashbordHeight + 'vh - 110px)' :  'calc(' +frameHeightDashbordHeight + 'vh - 0px)'}" ></iframe> -->
-      <iframe allow="camera; microphone" *ngIf="dashboardApps?.length > 1" [src]="app.iframeUrl | sanitizeHtml" style="width:100%; "
+      <iframe allow="camera; microphone" *ngIf="dashboardApps?.length > 1 && !isAppUnavailable(app)" [src]="app.iframeUrl | sanitizeHtml" style="width:100%; "
         id="{{app._id}}" frameBorder="0" allowfullscreen (load)="getIframeHasLoaded(app?._id, app?.title)"
         [ngStyle]="{'height.px': dashboardIframeHeight}"></iframe>
     </div>
@@ -59,6 +63,10 @@
   <!-- [ngStyle]="{ 'height': app.iframeHeight + 'px'}" -->
   <div *ngIf="SIDEBAR_APPS_IN_CHAT_PANEL_MODE === true" class="webchat-app-wpr">
     <div class="webchat-app--wpr-f" *ngFor="let app of webchatApps; let first = first;">
+      <div *ngIf="isAppUnavailable(app)" class="app-unavailable" role="status">
+        <strong>{{ app?.title }}</strong>
+        <p>{{ 'AppStoreAppUnavailable' | translate }}</p>
+      </div>
 
       <!-- <iframe *ngIf="webchatApps?.length === 1" [src]="app.iframeUrl | sanitizeHtml" style="width:100%;min-height:630px;height: calc(100vh - 60px)" id="{{app?._id}}" frameBorder="0"
         allowfullscreen (load)="getIframeHasLoaded(app?._id, app?.title)" ></iframe> -->
@@ -66,7 +74,7 @@
       <!-- [ngStyle]="{'height': 'calc(' +frameHeightWebchatHeight + 'vh - 60px)'}" -->
       <!-- [ngStyle]="{'height.vh': frameHeightWebchatHeight}" -->
       <!-- min-height:630px -->
-      <iframe [src]="app.iframeUrl | sanitizeHtml" style="width:100%;" id="{{app?._id}}" frameBorder="0" allowfullscreen
+      <iframe *ngIf="!isAppUnavailable(app)" [src]="app.iframeUrl | sanitizeHtml" style="width:100%;" id="{{app?._id}}" frameBorder="0" allowfullscreen
         (load)="getIframeHasLoaded(app?._id, app?.title)"
         [ngStyle]="{'height': first ? 'calc(' +frameHeightWebchatHeight + 'vh - 60px)' : 'calc(' +frameHeightWebchatHeight + 'vh - 0px)'}"></iframe>
     </div>

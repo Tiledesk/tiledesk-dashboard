@@ -39,7 +39,12 @@
 
         <loading-spinner class="stretchspinner_in_app_install" *ngIf="showSpinner"></loading-spinner>
 
-        <iframe *ngIf="URL" allow="camera; microphone" id="i_frame" [src]="URL" style="width:100%;" frameBorder="0"
+        <div *ngIf="appUnavailable" class="app-unavailable" role="status">
+          <p>{{ 'AppStoreAppUnavailable' | translate }}</p>
+          <button type="button" class="btn btn-link app-unavailable-back" (click)="goBack()">{{ 'Back' | translate }}</button>
+        </div>
+
+        <iframe *ngIf="URL && !appUnavailable" allow="camera; microphone" id="i_frame" [src]="URL" style="width:100%;" frameBorder="0"
           allowfullscreen [ngStyle]="{ 'height': iframeHeight }">
         </iframe>
 
