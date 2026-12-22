@@ -80,7 +80,9 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
           this.fetchTokenAndSetUrl();
         }
       });
-      // The route can move before the project does: the URL waits for the route's project (its timezone).
+      // The route can move before the project does (or the project is never published again, e.g. Back to a
+      // previous project): the URL is built at once from the best known timezone, and corrected here once
+      // project_bs holds the route's project. An unchanged URL does not reload the iframe.
       this.projectSub = this.auth.project_bs.subscribe(() => {
         if (this.embedRequestStarted && this.routeProject()) {
           this.fetchTokenAndSetUrl();
@@ -160,8 +162,30 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
   /** The current project when it is the route's one; null while it is still the previous project (or none). */
   private routeProject(): any | null {
     const project: any = this.auth.project_bs.getValue();
+    return this.isRouteProject(project) ? project : null;
+  }
+
+  private isRouteProject(project: any): boolean {
     const id = project?._id ?? project?.id_project?._id ?? project?.id_project;
-    return id && id === this.projectId ? project : null;
+    return !!id && id === this.projectId;
+  }
+
+  /** The project JSON the dashboard stores per project id, when it names the route's project. */
+  private storedRouteProject(): any | null {
+    try {
+      const stored = this.projectId ? JSON.parse(localStorage.getItem(this.projectId) || 'null') : null;
+      return this.isRouteProject(stored) ? stored : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * The route's project timezone: from project_bs when it holds that project, else from the stored project JSON,
+   * else the browser's. Never from another project.
+   */
+  private routeProjectTimezone(): string {
+    return resolveProjectTimezoneFromHours(this.routeProject() ?? this.storedRouteProject());
   }
 
   private fetchTokenAndSetUrl(): void {
@@ -216,12 +240,7 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
    * (a new one would reload the iframe).
    */
   private showKeycloakEmbed(): void {
-    if (!this.routeProject()) {
-      // Another project's timezone would bucket and label the charts wrongly: wait for project_bs.
-      this.loading = true;
-      return;
-    }
-    const url = this.embedService.keycloakEmbedUrl(this.projectId, undefined, this.resolveProjectTimezone());
+    const url = this.embedService.keycloakEmbedUrl(this.projectId, undefined, this.routeProjectTimezone());
     if (!url) {
       this.embedUrl = null;
       this.loading = false;

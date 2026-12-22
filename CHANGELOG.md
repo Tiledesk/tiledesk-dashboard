@@ -6,7 +6,7 @@
 - App store apps in a Keycloak session (`dual`/`keycloak`): an app that cannot be opened says "This app isn't available with the new sign-in yet." instead of an endless spinner or a blank page, on the app page, in the conversation's apps sidebar and in Integrations. In `keycloak` mode no launch code is asked for (the server retires them); in `dual` WhatsApp, Telegram, Messenger and Twilio SMS keep theirs. When the apps API refuses the list, the App store page says "Apps aren't available with the new sign-in yet."
 - Fixes the bug: in a Keycloak session the Integrations page never finished loading, because the apps API refuses the Keycloak token
 - Fixes the bug: a page that checks the person's role (App store, Integrations and the other settings pages) stayed empty when it opened before the dashboard had published the current project, e.g. after a direct load or a URL navigation from the project list. The check now uses the project in the page address and always settles; a role that cannot be read means no access instead of a page that never loads
-- Fixes the bug: in a Keycloak session, after switching project on the analytics page the iframe could get the previous project's timezone (days and hours bucketed and labelled in the wrong zone); the page now waits for the new project
+- Fixes the bug: in a Keycloak session, after switching project on the analytics page the iframe could get the previous project's timezone (days and hours bucketed and labelled in the wrong zone); the timezone now comes only from the project in the URL (the published project when it matches, else the project stored for that id, else the browser's), and is corrected once when that project is published
 - `@tiledesk/auth-web` 0.4.0
 
 ### 2.11.1

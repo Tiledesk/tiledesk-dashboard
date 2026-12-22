@@ -70,7 +70,14 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     backend.verify();
     // A signed-in session publishes its bridge on window; never leak it into other spec files (random order).
     delete (window as any).__tiledeskKeycloakBridge;
+    for (const id of ['P1', 'P2', 'P3']) localStorage.removeItem(id); // the per-project JSON the dashboard stores
   });
+  const BROWSER_TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  /** Zones no test machine runs in, so a value can only come from the project. */
+  const CHATHAM = 'Pacific/Chatham';
+  const MARQUESAS = 'Pacific/Marquesas';
+  const tzOf = (fixture: any) => new URL(srcOf(fixture)).searchParams.get('timezone');
+  const projectOf = (fixture: any) => new URL(srcOf(fixture)).searchParams.get('project_id');
 
   it('keycloak session: no embed-token request', async () => {
     setup('keycloak', true);
@@ -245,16 +252,17 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
 
   it("keycloak: after a project switch the iframe gets the new project's timezone, never the previous one's", async () => {
     setup('keycloak', true);
-    project_bs.next({ _id: 'P1', operatingHours: JSON.stringify({ tzname: 'Europe/Rome' }) });
+    project_bs.next({ _id: 'P1', operatingHours: JSON.stringify({ tzname: CHATHAM }) });
     await signIn();
     const fixture = mountComponent();
     fixture.componentInstance.onAnalyticsIframeLoad();
-    const first = srcOf(fixture);
-    expect(first).toBe(EMBED + '?project_id=P1&timezone=Europe%2FRome#who=s1%7C');
-    // The route moves first; the project is still the previous one: wait for it, build nothing yet.
+    expect(srcOf(fixture)).toBe(EMBED + '?project_id=P1&timezone=Pacific%2FChatham#who=s1%7C');
+    // The route moves first; the project is still the previous one: never its timezone (none stored: the browser's).
     goToProject('P2');
-    expect(srcOf(fixture)).toBe(first);
+    expect(projectOf(fixture)).toBe('P2');
+    expect(tzOf(fixture)).toBe(BROWSER_TZ);
     expect(fixture.componentInstance.loading).toBe(true);
+    // The project arrives with another timezone: corrected once.
     project_bs.next({ _id: 'P2', operatingHours: { tzname: 'Etc/GMT+5' } });
     expect(srcOf(fixture)).toBe(EMBED + '?project_id=P2&timezone=Etc%2FGMT%2B5#who=s1%7C');
     // The same project again keeps the same iframe source.
@@ -262,11 +270,65 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     fixture.componentInstance.onAnalyticsIframeLoad();
     project_bs.next({ ...project_bs.value });
     expect(fixture.componentInstance.embedUrl === before).toBe(true);
+    expect(fixture.componentInstance.loading).toBe(false);
     // The project first, then the route: the new project's timezone too.
     project_bs.next({ _id: 'P3', operatingHours: { tzname: 'Asia/Tokyo' } });
     expect(srcOf(fixture)).toBe(EMBED + '?project_id=P2&timezone=Etc%2FGMT%2B5#who=s1%7C');
     goToProject('P3');
     expect(srcOf(fixture)).toBe(EMBED + '?project_id=P3&timezone=Asia%2FTokyo#who=s1%7C');
+    fixture.destroy();
+  });
+
+  it("keycloak: Back from P2 to P1 settles with P1's timezone, though project_bs stays P2 (I-R1)", async () => {
+    setup('keycloak', true);
+    const p1 = { _id: 'P1', operatingHours: JSON.stringify({ tzname: CHATHAM }) };
+    project_bs.next(p1);
+    localStorage.setItem('P1', JSON.stringify(p1));
+    await signIn();
+    const fixture = mountComponent();
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    goToProject('P2');
+    project_bs.next({ _id: 'P2', operatingHours: { tzname: MARQUESAS } });
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    expect(tzOf(fixture)).toBe(MARQUESAS);
+    goToProject('P1'); // nobody publishes P1 again
+    expect(srcOf(fixture)).toBe(EMBED + '?project_id=P1&timezone=Pacific%2FChatham#who=s1%7C');
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    expect(fixture.componentInstance.loading).toBe(false);
+    fixture.destroy();
+  });
+
+  it('keycloak: the stored project JSON gives the timezone while project_bs holds no matching project', async () => {
+    setup('keycloak', true);
+    project_bs.next(null);
+    localStorage.setItem('P1', JSON.stringify({ _id: 'P1', operatingHours: JSON.stringify({ tzname: CHATHAM }) }));
+    await signIn();
+    const fixture = mountComponent();
+    expect(tzOf(fixture)).toBe(CHATHAM);
+    fixture.destroy();
+    // A stored JSON that names another project is not used.
+    localStorage.setItem('P1', JSON.stringify({ _id: 'P2', operatingHours: JSON.stringify({ tzname: CHATHAM }) }));
+    const other = mountComponent();
+    expect(tzOf(other)).toBe(BROWSER_TZ);
+    other.destroy();
+  });
+
+  it("keycloak: with neither, the browser's timezone, corrected once when the project arrives", async () => {
+    setup('keycloak', true);
+    project_bs.next({ _id: 'P2', operatingHours: { tzname: MARQUESAS } });
+    localStorage.setItem('P1', 'not json');
+    await signIn();
+    const fixture = mountComponent();
+    expect(srcOf(fixture)).toBe(EMBED + `?project_id=P1&timezone=${encodeURIComponent(BROWSER_TZ)}#who=s1%7C`);
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    project_bs.next({ _id: 'P1', operatingHours: { tzname: CHATHAM } });
+    expect(tzOf(fixture)).toBe(CHATHAM);
+    expect(fixture.componentInstance.loading).toBe(true);
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    const settled = fixture.componentInstance.embedUrl;
+    project_bs.next({ ...project_bs.value });
+    expect(fixture.componentInstance.embedUrl === settled).toBe(true);
+    expect(fixture.componentInstance.loading).toBe(false);
     fixture.destroy();
   });
 
