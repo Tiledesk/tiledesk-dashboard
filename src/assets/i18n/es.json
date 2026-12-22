@@ -2230,6 +2230,7 @@
         "GoToCONSOLE": "Ir a CONSOLE"
     },
     "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
+    "AppStoreAppsUnavailable": "Apps aren't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "¡Acceso no autorizado!",
         "OopsYouDontHave": "¡UPS! No tienes permiso para acceder a esta página.",

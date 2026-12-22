@@ -2246,6 +2246,7 @@
         "GoToCONSOLE": "انتقل إلى وحدة التحكم"
     },
     "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
+    "AppStoreAppsUnavailable": "Apps aren't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "دخول غير مرخص!",
         "OopsYouDontHave": "وجه الفتاة! ليس لديك إذن للوصول إلى هذه الصفحة.",

@@ -2258,6 +2258,7 @@
         "GoToCONSOLE": "VAI ALLA CONSOLE"
     },
     "AppStoreAppUnavailable": "Questa app non è ancora disponibile con il nuovo accesso.",
+    "AppStoreAppsUnavailable": "Le app non sono ancora disponibili con il nuovo accesso.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Accesso non autorizzato!",
         "OopsYouDontHave": "Oops! Non hai il permessi per accedere a questa pagina.",

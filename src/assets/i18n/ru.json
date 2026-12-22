@@ -2247,6 +2247,7 @@
         "GoToCONSOLE": "ПЕРЕЙТИ В КОНСОЛЬ"
     },
     "AppStoreAppUnavailable": "This app isn't available with the new sign-in yet.",
+    "AppStoreAppsUnavailable": "Apps aren't available with the new sign-in yet.",
     "UnauthorizedPage": {
         "UnauthorizedAccess": "Несанкционированный доступ!",
         "OopsYouDontHave": "Ой! У вас нет разрешения на доступ к этой странице.",

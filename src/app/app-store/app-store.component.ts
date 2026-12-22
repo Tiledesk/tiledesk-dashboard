@@ -33,6 +33,8 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
   APP_SUMO_PLAN_NAME = APP_SUMO_PLAN_NAME;
   private unsubscribe$: Subject<any> = new Subject<any>();
   apps: any;
+  /** Keycloak session only: the apps API refused it (it knows only the legacy tokens), a notice replaces the list. */
+  appsRefused = false;
   subscription: Subscription;
   projectId: string;
   showSpinner = true;
@@ -401,6 +403,7 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
     }, (error) => {
       this.logger.error('[APP-STORE] - getApps ERROR  ', error);
       this.showSpinner = false;
+      this.appsRefused = this.keycloakSession.active && !!error && (error.status === 401 || error.status === 403);
     }, () => {
       this.logger.log('[APP-STORE] getApps * COMPLETE *');
       this.getInstallations().then((res: any) => {

@@ -68,6 +68,10 @@
                 <!-- @ App cards -->
                 <!-- -------------------------------------------------------------------- -->
                 <!-- [ngClass]="{'hide-paid-app': areVisiblePaidApps === false  && (app.title === 'WhatsApp Business' || app.title === 'Facebook Messenger' || app.title === 'Help Center') }" -->
+                <div *ngIf="appsRefused" class="col-12 app-unavailable" role="status">
+                  <p>{{ 'AppStoreAppsUnavailable' | translate }}</p>
+                </div>
+
                 <div *ngFor="let app of apps" class="col-lg-4 col-md-4 col-sm-6" style="cursor:pointer">
                   <div class="card card-app-store">
 
