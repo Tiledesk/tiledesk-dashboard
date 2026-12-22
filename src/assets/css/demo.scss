@@ -5329,7 +5329,7 @@ html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar {
 
 /* Its left 52px is the avatar slot (the rail's .logo, below); then the assistant toggle and the title. */
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar > .container-fluid {
-  padding-left: 56px;
+  padding-left: calc(var(--sidebar-width, 52px) + 15px);
 }
 
 html.td-assistant-enabled .wrapper > .main-panel > app-navbar > .navbar .navbar-assistant-toggle + .navbar-brand {
@@ -5342,7 +5342,7 @@ html.td-assistant-enabled .wrapper > .sidebar .logo {
   position: fixed;
   top: 0;
   left: 0;
-  width: 53px;
+  width: calc(var(--sidebar-width, 52px) + 1px);
   height: 50px;
   min-height: 50px;
   box-sizing: border-box;
@@ -5446,16 +5446,16 @@ html.td-assistant-open:not(.td-assistant-full) .wrapper > .main-panel .page-titl
    dark bar. Open, it moves into the card above and keeps its own colour. */
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-title--sidebar-settings {
   position: fixed;
-  top: 18px;
+  top: 13px;
   color: var(--navbar-text-color, #18181b);
 }
 
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-title--sidebar-settings_opened {
-  left: 305px;
+  left: calc(var(--sidebar-width, 52px) + 253px);
 }
 
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .page-title--sidebar-settings_closed {
-  left: 130px;
+  left: calc(var(--sidebar-width, 52px) + 78px);
 }
 
 /* Some pages (trigger, bots list, widget set-up, email ticketing, roles, webhooks, …) render a
@@ -5470,16 +5470,16 @@ html.td-assistant-open .wrapper > .main-panel span.navbar-brand-sidebar-settings
    no white chip, a light outlined icon instead. Open, it is inside the white card as before. */
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon-wpr {
   position: fixed;
-  top: 20px;
+  top: 13px;
   background: transparent;
 }
 
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon-wpr.is_opened {
-  left: 267px;
+  left: calc(var(--sidebar-width, 52px) + 215px);
 }
 
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon-wpr.is_closed {
-  left: 94px;
+  left: calc(var(--sidebar-width, 52px) + 42px);
 }
 
 html.td-assistant-enabled:not(.td-assistant-open) .wrapper > .main-panel .toggle-setting-sidebar-icon {
