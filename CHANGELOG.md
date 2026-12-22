@@ -1,8 +1,9 @@
 # tiledesk-dashboard
 
 ### 2.12.0
-- Analytics in a Keycloak session (`dual`/`keycloak`): the dashboard no longer asks `/embed-token` and the analytics iframe URL carries no token; the analytics API origin (`analyticsApiBase`) receives the session token, and the dashboard posts it to the iframe (`ANALYTICS_TOKEN`, to the `analyticsEmbedBase` origin only) on load and when the iframe asks for a refresh. Legacy sessions keep the embed token flow
-- Analytics refresh: in a Keycloak session the iframe's `ANALYTICS_TOKEN_REFRESH_NEEDED` is answered with a really new token (`session.forceRefresh()`), not the current one; the legacy embed-token refresh message now carries `projectId`; a Keycloak session with an unusable `analyticsEmbedBase` origin shows the configuration error instead of an iframe that can never get the token
+- Analytics in a Keycloak session (`dual`/`keycloak`): the analytics iframe signs itself in. The dashboard no longer asks `/embed-token` and only loads the iframe with the project, the timezone and `#who=<session identity>`; it never gives it a token, by URL or `postMessage`. The analytics API origin (`analyticsApiBase`) receives the session token for the charts of the dashboard. Needs the analytics web with its own Keycloak sign-in and the dashboard origin in its `ALLOWED_PARENT_ORIGINS`. Legacy sessions keep the embed token flow; their refresh message now carries `projectId`
+- A Keycloak session with an unusable `analyticsEmbedBase` shows the configuration error, one without an identity the session error, instead of an empty iframe
+- `@tiledesk/auth-web` 0.4.0
 
 ### 2.11.1
 - Disable self-service signup

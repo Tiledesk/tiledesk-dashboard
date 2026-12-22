@@ -1,8 +1,8 @@
-import { Component, NO_ERRORS_SCHEMA, Pipe, PipeTransform } from '@angular/core';
+import { NO_ERRORS_SCHEMA, Pipe, PipeTransform, SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HTTP_INTERCEPTORS, HttpClient } from '@angular/common/http';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 import { AnalyticsEmbedService } from './analytics-embed.service';
@@ -26,14 +26,21 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
   let backend: HttpTestingController;
   let http: HttpClient;
   let ks: KeycloakSessionService;
+  let claims: any;
+  let user_bs: BehaviorSubject<any>;
+  let route: any;
 
   function setup(authMode: string, signedIn: boolean, embedBase: string = EMBED) {
     fake = fakeAuthSession({ token: 'kc-session-token' });
+    claims = { sub: 's1' };
+    fake.session.claims = () => claims;
+    route = { snapshot: { paramMap: convertToParamMap({ projectid: 'P1' }) }, parent: null };
+    route.paramMap = new BehaviorSubject(route.snapshot.paramMap);
     const cfg = {
       authMode, SERVER_BASE_URL: 'http://api.tiledesk.com/v2/', analyticsApiBase: API, analyticsEmbedBase: embedBase,
       keycloak: { url: 'http://kc', realm: 'r', clientId: 'c' }
     };
-    const user_bs = new BehaviorSubject<any>({ _id: 'u1', token: signedIn ? 'Bearer kc-session-token' : 'JWT legacy.jwt.value' });
+    user_bs = new BehaviorSubject<any>({ _id: 'u1', token: signedIn ? 'Bearer kc-session-token' : 'JWT legacy.jwt.value' });
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       declarations: [AnalyticsNewComponent, HomeAnalyticsEmbedComponent, TranslateStubPipe],
@@ -44,7 +51,7 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
         { provide: AUTH_SESSION_FACTORY, useValue: () => fake.session },
         { provide: LoggerService, useValue: { log() { }, error() { }, warn() { }, debug() { } } },
         { provide: AuthService, useValue: { user_bs, project_bs: new BehaviorSubject<any>({ _id: 'P1' }) } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'P1' } }, parent: null } },
+        { provide: ActivatedRoute, useValue: route },
         { provide: Router, useValue: { navigate() { } } },
       ],
     });
@@ -99,49 +106,169 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     return win;
   }
 
-  it('keycloak session: iframe src has no token parameter', async () => {
-    setup('keycloak', true);
-    await signIn();
-    const fixture = mountComponent();
-    backend.expectNone(() => true);
-    const src = (fixture.componentInstance.embedUrl as any).changingThisBreaksApplicationSecurity as string;
-    expect(src.indexOf(EMBED)).toBe(0);
-    expect(/token/i.test(src)).toBe(false);
-    fixture.destroy();
+  const srcOf = (fixture: any) => (fixture.componentInstance.embedUrl as any).changingThisBreaksApplicationSecurity as string;
+  /** The browser would go to another project without destroying the page (same route, new parameter). */
+  function goToProject(id: string) {
+    route.snapshot = { paramMap: convertToParamMap({ projectid: id }) };
+    route.paramMap.next(route.snapshot.paramMap);
+  }
+  const REFRESH = { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' };
+
+  // ── Plan 11: the iframe signs itself in, the dashboard only loads it ─────────────────────────
+
+  describe('keycloakEmbedUrl', () => {
+    async function service(embedBase?: string) {
+      setup('keycloak', true, embedBase);
+      await signIn();
+      return TestBed.inject(AnalyticsEmbedService);
+    }
+
+    it('is <embedBase>?project_id=<id>[&context=home]#who=<identity>', async () => {
+      const svc = await service();
+      expect(svc.keycloakEmbedUrl('P1')).toBe(EMBED + '?project_id=P1#who=s1%7C');
+      expect(svc.keycloakEmbedUrl('P1', 'home')).toBe(EMBED + '?project_id=P1&context=home#who=s1%7C');
+      expect(svc.keycloakEmbedUrl('a&b=#c')).toBe(EMBED + '?project_id=a%26b%3D%23c#who=s1%7C');
+    });
+
+    it('keeps the query of analyticsEmbedBase, and drops its fragment', async () => {
+      const svc = await service('https://analytics.example.com/embed?theme=dark&x=1#top');
+      expect(svc.keycloakEmbedUrl('P1', 'home')).toBe(EMBED + '?theme=dark&x=1&project_id=P1&context=home#who=s1%7C');
+    });
+
+    it('accepts a same-origin relative base', async () => {
+      const svc = await service('/analytics/embed/');
+      expect(svc.keycloakEmbedUrl('P1')).toBe('/analytics/embed/?project_id=P1#who=s1%7C');
+    });
+
+    it('names the impersonator in who', async () => {
+      const svc = await service();
+      claims = { sub: 's1', impersonator: { id: 'admin1' } };
+      expect(svc.keycloakEmbedUrl('P1')).toContain('#who=s1%7Cadmin1');
+    });
+
+    it("is '' without an identity, a project or a usable base", async () => {
+      const svc = await service();
+      expect(svc.keycloakEmbedUrl('')).toBe('');
+      claims = undefined;
+      expect(svc.keycloakEmbedUrl('P1')).toBe('');
+      claims = {};
+      expect(svc.keycloakEmbedUrl('P1')).toBe('');
+      TestBed.resetTestingModule();
+      expect((await service('http://')).keycloakEmbedUrl('P1')).toBe('');
+    });
+
+    it("is '' in a legacy session", () => {
+      setup('legacy', false);
+      expect(TestBed.inject(AnalyticsEmbedService).keycloakEmbedUrl('P1')).toBe('');
+    });
   });
 
-  it('posts ANALYTICS_TOKEN to the embed origin only', async () => {
+  for (const mode of ['dual', 'keycloak']) {
+    it(`${mode}: the iframe gets project, timezone and identity in the URL, never a token`, async () => {
+      setup(mode, true);
+      await signIn();
+      const fixture = mountComponent();
+      backend.expectNone(() => true);
+      const url = new URL(srcOf(fixture));
+      expect(url.origin + url.pathname).toBe(EMBED);
+      expect(url.searchParams.get('project_id')).toBe('P1');
+      expect(!!url.searchParams.get('timezone')).toBe(true); // the analytics ranges follow the project's timezone
+      expect(url.hash).toBe('#who=s1%7C');
+      expect(/token/i.test(url.href)).toBe(false);
+      fixture.destroy();
+      const home = mountHome();
+      expect(srcOf(home)).toBe(EMBED + '?project_id=P1&context=home#who=s1%7C');
+      home.destroy();
+    });
+
+    it(`${mode}: no message with a token, on load or on a refresh request`, async () => {
+      setup(mode, true);
+      await signIn();
+      const force = spyOn(fake.session as any, 'forceRefresh').and.callThrough();
+      for (const fixture of [mountComponent(), mountHome()] as any[]) {
+        const win = fakeIframe(fixture);
+        fixture.componentInstance.onAnalyticsIframeLoad();
+        fixture.componentInstance.handleMessage({ data: REFRESH, source: win, origin: EMBED_ORIGIN });
+        await tick();
+        expect(win.postMessage).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.loading).toBe(false);
+        fixture.destroy();
+      }
+      expect(force).not.toHaveBeenCalled();
+      backend.expectNone(() => true);
+    });
+  }
+
+  it('keycloak: the KB chart click still reaches the iframe on load', async () => {
     setup('keycloak', true);
     await signIn();
+    TestBed.inject(AnalyticsEmbedService).queueKbChartClick({ chartId: 'answered', kbId: 'kb1', projectId: 'P1', from: 'f', to: 't' });
     const fixture = mountComponent();
     const win = fakeIframe(fixture);
     fixture.componentInstance.onAnalyticsIframeLoad();
-    await tick();
-    expect(win.postMessage.calls.count()).toBe(1);
-    const [msg, target] = win.postMessage.calls.mostRecent().args;
-    expect(msg.type).toBe('ANALYTICS_TOKEN');
-    expect(msg.token === 'kc-session-token').toBe(true);
-    expect(msg.projectId).toBe('P1');
-    expect(target).toBe(EMBED_ORIGIN);
-    // after a refresh the NEXT post carries the new current token (not a cached one)
-    fake.refresh('kc-session-token-2');
-    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
-    await tick();
-    expect(win.postMessage.calls.count()).toBe(2);
-    expect(win.postMessage.calls.mostRecent().args[0].token === 'kc-session-token-2').toBe(true);
+    expect(win.postMessage.calls.allArgs()).toEqual([[
+      { type: 'ANALYTICS_KB_CHART_CLICK', source: 'knowledge-bases', chartId: 'answered', kbId: 'kb1', projectId: 'P1', from: 'f', to: 't' },
+      EMBED_ORIGIN
+    ]]);
     fixture.destroy();
   });
 
-  it('ignores refresh requests from other origins', async () => {
+  it('keycloak: a project switch changes the iframe URL', async () => {
     setup('keycloak', true);
     await signIn();
     const fixture = mountComponent();
-    const win = fakeIframe(fixture);
-    const h = (e: any) => (fixture.componentInstance as any).handleMessage(e);
-    h({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: 'https://evil.example.com' });
-    h({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: {}, origin: EMBED_ORIGIN }); // not the iframe's window
-    await tick();
-    expect(win.postMessage).not.toHaveBeenCalled();
+    fixture.componentInstance.onAnalyticsIframeLoad();
+    goToProject('P2');
+    expect(new URL(srcOf(fixture)).searchParams.get('project_id')).toBe('P2');
+    expect(fixture.componentInstance.loading).toBe(true);
+    fixture.destroy();
+    const home = mountHome();
+    home.componentInstance.projectId = 'P2';
+    home.componentInstance.ngOnChanges({ projectId: new SimpleChange('P1', 'P2', false) });
+    expect(new URL(srcOf(home)).searchParams.get('project_id')).toBe('P2');
+    home.destroy();
+  });
+
+  it('keycloak: an unchanged URL keeps the same iframe source', async () => {
+    setup('keycloak', true);
+    await signIn();
+    for (const fixture of [mountComponent(), mountHome()] as any[]) {
+      const before = fixture.componentInstance.embedUrl;
+      fixture.componentInstance.onAnalyticsIframeLoad();
+      user_bs.next({ ...user_bs.value });
+      goToProject('P1');
+      expect(fixture.componentInstance.embedUrl === before).toBe(true); // a new object would reload the iframe
+      expect(fixture.componentInstance.loading).toBe(false);
+      fixture.destroy();
+    }
+  });
+
+  it('keycloak: without an identity no iframe is built, and it appears when there is one', async () => {
+    setup('keycloak', true);
+    await signIn();
+    claims = undefined;
+    for (const fixture of [mountComponent(), mountHome()] as any[]) {
+      claims = undefined;
+      user_bs.next({ ...user_bs.value });
+      expect(fixture.componentInstance.embedUrl).toBeNull();
+      expect(fixture.componentInstance.tokenError).toBe(true);
+      expect(fixture.componentInstance.loading).toBe(false);
+      claims = { sub: 's1' };
+      user_bs.next({ ...user_bs.value });
+      expect(fixture.componentInstance.embedUrl).not.toBeNull();
+      expect(fixture.componentInstance.tokenError).toBe(false);
+      fixture.destroy();
+    }
+  });
+
+  it('legacy: a project parameter change does nothing, as before', async () => {
+    setup('legacy', false);
+    const fixture = mountComponent();
+    backend.expectOne(API + '/api/v1/embed-token').flush({ token: 'embed.jwt', expires_in: 3600, type: 'Bearer' });
+    const before = fixture.componentInstance.embedUrl;
+    goToProject('P2');
+    backend.expectNone(() => true);
+    expect(fixture.componentInstance.embedUrl === before).toBe(true);
     fixture.destroy();
   });
 
@@ -152,7 +279,8 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     expect(req.request.method).toBe('POST');
     req.flush({ token: 'embed.jwt', expires_in: 3600, type: 'Bearer' });
     const src = (fixture.componentInstance.embedUrl as any).changingThisBreaksApplicationSecurity as string;
-    expect(src).toContain('?token=embed.jwt');
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    expect(src).toBe(`${EMBED}?token=embed.jwt&timezone=${encodeURIComponent(tz)}`);
     fixture.destroy();
   });
 
@@ -164,41 +292,6 @@ describe('Analytics + Keycloak session (Plan 9 T6)', () => {
     fixture.componentInstance.ngOnInit();
     return fixture;
   }
-
-  it('keycloak: a refresh request is answered with session.forceRefresh(), load with token() (A-I3)', async () => {
-    setup('keycloak', true);
-    await signIn();
-    const force = jasmine.createSpy('forceRefresh').and.callFake(async () => { fake.setToken('kc-forced'); return 'kc-forced'; });
-    (fake.session as any).forceRefresh = force;
-    const fixture = mountComponent();
-    const win = fakeIframe(fixture);
-    fixture.componentInstance.onAnalyticsIframeLoad();
-    await tick();
-    expect(force).not.toHaveBeenCalled();
-    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
-    await tick();
-    expect(force).toHaveBeenCalledTimes(1);
-    const [msg, target] = win.postMessage.calls.mostRecent().args;
-    expect(msg.token === 'kc-forced').toBe(true);
-    expect(msg.projectId).toBe('P1');
-    expect(target).toBe(EMBED_ORIGIN);
-    fixture.destroy();
-  });
-
-  it('home embed, keycloak: a refresh request is answered with session.forceRefresh()', async () => {
-    setup('keycloak', true);
-    await signIn();
-    const force = jasmine.createSpy('forceRefresh').and.callFake(async () => 'kc-forced');
-    (fake.session as any).forceRefresh = force;
-    const fixture = mountHome();
-    const win = fakeIframe(fixture);
-    (fixture.componentInstance as any).handleMessage({ data: { type: 'ANALYTICS_TOKEN_REFRESH_NEEDED' }, source: win, origin: EMBED_ORIGIN });
-    await tick();
-    expect(force).toHaveBeenCalledTimes(1);
-    expect(win.postMessage.calls.mostRecent().args[0].projectId).toBe('P1');
-    expect(win.postMessage.calls.mostRecent().args[1]).toBe(EMBED_ORIGIN);
-    fixture.destroy();
-  });
 
   it('legacy: the refreshed embed token message carries projectId (A-I1)', async () => {
     setup('legacy', false);

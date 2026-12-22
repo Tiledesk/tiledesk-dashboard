@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { from, Observable, of, throwError } from 'rxjs';
 import { catchError, map, shareReplay, tap } from 'rxjs/operators';
+import { sessionIdentity } from '@tiledesk/auth-web';
 import { KeycloakSessionService } from '../core/keycloak-session';
 import { AppConfigService } from './app-config.service';
 import { LoggerService } from './logger/logger.service';
@@ -41,12 +42,12 @@ export class AnalyticsEmbedService {
     private keycloak: KeycloakSessionService
   ) {}
 
-  /** In a Keycloak session the analytics API takes the session token itself: no embed token, no token in the iframe URL. */
+  /** In a Keycloak session the analytics iframe signs itself in: no embed token, and the dashboard never gives it one. */
   get keycloakSession(): boolean {
     return this.keycloak.active;
   }
 
-  /** Origin of `analyticsEmbedBase` (the only target and the only accepted sender of the token messages); '' if unusable. */
+  /** Origin of `analyticsEmbedBase`; '' if unusable. */
   embedOrigin(): string {
     const embedBase = this.appConfigService.getConfig()?.analyticsEmbedBase as string | undefined;
     if (!embedBase) {
@@ -61,35 +62,24 @@ export class AnalyticsEmbedService {
   }
 
   /**
-   * Keycloak session: posts `{type:'ANALYTICS_TOKEN', token, projectId}` with the CURRENT session token to the iframe,
-   * targetOrigin = the embed origin (never '*'). The token is read from the session on every call and not kept.
-   * `fresh`: answer to the iframe's ANALYTICS_TOKEN_REFRESH_NEEDED — `session.forceRefresh()` (auth-web 0.3.1), because
-   * `token()` only refreshes under 30 s of validity and the iframe asks 60 s before exp (it would get the same token).
+   * Keycloak session: the iframe URL, `<embedBase>?project_id=<id>[&context=home][&timezone=<tz>]#who=<identity>` (contract:
+   * tiledesk-analytics, EMBED-INTEGRATION.md). `who` lets the iframe refuse to run as a different person; it is not a secret
+   * but stays in the fragment. '' when the base is unusable or there is no identity: do not load the iframe then.
    */
-  async postSessionTokenToEmbed(
-    iframe: HTMLIFrameElement | undefined | null,
-    projectId: string | null,
-    fresh = false
-  ): Promise<void> {
-    const target = this.embedOrigin();
-    const win = iframe?.contentWindow;
-    if (!target || !win || !projectId || !this.keycloak.active) {
-      return;
+  keycloakEmbedUrl(projectId: string, context?: 'home', timezone?: string): string {
+    const who = this.keycloak.active ? sessionIdentity(this.keycloak.session?.claims()) : undefined;
+    if (!who || !projectId || !this.embedOrigin()) {
+      return '';
     }
-    try {
-      const session = this.keycloak.session!;
-      const token = fresh && typeof session.forceRefresh === 'function' ? await session.forceRefresh() : await session.token();
-      win.postMessage({ type: 'ANALYTICS_TOKEN', token, projectId }, target);
-    } catch (err) {
-      this.logger.error('[AnalyticsEmbedService] session token not available for the analytics iframe');
-    }
-  }
-
-  /** True for a message that comes from this iframe's window AND from the analytics embed origin. */
-  isFromEmbed(event: MessageEvent, iframe: HTMLIFrameElement | undefined | null): boolean {
-    const origin = this.embedOrigin();
-    const win = iframe?.contentWindow;
-    return !!origin && !!win && event.source === win && event.origin === origin;
+    const base = (this.appConfigService.getConfig().analyticsEmbedBase as string).trim().split('#')[0];
+    const [path, ...query] = base.split('?');
+    const params = [
+      query.join('?'),
+      `project_id=${encodeURIComponent(projectId)}`,
+      context ? `context=${context}` : '',
+      timezone ? `timezone=${encodeURIComponent(timezone)}` : '',
+    ].filter(Boolean);
+    return `${path.replace(/\/?$/, '/')}?${params.join('&')}#who=${encodeURIComponent(who)}`;
   }
 
   /** Queue a KB chart click to forward to the analytics iframe after navigation. */

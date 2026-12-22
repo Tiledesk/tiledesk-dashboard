@@ -25,6 +25,7 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
   private tiledeskJwt: string | null = null;
   private postMessageTargetOrigin = '*';
   private embedRequestStarted = false;
+  private keycloakUrl = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -70,13 +71,10 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
 
   onAnalyticsIframeLoad(): void {
     this.loading = false;
-    if (this.embedService.keycloakSession) {
-      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId);
-    }
   }
 
   private tryStartEmbed(): void {
-    if (this.embedRequestStarted || !this.projectId || !this.tiledeskJwt) {
+    if ((this.embedRequestStarted && !this.embedService.keycloakSession) || !this.projectId || !this.tiledeskJwt) {
       if (!this.projectId) {
         this.loading = false;
         this.configError = true;
@@ -113,21 +111,13 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
       return;
     }
 
-    this.loading = true;
-    this.tokenError = false;
     if (this.embedService.keycloakSession) {
-      if (!this.embedService.embedOrigin()) {
-        // No usable embed origin: the token could not be posted to the iframe, so do not build one.
-        this.loading = false;
-        this.configError = true;
-        this.logger.error('[HomeAnalyticsEmbed] analyticsEmbedBase has no usable origin');
-        return;
-      }
-      // Keycloak session: no embed token and no token in the URL; the token goes by postMessage once the iframe loads.
-      const sep = embedBase.includes('?') ? '&' : '?';
-      this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`${embedBase}${sep}context=home`);
+      this.showKeycloakEmbed();
       return;
     }
+
+    this.loading = true;
+    this.tokenError = false;
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
       next: (resp) => {
         const sep = embedBase.includes('?') ? '&' : '?';
@@ -148,13 +138,32 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
     });
   }
 
-  private sendRefreshedToken(): void {
-    if (!this.projectId || !this.tiledeskJwt) {
+  /**
+   * Keycloak session: the iframe signs itself in, this page only loads it. An unchanged URL keeps the same source object
+   * (a new one would reload the iframe).
+   */
+  private showKeycloakEmbed(): void {
+    const url = this.embedService.keycloakEmbedUrl(this.projectId, 'home');
+    if (!url) {
+      this.embedUrl = null;
+      this.loading = false;
+      this.configError = !this.embedService.embedOrigin();
+      this.tokenError = !this.configError;
+      this.logger.error('[HomeAnalyticsEmbed] analytics iframe not loaded: no usable analyticsEmbedBase or no identity');
       return;
     }
-    if (this.embedService.keycloakSession) {
-      // Answer to the iframe's refresh request: a really new token (forceRefresh), not the cached one.
-      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId, true);
+    this.configError = false;
+    this.tokenError = false;
+    if (this.embedUrl && url === this.keycloakUrl) {
+      return;
+    }
+    this.keycloakUrl = url;
+    this.loading = true;
+    this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  private sendRefreshedToken(): void {
+    if (!this.projectId || !this.tiledeskJwt) {
       return;
     }
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
@@ -176,10 +185,8 @@ export class HomeAnalyticsEmbedComponent implements OnInit, OnChanges, OnDestroy
   }
 
   private handleMessage = (event: MessageEvent): void => {
-    if (event.data?.type === 'ANALYTICS_TOKEN_REFRESH_NEEDED') {
-      if (this.embedService.keycloakSession && !this.embedService.isFromEmbed(event, this.analyticsIframeRef?.nativeElement)) {
-        return; // only the analytics iframe, from the analytics embed origin
-      }
+    // Legacy only: in a Keycloak session the iframe refreshes its own token.
+    if (event.data?.type === 'ANALYTICS_TOKEN_REFRESH_NEEDED' && !this.embedService.keycloakSession) {
       this.sendRefreshedToken();
     }
   };

@@ -356,12 +356,12 @@ old `#/autologin/<route>/<token>` link loses the token before anything redirects
 - **Known gaps** (closed by later plans): the agent app (chat21-ionic) opened from the dashboard still expects the
   legacy shared token; the voice proxy refuses Keycloak tokens; account deletion in a Keycloak
   session; Chat21 messaging in `keycloak` mode.
-- **Analytics.** In a Keycloak session the dashboard never calls `/embed-token` and the analytics iframe URL has no
-  token: the dashboard posts `{type:'ANALYTICS_TOKEN', token, projectId}` to the iframe, with the origin of
-  `analyticsEmbedBase` as target, on load and when the iframe sends `ANALYTICS_TOKEN_REFRESH_NEEDED` (accepted only
-  from that iframe and origin; the answer is `session.forceRefresh()`, so it is a really new token). Legacy sessions
-  keep the embed token flow (the refresh message also carries `projectId`). `getEmbedToken` keeps a Keycloak branch
-  that returns the session token: the KB / flow charts use it in every mode.
+- **Analytics.** In a Keycloak session the analytics iframe signs itself in. The dashboard only loads
+  `<analyticsEmbedBase>?project_id=<id>[&context=home][&timezone=<tz>]#who=<session identity>`: it never calls
+  `/embed-token` and gives the iframe no token, by URL or `postMessage`. The dashboard's origin must be in the analytics
+  web's `ALLOWED_PARENT_ORIGINS`, and the dashboard must not be served with `Referrer-Policy: no-referrer` or
+  `same-origin`. Legacy sessions keep the embed token flow (the refresh message also carries `projectId`).
+  `getEmbedToken` keeps a Keycloak branch that returns the session token: the KB / flow charts use it in every mode.
 - **HTTPS.** keycloak-js needs a secure context (Web Crypto for PKCE): serve the dashboard over HTTPS; only
   `http://localhost` and `http://127.0.0.1` work over plain HTTP. Otherwise sign-in fails and the dashboard shows its
   "Sign-in failed" page.

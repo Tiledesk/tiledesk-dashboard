@@ -23,10 +23,12 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
 
   private refreshTimer?: ReturnType<typeof setTimeout>;
   private userSub?: Subscription;
+  private routeSub?: Subscription;
   private projectId: string | null = null;
   private tiledeskJwt: string | null = null;
   private postMessageTargetOrigin = '*';
   private embedRequestStarted = false;
+  private keycloakUrl = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -60,13 +62,24 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
         return;
       }
       this.tokenError = false;
-      if (!this.embedRequestStarted) {
+      if (!this.embedRequestStarted || this.embedService.keycloakSession) {
         this.embedRequestStarted = true;
         this.fetchTokenAndSetUrl();
       }
     });
 
     window.addEventListener('message', this.handleMessage);
+
+    if (this.embedService.keycloakSession) {
+      // Another project on the same route keeps this component: load the iframe for the new project.
+      this.routeSub = this.route.paramMap.subscribe(() => {
+        const projectId = this.resolveProjectIdFromRoute();
+        if (projectId && projectId !== this.projectId) {
+          this.projectId = projectId;
+          this.fetchTokenAndSetUrl();
+        }
+      });
+    }
   }
 
   private resolveProjectIdFromRoute(): string | null {
@@ -87,6 +100,7 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
       clearTimeout(this.refreshTimer);
     }
     this.userSub?.unsubscribe();
+    this.routeSub?.unsubscribe();
   }
 
   private setPostMessageTargetFromConfig(): void {
@@ -96,9 +110,6 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
   onAnalyticsIframeLoad(): void {
     // Spinner covers token fetch + iframe boot; clear only when embed has loaded.
     this.loading = false;
-    if (this.embedService.keycloakSession) {
-      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId);
-    }
     this.flushPendingKbChartClickToIframe();
   }
 
@@ -153,22 +164,13 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.loading = true;
-    this.tokenError = false;
     if (this.embedService.keycloakSession) {
-      if (!this.embedService.embedOrigin()) {
-        // No usable embed origin: the token could not be posted to the iframe, so do not build one.
-        this.loading = false;
-        this.configError = true;
-        this.logger.error('[AnalyticsNew] analyticsEmbedBase has no usable origin');
-        return;
-      }
-      // Keycloak session: no embed token and no token in the URL; the token goes by postMessage once the iframe loads.
-      const timezone = this.resolveProjectTimezone();
-      const sep = embedBase.includes('?') ? '&' : '?';
-      this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(`${embedBase}${sep}timezone=${encodeURIComponent(timezone)}`);
+      this.showKeycloakEmbed();
       return;
     }
+
+    this.loading = true;
+    this.tokenError = false;
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
       next: (resp) => {
         console.log('[AnalyticsNew] resp ', resp);
@@ -194,13 +196,32 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
     });
   }
 
-  private sendRefreshedToken(): void {
-    if (!this.projectId || !this.tiledeskJwt) {
+  /**
+   * Keycloak session: the iframe signs itself in, this page only loads it. An unchanged URL keeps the same source object
+   * (a new one would reload the iframe).
+   */
+  private showKeycloakEmbed(): void {
+    const url = this.embedService.keycloakEmbedUrl(this.projectId, undefined, this.resolveProjectTimezone());
+    if (!url) {
+      this.embedUrl = null;
+      this.loading = false;
+      this.configError = !this.embedService.embedOrigin();
+      this.tokenError = !this.configError;
+      this.logger.error('[AnalyticsNew] analytics iframe not loaded: no usable analyticsEmbedBase or no identity');
       return;
     }
-    if (this.embedService.keycloakSession) {
-      // Answer to the iframe's refresh request: a really new token (forceRefresh), not the cached one.
-      void this.embedService.postSessionTokenToEmbed(this.analyticsIframeRef?.nativeElement, this.projectId, true);
+    this.configError = false;
+    this.tokenError = false;
+    if (this.embedUrl && url === this.keycloakUrl) {
+      return;
+    }
+    this.keycloakUrl = url;
+    this.loading = true;
+    this.embedUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  private sendRefreshedToken(): void {
+    if (!this.projectId || !this.tiledeskJwt) {
       return;
     }
     this.embedService.getEmbedToken(this.projectId, this.tiledeskJwt).subscribe({
@@ -222,10 +243,8 @@ export class AnalyticsNewComponent implements OnInit, OnDestroy {
   }
 
   private handleMessage = (event: MessageEvent): void => {
-    if (event.data?.type === 'ANALYTICS_TOKEN_REFRESH_NEEDED') {
-      if (this.embedService.keycloakSession && !this.embedService.isFromEmbed(event, this.analyticsIframeRef?.nativeElement)) {
-        return; // only the analytics iframe, from the analytics embed origin
-      }
+    // Legacy only: in a Keycloak session the iframe refreshes its own token.
+    if (event.data?.type === 'ANALYTICS_TOKEN_REFRESH_NEEDED' && !this.embedService.keycloakSession) {
       this.sendRefreshedToken();
     }
   };

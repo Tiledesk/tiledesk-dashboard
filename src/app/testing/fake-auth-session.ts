@@ -9,6 +9,7 @@ export function fakeAuthSession(over: Partial<{ outcome: string; token: string; 
   const session: any = {
     init: async () => true,
     loginIfNeeded: async () => { calls.loginIfNeeded++; return over.outcome || 'signed-in'; },
+    signInSilently: async () => 'signed-in',
     login: async (o?: any) => { calls.login.push(o); },
     reauthenticate: async (o?: any) => { calls.reauth.push(o); return over.reauth || 'redirecting'; },
     register: async () => { calls.register++; },
