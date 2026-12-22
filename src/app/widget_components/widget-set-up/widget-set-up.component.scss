@@ -3268,6 +3268,13 @@ pre {
   // height: 202px;
 }
 
+.btn.btn-tdblu-no-boxshadow {
+  font-family: var(--font-family) !important;
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  letter-spacing: normal;
+}
+
 .btn-get-feature-no-boxshadow {
   margin-top: 15px;
   font-size: 12px;
