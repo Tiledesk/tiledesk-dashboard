@@ -1,5 +1,13 @@
 # tiledesk-dashboard
 
+### 2.7.292-stage
+- Adds an expandable sidebar
+- Moves the project switcher from the navbar into the expanded sidebar
+- Moves the user avatar to the bottom of the sidebar
+- Moves Help Center from the sidebar into the user menu,
+- Slims the top navbar from 61px to 50px and realigns page titles and secondary navigation bars
+- Gives the Vibe coder box on Home and in the Create Agent modal a softer shadow, with a smaller Home title
+
 ### 2.7.291-stage
 - Restyles the dashboard with a new design
 - Moves the dashboard assistant panel to the right side, with a flush layout and a compact Ask AI button in the navbar
