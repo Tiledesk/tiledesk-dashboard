@@ -477,7 +477,8 @@ Rimossi/commentati `::ng-deep` legacy e duplicati; commento `// → material-mdc
 ### File modificati
 
 - `src/polyfills.ts` → `zone.js`; `src/test.ts` → `zone.js/testing`
-- `Dockerfile` → Node 18
+- `Dockerfile` → `node:18-slim` + `npm ci --ignore-scripts` + `NODE_OPTIONS=--max_old_space_size=4096` (verificata build immagine Docker `exit 0`)
+- `src/assets/css/material-mdc-overrides.scss`: override Material 16 (`mat-expansion-panel` senza ombra di elevazione, `.mat-mdc-icon-button.mat-primary` e `.mdc-switch--selected` su `var(--kb-accent)`) + fix UI/tipografia emersi nello smoke test (`aab9e0dfd`)
 - `package.json`: `--prod` → `--configuration production` (`build2`, `pwa`); tolto `--` di troppo da `build`
 - Nessuna modifica a componenti, servizi, routing, template, `angular.json` o `tsconfig`. La migration che rimuove `CanActivate` / `CanDeactivate` non è stata applicata: in 16 le interfacce esistono ancora.
 
@@ -489,11 +490,11 @@ Rimossi/commentati `::ng-deep` legacy e duplicati; commento `// → material-mdc
 | Bundle iniziale | 7.06 MB | 7.04 MB |
 | `ng test` | 291 falliti su 1043 | 286 falliti su 1043, **nessuno nuovo** |
 | `ng lint` | 2657 errori | 2657 errori |
+| Build Docker (`node:18-slim`) | — | **ok** (`tiledesk-dashboard:a16-test`, `exit 0`) |
 
 ### Problemi aperti
 
-- Smoke test manuale con login (checklist in fondo) e controllo visivo Material.
-- Immagine Docker su Node 18 non ancora costruita.
+- Smoke test manuale con login (checklist in fondo) in corso.
 - Test falliti preesistenti: quasi tutti provider mancanti negli spec (`NullInjectorError`).
 - Script `pwa`: `sw-precache` e `precache-config.js` non sono nel repo.
 - `core-js` è usato in `polyfills.ts` ma arriva solo tramite Firebase 7: dichiararlo o togliere i polyfill prima di migrare Firebase.
