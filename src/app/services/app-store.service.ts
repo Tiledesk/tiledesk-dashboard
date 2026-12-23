@@ -4,6 +4,7 @@ import { AuthService } from '../core/auth.service';
 import { LoggerService } from '../services/logger/logger.service';
 import { BehaviorSubject } from 'rxjs';
 import { AppConfigService } from './app-config.service';
+import { KeycloakSessionService } from '../core/keycloak-session';
 @Injectable()
 
 export class AppStoreService {
@@ -22,7 +23,8 @@ export class AppStoreService {
     private _httpClient: HttpClient,
     public auth: AuthService,
     private logger: LoggerService,
-    public appConfigService: AppConfigService
+    public appConfigService: AppConfigService,
+    private keycloakSession: KeycloakSessionService
   ) {
     this.APPS_BASE_URL = this.appConfigService.getConfig().appsUrl;
     this.APPS_URL = this.APPS_BASE_URL + "api/apps?sort=score"
@@ -62,13 +64,26 @@ export class AppStoreService {
     });
   }
 
+  /**
+   * Authorization for the apps API. Keycloak session (dual/keycloak): the person's current `Bearer <access token>`
+   * from the session (D7; the server mounts the apps API under its own base, so the interceptor's allow-list applies).
+   * Legacy: the stored user token as before (`noJwtPrefix`: without the "JWT" prefix, as the installs always sent it).
+   */
+  private authorization(noJwtPrefix = false): string {
+    const kc = this.keycloakSession;
+    if (kc && kc.active && kc.user && kc.user.token) {
+      return kc.user.token;
+    }
+    return noJwtPrefix ? this.TOKEN_NO_JWT_SUBSTRING : this.TOKEN;
+  }
+
   public getApps() {
     let url = this.APPS_URL;
 
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
     };
     return this._httpClient
@@ -80,7 +95,7 @@ export class AppStoreService {
     const httpOptions = {
       headers: new HttpHeaders({
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
     };
 
@@ -92,7 +107,7 @@ export class AppStoreService {
 
       let headers = new HttpHeaders({
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
 
       this._httpClient.get(this.APPS_BASE_URL + 'api/installation/' + projectId, { headers: headers })
@@ -110,7 +125,7 @@ export class AppStoreService {
 
       let headers = new HttpHeaders({
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
 
       this._httpClient.get(this.APPS_BASE_URL + 'api/installation/' + projectId + '?returnapp=true', { headers: headers })
@@ -130,7 +145,7 @@ export class AppStoreService {
       headers: new HttpHeaders({
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN_NO_JWT_SUBSTRING
+        'Authorization': this.authorization(true)
       })
     };
 
@@ -163,7 +178,7 @@ export class AppStoreService {
       headers: new HttpHeaders({
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN_NO_JWT_SUBSTRING
+        'Authorization': this.authorization(true)
       })
     };
 
@@ -208,7 +223,7 @@ export class AppStoreService {
       headers: new HttpHeaders({
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN_NO_JWT_SUBSTRING
+        'Authorization': this.authorization(true)
       })
     };
 
@@ -243,7 +258,7 @@ export class AppStoreService {
       headers: new HttpHeaders({
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
     };
     return this._httpClient
@@ -257,7 +272,7 @@ export class AppStoreService {
       headers: new HttpHeaders({
         'Accept': 'application/json',
         'Content-Type': 'application/json',
-        'Authorization': this.TOKEN
+        'Authorization': this.authorization()
       })
     };
 

@@ -17,6 +17,9 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
   @Input() id_project: string;
   @Input() renderUrl: string;
   @Input() launchApp: string;
+  /** The app record says it signs the person in itself (D8): in a Keycloak session it gets project_id and app_id only. */
+  @Input() selfSso = false;
+  @Input() appId: string;
 
   URL: any;
   showSpinner: Boolean = true;
@@ -55,10 +58,12 @@ export class ExtIntegrationComponent implements OnInit, OnDestroy {
         if (!user) {
           throw new Error("Get user token failed");
         }
-        return this.appLaunchService.iframeCredentials(this.id_project, this.launchApp, user.token);
+        return this.appLaunchService.iframeCredentials(this.id_project, this.launchApp, user.token, this.selfSso);
       })
     ).subscribe((credentials) => {
-      this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.renderUrl + "?project_id=" + this.id_project + "&" + credentials);
+      // '' = self-sso in a Keycloak session: no credential at all, the app id instead
+      const rest = credentials ? "&" + credentials : (this.appId ? "&app_id=" + encodeURIComponent(this.appId) : "");
+      this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.renderUrl + "?project_id=" + this.id_project + rest);
       //this.getIframeHasLoaded();
     }, (err) => {
       this.logger.error("[EXT-INTEGRATION] unable to open the app: ", err && err.message);

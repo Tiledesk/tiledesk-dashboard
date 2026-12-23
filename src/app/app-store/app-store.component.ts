@@ -404,7 +404,7 @@ export class AppStoreComponent extends PricingBaseComponent implements OnInit, O
     }, (error) => {
       this.logger.error('[APP-STORE] - getApps ERROR  ', error);
       this.showSpinner = false;
-      this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error);
+      this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error, this.appStoreService.APPS_BASE_URL);
     }, () => {
       this.logger.log('[APP-STORE] getApps * COMPLETE *');
       this.getInstallations().then((res: any) => {

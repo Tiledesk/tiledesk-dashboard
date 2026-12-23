@@ -71,6 +71,9 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
   showInIframe: boolean = false;
   renderUrl: string;
   launchApp: string;
+  /** The selected channel's app record says it signs the person in itself (D8), and its id. */
+  launchSelfSso = false;
+  launchAppId: string;
   availableApps = [];
   /** Keycloak session only: the apps API refused it (it knows only the legacy tokens), so no app can be opened. */
   appsRefused = false;
@@ -507,7 +510,7 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
       }, (error) => {
         this.logger.error("--> error getting apps: ", error)
         if (this.keycloakSession.active) {
-          this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error);
+          this.appsRefused = isRefusedByAppsApi(this.keycloakSession, error, this.appService.APPS_BASE_URL);
           resolve(false); // the other integrations do not need the apps
         }
       })
@@ -554,6 +557,8 @@ export class IntegrationsComponent implements OnInit, OnDestroy {
           this.showInIframe = true;
           this.renderUrl = app.runURL;
           this.launchApp = AppLaunchService.appForChannel(integration.key);
+          this.launchSelfSso = AppLaunchService.isSelfSso(app);
+          this.launchAppId = app._id;
           this.logger.log("[INTEGRATIONS]- onIntegrationSelect integrationSelectedType", this.integrationSelectedType, ' showInIframe ', this.showInIframe)
         } else {
           this.integrationSelectedType = this.appsRefused ? "unavailable" : "none";

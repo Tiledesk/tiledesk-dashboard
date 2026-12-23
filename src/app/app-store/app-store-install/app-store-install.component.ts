@@ -151,7 +151,7 @@ export class AppStoreInstallComponent implements OnInit {
     this.logger.error('[APP-STORE-INSTALL] - GET APP DETAIL ERROR ', err && err.status);
     if (this.keycloakSession.active) {
       this.showSpinner = false;
-      this.appUnavailable = isRefusedByAppsApi(this.keycloakSession, err);
+      this.appUnavailable = isRefusedByAppsApi(this.keycloakSession, err, this.appStoreService.APPS_BASE_URL);
     }
   }
 
@@ -177,9 +177,12 @@ export class AppStoreInstallComponent implements OnInit {
       // use case 2 -> https://cms.tiledesk.com/?version=v3
       const qsCharacterSeparator = this.hasQueryParams(this.appurl) ? '&' : '?'
       const launchApp = this.reason === 'Detail' ? undefined : AppLaunchService.appForStoreApp(this.result);
-      return this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN).pipe(
+      // self-sso (D8), Keycloak session: configure and detail open with project_id and app_id only ('' credentials)
+      const selfSso = AppLaunchService.isSelfSso(this.result);
+      return this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN, selfSso).pipe(
         tap((credentials) => {
-          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + '&' + credentials);
+          const credentialsQs = credentials ? '&' + credentials : '';
+          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + credentialsQs);
           this.appUnavailable = false;
           setTimeout(() => {
             this.getIframeHasLoaded(this.result)
