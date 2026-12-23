@@ -271,14 +271,14 @@ export class UsersService {
     const url = this.SERVER_BASE_PATH + 'users_util/' + userid;
     this.logger.log('[USER-SERV] - GET CURRENT USER CMNTY PROFILE - URL', url);
 
-    const httpOptions = {
-      headers: new HttpHeaders({
-        'Content-Type': 'application/json',
-      })
-    };
+    // The route needs authentication. In a Keycloak session the interceptor replaces this header with the Bearer token.
+    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
+    if (this.TOKEN) {
+      headers = headers.set('Authorization', this.TOKEN);
+    }
 
     return this._httpClient
-      .get<User[]>(url, httpOptions)
+      .get<User[]>(url, { headers })
   }
 
   // https://tiledesk-server-pre.herokuapp.com/users_util/5fb3a3c84eff0000345282ef

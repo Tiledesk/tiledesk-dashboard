@@ -137,10 +137,8 @@ export class KeycloakSessionService {
         clientId: kc.clientId,
         silentCheckSsoRedirectUri: new URL('silent-check-sso.html', document.baseURI).href,
       };
-      if (this.mode === 'keycloak') {
-        // The embedded agent app borrows this session: its realtime chat needs the chat21 scope. dual passes no scope.
-        sessionCfg.scope = 'openid chat21';
-      }
+      // dual and keycloak: the embedded agent app borrows this session and connects chat with its token.
+      sessionCfg.scope = 'openid chat21';
       this.session = this.factory(sessionCfg);
       outcome = await this.session.loginIfNeeded();
     }

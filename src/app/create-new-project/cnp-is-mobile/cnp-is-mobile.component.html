@@ -7,11 +7,15 @@
             <div class="tac mb24">
                 Your phone's screen might be too small!
             </div>
-            <div class="tac">
+            <div class="tac" *ngIf="!keycloakMode">
                 Don't worry, we can send you by email a link to log in on DESKTOP
             </div>
 
-            <div class="email-me-login-link-wpr tac">
+            <div class="tac" *ngIf="keycloakMode">
+                Please log in on DESKTOP to continue
+            </div>
+
+            <div class="email-me-login-link-wpr tac" *ngIf="!keycloakMode">
                 <button class="btn btn-tdblu send-login-link-btn" (click)="hasClickedSendEmail()">
                     <!-- <span class="material-icons send-login-link-btn-icon">
                         send
@@ -38,7 +42,7 @@
                 You can try to send the email again in 60 seconds
             </div>
 
-            <div class="resend-email-me-login-link-wpr tac">
+            <div class="resend-email-me-login-link-wpr tac" *ngIf="!keycloakMode">
                 <button class="btn btn-tdblu send-login-link-btn"
                     (click)="hasClickedResendEmail()" 
                     [disabled]="loginLinkResent" >

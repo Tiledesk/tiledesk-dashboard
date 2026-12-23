@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from 'app/core/auth.service';
+import { KeycloakSessionService } from 'app/core/keycloak-session';
 import { BrandService } from 'app/services/brand.service';
 import { LoggerService } from 'app/services/logger/logger.service';
 import { ProjectService } from 'app/services/project.service';
@@ -28,6 +29,7 @@ export class CnpIsMobileComponent implements OnInit {
     private auth: AuthService,
     private route: ActivatedRoute,
     private projectService: ProjectService,
+    private keycloakSession: KeycloakSessionService,
   ) {
     const brand = brandService.getBrand();
     this.companyLogo = brand['BASE_LOGO'];
@@ -36,6 +38,11 @@ export class CnpIsMobileComponent implements OnInit {
   ngOnInit(): void {
     this.getCurrentProject();
     this.getParamsBotTypeAndDepts()
+  }
+
+  /** dual and keycloak: the server no longer emails login links, so none is offered. */
+  get keycloakMode(): boolean {
+    return this.keycloakSession.mode !== 'legacy';
   }
 
   getCurrentProject() {

@@ -42,6 +42,15 @@ describe('UsersService in a Keycloak session', () => {
     s.inviteUser('a@b.c', 'agent').subscribe((r: any) => { expect(r._id).toBe('pi1'); done(); });
   });
 
+  it('legacy: GET users_util/:id carries the session token (the route needs authentication)', () => {
+    const s = svc(false);
+    s._httpClient.get = jasmine.createSpy('get').and.returnValue(of([]));
+    s.getCurrentUserCommunityProfile('u1').subscribe();
+    const [url, options] = s._httpClient.get.calls.mostRecent().args;
+    expect(url).toBe('http://api/users_util/u1');
+    expect(options.headers.get('Authorization') === 'Bearer old').toBe(true);
+  });
+
   it('keycloak: changePassword is not available (account action instead)', (done) => {
     const s = svc(true);
     s.changePassword('u1', 'old', 'new').subscribe({ next: () => fail('no call'), error: () => { expect(s._rawHttpClient.put).not.toHaveBeenCalled(); done(); } });
