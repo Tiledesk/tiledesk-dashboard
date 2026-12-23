@@ -1,6 +1,6 @@
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { Location } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixtureAutoDetect, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -14,6 +14,14 @@ import { LoggerService } from './logger/logger.service';
 import { RoleService } from './role.service';
 import { AppStoreInstallComponent } from '../app-store/app-store-install/app-store-install.component';
 import { ExtIntegrationComponent } from '../integrations/list/ext-integration/ext-integration.component';
+import { IntegrationsComponent } from '../integrations/integrations.component';
+import { INTEGRATIONS_CATEGORIES, INTEGRATIONS_KEYS } from '../integrations/utils';
+import { NotifyService } from '../core/notify.service';
+import { BrandService } from './brand.service';
+import { IntegrationService } from './integration.service';
+import { ProjectPlanService } from './project-plan.service';
+import { RolesService } from './roles.service';
+import { UsersService } from './users.service';
 
 /**
  * Plan 12 Task 11: the four channel apps carry `attributes.auth: 'self-sso'` (D8) and sign the person in themselves.
@@ -131,7 +139,7 @@ describe('Task 11: AppStoreService sends the Keycloak bearer', () => {
 });
 
 describe('Task 11: AppStoreInstallComponent opens a self-sso app', () => {
-  async function open(o: { active: boolean; mode?: string; app: any; reason: string; launch: AppLaunchService }) {
+  async function open(o: { active: boolean; mode?: string; app: any; reason: string; launch: AppLaunchService; autoDetect?: boolean }) {
     TestBed.configureTestingModule({
       declarations: [AppStoreInstallComponent],
       imports: [TranslateModule.forRoot()],
@@ -146,6 +154,8 @@ describe('Task 11: AppStoreInstallComponent opens a self-sso app', () => {
         { provide: LoggerService, useValue: LOG },
         { provide: RoleService, useValue: { checkRoleForCurrentProject: () => Promise.resolve(true) } },
         { provide: KeycloakSessionService, useValue: { active: o.active, mode: o.mode } },
+        // the real app's zone-driven change detection: the iframe exists before the load listener is registered
+        ...(o.autoDetect ? [{ provide: ComponentFixtureAutoDetect, useValue: true }] : []),
       ]
     });
     const f = TestBed.createComponent(AppStoreInstallComponent);
@@ -170,12 +180,37 @@ describe('Task 11: AppStoreInstallComponent opens a self-sso app', () => {
       expect(p.notice).toBeNull();
       expect(p.src).toBe('http://wa.test/detail?x=1&project_id=P1&app_id=A1');
     });
-    it(mode + ': the message posted to the iframe carries no token', async () => {
-      const { s } = launchSvc({ active: true, mode });
-      const p = await open({ active: true, mode, app: SELF_SSO_APP, reason: 'configure', launch: s });
-      const msg = p.c.installMessage(SELF_SSO_APP);
-      expect(msg.token).toBeUndefined();
-      expect(JSON.stringify(msg).indexOf('SECRET') === -1).toBe(true);
+  });
+
+  // M1: a self-sso app that is not one of the four channels by title, so in legacy it DOES get the token in the
+  // message; the real path is driven: iframe rendered -> load listener -> postMessage.
+  describe('the message posted on load', () => {
+    const OTHER_SELF_SSO = { _id: 'A3', title: 'Custom channel', version: 'v2', where: { appsstore: true }, attributes: { auth: 'self-sso' }, installActionURL: 'about:blank', runURL: 'about:blank' };
+    async function posted(active: boolean, mode: string) {
+      const { s } = launchSvc({ active, mode });
+      const p = await open({ active, mode, app: OTHER_SELF_SSO, reason: 'configure', launch: s, autoDetect: true });
+      const iframe: HTMLIFrameElement = p.f.nativeElement.querySelector('iframe');
+      expect(iframe).not.toBeNull();
+      const postMessage = jasmine.createSpy('postMessage');
+      Object.defineProperty(iframe, 'contentWindow', { configurable: true, get: () => ({ postMessage }) });
+      await new Promise((r) => setTimeout(r)); // getIframeHasLoaded registers the load listener in a setTimeout(0)
+      expect(p.f.nativeElement.querySelector('iframe') === iframe).toBe(true); // the listener holds this element
+      iframe.dispatchEvent(new Event('load'));
+      expect(postMessage).toHaveBeenCalled();
+      return { src: p.src, messages: postMessage.calls.allArgs().map((a) => a[0]) };
+    }
+    it('legacy: the token is posted, as today (the fixture can carry one)', async () => {
+      const r = await posted(false, 'legacy');
+      expect(r.messages.every((m: any) => m.token === SECRET)).toBe(true);
+      expect(r.src.indexOf('token=') !== -1).toBe(true);
+    });
+    ['dual', 'keycloak'].forEach((mode) => {
+      it(mode + ': no message carries a token, and the URL has project_id and app_id only', async () => {
+        const r = await posted(true, mode);
+        expect(r.messages.every((m: any) => m.token === undefined && JSON.stringify(m).indexOf('SECRET') === -1)).toBe(true);
+        expect(r.messages[0].appname).toBe('Custom channel');
+        expect(r.src).toBe('about:blank?project_id=P1&app_id=A3');
+      });
     });
   });
 
@@ -233,5 +268,63 @@ describe('Task 11: the integrations page opens a self-sso channel', () => {
   it('legacy: unchanged, the launch code and no app_id', () => {
     const { s } = launchSvc({ active: false, mode: 'legacy' });
     expect(render({ active: false, mode: 'legacy', selfSso: true, launchApp: 'whatsapp', launch: s }).src).toBe('http://wa.test/configure?project_id=P1&code=c1');
+  });
+});
+
+// M2: the Integrations page reads the flag and the id from the app record and binds them into the iframe.
+describe('Task 11: IntegrationsComponent wires a self-sso channel into its iframe', () => {
+  async function page(o: { active: boolean; mode: string; app: any }) {
+    const { s, create } = launchSvc({ active: o.active, mode: o.mode });
+    TestBed.configureTestingModule({
+      declarations: [IntegrationsComponent, ExtIntegrationComponent],
+      imports: [TranslateModule.forRoot()],
+      schemas: [NO_ERRORS_SCHEMA],
+      providers: [
+        { provide: LoggerService, useValue: LOG },
+        { provide: BrandService, useValue: { getBrand: () => ({}) } },
+        { provide: KeycloakSessionService, useValue: { active: o.active, mode: o.mode } },
+        { provide: AppStoreService, useValue: { getApps: () => of({ apps: [o.app] }), APPS_BASE_URL: 'http://api.test/modules/apps/' } },
+        { provide: IntegrationService, useValue: { getAllIntegrations: () => of([]) } },
+        { provide: AppLaunchService, useValue: s },
+        { provide: AuthService, useValue: { user_bs: of({ token: SECRET }) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: () => null } } } },
+        ...[UsersService, NotifyService, Router, ProjectPlanService, AppConfigService, RoleService, RolesService]
+          .map((provide) => ({ provide, useValue: {} })),
+      ]
+    });
+    spyOn(IntegrationsComponent.prototype, 'ngOnInit');
+    const f = TestBed.createComponent(IntegrationsComponent);
+    const c: any = f.componentInstance;
+    Object.assign(c, { permissionChecked: true, isAuthorized: true, project: { _id: 'P1' }, checkPlan: () => Promise.resolve(true), changeRoute: () => { }, initializeIntegration: () => ({}) });
+    f.detectChanges();
+    await c.getApps();
+    c.getIntegrations();
+    c.onIntegrationSelect({ key: INTEGRATIONS_KEYS.WHATSAPP, category: INTEGRATIONS_CATEGORIES.CHANNEL });
+    await new Promise((r) => setTimeout(r));
+    f.detectChanges();
+    const iframe = f.nativeElement.querySelector('ext-integration iframe');
+    return { c, create, src: iframe ? iframe.getAttribute('src') : null, notice: f.nativeElement.querySelector('.app-unavailable') };
+  }
+  const WA_RECORD = (attributes?: any) => ({ _id: 'WA1', title: 'WhatsApp Business', version: 'v2', runURL: 'about:blank', attributes });
+
+  ['dual', 'keycloak'].forEach((mode) => {
+    it(mode + ': the flag and the id come from the record, the iframe gets project_id and app_id only', async () => {
+      const p = await page({ active: true, mode, app: WA_RECORD({ auth: 'self-sso' }) });
+      expect(p.c.launchSelfSso).toBe(true);
+      expect(p.c.launchAppId).toBe('WA1');
+      expect(p.src).toBe('about:blank?project_id=P1&app_id=WA1');
+      expect(p.notice).toBeNull();
+      expect(p.create).not.toHaveBeenCalled();
+    });
+  });
+  it('keycloak: a record without the field -> not self-sso, the notice', async () => {
+    const p = await page({ active: true, mode: 'keycloak', app: WA_RECORD() });
+    expect(p.c.launchSelfSso).toBe(false);
+    expect(p.src).toBeNull();
+    expect(p.notice).not.toBeNull();
+  });
+  it('legacy: a self-sso record still opens with the launch code and no app_id', async () => {
+    const p = await page({ active: false, mode: 'legacy', app: WA_RECORD({ auth: 'self-sso' }) });
+    expect(p.src).toBe('about:blank?project_id=P1&code=c1');
   });
 });

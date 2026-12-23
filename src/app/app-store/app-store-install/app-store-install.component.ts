@@ -182,7 +182,7 @@ export class AppStoreInstallComponent implements OnInit {
       return this.appLaunchService.iframeCredentials(params.projectid, launchApp, this.TOKEN, selfSso).pipe(
         tap((credentials) => {
           const credentialsQs = credentials ? '&' + credentials : '';
-          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + params.projectid + '&app_id=' + params.appid + credentialsQs);
+          this.URL = this.sanitizer.bypassSecurityTrustResourceUrl(this.appurl + qsCharacterSeparator + 'project_id=' + encodeURIComponent(params.projectid) + '&app_id=' + encodeURIComponent(params.appid) + credentialsQs);
           this.appUnavailable = false;
           setTimeout(() => {
             this.getIframeHasLoaded(this.result)
