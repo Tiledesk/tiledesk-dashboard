@@ -1,13 +1,13 @@
 ### STAGE 1: Build ###
 
 # We label our stage as ‘builder’
-FROM node:18-alpine as builder
+FROM node:18-slim AS builder
 
 COPY package.json package-lock.json ./
 
 ## Storing node modules on a separate layer will prevent unnecessary npm installs at each build
 
-RUN npm ci && mkdir /ng-app && mv ./node_modules ./ng-app
+RUN npm ci --ignore-scripts && mkdir /ng-app && mv ./node_modules ./ng-app
 
 WORKDIR /ng-app
 
@@ -20,7 +20,7 @@ COPY . .
 # with prod option
 #RUN npm run ng build -- --prod --output-path=dist --base-href ./
 # RUN node --max_old_space_size=8192 node_modules/@angular/cli/bin/ng --configuration production --output-path=dist --base-href ./
-RUN npm run ng build -- --configuration production --output-path=dist --base-href ./
+RUN NODE_OPTIONS="--max_old_space_size=4096" npm run ng build -- --configuration production --output-path=dist --base-href ./
 
 ### STAGE 2: Setup ###
 
