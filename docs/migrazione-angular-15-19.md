@@ -2,7 +2,7 @@
 
 Dashboard Tiledesk — percorso incrementale (non solo Angular 15).
 
-**Stato di partenza (snapshot):** Angular **14.2.x** → **Fase 1 in corso:** core/cli **15.2.x**, Material/CDK **15.2.9**, TypeScript **4.8.4**, RxJS **6.5**, Firebase **7**.
+**Stato attuale:** Angular **16.2.12** (CLI/DevKit 16.2.16, Material/CDK 16.2.14), TypeScript **5.1.6**, zone.js **0.13.3**, RxJS **6.x**, Firebase **7**. Fase 2: codice e build ok, **smoke test manuale da fare**. Partenza del piano: Angular 14.2.x.
 
 **Obiettivo:** Angular **19.x** patchato (sicurezza advisory), toolchain moderna, meno dipendenze legacy a runtime.
 
@@ -453,19 +453,52 @@ Rimossi/commentati `::ng-deep` legacy e duplicati; commento `// → material-mdc
 
 **Guide:** https://update.angular.io/?v=15.0-16.0
 
-### Prerequisiti prima di `ng update`
-- **Dockerfile:** aggiornare `FROM node:14-alpine` → **Node 18** (Angular 16 richiede Node `^16.14.0 || >=18.10.0`)
-- **`zone.js`:** aggiornare a **~0.13.0** e sostituire gli import legacy `zone.js/dist/...` in `src/polyfills.ts` (`import 'zone.js';`) e `src/test.ts` (`import 'zone.js/testing';`)
-- ~~`angular-cc-library`~~ — **rimossa** prima dell'update (non più usata nel template)
+**Stato (23/12/2026):** aggiornamento tecnico eseguito, senza `--force` / `--legacy-peer-deps`. Resta lo smoke test manuale.
 
-### Comandi e peer dependency
-- `ng update @angular/core@16 @angular/cli@16`
-- `ng update @angular/material@16`
-- TypeScript → **5.1.x** (richiesto da Angular 16.2)
-- Peer da allineare: `@ng-select/ng-select` **11.2.0**, `angular-shepherd` **16.0.0**, `@ncstate/sat-popover` **11.0.0** (da testare su KB/richieste/home/bot), `@angular-eslint/*` **16.x**
-- Opzionale: iniziare migrazione a **standalone** su nuovi componenti (non obbligatorio)
+### Versioni
 
-**Gate Fase 2:** come sopra + regression su lazy routes e dialog Material.
+| Pacchetto | Prima | Dopo |
+|-----------|-------|------|
+| `@angular/*` (framework, compiler-cli, language-service) | 15.2.10 | **16.2.12** |
+| `@angular/cli`, `@angular-devkit/build-angular` | 15.2.11 | **16.2.16** |
+| `@angular/material`, `cdk`, `material-moment-adapter` | 15.2.9 | **16.2.14** |
+| `typescript` | 4.8.4 | **5.1.6** |
+| `zone.js` | 0.11.8 | **0.13.3** |
+| `@ng-select/ng-select` | 10.0.4 | **11.2.0** |
+| `angular-shepherd` | 15.0.0 | **16.0.0** |
+| `@ncstate/sat-popover` | 10.1.0 | **10.3.2** (pin) |
+| `@angular-eslint/*` | 15.2.1 | **16.3.1** |
+| `karma-coverage-istanbul-reporter` | assente | **3.0.3** (richiesto da `karma.conf.js`: senza, `ng test` non partiva) |
+
+**`sat-popover`:** non usare la 11.0.0. Non dichiara peer, ma è compilata con Angular 17.1 e rinomina `SatPopover` / `SatPopoverAnchor` in `SatPopoverComponent` / `SatPopoverAnchorDirective`. La 10.3.2 è compilata con Angular 16.2.6 e mantiene gli stessi export.
+
+**Librerie mantenute (compatibili, Ivy):** `@ngx-translate/core` 14 e `http-loader` 7, `@sweetalert2/ngx-sweetalert2` 12.3, `ngx-toastr` 16.2, `ng-apexcharts` 1.7, `ngx-color-picker` 12, `ngx-logger` 5, `ngx-moment` 6, `@ctrl/ngx-emoji-mart` 7.1. `@typescript-eslint` 5.62 supporta TypeScript < 5.2.
+
+### File modificati
+
+- `src/polyfills.ts` → `zone.js`; `src/test.ts` → `zone.js/testing`
+- `Dockerfile` → Node 18
+- `package.json`: `--prod` → `--configuration production` (`build2`, `pwa`); tolto `--` di troppo da `build`
+- Nessuna modifica a componenti, servizi, routing, template, `angular.json` o `tsconfig`. La migration che rimuove `CanActivate` / `CanDeactivate` non è stata applicata: in 16 le interfacce esistono ancora.
+
+### Verifiche
+
+| Verifica | Angular 15 | Angular 16 |
+|----------|------------|------------|
+| Build `production` / `pre` | ok | ok |
+| Bundle iniziale | 7.06 MB | 7.04 MB |
+| `ng test` | 291 falliti su 1043 | 286 falliti su 1043, **nessuno nuovo** |
+| `ng lint` | 2657 errori | 2657 errori |
+
+### Problemi aperti
+
+- Smoke test manuale con login (checklist in fondo) e controllo visivo Material.
+- Immagine Docker su Node 18 non ancora costruita.
+- Test falliti preesistenti: quasi tutti provider mancanti negli spec (`NullInjectorError`).
+- Script `pwa`: `sw-precache` e `precache-config.js` non sono nel repo.
+- `core-js` è usato in `polyfills.ts` ma arriva solo tramite Firebase 7: dichiararlo o togliere i polyfill prima di migrare Firebase.
+
+**Gate Fase 2:** build ok; restano smoke test, lazy routes e dialog Material.
 
 ---
 
@@ -565,20 +598,20 @@ Rimossi/commentati `::ng-deep` legacy e duplicati; commento `// → material-mdc
 
 | Pacchetto | Versione attuale | Rischio 19 | Nota |
 |-----------|------------------|------------|------|
-| `@angular/*` | **15.2.10** (core) / **15.2.9** (Material/CDK) | — | Catena verso 19 |
+| `@angular/*` | **16.2.12** (core) / **16.2.14** (Material/CDK) | — | Catena verso 19 |
 | `rxjs` | 6.5 | Alto | → 7 verso 17 |
-| `typescript` | 4.8.4 | Alto | Seguire ogni step |
+| `typescript` | **5.1.6** | Alto | Seguire ogni step |
 | `firebase` | 7.24 | **Molto alto** | Modular SDK |
-| `zone.js` | 0.11.8 (lock) | Basso su 15 | Peer 15.2 accetta 0.11; bump 0.12+ opzionale (consigliato verso 16+) |
-| `@ng-select/ng-select` | **10.0.4** | Basso | v11+ = Angular 16+ |
+| `zone.js` | **0.13.3** | Basso | 0.14 al passo Angular 17 |
+| `@ng-select/ng-select` | **11.2.0** | Basso | v12 = Angular 17 |
 | ~~`angular-cc-library`~~ | 3.1.0 | — | **Rimosso** prima di Angular 16 |
-| `angular-shepherd` | **15.0.0** | Basso | 16.0.0 al passo Angular 16 |
+| `angular-shepherd` | **16.0.0** | Basso | Seguire la major Angular |
 | `ngx-toastr` | **16.2** | Basso | Allineato Angular 15 |
 | `apexcharts` | **3.54** | Medio | Tenuto con `ng-apexcharts@1.7`; v4 con wrapper più nuovi |
 | ~~`ng-image-slider`~~ | 7.0.0 | — | **Rimosso** (nessun uso residuo) |
 | `chart.js` | 2.9 | Medio | Obsoleto |
 | `ng-apexcharts` | 1.7 | Medio | |
-| `@ncstate/sat-popover` | **10.1.0** | Basso | KB scrape summary |
+| `@ncstate/sat-popover` | **10.3.2** (pin) | Medio | 12.x per Angular 17: classi rinominate |
 | `protractor` | 5 | Alto (dev) | Sostituire |
 | ~~`tslint`~~ | 6 | — | **Rimosso** → `@angular-eslint@15.2.1` + `eslint@8` |
 | `perfect-scrollbar` | 1.1 | Basso* | *Rimuovere, non portare |
