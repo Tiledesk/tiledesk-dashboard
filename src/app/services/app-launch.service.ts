@@ -101,10 +101,11 @@ export class AppLaunchService {
    * Query parameter that authenticates the app iframe: `code=…` for the apps that support launch codes,
    * `token=…` for the others and for servers where launch codes are missing (404) or not enabled (503).
    * In a Keycloak session (dual or keycloak) a self-sso app (D8) gets nothing ('' : the caller adds no parameter): it signs
-   * the person in itself. Legacy ignores `selfSso` (launch codes for the four channels, as before).
+   * the person in itself. Any other app cannot be opened there.
+   * Legacy ignores `selfSso` (launch codes for the four channels, as before).
    */
   iframeCredentials(projectId: string, app: string | undefined, token: string, selfSso = false): Observable<string> {
-    // Keycloak session: the access token never goes in a URL, so self-sso, launch codes or nothing.
+    // Keycloak session: the access token never goes in a URL, so self-sso or nothing.
     const kc = this.keycloakSession.active;
     if (kc && selfSso) {
       return of('');
@@ -113,16 +114,13 @@ export class AppLaunchService {
     if (!app) {
       return kc ? throwError(new Error('This app cannot be opened with a Keycloak session')) : of(tokenParam);
     }
-    if (kc && this.keycloakSession.mode === 'keycloak') {
-      // The server retires launch codes in keycloak mode (410): the app would open without being able to sign in.
-      return throwError(new Error('Launch codes are retired in keycloak mode'));
+    if (kc) {
+      // The server retires launch codes in dual and keycloak (410): the app would open without being able to sign in.
+      return throwError(new Error('Launch codes are retired in dual and keycloak mode'));
     }
     return this.createLaunchCode(projectId, app, token).pipe(
       map((res) => 'code=' + encodeURIComponent(res.code)),
       catchError((err) => {
-        if (kc && err && (err.status === 404 || err.status === 503)) {
-          return throwError(new Error('Launch codes are not available for ' + app));
-        }
         if (err && (err.status === 404 || err.status === 503)) {
           this.logger.warn('[APP-LAUNCH] launch codes not available for ' + app + ', the iframe gets the token');
           return of(tokenParam);
