@@ -1401,11 +1401,18 @@ export class AutomationsComponent implements OnInit {
     }
   }
 
-  reload(target) {
- 
-  this.showSpinner = true;
+  isReloadingLogs = false;
 
+  reload(target) {
   if (target === 'logs') {
+    this.isReloadingLogs = false;
+    setTimeout(() => {
+      this.isReloadingLogs = true;
+      setTimeout(() => {
+        this.isReloadingLogs = false;
+      }, 600);
+    }, 0);
+
     this.getLogs(this.selected_automation_id);
 
     // Mantieni i query params attuali (es. id)
@@ -1419,6 +1426,7 @@ export class AutomationsComponent implements OnInit {
   }
 
   if (target === 'automations') {
+    this.showSpinner = true;
     this.getTransactions();
 
     // In questo caso puoi rimuovere l'id

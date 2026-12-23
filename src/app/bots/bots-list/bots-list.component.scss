@@ -1209,8 +1209,8 @@ input[type="checkbox"]:disabled {
 .dropdown-menu .dropdown-item:hover,
 .dropdown-menu .dropdown-item:focus,
 .dropdown-menu .dropdown-item:active {
-  background-color: var(--dropdown-menu-hover-color, #f8f9fa) !important;
-  color: var(--blue-20, #3ea9f5);
+  background-color: var(--navbar-menu-hover-background) !important;
+  color: var(--kb-accent);
   box-shadow: unset;
 }
 

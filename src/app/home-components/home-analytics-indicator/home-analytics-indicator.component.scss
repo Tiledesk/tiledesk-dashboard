@@ -204,28 +204,23 @@
 
 
 .text-accent-link-on-white {
-    // color: var(--blue-light);
-    color: var(--blue-20);
-    font-weight: 400;
+    color: var(--kb-accent);
+    font-weight: var(--label-weight);
     cursor: pointer;
-    font-family: var(--header-font-family)
+    font-family: var(--font-family);
 }
 
 .text-accent-link-on-white .m-i-arrow-on-white {
     vertical-align: middle;
-    // color: var(--blue-light);
-    color: var(--blue-20);
+    color: var(--kb-accent);
     margin-left: -4px;
     transition: 0.1s ease-in;
 }
 .text-accent-link-on-white:hover {
-    // color: #0a2540;
-    color: var(--blue-40);
+    color: var(--kb-accent-hover, var(--kb-accent));
 }
 .text-accent-link-on-white:hover .m-i-arrow-on-white {
-    // transform: translateX(10%);
-    // color: #0a2540;
-    color: var(--blue-40);
+    color: var(--kb-accent-hover, var(--kb-accent));
 }
 
 // .graph-period-badge {
@@ -262,8 +257,8 @@
 }
 
 .other-analytics-num {
-    color: #1e293b;
-    font-family: var(--header-font-family);
+    color: var(--text-primary);
+    font-family: var(--font-family);
     font-weight: var(--font-weight-semibold);
     letter-spacing: var(--tracking-tighter);
 }
@@ -297,24 +292,25 @@
     .sm\:text-8xl {
         // font-size: 64px !important;
         // color: #303f9f;
-        color: #1e293b;
+        color: var(--text-primary);
     }
 }
 
 
 .text-lg {
-    font-family: var(--header-font-family);
+    font-family: var(--font-family);
     font-size: var(--text-md);
     font-weight: var(--font-weight-semibold);
     line-height: var(--leading-md);
     letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
 }
 .analytics-indicator-badge {
     background-color: rgba(148, 163, 184, 0.12);
     border-radius: 9999px !important;
-    color: rgb(100, 116, 139);
+    color: var(--text-secondary);
     padding: 2px 9px;
-    font-family: var(--content-font-family);
+    font-family: var(--font-family);
     font-weight: var(--font-weight-medium);
     font-size: var(--text-sm);
     line-height: var(--leading-sm);
@@ -361,8 +357,7 @@
     & span,
     &:before,
     &:after {
-      // background: #fff;
-      background: var(--blue-20);
+      background: var(--kb-accent);
       content: "";
       display: block;
       width: $size;

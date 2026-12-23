@@ -212,6 +212,7 @@
     // position: fixed !important;          /* ⬅️ Aggiunto */
     // z-index: 9999 !important;            /* ⬅️ Aggiunto */
     background-color: #2d323e !important;
+    border: none !important;
     font-size: 12px !important;
     border-radius: 4px !important;
     font-family: var(--header-font-family) !important;;
@@ -266,6 +267,7 @@
 ::ng-deep .cb-details-popover-dx {
     position: relative;
     background-color: #2d323e !important;
+    border: none !important;
     font-size: 12px !important;
     border-radius: 4px !important;
     font-family: var(--header-font-family) !important;
@@ -361,11 +363,22 @@
             line-height: 20px;
 
             > span.setting-label {
-                line-height: 20px;
+                font-family: var(--font-family);
+                font-size: var(--label-size);
+                line-height: var(--label-leading);
+                font-weight: var(--label-weight);
+                letter-spacing: var(--label-tracking);
+                color: var(--text-secondary);
                 margin-left: 0;
-                letter-spacing: normal;
-                font-family: var(--header-font-family);
+            }
 
+            input[type="checkbox"]:checked + .checkbox-material .check {
+                background: var(--kb-accent) !important;
+                border-color: var(--kb-accent) !important;
+            }
+
+            input[type="checkbox"]:checked + .checkbox-material .check:before {
+                color: #fff;
             }
 
             .checkbox-material {

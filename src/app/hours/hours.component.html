@@ -119,11 +119,11 @@
                 [checked]="selectedSlot.active" -->
                     <input type="checkbox" class="form-check-input" id="exampleCheck1"
                       [(ngModel)]="selectedSlot.active" [disabled]="!PERMISSION_TO_UPDATE">
-                    <span *ngIf="selectedSlot.id === 0" style="font-size: 14px; color: #3c4858;">
+                    <span *ngIf="selectedSlot.id === 0" class="hours-checkbox-label">
                       {{ "HoursPage.ActivateTimetables" | translate }}
                       <!-- {{ "HoursPage.OpeningHoursActivated" | translate }} -->
                     </span>
-                    <span *ngIf="selectedSlot.id !== 0" style="font-size: 14px; color: #3c4858;">
+                    <span *ngIf="selectedSlot.id !== 0" class="hours-checkbox-label">
                       {{ "HoursPage.ActivateTimeSlot" | translate }}
                     </span>
                   </label>
@@ -159,7 +159,7 @@
                 <div class="row">
                   <div class="col-sm-12">
                     <!-- style=" font-size: 16px; font-family: 'Poppins', sans-serif !important; color: #394f5a;" -->
-                    <p style="font-size: 14px; color: #3c4858; font-weight: 400;margin-bottom: 5px;"
+                    <p class="hours-section-label"
                       [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                       Time zone
                     </p>
@@ -222,7 +222,7 @@
                           <tr>
                             <th>
                               <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                                class="hours-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Day" | translate }}
                               </span>
@@ -230,7 +230,7 @@
 
                             <th colspan="2">
                               <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                                class="hours-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Status" | translate }}
                               </span>
@@ -248,7 +248,7 @@
                             <th>
                               <!--  color: #566787  -->
                               <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                                class="hours-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Morning" | translate }}
                               </span>
@@ -258,7 +258,7 @@
 
                             <th>
                               <span
-                                style="color: #353f45; font-size: 14px; font-weight: 500;"
+                                class="hours-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Afternoon" | translate }}
                               </span>
@@ -271,7 +271,7 @@
                           <tr *ngFor="let d of days">
 
                             <td>
-                              <span style="color: #7695a5; font-weight: 400; font-size: 14px;"
+                              <span class="hours-day-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ d.weekday | translate}}
                               </span>
@@ -360,7 +360,7 @@
                                 class="btn btn-secondary btn-sm  btn-circle close_pm disabled"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 3px">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px">
                                   clear
                                 </i>
                               </button>
@@ -370,7 +370,7 @@
                                 class="btn btn-danger btn-sm  btn-circle close_pm" (click)="close_Pm(d?._id)"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 3px">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px">
                                   clear
                                 </i>
                               </button>
@@ -380,7 +380,7 @@
                                 class="btn btn-success btn-sm  btn-circle open_pm" (click)="open_Pm(d?._id)"
                                 style="padding-left: 1px;padding-top: 1px; padding-right: 4px">
                                 <i class="material-icons"
-                                  style="font-size: 12px; font-weight: 600; padding-bottom: 2px;">
+                                  style="font-size: 12px; font-weight: 600; padding-bottom: 4px;">
                                   add
                                 </i>
                               </button>

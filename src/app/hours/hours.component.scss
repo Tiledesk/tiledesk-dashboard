@@ -1011,6 +1011,37 @@ button.close {
   align-items: center;
 }
 
+.hours-checkbox-label,
+.hours-section-label {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  line-height: var(--body-leading);
+  font-weight: var(--label-weight);
+  color: var(--text-primary);
+}
+
+.hours-section-label {
+  margin-bottom: 5px;
+}
+
+.hours-day-label {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+}
+
+.hours-th-label {
+  font-family: var(--font-family);
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  letter-spacing: var(--label-tracking);
+  color: var(--text-secondary);
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -1205,5 +1236,14 @@ button.close {
     color: var(--kb-accent);
     background-color: rgba(21, 101, 192, 0.08);
     text-decoration: none;
+  }
+}
+
+:host ::ng-deep .checkbox input[type="checkbox"]:checked + .checkbox-material .check {
+  background: var(--kb-accent) !important;
+  border-color: var(--kb-accent) !important;
+
+  &:before {
+    color: #fff;
   }
 }

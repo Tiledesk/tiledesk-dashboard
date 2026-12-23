@@ -47,9 +47,12 @@ p {
   margin: 20px 0px;
 
   label {
-    color: #7695a5;
-    font-weight: 400;
-    font-size: 14px;
+    font-family: var(--font-family);
+    font-size: var(--label-size);
+    line-height: var(--label-leading);
+    font-weight: var(--label-weight);
+    letter-spacing: var(--label-tracking);
+    color: var(--text-secondary);
     padding-bottom: 2px;
   }
 }

@@ -660,8 +660,8 @@ modal-preview-settings
 // ─── mat-slide-toggle (MDC switch) — pre-MDC migration colors ───────────────
 // Legacy selectors (.mat-slide-toggle-bar / .mat-slide-toggle-thumb) no longer apply.
 
-$td-slide-toggle-thumb-checked: rgb(3, 150, 243);
-$td-slide-toggle-track-checked: rgba(33, 150, 243, 0.54);
+$td-slide-toggle-thumb-checked: var(--kb-accent);
+$td-slide-toggle-track-checked: color-mix(in srgb, var(--kb-accent) 54%, transparent);
 $td-slide-toggle-thumb-unchecked: #fafafa;
 $td-slide-toggle-track-unchecked: rgba(0, 0, 0, 0.38);
 // AM14 disabled bar: lighter than enabled unchecked (MDC fades track; do not reuse .38).
@@ -750,11 +750,13 @@ $td-slide-toggle-thumb-shadow:
   background: $td-slide-toggle-track-unchecked !important;
 }
 
-.mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked:not(.mat-disabled) .mdc-switch__handle::after {
+.mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked:not(.mat-disabled) .mdc-switch__handle::after,
+.mat-mdc-slide-toggle:not(.mat-disabled) .mdc-switch.mdc-switch--selected .mdc-switch__handle::after {
   background: $td-slide-toggle-thumb-checked !important;
 }
 
-.mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked:not(.mat-disabled) .mdc-switch__track::after {
+.mat-mdc-slide-toggle.mat-mdc-slide-toggle-checked:not(.mat-disabled) .mdc-switch__track::after,
+.mat-mdc-slide-toggle:not(.mat-disabled) .mdc-switch.mdc-switch--selected .mdc-switch__track::after {
   background: $td-slide-toggle-track-checked !important;
 }
 
@@ -2257,4 +2259,21 @@ body.dark > .ng-dropdown-panel {
     color: var(--kb-accent) !important;
     font-family: var(--font-family);
   }
+}
+
+// ─── mat-expansion-panel (Angular Material 16) ───────────────────────────────
+// In AM16 `.mat-expansion-panel:not([class*="mat-elevation-z"])` applica
+// l'ombra di elevazione dallo stile del componente. Ripristiniamo il look
+// piatto di AM15 (senza box-shadow di default).
+.mat-expansion-panel:not([class*="mat-elevation-z"]) {
+  box-shadow: none !important;
+}
+
+// ─── mat-icon-button[color="primary"] (Angular Material 16) ──────────────────
+// In AM16 il tema deeppurple-amber imposta `--mdc-icon-button-icon-color` a viola
+// (#673ab7) sui pulsanti icona con color="primary". Riallineiamo a --kb-accent.
+.mat-mdc-icon-button.mat-primary {
+  --mdc-icon-button-icon-color: var(--kb-accent);
+  --mat-mdc-button-persistent-ripple-color: var(--kb-accent);
+  color: var(--kb-accent) !important;
 }
