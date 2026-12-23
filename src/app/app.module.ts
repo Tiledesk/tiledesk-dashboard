@@ -277,7 +277,6 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 
 import { MomentModule } from 'ngx-moment';
-import { CreditCardDirectivesModule } from 'angular-cc-library';
 import { NgApexchartsModule } from "ng-apexcharts";
 import { DragDropModule } from '@angular/cdk/drag-drop';
 
@@ -724,7 +723,6 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     }),
     NgApexchartsModule,
     DragDropModule,
-    CreditCardDirectivesModule,
     MomentModule,
     // ColorPickerModule, // moved in WidgetSetUpModule
     MatTooltipModule,
@@ -763,11 +761,9 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     RouterModule,
     HttpClientModule,
     SatPopoverModule,
-    // CreditCardDirectivesModule,
     // MomentModule,
     // AmazingTimePickerModule,
     // MyDatePickerModule,
-    // SlideshowModule,
     NgSelectModule,
     BrowserAnimationsModule,
     TranslateModule.forRoot({

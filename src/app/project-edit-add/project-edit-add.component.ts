@@ -25,7 +25,6 @@ import { BrandService } from '../services/brand.service';
 import { LoggerService } from '../services/logger/logger.service';
 import { appSumoHighlightedFeaturesPlanATier1, appSumoHighlightedFeaturesPlanATier2, appSumoHighlightedFeaturesPlanATier3, appSumoHighlightedFeaturesPlanATier4, APPSUMO_PLAN_SEATS, APP_SUMO_PLAN_NAME, avatarPlaceholder, featuresPlanA, getColorBck, PLAN_NAME, PLAN_SEATS, URL_setting_up_automatic_assignment } from './../utils/util';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CreditCardValidators } from 'angular-cc-library';
 import { ContactsService } from '../services/contacts.service';
 import { AllProjectsCacheService } from 'app/services/cache/all-projects-cache.service';
 import { RoleService } from 'app/services/role.service';
@@ -849,7 +848,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     // });
     this.form = this._fb.group({
       creditCard: ['', [Validators.required]],
-      expirationDate: ['', [<any>CreditCardValidators.validateExpDate]],
+      expirationDate: ['', [Validators.required]],
       cvc: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(4)]]
     });
 
