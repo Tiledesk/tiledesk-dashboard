@@ -334,7 +334,6 @@ export class HomeFlowComponent implements OnInit, OnChanges, AfterViewInit, OnDe
     this.namespacesReady = false;
 
     this.kbService.getAllNamespaces().pipe(
-      takeUntil(this.unsubscribe$),
       switchMap((namespaces: any[]) => {
         const list = Array.isArray(namespaces) ? [...namespaces] : [];
         list.sort((a, b) => {
@@ -372,7 +371,8 @@ export class HomeFlowComponent implements OnInit, OnChanges, AfterViewInit, OnDe
             )
           )
         );
-      })
+      }),
+      takeUntil(this.unsubscribe$),
     ).subscribe({
       next: (enriched) => {
         if (requestId !== this.namespacesLoadRequestId) { return; }

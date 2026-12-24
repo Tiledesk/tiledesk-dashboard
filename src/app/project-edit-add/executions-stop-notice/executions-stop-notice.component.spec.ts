@@ -7,6 +7,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ExecutionsStopNoticeComponent } from './executions-stop-notice.component';
 import { ExecutionsService } from '../../services/executions.service';
 import { LoggerService } from '../../services/logger/logger.service';
+import { NotifyService } from '../../core/notify.service';
 import * as enJson from '../../../assets/i18n/en.json';
 import * as itJson from '../../../assets/i18n/it.json';
 
@@ -24,6 +25,7 @@ function view(over: any = {}): any {
 describe('ExecutionsStopNoticeComponent', () => {
   let fixture: ComponentFixture<ExecutionsStopNoticeComponent>;
   let executions: any;
+  let toast: jasmine.Spy;
 
   function setup(s: any = view(), opts: { configured?: boolean; lang?: string; get?: any } = {}) {
     executions = {
@@ -31,11 +33,13 @@ describe('ExecutionsStopNoticeComponent', () => {
       getStopNotice: jasmine.createSpy('getStopNotice').and.returnValue(opts.get || of(s)),
       putStopNotice: jasmine.createSpy('putStopNotice').and.callFake((_p: string, b: any) => of({ ...s, ...b })),
     };
+    toast = jasmine.createSpy('showWidgetStyleUpdateNotification');
     TestBed.configureTestingModule({
       declarations: [ExecutionsStopNoticeComponent],
       imports: [TranslateModule.forRoot(), FormsModule],
       providers: [
         { provide: ExecutionsService, useValue: executions },
+        { provide: NotifyService, useValue: { showWidgetStyleUpdateNotification: toast } },
         { provide: LoggerService, useValue: { log() {}, debug() {}, warn() {}, error() {} } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -118,7 +122,7 @@ describe('ExecutionsStopNoticeComponent', () => {
     expect(save().disabled).toBe(false);
     clickSave();
     expect(executions.putStopNotice).toHaveBeenCalledWith('p1', { enabled: false, text: null });
-    expect(el().querySelector('.sn-saved')).not.toBeNull();
+    expect(toast.calls.allArgs()).toEqual([[EN.ProjectEditPage.NotificationMsgs.UpdateProjectSuccess, 2, 'done']]);
     expect(save().disabled).toBe(true);
 
     type('  Back in a minute.  ');
@@ -155,11 +159,11 @@ describe('ExecutionsStopNoticeComponent', () => {
     type('Hi');
     clickSave();
     expect(el().querySelector('.sn-too-long')).not.toBeNull();
-    expect(el().querySelector('.sn-failed')).toBeNull();
+    expect(toast).not.toHaveBeenCalled();
 
     executions.putStopNotice.and.returnValue(throwError(new HttpErrorResponse({ status: 503 })));
     type('Hello');
     clickSave();
-    expect(el().querySelector('.sn-failed')).not.toBeNull();
+    expect(toast.calls.allArgs()).toEqual([[EN.ProjectEditPage.NotificationMsgs.UpdateProjectError, 4, 'report_problem']]);
   }));
 });

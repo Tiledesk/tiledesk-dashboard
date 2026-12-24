@@ -272,7 +272,6 @@ export class HomePickupFlowComponent implements OnInit, OnChanges, AfterViewInit
     this.namespacesReady = false;
 
     this.kbService.getAllNamespaces().pipe(
-      takeUntil(this.unsubscribe$),
       switchMap((namespaces: any[]) => {
         const list = Array.isArray(namespaces) ? [...namespaces] : [];
         list.sort((a, b) => {
@@ -310,7 +309,8 @@ export class HomePickupFlowComponent implements OnInit, OnChanges, AfterViewInit
             )
           )
         );
-      })
+      }),
+      takeUntil(this.unsubscribe$),
     ).subscribe({
       next: (enriched) => {
         if (requestId !== this.namespacesLoadRequestId) { return; }

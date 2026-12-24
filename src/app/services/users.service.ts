@@ -590,7 +590,7 @@ export class UsersService {
       .get<any[]>(url, httpOptions)
   }
 
-  // The endpoint /project_users/me is not suppoerted in prod
+
   public getProjectUserByUserIdPassingProjectId(user_id: string,project_id:  string): Observable<ProjectUser[]> {
 
     const url = this.SERVER_BASE_PATH + project_id + '/project_users/me';

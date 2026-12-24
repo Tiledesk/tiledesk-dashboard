@@ -82,7 +82,7 @@ export class WsRequestsService implements OnDestroy {
 
   TOKEN: string;
   timeout: any;
-  subscription: Subscription;
+  subscription = new Subscription();
   departments: any;
   subscribed_request_id: string;
   subscribed_requester_id: string;
@@ -120,18 +120,19 @@ export class WsRequestsService implements OnDestroy {
   ngOnDestroy() {
     this.logger.log('[WS-REQUESTS-SERV] - ngOnDestroy')
     this.subscription.unsubscribe();
+    clearTimeout(this.timeout);
     // this.unsubscribe$.next();
     // this.unsubscribe$.complete();
   }
 
 
   getLoggedUser() {
-    this.auth.user_bs.subscribe((user) => {
+    this.subscription.add(this.auth.user_bs.subscribe((user) => {
       if (user) {
         this.TOKEN = user.token
         this.currentUserID = user._id
       }
-    });
+    }));
   }
 
   getStoredForegroungNotificationAndPublish() {
@@ -166,7 +167,7 @@ export class WsRequestsService implements OnDestroy {
     self.wsRequestsList = [];
     self.wsAllRequestsList = [];
 
-    this.auth.project_bs.subscribe((project) => {
+    this.subscription.add(this.auth.project_bs.subscribe((project) => {
       // this.logger.log('[WS-REQUESTS-SERV] - GET CURRENT PRJCT AND SUBSCRIBE TO WS-REQUESTS - PRJCT this.auth.project_bs.value', this.auth.project_bs.value)
       // this.logger.log('[WS-REQUESTS-SERV] - GET CURRENT PRJCT AND SUBSCRIBE TO WS-REQUESTS - PRJCT project', project)
 
@@ -384,7 +385,7 @@ export class WsRequestsService implements OnDestroy {
           }
         );
       }
-    });
+    }));
   }
 
   asyncFunction(request, cb) {
@@ -443,6 +444,9 @@ export class WsRequestsService implements OnDestroy {
     const index = this.wsRequestsList.findIndex((e) => e.id === request.id);
 
     if (index === -1) {
+
+      // archived and not in the list: nothing to show nor to remove
+      if (request.status === 1000) { return; }
 
       this.wsRequestsList.push(request);
       this.wsRequestsList$.next(this.wsRequestsList);

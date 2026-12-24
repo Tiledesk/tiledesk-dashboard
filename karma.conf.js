@@ -13,6 +13,7 @@ module.exports = function (config) {
       require('@angular-devkit/build-angular/plugins/karma')
     ],
     client:{
+      jasmine: { timeoutInterval: 60000 }, // the first component of a run can take more than the default 5s
       clearContext: false // leave Jasmine Spec Runner output visible in browser
     },
     files: [
@@ -37,6 +38,11 @@ module.exports = function (config) {
     logLevel: config.LOG_INFO,
     autoWatch: true,
     browsers: ['Chrome'],
-    singleRun: false
+    singleRun: false,
+    // the bundle is large: with the defaults Chrome is dropped before the first test runs
+    captureTimeout: 300000,
+    browserDisconnectTimeout: 60000,
+    browserNoActivityTimeout: 300000,
+    pingTimeout: 300000
   });
 };

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { fromEvent, merge, of, Subscription } from 'rxjs';
 import { map } from 'rxjs/operators';
 
@@ -7,13 +7,17 @@ import { map } from 'rxjs/operators';
   templateUrl: './network-offline.component.html',
   styleUrls: ['./network-offline.component.scss']
 })
-export class NetworkOfflineComponent implements OnInit {
+export class NetworkOfflineComponent implements OnInit, OnDestroy {
   networkStatus: boolean = false;
   networkStatus$: Subscription = Subscription.EMPTY;
   constructor() { }
 
   ngOnInit(): void {
     this.checkNetworkStatus();
+  }
+
+  ngOnDestroy(): void {
+    this.networkStatus$.unsubscribe();
   }
 
   checkNetworkStatus() {

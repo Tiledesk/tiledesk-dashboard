@@ -47,6 +47,9 @@ export class RoleGuard implements CanActivate {
     this.logger.log('[ROLE-GUARD] next ',next)
     this.logger.log('[ROLE-GUARD] state ',state)
 
+    // signed out: AuthGuard is already going to the login, a second redirect would override it
+    if (!this.auth.user_bs.value) { return false; }
+
     const prjct_id = next.params.projectid;
     this.logger.log(['[ROLE-GUARD] prjct_id ',prjct_id])
 

@@ -253,9 +253,9 @@ export class AuthGuard implements CanActivate {
   }
 
 
-  detectVerifyEmailRoute() {
-    if (this.location.path() !== '') {
-      this.route = this.location.path();
+  detectVerifyEmailRoute(path = this.location.path()) {
+    if (path !== '') {
+      this.route = path;
       // this.logger.log('»> »> AUTH GUARD »> »> ', this.route);
       if (this.route.indexOf('/verify') !== -1) {
         // this.router.navigate([`${this.route}`]);
@@ -271,9 +271,9 @@ export class AuthGuard implements CanActivate {
   }
 
 
-  detectRoute() {
-    if (this.location.path() !== '') {
-      this.route = this.location.path();
+  detectRoute(path = this.location.path()) {
+    if (path !== '') {
+      this.route = path;
       // this.logger.log('»> »> AUTH GUARD »> »> ', this.route);
       if (this.route.indexOf('/handle-invitation') !== -1) {
         // this.router.navigate([`${this.route}`]);
@@ -296,9 +296,9 @@ export class AuthGuard implements CanActivate {
     }
   }
 
-  detectSignUpRoute() {
-    if (this.location.path() !== '') {
-      this.route = this.location.path();
+  detectSignUpRoute(path = this.location.path()) {
+    if (path !== '') {
+      this.route = path;
       // this.logger.log('»> »> AUTH GUARD »> »> ', this.route);
       if (this.route.indexOf('/signup') !== -1) {
         // this.router.navigate([`${this.route}`]);
@@ -313,9 +313,9 @@ export class AuthGuard implements CanActivate {
     }
   }
 
-  detectResetPswRoute() {
-    if (this.location.path() !== '') {
-      this.route = this.location.path();
+  detectResetPswRoute(path = this.location.path()) {
+    if (path !== '') {
+      this.route = path;
       // this.logger.log('»> »> AUTH GUARD »> »> ', this.route);
       if (this.route.indexOf('/resetpassword') !== -1) {
         // this.router.navigate([`${this.route}`]);
@@ -376,6 +376,12 @@ export class AuthGuard implements CanActivate {
   const HAS_JWT = JSON.stringify(next.queryParams).includes('JWT');
   this.logger.log('[AUTH-GUARD] SSO HAS_JWT', HAS_JWT);
 
+  // Le pagine pubbliche si valutano sull'URL richiesto, non su quello di avvio dell'app
+  this.detectRoute(route);
+  this.detectVerifyEmailRoute(route);
+  this.detectSignUpRoute(route);
+  this.detectResetPswRoute(route);
+
   // Logica principale
   if (
     (this.user && !HAS_JWT) ||
@@ -404,6 +410,7 @@ export class AuthGuard implements CanActivate {
         //   this.router.navigate(['/signup']);
         // }
       }
+      return false;
     } else {
       // JWT presente -> naviga autologin
       this.logger.log('[AUTH-GUARD] SSO Navigazione autologin');

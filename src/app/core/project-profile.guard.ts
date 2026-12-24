@@ -54,6 +54,9 @@ export class ProjectProfileGuard implements CanActivate {
 
   
 
+    // no answer from a previous check: an unknown plan is not authorized
+    this.userIsAuthorized = false;
+
     const type = project['profile'].type;
     const planName = project['profile'].name;
     const isActiveSubscription = project['isActiveSubscription'];

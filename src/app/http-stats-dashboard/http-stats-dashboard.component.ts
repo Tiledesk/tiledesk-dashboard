@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatSort } from '@angular/material/sort';
 import { MatTableDataSource } from '@angular/material/table';
 import { HttpStatsService } from 'app/services/http-stats.service';
@@ -15,18 +15,23 @@ interface StatRecord {  // <-- aggiungi questa
   templateUrl: './http-stats-dashboard.component.html',
   styleUrls: ['./http-stats-dashboard.component.scss']
 })
-export class HttpStatsDashboardComponent implements OnInit {
+export class HttpStatsDashboardComponent implements OnInit, OnDestroy {
   displayedColumns: string[] = ['method', 'endpoint', 'count', 'avgTime'];
   dataSource = new MatTableDataSource<StatRecord>([]);
   filterValue = '';
   isMinimized = false; // nuovo: stato minimizzato
 
   @ViewChild(MatSort) sort!: MatSort;
+  private refreshTimer: ReturnType<typeof setInterval>;
 
   constructor(private httpStats: HttpStatsService) { }
 
   ngOnInit(): void {
-    setInterval(() => this.refreshData(), 2000);
+    this.refreshTimer = setInterval(() => this.refreshData(), 2000);
+  }
+
+  ngOnDestroy(): void {
+    clearInterval(this.refreshTimer);
   }
 
   ngAfterViewInit(): void {

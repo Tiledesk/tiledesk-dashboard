@@ -499,6 +499,14 @@ Rimossi/commentati `::ng-deep` legacy e duplicati; commento `// → material-mdc
 - Script `pwa`: `sw-precache` e `precache-config.js` non sono nel repo.
 - `core-js` è usato in `polyfills.ts` ma arriva solo tramite Firebase 7: dichiararlo o togliere i polyfill prima di migrare Firebase.
 
+### Base di test prima di Angular 17
+
+Dettagli completi in [test-regressione.md](test-regressione.md). In sintesi:
+
+- `npm run test:ci` (headless): **852 passati, 0 falliti, 11 saltati**; `npm run test:executions` invariata a **512/512**. I 274 spec scaffold mai completati (`should create` senza provider) sono esclusi in `angular.json` (`test.options.exclude`), nessuno eliminato; `npm run test:legacy` li include e fallisce come previsto.
+- Corretti nel working tree (non ancora committati) i difetti **BUG-01…BUG-10**, ognuno con test dedicato, più la data `HOME_DASHLET_FILTER_OFF_FROM` resa UTC in `util.ts`. I più rilevanti: BUG-02 (`AuthGuard`: pagine pubbliche rivalutate a ogni navigazione), BUG-03 (`ProjectProfileGuard`: stato azzerato a ogni controllo), BUG-09 (`FaqKbService`: configurazione letta prima del progetto), BUG-10 (`RoleGuard`: senza sessione non sovrascrive il redirect al login). BUG-04, BUG-07 e BUG-08 sono latenti (nessun impatto in produzione oggi).
+- Smoke test Playwright eseguito in `e2e-smoke/` il 24/12/2026 (6 test, sole letture `GET`/`HEAD`/`OPTIONS`, tracker bloccati): **5 passati, 1 saltato** (Executions: lista vuota per CORS da `localhost` verso l'API di produzione), 0 falliti; report in `e2e-smoke/.results/issues.md`. Le regressioni visive/CSS (non intercettabili dai test automatici) restano coperte dalla checklist manuale in fondo a questo documento, da fare sul proprio `ng serve`.
+
 **Gate Fase 2:** build ok; restano smoke test, lazy routes e dialog Material.
 
 ---
@@ -700,6 +708,9 @@ Durata reale dipende da dimensione team e regressione automatica (oggi limitata 
 4. Smoke test checklist verde su staging.
 5. Audit: nessuna CVE **high** aperta su pacchetti Angular runtime (o eccezioni documentate).
 6. Piano successivo opzionale: riduzione `material-dashboard.scss`, Firebase stabilizzato, E2E moderno.
+   - `WsRequestsService` (`src/app/services/websocket/ws-requests.service.ts`): essendo un singleton di `AppModule`, al logout non va distrutto con `ngOnDestroy()`, ma quando `auth.user_bs` emette `null` conviene azzerare lo stato in memoria (`wsRequestsList = []`, `wsRequestsList$.next([])`, `TOKEN = null`, `currentUserID = null`, `project_id = null`, `clearTimeout(this.timeout)`) per evitare residui di sessione tra logout e successivo login nella stessa scheda.
+   - **TODO cache `GET /:projectId/faq_kb`:** `FaqKbService.getFaqKbByProjectId()` non ha cache e in Home viene chiamata 4 volte per lo stesso progetto (da `HomeComponent.ngOnInit()` via `usersService.getBotsByProjectIdAndSaveInStorage()`, da `HomeComponent`, da `HomeQuickCardsComponent` e da `HomeKbComponent`/`AuthGuard`). Aggiungere cache per progetto (es. `shareReplay(1)` + invalidazione al cambio progetto e a creazione/modifica/eliminazione bot) per passare da 4 chiamate a 1.
+   - **TODO migrare `RoleGuard` → `RoleService`:** portare tutte le rotte sulle verifiche di `RoleService.checkRoleForCurrentProject(calledby)` (che è nato come ripiego: gestiva i ruoli predefiniti `owner`/`admin`/`agent`, e solo poi è stato esteso ai permessi dei ruoli custom via `rolePermissions`), così da eliminare `RoleGuard` anche dalle 13 rotte residue in `app.routing.ts` (pricing/payments, notification-email, smtp-settings, knowledge-bases-pre, bots*). Resta però una soluzione imperativa nei componenti: obiettivo successivo è arrivare alla versione di Angular che permetta una gestione dichiarativa dei custom roles in `app.routing` (guard sui dati/permessi della rotta, non più sui soli nomi di ruolo predefinito), perché oggi `RoleGuard` legge solo `next.data[0].roles` e non può esprimere i permessi custom.
 
 ---
 

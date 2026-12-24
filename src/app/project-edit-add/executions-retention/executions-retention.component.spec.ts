@@ -8,6 +8,7 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { ExecutionsRetentionComponent, RetentionConfirmDialogComponent } from './executions-retention.component';
 import { ExecutionsService } from '../../services/executions.service';
 import { LoggerService } from '../../services/logger/logger.service';
+import { NotifyService } from '../../core/notify.service';
 import * as enJson from '../../../assets/i18n/en.json';
 import * as itJson from '../../../assets/i18n/it.json';
 
@@ -26,6 +27,7 @@ describe('ExecutionsRetentionComponent', () => {
   let executions: any;
   let dialog: { open: jasmine.Spy };
   let dialogResult: boolean;
+  let toast: jasmine.Spy;
 
   function setup(s: any = settings(), configured = true) {
     executions = {
@@ -34,6 +36,7 @@ describe('ExecutionsRetentionComponent', () => {
       putRetention: jasmine.createSpy('putRetention').and.callFake((_p: string, b: any) => of({ ...s, ...b })),
     };
     dialogResult = true;
+    toast = jasmine.createSpy('showWidgetStyleUpdateNotification');
     dialog = { open: jasmine.createSpy('open').and.callFake(() => ({ afterClosed: () => of(dialogResult) })) };
     TestBed.configureTestingModule({
       declarations: [ExecutionsRetentionComponent],
@@ -41,6 +44,7 @@ describe('ExecutionsRetentionComponent', () => {
       providers: [
         { provide: ExecutionsService, useValue: executions },
         { provide: MatDialog, useValue: dialog },
+        { provide: NotifyService, useValue: { showWidgetStyleUpdateNotification: toast } },
         { provide: LoggerService, useValue: { log() {}, debug() {}, warn() {}, error() {} } },
       ],
       schemas: [NO_ERRORS_SCHEMA],
@@ -132,7 +136,7 @@ describe('ExecutionsRetentionComponent', () => {
     expect(input('data').disabled).toBe(true);
     expect(el().querySelector('.er-save')).toBeNull();
     expect(el().querySelector('.er-readonly').textContent)
-      .toContain('Only the project owner, or a role allowed to read the executions audit, can change these settings.');
+      .toContain('Only the project owner or an admin, or a role allowed to read the executions audit, can change these settings.');
   }));
 
   it('shortening asks to confirm', fakeAsync(() => {
@@ -162,13 +166,13 @@ describe('ExecutionsRetentionComponent', () => {
     expect(executions.putRetention).toHaveBeenCalledWith('p1', { trace_days: 90, data_days: 0 });
   }));
 
-  it('lengthening saves without confirm and says Saved', fakeAsync(() => {
+  it('lengthening saves without confirm and notifies it', fakeAsync(() => {
     setup();
     type('trace', 120);
     clickSave();
     expect(dialog.open).not.toHaveBeenCalled();
     expect(executions.putRetention).toHaveBeenCalledWith('p1', { trace_days: 120, data_days: 30 });
-    expect(el().querySelector('.er-saved').textContent).toContain('Saved');
+    expect(toast.calls.allArgs()).toEqual([[EN.ProjectEditPage.NotificationMsgs.UpdateProjectSuccess, 2, 'done']]);
     // the saved values are now the baseline: lowering back asks again
     type('trace', 100);
     clickSave();
@@ -182,7 +186,7 @@ describe('ExecutionsRetentionComponent', () => {
     clickSave();
     expect(el().querySelector('.er-data .er-error').textContent).toContain('Enter a number from 0 to 90');
     expect(el().querySelector('.er-trace .er-error')).toBeNull();
-    expect(el().querySelector('.er-saved')).toBeNull();
+    expect(toast).not.toHaveBeenCalled();
   }));
 
   it('hides the card when the settings cannot be read', fakeAsync(() => {
@@ -260,7 +264,7 @@ describe('RetentionConfirmDialogComponent', () => {
   it('every Retention string has an Italian translation and none says variable', () => {
     Object.keys(EN.Executions.Retention).forEach(k => expect(typeof IT.Executions.Retention[k]).toBe('string', k));
     expect(IT.Executions.Retention.ReadOnly)
-      .toBe("Solo il proprietario del progetto, o un ruolo autorizzato a leggere l'audit delle esecuzioni, può modificare queste impostazioni.");
+      .toBe("Solo il proprietario o un amministratore del progetto, o un ruolo autorizzato a leggere l'audit delle esecuzioni, può modificare queste impostazioni.");
     const all = (JSON.stringify(EN.Executions.Retention) + JSON.stringify(IT.Executions.Retention)).toLowerCase();
     expect(all).not.toContain('variab');
   });

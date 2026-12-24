@@ -125,7 +125,6 @@ export class HomeKbAnalyticsComponent implements OnInit, OnChanges, AfterViewIni
     this.loading = true;
 
     this.kbService.getAllNamespaces().pipe(
-      takeUntil(this.unsubscribe$),
       switchMap((namespaces: any[]) => {
         const list = Array.isArray(namespaces) ? namespaces : [];
         const kbIds = list
@@ -163,6 +162,7 @@ export class HomeKbAnalyticsComponent implements OnInit, OnChanges, AfterViewIni
         this.logger.error('[HOME-KB-ANALYTICS] namespaces error', err);
         return of({ current: null, previous: null });
       }),
+      takeUntil(this.unsubscribe$),
     ).subscribe({
       next: ({ current, previous }) => {
         if (requestId !== this.loadRequestId) { return; }

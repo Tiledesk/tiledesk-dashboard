@@ -53,3 +53,8 @@ Thumbs.db
 /src/environments/real_data
 
 docs
+
+# Playwright smoke tests: credentials, session, reports
+/e2e-smoke/.env
+/e2e-smoke/.auth
+/e2e-smoke/.results
