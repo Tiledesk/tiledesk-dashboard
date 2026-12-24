@@ -27,7 +27,7 @@ export class SidebarUserMenuComponent extends SidebarUserDetailsComponent {
   privacy_policy_link_text: string = this.brand['privacy_policy_link_text'];
 
   helpPopoverOpen: boolean = false;
-  helpPopoverPosition = { top: 0, left: 0 };
+  helpPopoverPosition = { top: 0, left: 0, arrowTop: 18 };
 
   toggleHelpPopover(event: MouseEvent) {
     event.stopPropagation();
@@ -40,8 +40,29 @@ export class SidebarUserMenuComponent extends SidebarUserDetailsComponent {
     this.helpPopoverPosition = {
       top: rect.top,
       left: rect.right + 12,
+      arrowTop: rect.height / 2,
     };
     this.helpPopoverOpen = true;
+
+    // The user menu is anchored at the bottom now: keep the side popover inside the viewport.
+    requestAnimationFrame(() => {
+      if (!this.helpPopoverOpen) {
+        return;
+      }
+      const popover = document.querySelector('.sum-help-popover') as HTMLElement;
+      if (!popover) {
+        return;
+      }
+      const popoverRect = popover.getBoundingClientRect();
+      const maxTop = Math.max(8, window.innerHeight - popoverRect.height - 8);
+      const top = Math.min(Math.max(8, this.helpPopoverPosition.top), maxTop);
+      if (top !== this.helpPopoverPosition.top) {
+        // Keep the arrow aligned with the trigger after shifting the popover.
+        const triggerCenter = rect.top + rect.height / 2 - top;
+        const arrowTop = Math.min(Math.max(18, triggerCenter), popoverRect.height - 18);
+        this.helpPopoverPosition = { ...this.helpPopoverPosition, top, arrowTop };
+      }
+    });
   }
 
   @HostListener('document:click')

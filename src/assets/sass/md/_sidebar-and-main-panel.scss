@@ -55,7 +55,7 @@
     // ----------------------------------------------
     .sidebar-wrapper {
         position: relative;
-        height: calc(100vh - 60px); // nk custom
+        height: calc(100vh - 50px); // nk custom
         overflow: auto;
         width: 60px;
         z-index: 4;  
@@ -275,13 +275,13 @@
     float: right;
     min-height: 100%;
     // width: $sidebar-width;
-    width: calc(100% - 52px); // for small sidebar (52px)
+    width: calc(100% - var(--sidebar-width, 52px)); // follows --sidebar-width (52px collapsed, 220px expanded)
 
 
     .main-content {
-        margin-top: 70px;
+        margin-top: 59px;
         padding: 30px 15px;
-        min-height: calc(100% - 123px);
+        min-height: calc(100% - 112px);
     }
     div {
         .footer {

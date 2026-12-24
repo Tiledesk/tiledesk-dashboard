@@ -221,16 +221,14 @@
                         <thead>
                           <tr>
                             <th>
-                              <span
-                                class="hours-th-label"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Day" | translate }}
                               </span>
                             </th>
 
                             <th colspan="2">
-                              <span
-                                class="hours-th-label"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Status" | translate }}
                               </span>
@@ -247,8 +245,7 @@
 
                             <th>
                               <!--  color: #566787  -->
-                              <span
-                                class="hours-th-label"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Morning" | translate }}
                               </span>
@@ -257,21 +254,20 @@
                             <th></th>
 
                             <th>
-                              <span
-                                class="hours-th-label"
+                              <span class="oh-th-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ "HoursPage.Afternoon" | translate }}
                               </span>
                             </th>
 
-                          <tr>
+                          </tr>
                         </thead>
 
                         <tbody>
                           <tr *ngFor="let d of days">
 
                             <td>
-                              <span class="hours-day-label"
+                              <span class="oh-day-label"
                                 [ngClass]="{'day_label_disabled' : !selectedSlot.active}">
                                 {{ d.weekday | translate}}
                               </span>

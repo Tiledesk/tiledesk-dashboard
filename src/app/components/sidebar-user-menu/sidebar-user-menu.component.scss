@@ -1,7 +1,12 @@
 // Popover utente in stile Fuse — colori solo da variables.scss (--sidebar-user-detail-*)
 .sum-panel {
   position: fixed;
-  top: 10px;
+  bottom: 10px;
+  top: auto;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   left: calc(var(--sidebar-width, 52px) + 8px);
   z-index: 1050;
   width: 268px;
@@ -12,7 +17,6 @@
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
   font-family: var(--font-family);
   display: none;
-  overflow: visible;
 
   &.active {
     display: block;
@@ -217,7 +221,7 @@
   &::before {
     content: '';
     position: absolute;
-    top: 11px;
+    top: calc(var(--sum-arrow-top, 18px) - 8px);
     left: -7px;
     width: 0;
     height: 0;
@@ -229,7 +233,7 @@
   &::after {
     content: '';
     position: absolute;
-    top: 12px;
+    top: calc(var(--sum-arrow-top, 18px) - 7px);
     left: -6px;
     width: 0;
     height: 0;
@@ -300,7 +304,7 @@
 }
 
 .sum-item-badge {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--sidebar-user-detail-color);
 }
@@ -502,7 +506,7 @@
   &::before {
     content: '';
     position: absolute;
-    top: 10px;
+    top: calc(var(--sum-arrow-top, 17px) - 8px);
     left: -7px;
     width: 0;
     height: 0;
@@ -514,7 +518,7 @@
   &::after {
     content: '';
     position: absolute;
-    top: 11px;
+    top: calc(var(--sum-arrow-top, 17px) - 7px);
     left: -6px;
     width: 0;
     height: 0;

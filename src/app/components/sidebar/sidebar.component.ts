@@ -28,6 +28,7 @@ import { DepartmentService } from '../../services/department.service';
 // import { environment } from '../../../environments/environment';
 // import brand from 'assets/brand/brand.json';
 import { BrandService } from '../../services/brand.service';
+import { QuotesService } from '../../services/quotes.service';
 import { WsRequestsService } from './../../services/websocket/ws-requests.service';
 import { LoggerService } from './../../services/logger/logger.service';
 import { avatarPlaceholder, getColorBck } from '../../utils/util'
@@ -132,6 +133,8 @@ export class SidebarComponent implements OnInit, AfterViewInit {
   IS_BUSY: boolean;
   IS_INACTIVE: boolean;
   SIDEBAR_IS_SMALL: boolean = true;
+  isSidebarExpanded: boolean = false;
+  projectsDropdownOpen: boolean = false;
   projectUser_id: string;
 
   project: Project;
@@ -337,6 +340,9 @@ export class SidebarComponent implements OnInit, AfterViewInit {
   PERMISSION_TO_VIEW_PROJECT_SETTING_RETENTION: boolean;
   PERMISSION_TO_VIEW_PROJECT_SETTING_ADVANCED: boolean;
   PERMISSION_TO_VIEW_HOME: boolean;
+  PERMISSION_TO_CHANGE_PROJECT: boolean;
+  projects: any;
+  MT: boolean;
   
 
   constructor(
@@ -363,7 +369,8 @@ export class SidebarComponent implements OnInit, AfterViewInit {
     public localDbService: LocalDbService,
     private element: ElementRef,
     private renderer: Renderer2,
-    public rolesService: RolesService
+    public rolesService: RolesService,
+    private quotesService: QuotesService
   ) {
     this.getBaseUrlAndThenProjectPlan();
     this.logger.log('[SIDEBAR] !!!!! HELLO SIDEBAR')
@@ -423,7 +430,37 @@ export class SidebarComponent implements OnInit, AfterViewInit {
     }
   }
 
+  toggleSidebarExpanded() {
+    this.isSidebarExpanded = !this.isSidebarExpanded;
+    if (!this.isSidebarExpanded) {
+      this.projectsDropdownOpen = false;
+    }
+    document.body.classList.toggle('sidebar-expanded', this.isSidebarExpanded);
+    document.documentElement.style.setProperty('--sidebar-width', this.isSidebarExpanded ? '220px' : '52px');
+  }
+
+  toggleProjectsDropdown(event: MouseEvent) {
+    event.stopPropagation();
+    if (!this.PERMISSION_TO_CHANGE_PROJECT) {
+      return;
+    }
+    this.projectsDropdownOpen = !this.projectsDropdownOpen;
+  }
+
+  closeProjectsDropdown() {
+    this.projectsDropdownOpen = false;
+  }
+
+  @HostListener('document:click')
+  onDocumentClick() {
+    if (this.projectsDropdownOpen) {
+      this.projectsDropdownOpen = false;
+    }
+  }
+
   ngOnDestroy() {
+    document.body.classList.remove('sidebar-expanded');
+    document.documentElement.style.setProperty('--sidebar-width', '52px');
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
   }
@@ -438,6 +475,15 @@ export class SidebarComponent implements OnInit, AfterViewInit {
 
         this.logger.log('[SIDEBAR] - Permissions:', status.matchedPermissions);
 
+
+        // -------------------------------
+        // PERMISSION_TO_CHANGE_PROJECT
+        // -------------------------------
+        if (status.role !== 'owner' && status.role !== 'admin' && status.role !== 'agent') {
+          this.PERMISSION_TO_CHANGE_PROJECT = status.matchedPermissions.includes(PERMISSIONS.CHANGE_PROJECT);
+        } else {
+          this.PERMISSION_TO_CHANGE_PROJECT = true;
+        }
 
         // -------------------------------
         // PERMISSION_TO_VIEW_HOME
@@ -1579,7 +1625,16 @@ export class SidebarComponent implements OnInit, AfterViewInit {
         this.isVisibleDTB = key.split(':')[1] !== 'F';
       }
 
+      if (key.includes("MTT")) {
+        const mt = key.split(':');
+        this.MT = mt[1] !== 'F';
+      }
+
     });
+
+    if (!this.public_Key.includes("MTT")) {
+      this.MT = false;
+    }
 
     if (!this.public_Key.includes("INT")) {
       this.isVisibleINT = false;
@@ -2541,7 +2596,7 @@ export class SidebarComponent implements OnInit, AfterViewInit {
           if (projects) {
             this.currentProjectUser = projects.find(prj => prj.id_project.id === this.projectId);
             this.logger.log('[SIDEBAR] currentProjectUser ', this.currentProjectUser)
-
+            this.projects = projects.filter((project: any) => project.id_project.status === 100);
           }
         });
         this.getProjectUserRole();
@@ -3058,6 +3113,21 @@ export class SidebarComponent implements OnInit, AfterViewInit {
     // (in AUTH SERVICE ) RESET PROJECT_BS AND REMOVE ITEM PROJECT FROM STORAGE WHEN THE USER GO TO PROJECTS PAGE
     this.auth.hasClickedGoToProjects()
     this.logger.log('[SIDEBAR] IS MOBILE project AFTER GOTO PROJECTS ', this.project)
+  }
+
+  goToCreateProject() {
+    this.router.navigate(['/create-new-project']);
+  }
+
+  selectProject(prjct_user: any, project: any, project_role: any, id_project: string) {
+    project['role'] = project_role;
+    localStorage.setItem('last_project', JSON.stringify(prjct_user));
+
+    if (id_project !== this.projectId) {
+      this.auth.projectSelected(project, 'sidebar');
+      this.router.navigate([`/project/${id_project}/home`]);
+      this.quotesService.resetFetchStatus();
+    }
   }
 
   has_clicked_settings(SHOW_SETTINGS_SUBMENU: boolean) {

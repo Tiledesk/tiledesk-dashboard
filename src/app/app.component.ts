@@ -1416,7 +1416,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
                     elemSidebarWrapper.style.height = "100vh";
                 } else {
                     // elemSidebarWrapper.style.height = "calc(100vh - 44px)";
-                    elemSidebarWrapper.style.height = "calc(100vh - 60px)";
+                    elemSidebarWrapper.style.height = "calc(100vh - 50px)";
 
 
                 }

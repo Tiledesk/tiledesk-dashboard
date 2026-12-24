@@ -178,6 +178,7 @@
 <div class="sum-help-popover" *ngIf="helpPopoverOpen"
   [style.top.px]="helpPopoverPosition.top"
   [style.left.px]="helpPopoverPosition.left"
+  [style.--sum-arrow-top]="helpPopoverPosition.arrowTop + 'px'"
   (click)="$event.stopPropagation()">
   <ng-container *ngIf="isVisibleSupportMenu">
     <div class="sum-help-popover-items">
@@ -216,6 +217,7 @@
 <div class="sum-status-popover" *ngIf="openStatusDropdownProjectId && selectedProjectForStatus"
   [style.top.px]="statusDropdownPosition.top"
   [style.left.px]="statusDropdownPosition.left"
+  [style.--sum-arrow-top]="statusDropdownPosition.arrowTop + 'px'"
   (mouseenter)="cancelStatusDropdownClose()"
   (mouseleave)="closeStatusDropdownOnLeave()"
   (click)="$event.stopPropagation()">
