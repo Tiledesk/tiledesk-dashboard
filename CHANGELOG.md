@@ -1,38 +1,8 @@
 # tiledesk-dashboard
 
-### 2.11.6
-- Separates visibility controls for Twilio Voice and ElevenLabs integrations
-- Aligns visibility of the widget Voice streaming mode setting and button with ElevenLabs
-- Aligns the Save and Configure list buttons in Widget Setup to the design system typography
-
-### 2.11.5
-- Moves the Help Center to the user menu, where it opens a side panel with the help links, the version and the legal links
-- Shows the project switcher in the user menu only to users with the Change project permission
-
-### 2.11.4
-- Adds the ability to manage the retention of conversation messages and executions
-
-### 2.11.3
-- Restyles SweetAlert confirmation dialogs
-- Restyles the payment and teammate-limit banners
-- Restyles the Home when the vibe coder is off
-- Restyles the Analytics (legacy) pages typography and the Metrics tabs to match the new design
-
-### 2.11.2
-- Restyles the dashboard with the new design
-
-### 2.11.1
-- Disable self-service signup
-
-### 2.11.0
-- Improves security for Telegram, Messenger and Twilio SMS: like WhatsApp, the apps open with a one-time launch code instead of the user token in the url (the token is still used when the server does not enable launch codes for the app), and the App Store no longer sends them the token
-- Fixes the bug: since 2.10.8 the HTTP errors reached the pages without their status and body, so WhatsApp in Integrations stayed on a blank page when the server does not enable launch codes, and the pages that handle specific errors (e.g. 404 or 503) showed them as unknown errors
-
-### 2.10.11
-- Hides the block that lists the chatbots using the namespace on the Knowledge Bases page in embed mode
-
-### 2.10.10
-- Fixes the bug: on a Knowledge Base opened in the CDS iframe, changing namespace no longer shows the navbar and the sidebar again
+### 2.7.293-stage
+- Updates the codebase to Angular 16 and adds an automated regression test suite
+- Fixes sign-in redirects and permission checks on protected pages
 
 ### 2.7.292-stage
 - Adds an expandable sidebar
