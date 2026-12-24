@@ -1,4 +1,10 @@
+import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatDialog } from '@angular/material/dialog';
+import { NotifyService } from 'app/core/notify.service';
+import { authStub, coreProviders } from 'app/testing/service-mocks.testing';
 
 import { ConnectorIntegrationComponent } from './connector-integration.component';
 
@@ -8,7 +14,14 @@ describe('ConnectorIntegrationComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ConnectorIntegrationComponent ]
+      imports: [ HttpClientTestingModule, TranslateModule.forRoot() ],
+      declarations: [ ConnectorIntegrationComponent ],
+      providers: [
+        ...coreProviders(authStub()),
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => ({ subscribe: () => {} }) }) } },
+        { provide: NotifyService, useValue: { showWidgetStyleUpdateNotification: () => {} } },
+      ],
+      schemas: [ NO_ERRORS_SCHEMA ]
     })
     .compileComponents();
   });

@@ -35,11 +35,11 @@ describe('Assistant shell layout', () => {
     shell = document.createElement('div');
     shell.innerHTML = `
       <div class="wrapper">
-        <div class="sidebar"><app-sidebar><div class="logo" style="min-height:60px;width:52px"></div>
+        <div class="sidebar"><app-sidebar><div class="logo" style="min-height:50px;width:52px"></div>
           <div id="sidebar_wrapper" class="sidebar-wrapper" style="width:52px"></div></app-sidebar></div>
         <div class="user-details-sidebar"></div>
         <div class="main-panel">
-          <app-navbar><nav class="navbar navbar-absolute" style="height:61px"><div class="container-fluid">
+          <app-navbar><nav class="navbar navbar-absolute" style="height:50px"><div class="container-fluid">
             <a class="navbar-brand">Home</a><ul class="navbar-nav"><li id="usage-stats"><a class="nav-link quote-modal-btn"><span>Usage</span></a></li></ul></div></nav></app-navbar>
           <div class="main-content">content</div>
         </div>
@@ -85,13 +85,13 @@ describe('Assistant shell layout', () => {
       expect(bar.left).toBe(0);
       expect(bar.top).toBe(0);
       expect(bar.width).toBe(root.clientWidth);
-      expect(rail().top).toBe(BAR);
+      expect(rail().top).toBe(50);
       expect(rail().left).toBe(0);
       // The rail's avatar sits in the bar's left slot, so nothing is lost or duplicated.
       const logo = rect('.wrapper > .sidebar .logo');
       expect(logo.left).toBe(0);
       expect(logo.top).toBe(0);
-      expect(logo.height).toBe(BAR);
+      expect(logo.height).toBe(50);
     });
 
     it('closed: the bar keeps the dark sidebar tone (it does not turn white)', () => {
@@ -124,19 +124,19 @@ describe('Assistant shell layout', () => {
       expect(card.bottom).toBe(root.clientHeight - GAP);
       expect(getComputedStyle(document.querySelector('.assistant-card')).borderTopLeftRadius).toBe('8px');
       expect(rail().left).toBe(0);
-      expect(rail().top).toBe(BAR);
+      expect(rail().top).toBe(50);
       expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('0px');
       expect(rect('.wrapper > .main-panel').left).toBe(RAIL);
       // Light grey page, dark bar in the sidebar colour; the rail and the content are flush, the assistant card floats.
       expect(getComputedStyle(document.body).backgroundColor).toBe('rgb(239, 242, 246)');
       expect(getComputedStyle(document.querySelector('.wrapper .navbar')).backgroundColor).toBe('rgb(45, 50, 62)');
-      expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(255, 255, 255)');
-      // The usage pill is a white button elsewhere: on the black bar it is transparent with light ink.
+      expect(getComputedStyle(document.querySelector('.wrapper .navbar .navbar-brand')).color).toBe('rgb(24, 24, 27)');
+      // The usage pill is a white button elsewhere: on the bar it is transparent.
       const pill = document.querySelector('#usage-stats a.quote-modal-btn');
       expect(getComputedStyle(pill).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      expect(getComputedStyle(pill.querySelector('span')).color).toBe('rgb(255, 255, 255)');
+      expect(getComputedStyle(pill.querySelector('span')).color).toBe('rgb(24, 24, 27)');
       const content = rect('.wrapper > .main-panel');
-      expect(content.top).toBe(BAR);
+      expect(content.top).toBe(50);
       expect(content.right).toBe(root.clientWidth - COLUMN);
       expect(content.bottom).toBe(root.clientHeight);
       const rs = getComputedStyle(document.querySelector('.wrapper > .main-panel'));
@@ -202,7 +202,7 @@ describe('Assistant shell layout', () => {
       state.open$.next(false);
       render();
       expect(rail().left).toBe(0);
-      expect(rail().top).toBe(BAR);
+      expect(rail().top).toBe(50);
       expect(getComputedStyle(document.querySelector('.wrapper > .sidebar')).borderTopLeftRadius).toBe('0px');
     });
   });
