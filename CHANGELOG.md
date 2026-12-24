@@ -1,5 +1,14 @@
 # tiledesk-dashboard
 
+### 2.12.0
+- Updates the codebase to Angular 16 and adds an automated regression test suite
+- Fixes sign-in redirects and permission checks on protected pages
+- Adds an expandable sidebar
+- Moves the project switcher from the navbar into the expanded sidebar
+- Moves the user avatar to the bottom of the sidebar
+- Moves Help Center from the sidebar into the user menu,
+- Slims the top navbar from 61px to 50px and realigns page titles and secondary navigation bars
+
 ### 2.11.6
 - Separates visibility controls for Twilio Voice and ElevenLabs integrations
 - Aligns visibility of the widget Voice streaming mode setting and button with ElevenLabs
