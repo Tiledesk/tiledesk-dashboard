@@ -1,0 +1,288 @@
+<div class="ms365-header">
+    <div class="ms365-header-main">
+        <h1 mat-dialog-title class="ms365-title">{{ titleKey | translate }}</h1>
+        <ol class="ms365-steps" [attr.aria-label]="titleKey | translate">
+            <li class="ms365-step" [class.ms365-step--current]="stepIndex === 1" [class.ms365-step--done]="stepIndex > 1"
+                [attr.aria-current]="stepIndex === 1 ? 'step' : null">
+                <span class="ms365-step-dot">
+                    <span *ngIf="stepIndex > 1" class="material-icons-outlined">check</span>
+                    <span *ngIf="stepIndex <= 1">1</span>
+                </span>
+                {{ 'KbPage.Ms365StepAccount' | translate }}
+            </li>
+            <li class="ms365-step" [class.ms365-step--current]="stepIndex === 2" [class.ms365-step--done]="stepIndex > 2"
+                [attr.aria-current]="stepIndex === 2 ? 'step' : null">
+                <span class="ms365-step-dot">
+                    <span *ngIf="stepIndex > 2" class="material-icons-outlined">check</span>
+                    <span *ngIf="stepIndex <= 2">2</span>
+                </span>
+                {{ 'KbPage.Ms365StepItems' | translate }}
+            </li>
+            <li class="ms365-step" [class.ms365-step--current]="stepIndex === 3" [attr.aria-current]="stepIndex === 3 ? 'step' : null">
+                <span class="ms365-step-dot">3</span>
+                {{ 'KbPage.Ms365StepSettings' | translate }}
+            </li>
+        </ol>
+    </div>
+    <button type="button" class="ms365-close" (click)="onNoClick()" [attr.aria-label]="'Close' | translate">
+        <span aria-hidden="true" class="material-icons-outlined">close</span>
+    </button>
+</div>
+
+<div mat-dialog-content class="ms365-content">
+
+    <!-- Sign-in in progress / to retry: same panel in every step -->
+    <div *ngIf="connectState === 'waiting'" class="ms365-signin">
+        <mat-spinner diameter="28"></mat-spinner>
+        <p class="ms365-signin-title">{{ msgKey('Waiting') | translate }}</p>
+        <p class="ms365-muted">{{ msgKey('WaitingHint') | translate }}</p>
+        <button type="button" class="ms365-text-btn" (click)="cancelConnect()">{{ 'Cancel' | translate }}</button>
+    </div>
+    <div *ngIf="connectState === 'retry'" class="ms365-signin">
+        <span aria-hidden="true" class="material-icons-outlined ms365-signin-icon">open_in_new</span>
+        <p *ngIf="connectError" class="ms365-error">{{ connectError.key | translate: connectError.params }}</p>
+        <div class="ms365-signin-actions">
+            <button type="button" class="ms365-btn ms365-btn--primary" (click)="startConnect(step === 'browse' && connection ? connection._id : lastConnectionId)">
+                {{ 'KbPage.Ms365OpenAgain' | translate }}
+            </button>
+            <button *ngIf="popupBlocked" type="button" class="ms365-btn" (click)="continueInWindow(step === 'browse' && connection ? connection._id : lastConnectionId)">
+                {{ 'KbPage.Ms365ContinueHere' | translate }}
+            </button>
+        </div>
+        <button *ngIf="step === 'account'" type="button" class="ms365-text-btn" (click)="cancelConnect()">{{ 'Cancel' | translate }}</button>
+    </div>
+
+    <!-- ============================== STEP 1: ACCOUNT ============================== -->
+    <ng-container *ngIf="step === 'account' && connectState === 'idle'">
+
+        <p *ngIf="loadingConnections" class="ms365-muted">{{ 'KbPage.Loading' | translate }}…</p>
+
+        <ng-container *ngIf="!loadingConnections">
+            <div *ngIf="connections.length === 0" class="ms365-empty">
+                <span aria-hidden="true" class="material-icons-outlined ms365-empty-icon">cloud_sync</span>
+                <p class="ms365-empty-title">{{ connectKey | translate }}</p>
+                <p class="ms365-muted">{{ connectHintKey | translate }}</p>
+            </div>
+
+            <p *ngIf="connections.length > 0" class="ms365-label">{{ msgKey('ChooseAccount') | translate }}</p>
+            <ul class="ms365-accounts" *ngIf="connections.length > 0">
+                <li *ngFor="let conn of connections" class="ms365-account"
+                    [class.ms365-account--warn]="conn.status === 'needs_reconnect'"
+                    [class.ms365-account--active]="reconnectTarget && reconnectTarget._id === conn._id"
+                    tabindex="0" role="button"
+                    (click)="chooseConnection(conn)" (keyup.enter)="chooseConnection(conn)">
+                    <span class="ms365-avatar">{{ initials(conn) }}</span>
+                    <span class="ms365-account-text">
+                        <span class="ms365-account-name">{{ conn.account.display_name || conn.account.upn }}</span>
+                        <span class="ms365-muted ms365-ellipsis">{{ conn.account.upn }}</span>
+                        <span class="ms365-muted ms365-small">{{ 'KbPage.Ms365ConnectedBy' | translate: { name: conn.created_by?.name } }}</span>
+                    </span>
+                    <span *ngIf="conn.status === 'needs_reconnect'" class="ms365-badge ms365-badge--warn">{{ 'KbPage.Ms365StatusNeedsReconnect' | translate }}</span>
+                    <span aria-hidden="true" *ngIf="conn.status !== 'needs_reconnect'" class="material-icons-outlined ms365-chevron">chevron_right</span>
+                </li>
+            </ul>
+
+            <div *ngIf="reconnectTarget" class="ms365-notice ms365-notice--warn">
+                <span aria-hidden="true" class="material-icons-outlined">warning_amber</span>
+                <span class="ms365-notice-text">{{ 'KbPage.Ms365ReconnectBanner' | translate: { upn: reconnectTarget.account.upn } }}</span>
+                <button type="button" class="ms365-btn" (click)="startConnect(reconnectTarget._id)">{{ 'KbPage.Ms365Reconnect' | translate }}</button>
+            </div>
+
+            <p *ngIf="connectError" class="ms365-error">{{ connectError.key | translate: connectError.params }}</p>
+
+            <button type="button" class="ms365-btn ms365-connect-btn" [class.ms365-btn--primary]="connections.length === 0" (click)="startConnect()">
+                <span aria-hidden="true" class="material-icons-outlined">add</span>
+                {{ (connections.length > 0 ? 'KbPage.Ms365ConnectAnother' : connectKey) | translate }}
+            </button>
+        </ng-container>
+    </ng-container>
+
+    <!-- ============================== STEP 2: BROWSE ============================== -->
+    <ng-container *ngIf="step === 'browse' && connectState === 'idle'">
+
+        <div class="ms365-account-bar" *ngIf="connection">
+            <span class="ms365-avatar ms365-avatar--sm">{{ initials(connection) }}</span>
+            <span class="ms365-ellipsis">{{ connection.account.upn }}</span>
+            <button type="button" class="ms365-text-btn" (click)="backToAccounts()">{{ 'KbPage.Ms365ChangeAccount' | translate }}</button>
+        </div>
+
+        <nav class="ms365-crumbs" aria-label="breadcrumb">
+            <span aria-hidden="true" class="material-icons-outlined ms365-crumb-home">home</span>
+            <ng-container *ngFor="let crumb of crumbs; let i = index; let last = last">
+                <button *ngIf="!last" type="button" class="ms365-crumb ms365-crumb--link" (click)="goToCrumb(i)">
+                    {{ i === 0 ? (crumb.label | translate) : crumb.label }}
+                </button>
+                <span *ngIf="last" class="ms365-crumb" aria-current="page">{{ i === 0 ? (crumb.label | translate) : crumb.label }}</span>
+                <span aria-hidden="true" *ngIf="!last" class="material-icons-outlined ms365-crumb-sep">chevron_right</span>
+            </ng-container>
+        </nav>
+
+        <div *ngIf="browseError === 'needs_reconnect'" class="ms365-notice ms365-notice--warn">
+            <span aria-hidden="true" class="material-icons-outlined">warning_amber</span>
+            <span class="ms365-notice-text">{{ msgKey('NeedsReconnect') | translate }}</span>
+            <button type="button" class="ms365-btn" (click)="startConnect(connection._id)">{{ 'KbPage.Ms365Reconnect' | translate }}</button>
+        </div>
+        <div *ngIf="browseError && browseError !== 'needs_reconnect'" class="ms365-notice ms365-notice--error">
+            <span aria-hidden="true" class="material-icons-outlined">error_outline</span>
+            <span class="ms365-notice-text">{{ browseError | translate }}</span>
+            <button type="button" class="ms365-btn" (click)="retryBrowse()">{{ 'KbPage.Ms365Retry' | translate }}</button>
+        </div>
+
+        <div class="ms365-list" *ngIf="!browseError">
+
+            <!-- top level: OneDrive and SharePoint sites, or My Drive and shared drives -->
+            <ng-container *ngIf="atRoots">
+                <ng-container *ngFor="let group of rootGroups; trackBy: trackGroup">
+                    <div class="ms365-group">{{ group.labelKey | translate }}</div>
+                    <button *ngFor="let item of group.items; trackBy: trackItem" type="button" class="ms365-place" (click)="openItem(item)">
+                        <span aria-hidden="true" class="material-icons-outlined ms365-icon ms365-icon--place">{{ itemIcon(item) }}</span>
+                        <span class="ms365-place-text">
+                            <span class="ms365-place-name">{{ item.name }}</span>
+                            <span *ngIf="group.showHint && siteHint(item)" class="ms365-muted ms365-small ms365-ellipsis">{{ siteHint(item) }}</span>
+                        </span>
+                        <span aria-hidden="true" class="material-icons-outlined ms365-chevron">chevron_right</span>
+                    </button>
+                </ng-container>
+            </ng-container>
+
+            <!-- libraries, folders and files -->
+            <ng-container *ngIf="!atRoots && items.length">
+                <div class="ms365-row ms365-row--head" *ngIf="items[0].kind === 'folder' || items[0].kind === 'file'">
+                    <span></span><span></span>
+                    <span>{{ 'KbPage.Ms365ColName' | translate }}</span>
+                    <span class="ms365-num">{{ 'KbPage.Ms365ColSize' | translate }}</span>
+                    <span class="ms365-num">{{ 'KbPage.Ms365ColModified' | translate }}</span>
+                    <span></span>
+                </div>
+                <div *ngFor="let item of items; trackBy: trackItem" class="ms365-row"
+                    [class.ms365-row--selected]="isSelected(item)"
+                    [class.ms365-row--disabled]="!isSelectable(item) && (item.kind === 'file' || item.kind === 'folder')"
+                    [class.ms365-row--nav]="item.kind !== 'file' && item.supported !== false"
+                    (click)="onRowClick(item)">
+                    <span class="ms365-check" (click)="$event.stopPropagation()">
+                        <mat-checkbox *ngIf="item.kind === 'folder' || item.kind === 'file'"
+                            [checked]="isSelected(item)" [disabled]="!isSelectable(item) || (selectionLimitReached && !isSelected(item))"
+                            [attr.aria-label]="item.name"
+                            (change)="toggleItem(item)"></mat-checkbox>
+                    </span>
+                    <span aria-hidden="true" class="material-icons-outlined ms365-icon" [ngClass]="'ms365-icon--' + itemTone(item)">{{ itemIcon(item) }}</span>
+                    <span class="ms365-name">
+                        <span class="ms365-ellipsis">{{ item.name }}</span>
+                        <span *ngIf="reasonKey(item)" class="ms365-reason">{{ reasonKey(item) | translate: { size: maxFileSizeMb } }}</span>
+                    </span>
+                    <span class="ms365-num">
+                        <ng-container *ngIf="item.kind === 'file'">{{ formatSize(item.size) }}</ng-container>
+                        <ng-container *ngIf="item.kind === 'folder' && item.child_count !== undefined">{{ folderCount(item).key | translate: folderCount(item).params }}</ng-container>
+                    </span>
+                    <span class="ms365-num">{{ formatModified(item.last_modified) }}</span>
+                    <span aria-hidden="true" class="material-icons-outlined ms365-chevron">{{ item.kind !== 'file' && item.supported !== false ? 'chevron_right' : '' }}</span>
+                </div>
+            </ng-container>
+
+            <p *ngIf="loading" class="ms365-muted ms365-list-note">{{ 'KbPage.Loading' | translate }}…</p>
+            <p *ngIf="!loading && items.length === 0" class="ms365-muted ms365-list-note">{{ 'KbPage.Ms365Empty' | translate }}</p>
+            <button *ngIf="nextPage && !loading" type="button" class="ms365-text-btn ms365-list-note" (click)="loadMore()">
+                {{ 'KbPage.Ms365LoadMore' | translate }}
+            </button>
+        </div>
+    </ng-container>
+
+    <!-- ============================== STEP 3: SYNC SETTINGS ============================== -->
+    <ng-container *ngIf="step === 'options'">
+
+        <div class="ms365-summary">
+            <p class="ms365-label">{{ 'KbPage.Ms365SelectedCount' | translate: { count: selectedCount } }}</p>
+            <ul class="ms365-summary-list">
+                <li *ngFor="let s of selectedPreview; trackBy: trackPreview">
+                    <span class="material-icons-outlined ms365-icon" aria-hidden="true" [ngClass]="'ms365-icon--' + s.tone">{{ itemIcon({ kind: s.kind, id: '', name: s.name }) }}</span>
+                    <span class="ms365-ellipsis">{{ s.name }}</span>
+                </li>
+                <li *ngIf="selectedMore > 0" class="ms365-muted">{{ 'KbPage.Ms365AndMore' | translate: { count: selectedMore } }}</li>
+            </ul>
+        </div>
+
+        <ng-container *ngIf="payIsVisible">
+            <div *ngIf="isAvailableRefreshRateFeature === true && !refreshRateIsEnabled" class="upsell-for-refresh-rate">
+                <span aria-hidden="true" class="material-icons-outlined" style="font-size: 20px;position: relative;top: -1px;">bolt</span>
+                <span class="upsell-text"> {{ 'KbPage.WantToTryTheSynchronizedSitemapFeature' | translate }}
+                    <a class="upsell-text-link" (click)="contacUsViaEmail()" style="display: block;"> {{'ContactUsToEnableIt' | translate}}!</a>
+                </span>
+            </div>
+            <div class="refresh-rate--upgrade-plan" *ngIf="isAvailableRefreshRateFeature === false">
+                <div class="refresh-rate--upgrade-plan-title">
+                    {{ 'KbPage.SynchronizedSitemapAvailableFromThe' | translate: t_params }}
+                </div>
+                <button class="btn btn--get-feature-no-boxshadow pull-right" style="margin-bottom: 0px;" (click)="goToPricing()">
+                    <span aria-hidden="true" class="material-icons-outlined get--feature-upgrade-plan-icon">upgrade</span>
+                    <span>{{ 'Pricing.UpgradePlan' | translate }}</span>
+                </button>
+            </div>
+        </ng-container>
+
+        <div class="ms365-field">
+            <label class="ms365-label" for="ms365-refresh-rate">{{ 'KbPage.RefreshRate' | translate }}</label>
+            <select id="ms365-refresh-rate" class="ms365-select" name="refresh-rate"
+                [(ngModel)]="selectedRefreshRate" [disabled]="!refreshRateFeatureOn">
+                <option *ngFor="let rate of refreshRates" [value]="rate.value">{{ rate.label | translate }}</option>
+            </select>
+            <p class="ms365-muted ms365-small ms365-help">
+                {{ (selectedRefreshRate === 'never' ? 'KbPage.Ms365RefreshHelpNever' : msgKey('RefreshHelp')) | translate }}
+            </p>
+        </div>
+
+        <div class="ms365-field kb-tags-section" *ngIf="refreshRateIsEnabled">
+            <label class="ms365-label" for="kb-tags">{{ 'KbPage.Ms365Tags' | translate }}</label>
+            <input id="kb-tags" class="adds-kb-input ms365-input" name="kb-tags" type="text" autocomplete="off"
+                [placeholder]="'AddsTagsAndPressEnter' | translate"
+                [(ngModel)]="kbTag" (keyup.enter)="addsKbTag()">
+            <div class="kb-tags-container">
+                <span *ngFor="let kbtag of kbTagsArray" aria-label="tag" class="kb-tags-btn-wpr">
+                    <p class="kb-tag">{{ kbtag }}</p>
+                    <button aria-label="Delete {{kbtag}} tag" type="button" class="delete-kb-tag-btn" (click)="removeKbTag(kbtag)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" class="remove-tag-icon">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+                            <path d="M0 0h24v24H0z" fill="none"></path>
+                        </svg>
+                    </button>
+                </span>
+            </div>
+        </div>
+
+        <div class="ms365-notice">
+            <span aria-hidden="true" class="material-icons-outlined">info</span>
+            <span class="ms365-notice-text">{{ 'KbPage.Ms365Everything' | translate }}</span>
+        </div>
+
+        <p *ngIf="importError" class="ms365-error">{{ importError.key | translate: importError.params }}</p>
+    </ng-container>
+</div>
+
+<div mat-dialog-actions class="ms365-actions">
+    <div class="ms365-actions-left">
+        <ng-container *ngIf="step === 'browse' && selectedCount > 0">
+            <span>{{ 'KbPage.Ms365SelectedCount' | translate: { count: selectedCount } }}</span>
+            <button type="button" class="ms365-text-btn" (click)="clearSelection()">{{ 'KbPage.Ms365Clear' | translate }}</button>
+        </ng-container>
+        <span *ngIf="step === 'browse' && selectionLimitReached" class="ms365-muted ms365-small">{{ 'KbPage.Ms365SelectionLimit' | translate }}</span>
+    </div>
+
+    <button *ngIf="step === 'account'" class="mat-dialog-close-btn" mat-button (click)="onNoClick()">
+        {{ 'Cancel' | translate }}
+    </button>
+
+    <button *ngIf="step === 'browse'" class="mat-dialog-close-btn" mat-button (click)="backToAccounts()">
+        {{ 'KbPage.Ms365Back' | translate }}
+    </button>
+    <button *ngIf="step === 'browse'" class="mat-dialog-ok-btn" mat-button
+        [disabled]="selectedCount === 0" (click)="goToOptions()">
+        {{ 'KbPage.Ms365Continue' | translate }}
+    </button>
+
+    <button *ngIf="step === 'options'" class="mat-dialog-close-btn" mat-button (click)="backToBrowse()">
+        {{ 'KbPage.Ms365Back' | translate }}
+    </button>
+    <button *ngIf="step === 'options'" class="mat-dialog-ok-btn" mat-button
+        [disabled]="importing || selectedCount === 0" (click)="onImport()">
+        {{ 'KbPage.Import' | translate }}
+    </button>
+</div>

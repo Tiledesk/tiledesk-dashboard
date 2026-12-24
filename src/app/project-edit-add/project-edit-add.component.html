@@ -77,8 +77,8 @@
                   <li *ngIf="PERMISSION_TO_VIEW_RETENTION" (click)="goToProjectSettings_RetentionPolicy()"
                     class="btn-with-border-effect"
                     [ngClass]="{'li-active': PROJECT_SETTINGS_RETENTION, 'border-from-center': PROJECT_SETTINGS_RETENTION === false }">
-                    <a> {{'RetentionPolicy' | translate }} </a>
-                  </li> 
+                    <a> {{'MessageRetention' | translate }} </a>
+                  </li>
 
                   <li *ngIf="PERMISSION_TO_VIEW_ADVANCED" (click)="goToProjectSettings_Advanced()" class="btn-with-border-effect"
                     [ngClass]="{'li-active': PROJECT_SETTINGS_ADVANCED_ROUTE, 'border-from-center': PROJECT_SETTINGS_ADVANCED_ROUTE === false }">
@@ -272,7 +272,8 @@
                                   <span style="text-transform: capitalize">{{ prjct_profile_name }} </span>
 
 
-                                  <span *ngIf="!appSumoProfile">
+                                  <!-- Credits: the seats count of the plan does not apply -->
+                                  <span *ngIf="!appSumoProfile && !isCredits">
                                     <!-- <span *ngIf="profile_name !== PLAN_NAME?.C && profile_name !== PLAN_NAME?.F"> -->
                                     ( {{ seatsLimit}} {{ "AgentSeats" | translate }} )
                                     <!-- <span *ngIf="!isSripeSub"> 
@@ -301,12 +302,16 @@
                                 <!-- {{ 'YourCurrentPlan' | translate }}: -->
 
                                 <span style="font-weight: 400">
-                                  <span style="text-transform: capitalize" (click)="goToPricing()">{{ prjct_profile_name
-                                    }}
-                                  </span>
-
-                                  <!-- - {{ projectUsersLength }} -->
-                                  - ( {{ seatsLimit }} {{ "AgentSeats" | translate }} x € 0.00 )
+                                  <!-- Credits: the legacy plan name and the seats price do not apply -->
+                                  <ng-container *ngIf="isCredits; else quotesFreePlan">
+                                    {{ 'Credits.Billing.trial' | translate }}
+                                  </ng-container>
+                                  <ng-template #quotesFreePlan>
+                                    <span style="text-transform: capitalize" (click)="goToPricing()">{{ prjct_profile_name
+                                      }}
+                                    </span>
+                                    - ( {{ seatsLimit }} {{ "AgentSeats" | translate }} x € 0.00 )
+                                  </ng-template>
                                   <!-- <span *ngIf="projectUsersLength === 1">
                                 {{ "Agent" | translate }}
                               </span>
@@ -429,31 +434,45 @@
                                 <!-- SUBSCRIPTION STATUS - PROFILE TYPE: FREE + TRIAL NOT EXPIRED  -->
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <span *ngIf="prjct_trial_expired === false" style="font-weight:400; font-size: 14px;">
-                                  {{ "Pricing.Your" | translate }}
+                                  <!-- Credits: the trial ends at trial.until of the credits account, same date as the usage menu -->
+                                  <ng-container *ngIf="isCredits; else quotesTrialStatus">
+                                    <ng-container *ngIf="creditsTrialUntil">
+                                      {{ "Credits.TrialEnd" | translate }}: {{ creditsTrialUntil | amDateFormat: 'LL' }}
+                                    </ng-container>
+                                  </ng-container>
+                                  <ng-template #quotesTrialStatus>
+                                    {{ "Pricing.Your" | translate }}
 
-                                  <span style="font-weight:400">
-                                    <!-- {{ "Pricing.30DaysFreeTrialOfTiledeskProPlan" | translate: tparams }} -->
-                                    {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
-                                  </span>
+                                    <span style="font-weight:400">
+                                      <!-- {{ "Pricing.30DaysFreeTrialOfTiledeskProPlan" | translate: tparams }} -->
+                                      {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
+                                    </span>
 
-                                  {{ "Pricing.WillExpireIn" | translate }}
+                                    {{ "Pricing.WillExpireIn" | translate }}
 
-                                  <span *ngIf="prjc_trial_days_left < -1">
-                                    {{ - prjc_trial_days_left }} {{ "Pricing.Days" | translate }}
-                                  </span>
+                                    <span *ngIf="prjc_trial_days_left < -1">
+                                      {{ - prjc_trial_days_left }} {{ "Pricing.Days" | translate }}
+                                    </span>
 
-                                  <span *ngIf="prjc_trial_days_left === -1">
-                                    {{ "Pricing.Tomorrow" | translate }}
-                                  </span>
+                                    <span *ngIf="prjc_trial_days_left === -1">
+                                      {{ "Pricing.Tomorrow" | translate }}
+                                    </span>
+                                  </ng-template>
                                 </span>
 
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <!-- SUBSCRIPTION STATUS - PROFILE TYPE: FREE + TRIAL EXPIRED  -->
                                 <!-- -------------------------------------------------------------------------------------  -->
                                 <span *ngIf="prjct_trial_expired === true" style="font-weight:400; color: #f44336">
-                                  {{ "Pricing.Your" | translate }}
-                                  {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
-                                  {{ "Pricing.HasExpired" | translate }}
+                                  <!-- Credits: the trial end date of the credits account, same date as the usage menu -->
+                                  <ng-container *ngIf="isCredits && creditsTrialUntil; else quotesTrialStatusExpired">
+                                    {{ "Credits.TrialEnd" | translate }}: {{ creditsTrialUntil | amDateFormat: 'LL' }}
+                                  </ng-container>
+                                  <ng-template #quotesTrialStatusExpired>
+                                    {{ "Pricing.Your" | translate }}
+                                    {{ "Pricing.30DaysFreeTrial" | translate: translationParams }}
+                                    {{ "Pricing.HasExpired" | translate }}
+                                  </ng-template>
                                 </span>
                               </span>
                             </span>
@@ -649,7 +668,7 @@
                         <!-- -------------------------------------------------------------------------------------  -->
                         <!-- SUBSCRIPTION STATUS - PROFILE TYPE: PAYMENT - NUMBER OF AGENTS SEATS -->
                         <!-- -------------------------------------------------------------------------------------  -->
-                        <ng-container *ngIf="!appSumoProfile">
+                        <ng-container *ngIf="!appSumoProfile && !isCredits">
                           <div class="row flex--row" style="margin-top: 16px;">
                             <label class="col-sm-3 custom-label">
                               <!-- {{ "NumberOfAgentSeats" | translate }} -->
@@ -658,7 +677,7 @@
                             <div class="col-12 col-sm-6 col-md-6 col-lg-6">
                               <span class="subscription-info">
                                 <i class="material-icons"
-                                  [ngStyle]="{'color': countOfPendingInvites + projectUsersLength > seatsLimit ? '#f44336' : '#697386'}"
+                                  [ngStyle]="{'color': !isCredits && countOfPendingInvites + projectUsersLength > seatsLimit ? '#f44336' : '#697386'}"
                                   style="vertical-align: middle;">
                                   people_alt
                                 </i>
@@ -1938,7 +1957,7 @@
                           <h3 class="card_title__underlined">
                             <span class="card_title__underline">
 
-                              {{'MessageRetention' | translate}}
+                              {{'RetentionPolicy' | translate}}
                             </span>
                           </h3>
                         </div>
@@ -1990,7 +2009,7 @@
                             <div class="upsell-for-retention-wpr" *ngIf="!isAvailableRetention">
                               <div class="upsell-for-retention-text">
                                 {{'UpgradePlanForRetention' | translate: retention_t_params}}
-                                <span class="upsell-for-retention" (click)="goToPricing('retention')"> 
+                                <span class="upsell-for-retention" (click)="goToPricing()"> 
                                      {{ 'Pricing.UpgradeYourPlan' | translate }}!
                                 </span>
                               </div>

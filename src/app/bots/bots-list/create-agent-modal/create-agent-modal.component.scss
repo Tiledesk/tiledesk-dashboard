@@ -94,7 +94,7 @@
         border: 1px solid var(--home-vbc-border);
         border-radius: 12px;
         background: var(--home-vbc-surface);
-        box-shadow: none;
+        box-shadow: 0 1px 3px #1018281a, 0 1px 2px #1018280f;
         outline: none;
 
         &:focus-within {
@@ -177,4 +177,15 @@
     .create-agent-modal__vibe ::ng-deep .vibe-coder__examples-cards {
         grid-template-columns: minmax(0, 1fr);
     }
+}
+
+.agent-prompt-hint {
+    font-size: 12px;
+    line-height: 1.4;
+    color: rgb(91, 98, 106);
+    margin: -10px 0 6px 0;
+}
+
+textarea[matInput] {
+    resize: none;
 }

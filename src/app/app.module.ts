@@ -1,3 +1,4 @@
+import { AssistantModule } from './assistant/assistant.module';
 import { NotificationService } from './services/notification.service';
 import { PopupService } from './services/popup.service';
 import { MarkerService } from './services/marker.service';
@@ -340,6 +341,7 @@ import { ChatbotModalComponent } from './bots/bots-list/chatbot-modal/chatbot-mo
 import { CnpTemplatesComponent } from './create-new-project/cnp-templates/cnp-templates.component';
 import { OnboardingWelcomeComponent } from './create-new-project/onboarding-welcome/onboarding-welcome.component';
 import { BuildFromWebsiteComponent } from './create-new-project/build-from-website/build-from-website.component';
+import { SsoAppComponent } from './sso-app/sso-app.component';
 import { VibeCoderModule } from './shared/vibe-coder/vibe-coder.module';
 import { HomeNewsFeedModalComponent } from './home-components/home-news-feed/home-news-feed-modal/home-news-feed-modal.component';
 // import { AutomationsComponent } from './automations/automations.component'; // now lazy
@@ -671,6 +673,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     CnpTemplatesComponent,
     OnboardingWelcomeComponent,
     BuildFromWebsiteComponent,
+    SsoAppComponent,
     HomeNewsFeedModalComponent,
     // AutomationsComponent, // now lazy
     // HomeCdsComponent, // now lazy
@@ -765,6 +768,7 @@ const appInitializerFn = (appConfig: AppConfigService, brandService: BrandServic
     // AmazingTimePickerModule,
     // MyDatePickerModule,
     NgSelectModule,
+    AssistantModule,
     BrowserAnimationsModule,
     TranslateModule.forRoot({
       loader: {

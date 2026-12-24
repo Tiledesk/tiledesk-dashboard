@@ -14,6 +14,7 @@ import { LoggerService } from '../../services/logger/logger.service';
 import { LocalDbService } from 'app/services/users-local-db.service';
 import { UsersService } from 'app/services/users.service';
 import { BUILD_WANNAGO_ROUTE, readPendingBuild } from 'app/utils/pending-build.util';
+import { pendingAppSsoRoute } from 'app/utils/app-sso.util';
 
 @Component({
   selector: 'appdashboard-autologin',
@@ -206,7 +207,8 @@ export class AutologinComponent implements OnInit {
 
       // Google/SSO skip SigninComponent's wannago redirect (JWT route is often /projects).
       // Pending website prompt alone is enough — wannago can be missing after OAuth.
-      const postAuthRoute = readPendingBuild() ? BUILD_WANNAGO_ROUTE : route
+      // An app waiting for single sign-on in this tab (Calendo) comes first: the person is on their way there.
+      const postAuthRoute = pendingAppSsoRoute() || (readPendingBuild() ? BUILD_WANNAGO_ROUTE : route)
       this.router.navigate([postAuthRoute]);
 
       // get if user has used Signin with Google
@@ -379,7 +381,7 @@ export class AutologinComponent implements OnInit {
                 localStorage.setItem('tiledesk_token', JWT);
                 this.auth.publishSSOloggedUser();
 
-                const postAuthRoute = readPendingBuild() ? BUILD_WANNAGO_ROUTE : route
+                const postAuthRoute = pendingAppSsoRoute() || (readPendingBuild() ? BUILD_WANNAGO_ROUTE : route)
                 this.router.navigate([postAuthRoute]);
 
                 this.logger.log('[AUTOLOGIN] SSO - ssoLoginWithCustomToken JWT before to get permsission ', JWT)

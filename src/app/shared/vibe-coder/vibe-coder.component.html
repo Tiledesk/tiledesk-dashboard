@@ -48,7 +48,8 @@
       [(ngModel)]="buildPrompt"
       [disabled]="busy"
       [placeholder]="placeholder || ('VibeCoderPlaceholder' | translate: brandParams)"
-      (input)="onTextareaInput(vibeCoderTextarea)"></textarea>
+      (input)="onTextareaInput(vibeCoderTextarea)"
+      (keydown)="onTextareaKeydown($event)"></textarea>
 
     <div class="vibe-coder__footer" [class.vibe-coder__footer--with-attach]="enableAttachments">
       <ng-container *ngIf="enableAttachments">

@@ -22,11 +22,12 @@ import { OpenaiService } from 'app/services/openai.service';
 import { ProjectService } from 'app/services/project.service';
 import { TranslateService } from '@ngx-translate/core';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
-import { catchError, map, takeUntil } from 'rxjs/operators';
+import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 import { FaqKbService } from 'app/services/faq-kb.service';
 import { KB_DEFAULT_PARAMS, PLAN_NAME, URL_kb, containsXSS, goToCDSSettings, expandKbListTypeFilter, kbListParamsWithType, parseKbListQueryParam, openChatbotEditor, isV3Chatbot, v3AgentOrStub } from 'app/utils/util';
 import { AppConfigService } from 'app/services/app-config.service';
 import { isNewAnalyticsConfigured } from 'app/utils/analytics-config.util';
+import { isCreditsRefusal } from 'app/utils/metering.util';
 import { PricingBaseComponent } from 'app/pricing/pricing-base/pricing-base.component';
 import { ProjectPlanService } from 'app/services/project-plan.service';
 import { UsersService } from 'app/services/users.service';
@@ -41,7 +42,16 @@ import { ModalDeleteNamespaceComponent } from './modals/modal-delete-namespace/m
 import { ModalDetailKnowledgeBaseComponent } from './modals/modal-detail-knowledge-base/modal-detail-knowledge-base.component';
 import { ModalTextFileComponent } from './modals/modal-text-file/modal-text-file.component';
 import { ModalUrlsKnowledgeBaseComponent } from './modals/modal-urls-knowledge-base/modal-urls-knowledge-base.component';
+import { importPickedFiles, PickedFile } from './modals/kb-find-pages/kb-find-pages.util';
 import { ModalSiteMapComponent } from './modals/modal-site-map/modal-site-map.component';
+import { KbMs365ConnectionsComponent } from './components/kb-ms365-connections/kb-ms365-connections.component';
+import { buildMs365AccountMap, isMs365Folder, isMs365File, ms365DeleteErrorKey, ms365ErrorCode, sourceProviderOf } from './modals/knowledge-base-table/kb-ms365-row.util';
+import { KbSourceConnection, KbSourceProviderId } from 'app/models/kb-sources.model';
+import { sourceMessageKey } from './utils/kb-source-keys';
+import { asProvider } from 'app/knowledge-bases/utils/ms365-popup-return';
+import { ModalMs365ImportComponent } from './modals/modal-ms365-import/modal-ms365-import.component';
+import { ModalMs365AccountsComponent } from './modals/modal-ms365-accounts/modal-ms365-accounts.component';
+import { KbSourcesService } from 'app/services/kb-sources.service';
 import { ModalDeleteKnowledgeBaseComponent } from './modals/modal-delete-knowledge-base/modal-delete-knowledge-base.component';
 import { ChatbotModalComponent } from 'app/bots/bots-list/chatbot-modal/chatbot-modal.component';
 import { ModalChatbotNameComponent } from './modals/modal-chatbot-name/modal-chatbot-name.component';
@@ -92,6 +102,7 @@ const Swal = require('sweetalert2')
 
 export class KnowledgeBasesComponent extends PricingBaseComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(KnowledgeBaseTableComponent) kbTableComponent: KnowledgeBaseTableComponent;
+  @ViewChild(KbMs365ConnectionsComponent) ms365Connections: KbMs365ConnectionsComponent;
 
   PLAN_NAME = PLAN_NAME;
   public IS_OPEN_SETTINGS_SIDEBAR: boolean;
@@ -130,6 +141,16 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
 
   isAvailableRefreshRateFeature: boolean;
   t_params: any
+  ms365Available = false;
+  gdriveAvailable = false;
+  ms365Accounts: { [connectionId: string]: string } = {};
+  ms365ConnectionsCount = 0;
+  ms365NeedsReconnect = false;
+  private ms365AccountsLoaded = false;
+  private providersLoadedFor: string | undefined;
+  private ms365Return: { status: string; reason: string; connectionId: string; provider: KbSourceProviderId } | null = null;
+  kbMaxFileSize: number;
+  private ms365ReloadTimers: any[] = [];
 
   callingPage: string;
   errorMessage: string;
@@ -486,6 +507,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     private roleService: RoleService,
     private rolesService: RolesService,
     private cdr: ChangeDetectorRef,
+    private kbSources: KbSourcesService,
 
   ) {
     super(prjctPlanService, notify);
@@ -498,6 +520,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
   ngOnInit(): void {
     this.roleService.checkRoleForCurrentProject('kb')
     performance.mark('kb-parent-init');
+    this.readMs365Return();
 
     // Restore the user's preferred KB sort direction from localStorage.
     // Done in ngOnInit (instead of constructor) to keep the constructor
@@ -557,6 +580,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
 
   ngOnDestroy(): void {
     clearInterval(this.interval_id);
+    this.clearMs365ReloadTimers();
     if (this.questionsSearchDebounceTimer != null) {
       clearTimeout(this.questionsSearchDebounceTimer);
       this.questionsSearchDebounceTimer = null;
@@ -837,6 +861,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
       if (this.project) {
         this.project_name = project.name;
         this.id_project = project._id;
+        this.loadKbSourceProviders();
         this.getProjectById(this.id_project)
         this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CURRENT PROJECT - PROJECT-NAME ', this.project_name, ' PROJECT-ID ', this.id_project)
       }
@@ -879,6 +904,10 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
   }
 
   async getQuotas() {
+    // Credits metering: no KB cap, the quotes are only used for the "total / cap" label
+    if (this.isCreditsMetering) {
+      return;
+    }
     this.quotas = await this.quotasService.getProjectQuotes(this.id_project).catch((err) => {
       
       this.logger.error("[KNOWLEDGE-BASES-COMP] - Error getting project quotas: ", err);
@@ -921,6 +950,11 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     this.logger.log('[KNOWLEDGE-BASES-COMP] - managePlanRefreshRateAvailability - isActiveSubscription: ', trialExpired);
     this.logger.log('[KNOWLEDGE-BASES-COMP] - managePlanRefreshRateAvailability - isActiveSubscription: ', projectProfileType);
     this.t_params = { 'plan_name': PLAN_NAME.EE }
+    // Credits metering: the synchronized sitemap / refresh rate is free, no plan gating
+    if (this.isCreditsMetering) {
+      this.isAvailableRefreshRateFeature = true;
+      return;
+    }
     if (projectProfileType === 'free') {
       if (trialExpired === false) {
         // Trial active
@@ -1271,6 +1305,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     }
     this.paramsDefault = "?limit=" + KB_DEFAULT_PARAMS.LIMIT + "&page=" + KB_DEFAULT_PARAMS.NUMBER_PAGE + "&sortField=" + KB_DEFAULT_PARAMS.SORT_FIELD + "&direction=" + KB_DEFAULT_PARAMS.DIRECTION + "&namespace=" + this.selectedNamespace.id;
     this.getListOfKb(this.paramsDefault, 'selectLastUsedNamespaceAndGetKbList');
+    this.applyMs365Return();
 
     if (deepTab === 'questions' && this.selectedNamespace) {
       this.selectedTab = 'unanswered';
@@ -1334,6 +1369,8 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
       }
     }, (error) => {
       this.logger.error('[KNOWLEDGE-BASES-COMP] - CREATE NEW NAMESPACE ERROR', error);
+      // Credits refusal (403 13010-13013): the interceptor already shows the alert
+      if (isCreditsRefusal(error)) { return; }
       this.logger.log("[KNOWLEDGE-BASES-COMP] error.error.error", error.error.error)
       this.logger.log("[KNOWLEDGE-BASES-COMP] error.error.plan_limit", error.error.plan_limit)
       this.logger.log("[KNOWLEDGE-BASES-COMP] prjct_profile_name ", this.prjct_profile_name)
@@ -1558,33 +1595,21 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     }
 
     this.chatbotsUsingNamespace = []
-    this.kbService.getChatbotsUsingNamespace(selectedNamespaceid).subscribe((chatbots: any) => {
-
-      this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE chatbots', chatbots);
-      // let isArray = this.isArray(chatbots)
-      // if (isArray) {
-      if (chatbots.length > 0) {
-        this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE chatbots ', chatbots)
-
+    this.kbService.getChatbotsUsingNamespace(selectedNamespaceid).pipe(
+      switchMap((chatbots: any) => {
+        this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE chatbots (API stubs)', chatbots);
+        if (!Array.isArray(chatbots) || !chatbots.length) {
+          this.chatbotsUsingNamespace = undefined;
+          return of(null);
+        }
 
         chatbots.forEach(bot => {
           this.logger.log('[KNOWLEDGE-BASES-COMP] - GET FAQKB forEach bot: ', bot)
 
-
           let imgUrl = ''
           if (this.UPLOAD_ENGINE_IS_FIREBASE === true) {
-
-            // this.logger.log('[HOME] - CHECK IF BOT HAS IMAGE - USECASE UPLOAD-ENGINE FIREBASE ');
-            // ------------------------------------------------------------------------------
-            // Usecase uploadEngine Firebase 
-            // ------------------------------------------------------------------------------
             imgUrl = "https://firebasestorage.googleapis.com/v0/b/" + this.storageBucket + "/o/profiles%2F" + bot['_id'] + "%2Fphoto.jpg?alt=media"
-
           } else {
-
-            // ------------------------------------------------------------------------------
-            // Usecase uploadEngine Native 
-            // ------------------------------------------------------------------------------
             imgUrl = this.baseUrl + "files?path=uploads%2Fusers%2F" + bot['_id'] + "%2Fimages%2Fthumbnails_200_200-photo.jpg"
           }
           this.checkImageExists(imgUrl, (existsImage) => {
@@ -1599,20 +1624,26 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
           });
         });
 
-        this.ensureProjectFaqKbList().pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-          this.applyChatbotsUsingNamespace(chatbots);
-          this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE enriched', this.chatbotsUsingNamespace);
-        });
-
-      } else {
-        this.chatbotsUsingNamespace = undefined
+        // Wait for project faqKb list so enrich always runs with ds_version available
+        return this.ensureProjectFaqKbList().pipe(
+          map(() => {
+            this.applyChatbotsUsingNamespace(chatbots);
+            this.logger.log(
+              '[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE enriched',
+              this.chatbotsUsingNamespace
+            );
+            return this.chatbotsUsingNamespace;
+          })
+        );
+      }),
+      takeUntil(this.unsubscribe$)
+    ).subscribe({
+      error: (error) => {
+        this.logger.error('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE ', error);
+      },
+      complete: () => {
+        this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE * COMPLETE *');
       }
-
-    }, (error) => {
-      this.logger.error('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE ', error);
-
-    }, () => {
-      this.logger.log('[KNOWLEDGE-BASES-COMP] - GET CHATBOTS USING NAMESPACE * COMPLETE *');
     });
   }
 
@@ -1637,7 +1668,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
 
   /**
    * Namespace chatbot endpoint returns stubs (_id, name). Merge ds_version / createdAt
-   * from the project faqKb list so CDS open can pick v2 vs v3.
+   * from the project faqKb list so CDS open can pick v2 vs v3 without an extra fetch.
    */
   private enrichNamespaceChatbotsWithProjectFaqKb(chatbots: any[]): any[] {
     if (!Array.isArray(chatbots) || !chatbots.length) {
@@ -1661,6 +1692,7 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
         ...bot,
         createdAt: full.createdAt ?? bot.createdAt,
       };
+      // Only attach when present (v2 bots have no key — still correctly open CDS v2)
       if (full.ds_version != null && full.ds_version !== '') {
         enriched.ds_version = full.ds_version;
       }
@@ -1718,8 +1750,8 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
     this.logger.log('[KNOWLEDGE-BASES-COMP] createChatbotfromKbOfficialResponderTemplate USER_ROLE', this.USER_ROLE) 
     this.logger.log('[KNOWLEDGE-BASES-COMP] createChatbotfromKbOfficialResponderTemplate myChatbotOtherCount', this.myChatbotOtherCount) 
     if (this.USER_ROLE !== 'agent') {
-      if (this.chatBotLimit) {
-        if (this.myChatbotOtherCount < this.chatBotLimit) {
+      if (this.isCreditsMetering || this.chatBotLimit) {
+        if (this.isCreditsMetering || this.myChatbotOtherCount < this.chatBotLimit) {
           this.logger.log('[KNOWLEDGE-BASES-COMP] USECASE  chatBotCount < chatBotLimit: RUN FORK')
           this.findKbOfficialResponderAndThenExportToJSON()
         } else if (this.myChatbotOtherCount >= this.chatBotLimit) {
@@ -2060,6 +2092,13 @@ export class KnowledgeBasesComponent extends PricingBaseComponent implements OnI
               this.logger.log('[KB IMPORT] Response:', res);
             },
             error: (error) => {
+              // Credits refusal (403 13010-13013): the interceptor shows its alert in place of the loading one.
+              // Close the loading modal only if it is still in view (the refusal alert was skipped as a duplicate).
+              if (isCreditsRefusal(error)) {
+                if (Swal.isLoading()) { Swal.close(); }
+                this.logger.error('[KB IMPORT ERROR]', error);
+                return;
+              }
               let errorMessage = ""
               if (error && error.error && error.error.error === 'Cannot exceed the number of resources in the current plan') {
                 // this.logger.log('[KB IMPORT] error.error.error :', error.error.error);
@@ -2175,13 +2214,15 @@ _presentDialogImportContents() {
               this.logger.log('[KB IMPORT] Response:', res);
             },
             error: (error) => {
+              this.logger.error('[KB IMPORT ERROR]', error);
+              // Credits refusal (403 13010-13013): the interceptor already shows the alert
+              if (isCreditsRefusal(error)) { return; }
               Swal.fire({
                 title: this.translate.instant('Oops') + '!',
                 text: this.translate.instant('HoursPage.ErrorOccurred'),
                 icon: "error",
                 confirmButtonText: this.translate.instant('Ok')
               });
-              this.logger.error('[KB IMPORT ERROR]', error);
             },
             complete: () => {
               this.logger.log('[KB IMPORT] * COMPLETE *');
@@ -2292,6 +2333,9 @@ _presentDialogImportContents() {
           this.kbService.importContents(formData, this.selectedNamespace.id).subscribe((res: any) => {
             this.logger.log('[KNOWLEDGE-BASES-COMP] IMPORT  - RES', res);
           }, (error) => {
+            this.logger.error('[KNOWLEDGE-BASES-COMP] IMPORT  ERROR ', error);
+            // Credits refusal (403 13010-13013): the interceptor already shows the alert
+            if (isCreditsRefusal(error)) { return; }
             Swal.fire({
               title: this.translate.instant('Oops') + '!',
               text: this.translate.instant('HoursPage.ErrorOccurred'),
@@ -2301,7 +2345,6 @@ _presentDialogImportContents() {
               confirmButtonText: this.translate.instant('Ok'),
               // confirmButtonColor: "var(--primary-btn-background)",
             });
-            this.logger.error('[KNOWLEDGE-BASES-COMP] IMPORT  ERROR ', error);
           }, () => {
             this.logger.log('[KNOWLEDGE-BASES-COMP]  * COMPLETE *');
             this.afterKbContentsImportSuccess();
@@ -2452,6 +2495,7 @@ _presentDialogImportContents() {
   }
 
   goToBotDetails() {
+    // this.router.navigate(['project/' + this.projectId + '/cds/', this.botid, 'intent', '0'])
     // Only the agent id is at hand here: the server's copy carries the version label
     // (ds_version), and the editor follows it. If the lookup fails, open with the stub.
     const stub = { createdAt: new Date(), _id: this.botid } as any;
@@ -2728,6 +2772,9 @@ _presentDialogImportContents() {
         this.logger.log('[Modal KB DETAILS] Dialog afterClosed method : ', res.method);
         this.logger.log('[Modal KB DETAILS] Dialog afterClosed kb:  ' , res.kb);
         this.updateKbContent(res.kb)
+      } else if (res.method === 'ms365-refresh-saved') {
+        // the folder rate was saved by the modal through PATCH /kb/sources/folders/:id
+        this.scheduleMs365Reloads();
       } else if (res.method === 'delete') {
         
         this.logger.log('[Modal KB DETAILS] Dialog afterClosed method : ', res.method, );
@@ -2764,7 +2811,11 @@ _presentDialogImportContents() {
     this.kbid_selected.deleting = true;
     this.baseModalDelete = true;
 
-    if (kb.type !== 'sitemap') {
+    if (isMs365Folder(kb)) {
+      this.presentDialogComfimDeleteSitemap(kb, sourceMessageKey(sourceProviderOf(kb), 'DeleteFolder'))
+    } else if (isMs365File(kb)) {
+      this.presentDialogComfimDeleteSitemap(kb, 'KbPage.Ms365DeleteChild')
+    } else if (kb.type !== 'sitemap') {
       const dialogRef = this.dialog.open(ModalDeleteKnowledgeBaseComponent, {
         backdropClass: 'cdk-overlay-transparent-backdrop',
         hasBackdrop: true,
@@ -2784,11 +2835,12 @@ _presentDialogImportContents() {
     }
   }
 
-  presentDialogComfimDeleteSitemap(kb) {
+  /** Cascade confirm for a sitemap; also used (with its own text) for Microsoft 365 folders and files. */
+  presentDialogComfimDeleteSitemap(kb, htmlKey: string = 'KbPage.DeletingTheSitemapDeleteTheContentsStrong') {
      kb.deleting = false;
      Swal.fire({
       title: this.translate.instant('Warning'),
-      html: this.translate.instant('KbPage.DeletingTheSitemapDeleteTheContentsStrong'),
+      html: this.translate.instant(htmlKey),
       icon: "warning",
       showCloseButton: false,
       showCancelButton: true,
@@ -2817,6 +2869,7 @@ _presentDialogImportContents() {
       backdropClass: 'cdk-overlay-transparent-backdrop',
       hasBackdrop: true,
       width: '900px',
+      data: { ms365Available: this.ms365Available, gdriveAvailable: this.gdriveAvailable },
     });
 
     dialogRef.afterClosed().subscribe(type => {
@@ -2879,6 +2932,12 @@ _presentDialogImportContents() {
     if (typeOrKb === 'file-upload') {
       this.presentModalUploadFile()
     }
+    if (typeOrKb === 'ms365') {
+      this.presentModalImportMs365()
+    }
+    if (typeOrKb === 'gdrive') {
+      this.presentModalImportMs365(undefined, 'googledrive')
+    }
     if (typeOrKb === 'faq') {
       this.presentModalAddFaqs()
     }
@@ -2936,7 +2995,8 @@ _presentDialogImportContents() {
     const dialogRef = this.dialog.open(ModalUrlsKnowledgeBaseComponent, {
       backdropClass: 'cdk-overlay-transparent-backdrop',
       hasBackdrop: true,
-      width: '500px',
+      width: '640px',
+      maxWidth: '95vw',
       autoFocus: false,
       position: { top: '60px' },
       data: {
@@ -2999,6 +3059,197 @@ _presentDialogImportContents() {
       }
 
     });
+  }
+
+  /** Admin-only call: a failure (e.g. 403) simply hides the Microsoft 365 card. */
+  loadKbSourceProviders() {
+    // the request URL contains the project id: wait until it is known (and ask once per project)
+    if (!this.id_project || this.providersLoadedFor === this.id_project) { return; }
+    this.providersLoadedFor = this.id_project;
+    this.kbSources.getProviders().subscribe({
+      next: (res) => {
+        this.ms365Available = !!(res && res.providers && res.providers.some(p => p.id === 'microsoft365' && p.available));
+        this.gdriveAvailable = !!(res && res.providers && res.providers.some(p => p.id === 'googledrive' && p.available));
+        this.kbMaxFileSize = res && res.kb_max_file_size;
+      },
+      error: () => { this.ms365Available = false; this.gdriveAvailable = false; }
+    });
+  }
+
+  /**
+   * Back from a full-page Microsoft 365 sign-in (?kbsrc=connected|error&provider=&reason=&connection_id=, or the legacy ?ms365=...):
+   * remember the outcome, strip the params from the URL; it is applied once the namespace is known.
+   */
+  readMs365Return() {
+    const qpm = this.route.snapshot.queryParamMap;
+    const status = qpm.get('kbsrc') ?? qpm.get('ms365');
+    if (!status) { return; }
+    this.ms365Return = { status, reason: qpm.get('reason') || '', connectionId: qpm.get('connection_id') || '',
+      provider: asProvider(qpm.get('provider')) || 'microsoft365' };
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { kbsrc: null, kbsrc_popup: null, provider: null, ms365: null, reason: null, connection_id: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  applyMs365Return() {
+    const ret = this.ms365Return;
+    if (!ret) { return; }
+    this.ms365Return = null;
+    if (ret.status === 'connected') {
+      const connectedKey = ret.provider === 'googledrive' ? 'KbPage.GdriveConnected' : 'KbPage.Ms365Connected';
+      this.notify.showWidgetStyleUpdateNotification(this.translate.instant(connectedKey), 2, 'done');
+      this.loadMs365Accounts(true);
+      if (this.ms365Connections) { this.ms365Connections.load(); }
+      this.presentModalImportMs365(ret.connectionId || undefined, ret.provider);
+    } else if (ret.status === 'error') {
+      let key = sourceMessageKey(ret.provider, 'ErrConnect'); // state_invalid, exchange_failed, anything else
+      if (ret.reason === 'access_denied') { key = sourceMessageKey(ret.provider, 'ErrAccessDenied'); }
+      if (ret.reason === 'scope_missing') { key = 'KbPage.GdriveErrScope'; }
+      // account_mismatch: the expected upn is unknown here, so the generic message is used
+      this.notify.showWidgetStyleUpdateNotification(this.translate.instant(key), 4, 'report_problem');
+    }
+  }
+
+  presentModalImportMs365(initialConnectionId?: string, provider: KbSourceProviderId = 'microsoft365') {
+    const dialogRef = this.dialog.open(ModalMs365ImportComponent, {
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      hasBackdrop: true,
+      width: '640px',
+      autoFocus: false,
+      position: { top: '60px' },
+      data: {
+        namespace: this.selectedNamespace.id,
+        isAvailableRefreshRateFeature: this.isAvailableRefreshRateFeature,
+        refreshRateIsEnabled: this.refreshRateIsEnabled,
+        payIsVisible: this.payIsVisible,
+        kbMaxFileSize: this.kbMaxFileSize,
+        t_params: this.t_params,
+        id_project: this.id_project,
+        project_name: this.project_name,
+        initialConnectionId,
+        provider,
+        onPlanLimit: (planLimit: number) => this.onMs365PlanLimit(planLimit),
+      },
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      // any close: a new account or folder counts may have appeared
+      if (this.ms365Connections) { this.ms365Connections.load(); }
+      if (result && result.upgrade_plan) {
+        this.goToPricing();
+      } else if (result && result.contents) {
+        this.scheduleMs365Reloads();
+      }
+    });
+  }
+
+  /** Same plan-limit dialog as onAddKb. */
+  onMs365PlanLimit(planLimit: number) {
+    this.getTranslatedStringKbLimitReached(planLimit);
+    this.presentKbLimitSwal(this.msgErrorAddUpdateKbLimit);
+  }
+
+  /** Imported folders fill in asynchronously: reload the list now and at 3 s, 10 s, 30 s. */
+  scheduleMs365Reloads() {
+    this.clearMs365ReloadTimers();
+    this.ms365AccountsLoaded = false; // next list load refreshes the accounts
+    const reload = () => {
+      const paramsDefault = "?limit=" + KB_DEFAULT_PARAMS.LIMIT + "&page=" + KB_DEFAULT_PARAMS.NUMBER_PAGE + "&sortField=" + KB_DEFAULT_PARAMS.SORT_FIELD + "&direction=" + KB_DEFAULT_PARAMS.DIRECTION + '&namespace=' + this.selectedNamespace.id;
+      this.getListOfKb(paramsDefault, 'after-add');
+    };
+    reload();
+    this.ms365ReloadTimers = [3000, 10000, 30000].map(ms => setTimeout(reload, ms));
+  }
+
+  /**
+   * Accounts shown in the folder rows: loaded once when the list has a Microsoft 365 folder
+   * (and again on demand). A failure (403 for non-admins) just leaves the account out, no toast.
+   */
+  loadMs365Accounts(force = false) {
+    if (!(this.kbsList || []).some(kb => isMs365Folder(kb))) {
+      return;
+    }
+    if (this.ms365AccountsLoaded && !force) {
+      return;
+    }
+    this.ms365AccountsLoaded = true;
+    this.kbSources.getConnections().subscribe({
+      next: (connections) => {
+        this.ms365Accounts = buildMs365AccountMap(connections);
+        this.refreshKbsList = !this.refreshKbsList;
+      },
+      error: () => { /* not an admin: no account shown */ }
+    });
+  }
+
+  /** The header button: either provider is on and an account exists. */
+  get showAccountsButton(): boolean {
+    return (this.ms365Available || this.gdriveAvailable) && this.ms365ConnectionsCount > 0;
+  }
+
+  /** The banner component (re)loaded the accounts: drives the header button. */
+  onMs365ConnectionsLoaded(list: KbSourceConnection[]) {
+    this.ms365ConnectionsCount = (list || []).length;
+    this.ms365NeedsReconnect = (list || []).some(c => c.status === 'needs_reconnect');
+  }
+
+  presentModalMs365Accounts() {
+    const dialogRef = this.dialog.open(ModalMs365AccountsComponent, {
+      backdropClass: 'cdk-overlay-transparent-backdrop',
+      hasBackdrop: true,
+      width: '640px',
+      autoFocus: false,
+      position: { top: '60px' },
+    });
+    dialogRef.afterClosed().subscribe((res: { changed: boolean; cascade: boolean } | undefined) => {
+      if (this.ms365Connections) { this.ms365Connections.load(); }
+      if (res && res.changed) { this.onMs365ConnectionsChanged({ cascade: res.cascade }); }
+    });
+  }
+
+  /** An account was reconnected or disconnected: refresh the folder rows' accounts, and the list after a cascade. */
+  onMs365ConnectionsChanged(ev: { cascade: boolean }) {
+    this.loadMs365Accounts(true);
+    if (ev && ev.cascade) {
+      this.scheduleMs365Reloads();
+    }
+  }
+
+  /** The user signed in again: refresh the accounts and sync the folder (a running sync is fine, silently). */
+  onMs365Reconnected(kb) {
+    this.loadMs365Accounts(true);
+    this.onMs365SyncNow(kb, true);
+  }
+
+  /**
+   * Sync now on a Microsoft 365 folder: 202 -> toast and the 0/3/10/30 s reloads;
+   * 409 sync_running -> "already syncing"; anything else -> error toast.
+   */
+  onMs365SyncNow(kb, silentIfRunning = false) {
+    this.kbSources.syncFolder(kb._id).subscribe({
+      next: () => {
+        this.notify.showWidgetStyleUpdateNotification(this.translate.instant('KbPage.Ms365SyncStarted'), 2, 'done');
+        this.scheduleMs365Reloads();
+      },
+      error: (err) => {
+        this.logger.error('[KNOWLEDGE-BASES-COMP] syncFolder error', err);
+        if (err?.status === 409 && ms365ErrorCode(err) === 'sync_running') {
+          if (silentIfRunning) {
+            return;
+          }
+          this.notify.showWidgetStyleUpdateNotification(this.translate.instant('KbPage.Ms365AlreadySyncing'), 3, 'sync');
+        } else {
+          this.notify.showWidgetStyleUpdateNotification(this.translate.instant('KbPage.Ms365SyncFailed'), 4, 'report_problem');
+        }
+      }
+    });
+  }
+
+  private clearMs365ReloadTimers() {
+    this.ms365ReloadTimers.forEach(t => clearTimeout(t));
+    this.ms365ReloadTimers = [];
   }
 
   presentModalUploadFile() {
@@ -3157,6 +3408,7 @@ _presentDialogImportContents() {
       if (faqKb) {
         this.projectFaqKbList = Array.isArray(faqKb) ? faqKb : [];
         this.myChatbotOtherCount = faqKb.length
+        // If served-by row already loaded, attach ds_version now
         this.reenrichChatbotsUsingNamespaceFromProjectList();
 
         // ---------------------------------------------------------------------
@@ -3183,6 +3435,8 @@ _presentDialogImportContents() {
           this.increaseSalesBotsCount = increaseSalesBots.length;
           this.logger.log('[KNOWLEDGE-BASES-COMP] - Increase Sales BOTS COUNT', this.increaseSalesTemplatesCount);
         }
+      } else {
+        this.projectFaqKbList = [];
       }
     }, (error) => {
       this.logger.error('[KNOWLEDGE-BASES-COMP] GET BOTS ERROR ', error);
@@ -3571,6 +3825,7 @@ _presentDialogImportContents() {
       }
 
       this.refreshKbsList = !this.refreshKbsList;
+      this.loadMs365Accounts();
   }
 
   private handleKbListError(error: any): void {
@@ -3687,6 +3942,12 @@ _presentDialogImportContents() {
       if (doneCb) doneCb(true);
     }, (err) => {
       this.logger.error("[KNOWLEDGE-BASES-COMP] ERROR add new kb: ", err);
+      // Credits refusal (403 13010-13013): the interceptor already shows the alert. `POST /kb` answers without
+      // `plan_limit`, so without this check the error would fall in the legacy upgrade / contact-us dialogs below
+      if (isCreditsRefusal(err)) {
+        if (doneCb) doneCb(false);
+        return;
+      }
       // this.onOpenErrorModal(error);
       if (err.error && err.error.plan_limit) {
         // this.logger.log('here 1 ')
@@ -3694,6 +3955,19 @@ _presentDialogImportContents() {
         error = this.msgErrorAddUpdateKbLimit
       }
 
+      this.presentKbLimitSwal(error);
+      if (doneCb) doneCb(false);
+    }, () => {
+      this.logger.log("[KNOWLEDGE-BASES-COMP] add new kb *COMPLETED*");
+      this.getAllNamespaces();
+      this.trackUserActioOnKB('Added Knowledge Base')
+    })
+  }
+
+
+
+  /** Plan-limit / generic add error dialog (upgrade / contact us), shared by onAddKb and the Microsoft 365 import. */
+  presentKbLimitSwal(error: string) {
       if (this.payIsVisible === true) {
         Swal.fire({
           title: this.warningTitle,
@@ -3757,15 +4031,7 @@ _presentDialogImportContents() {
           }
         })
       }
-      if (doneCb) doneCb(false);
-    }, () => {
-      this.logger.log("[KNOWLEDGE-BASES-COMP] add new kb *COMPLETED*");
-      this.getAllNamespaces();
-      this.trackUserActioOnKB('Added Knowledge Base')
-    })
   }
-
-
 
   presentModalOnlyOwnerCanManageTheAccountPlan() {
     this.notify.presentModalOnlyOwnerCanManageTheAccountPlan(this.onlyOwnerCanManageTheAccountPlanMsg, this.learnMoreAboutDefaultRoles)
@@ -3798,6 +4064,8 @@ _presentDialogImportContents() {
 
     }, (err) => { 
       this.logger.error("[KNOWLEDGE-BASES-COMP] importSitemap ERROR: ", err);
+      // Credits refusal (403 13010-13013): the interceptor already shows the alert
+      if (isCreditsRefusal(err)) { return; }
       if (err.error && err.error.plan_limit) {
         this.getTranslatedStringKbLimitReached(err.error.plan_limit);
         error = this.msgErrorAddUpdateKbLimit
@@ -3866,8 +4134,57 @@ _presentDialogImportContents() {
   }
 
 
+  /**
+   * Add website result: linked files from "Find pages on a site" first (POST /kb each, own type), then the
+   * URL list (/kb/multi). One after the other, so quota checks and the list reload don't race.
+   */
   onAddMultiKb(body) {
     this.logger.log('onAddMultiKb body', body)
+    const files: PickedFile[] = Array.isArray(body && body.files) ? body.files : [];
+    if (body) delete body.files;
+    const hasList = !!body && Array.isArray(body.list) && body.list.length > 0;
+    if (!files.length) {
+      if (hasList) this.addUrlList(body, 0);
+      return;
+    }
+    importPickedFiles(this.kbService, files, {
+      namespace: this.selectedNamespace.id,
+      tags: (body && body.tags) || [],
+      situated_context: body && body.situated_context === true,
+    }).subscribe((r) => {
+      if (r.planLimitError) {
+        // quota reached: the URL list would be refused too
+        this.showAddKbError(r.planLimitError);
+        this.afterAdd(r.created);
+        return;
+      }
+      if (r.failed) {
+        this.notify.showWidgetStyleUpdateNotification(this.translate.instant('KbPage.FindPagesFilesFailed', { n: r.failed }), 3, 'warning');
+      }
+      if (hasList) {
+        this.addUrlList(body, r.created);
+      } else {
+        if (r.saved) this.notify.showWidgetStyleUpdateNotification(this.msgSuccesAddKb, 2, 'done');
+        this.afterAdd(r.created);
+      }
+    });
+  }
+
+  /** List reload and counters after `created` new contents. */
+  private afterAdd(created: number): void {
+    if (created) {
+      const paramsDefault = "?limit=" + KB_DEFAULT_PARAMS.LIMIT + "&page=" + KB_DEFAULT_PARAMS.NUMBER_PAGE + "&sortField=" + KB_DEFAULT_PARAMS.SORT_FIELD + "&direction=" + KB_DEFAULT_PARAMS.DIRECTION + '&namespace=' + this.selectedNamespace.id;
+      this.getListOfKb(paramsDefault, 'after-add');
+      this.kbsListCount = this.kbsListCount + created;
+      this.kbsContentTotalCount = (Number(this.kbsContentTotalCount) || 0) + created;
+      this.syncNamespaceContentCount(this.kbsContentTotalCount);
+      this.refreshKbsList = !this.refreshKbsList;
+    }
+    this.getAllNamespaces();
+  }
+
+  /** The URL list of Add website (/kb/multi); `extraCreated` = files already saved in this import. */
+  private addUrlList(body, extraCreated: number) {
     // this.onCloseBaseModal();
     // this.logger.log("onAddMultiKb");
     let error = this.msgErrorAddUpdateKb;
@@ -3883,12 +4200,27 @@ _presentDialogImportContents() {
       // clicks can never return items already cached locally.
       this.getListOfKb(paramsDefault, 'after-add');
 
-      this.kbsListCount = this.kbsListCount + kbs.length;
-      this.kbsContentTotalCount = (Number(this.kbsContentTotalCount) || 0) + kbs.length;
+      this.kbsListCount = this.kbsListCount + kbs.length + extraCreated;
+      this.kbsContentTotalCount = (Number(this.kbsContentTotalCount) || 0) + kbs.length + extraCreated;
       this.syncNamespaceContentCount(this.kbsContentTotalCount);
       this.refreshKbsList = !this.refreshKbsList;
     }, (err) => {
       this.logger.error("[KNOWLEDGE-BASES-COMP] ERROR add new kb: ", err);
+      this.showAddKbError(err);
+      if (extraCreated) this.afterAdd(extraCreated);
+    }, () => {
+      this.logger.log("[KNOWLEDGE-BASES-COMP] add new kb *COMPLETED*");
+      this.trackUserActioOnKB('Added Knowledge Base')
+      this.getAllNamespaces()
+    })
+  }
+
+  /** Plan limit and generic add errors: the upgrade / contact-us dialogs of the Add flows. */
+  private showAddKbError(err) {
+      let error = this.msgErrorAddUpdateKb;
+
+      // Credits refusal (403 13010-13013): the interceptor already shows the alert
+      if (isCreditsRefusal(err)) { return; }
 
       //this.onOpenErrorModal(error);
       if (err.error && err.error.plan_limit) {
@@ -3950,12 +4282,6 @@ _presentDialogImportContents() {
           }
         })
       }
-
-    }, () => {
-      this.logger.log("[KNOWLEDGE-BASES-COMP] add new kb *COMPLETED*");
-      this.trackUserActioOnKB('Added Knowledge Base')
-      this.getAllNamespaces()
-    })
   }
 
 
@@ -4002,7 +4328,8 @@ _presentDialogImportContents() {
         this.kbsContentTotalCount = Math.max(0, (Number(this.kbsContentTotalCount) || 0) - 1);
         this.syncNamespaceContentCount(this.kbsContentTotalCount);
         this.hasRemovedKb = true;
-        if (kb.type === 'sitemap' && this.kbTableComponent) {
+        if ((kb.type === 'sitemap' || isMs365Folder(kb)) && this.kbTableComponent) {
+          // a folder takes its imported files with it: reload the list like a sitemap
           this.kbTableComponent.resetFiltersAfterSitemapDelete();
         } else {
           this.refreshKbsList = !this.refreshKbsList;
@@ -4019,6 +4346,21 @@ _presentDialogImportContents() {
       this.logger.error("[KNOWLEDGE-BASES-COMP] ERROR delete kb: ", err);
       kb.deleting = false;
       //this.kbid_selected.deleting = false;
+
+      // Microsoft 365: remove_failed / sync_running -> error toast, the list stays as it is
+      const ms365Key = ms365DeleteErrorKey(err);
+      if (ms365Key) {
+        const removed = Number(err?.error?.removed) || 0;
+        if (ms365ErrorCode(err) === 'remove_failed' && removed > 0) {
+          // a folder delete that removed some files before failing: the list is stale -> say so and reload
+          this.notify.showWidgetStyleUpdateNotification(
+            this.translate.instant('KbPage.Ms365DeleteRemovePartial', { failed: err.error.failed, removed }), 4, 'report_problem');
+          this.scheduleMs365Reloads();
+        } else {
+          this.notify.showWidgetStyleUpdateNotification(this.translate.instant(ms365Key), 4, 'report_problem');
+        }
+        return;
+      }
 
       // this.onOpenErrorModal(error);
       Swal.fire({
@@ -4184,6 +4526,9 @@ _presentDialogImportContents() {
           // }, 2000);
         }, (err) => {
           this.logger.error("[KNOWLEDGE BASES COMP] ERROR add new kb: ", err);
+
+          // Credits refusal (403 13010-13013): the interceptor already shows the alert
+          if (isCreditsRefusal(err)) { return; }
 
           //this.onOpenErrorModal(error);
           Swal.fire({

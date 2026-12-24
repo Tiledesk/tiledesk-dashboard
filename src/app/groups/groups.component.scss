@@ -516,3 +516,15 @@ only screen and (max-width: 760px),
   // box-shadow: unset;
   cursor: default;
 }
+
+.bottom-nav li a {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--label-weight);
+  color: var(--text-secondary);
+}
+
+.bottom-nav li.li-active a,
+.bottom-nav li.border-from-center:hover a {
+  color: var(--kb-accent) !important;
+}

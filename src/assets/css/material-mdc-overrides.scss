@@ -1591,6 +1591,26 @@ body.dark .mat-dialog-actions .mat-dialog-reuse-last-question-btn[disabled] {
   border-radius: var(--btn-border-radius) !important;
 }
 
+// Dialog actions — shared typography (Cancel / Save / Update, …)
+.mat-mdc-dialog-actions .mat-mdc-button,
+.mat-mdc-dialog-actions .mat-button,
+.mat-mdc-dialog-actions [mat-button],
+.mat-dialog-actions .mat-button,
+.mat-dialog-actions [mat-button],
+.mat-mdc-dialog-container [mat-dialog-actions] .mat-mdc-button,
+.mat-mdc-dialog-container [mat-dialog-actions] .mat-button,
+.mat-dialog-container [mat-dialog-actions] .mat-button {
+  font-size: 14px !important;
+  font-family: var(--header-font-family) !important;
+  letter-spacing: normal;
+
+  .mdc-button__label {
+    font-size: 14px !important;
+    font-family: var(--header-font-family) !important;
+    letter-spacing: normal;
+  }
+}
+
 // ─── mat-tooltip (MDC) — baseline ─────────────────────────────────────────────
 // Border radius on every tooltip; custom matTooltipClass rules below extend the mixin.
 
@@ -1701,7 +1721,7 @@ body.dark .mat-dialog-actions .mat-dialog-reuse-last-question-btn[disabled] {
 }
 
 .sb-busy-mat-tooltip {
-  margin-left: 51px !important;
+  margin-left: 30px !important;
 
   @include td-mat-tooltip-surface(#2d323e, #fff);
 
@@ -2260,7 +2280,6 @@ body.dark > .ng-dropdown-panel {
     font-family: var(--font-family);
   }
 }
-
 // ─── mat-expansion-panel (Angular Material 16) ───────────────────────────────
 // In AM16 `.mat-expansion-panel:not([class*="mat-elevation-z"])` applica
 // l'ombra di elevazione dallo stile del componente. Ripristiniamo il look

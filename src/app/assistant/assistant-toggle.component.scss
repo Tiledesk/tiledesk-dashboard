@@ -1,0 +1,72 @@
+// No box of its own: disabled leaves no flex item in the navbar (its spacing stays as today).
+:host {
+  display: contents;
+}
+
+.assistant-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--navbar-border-color, #e4e4e7);
+  margin: 0 8px;
+  list-style: none;
+  flex-shrink: 0;
+}
+
+.navbar-assistant-item {
+  display: inline-flex;
+  align-items: center;
+  list-style: none;
+}
+
+.assistant-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 10px 0 3px;
+  border: 1px solid var(--navbar-border-color, #e4e4e7);
+  border-radius: 8px;
+  background: var(--navbar-background-color, #ffffff);
+  color: var(--navbar-text-color, #18181b);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    background: var(--navbar-menu-hover-background, rgba(0, 0, 0, 0.04));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--kb-accent, #2196f3);
+    outline-offset: 1px;
+  }
+
+  &.active {
+    border-color: var(--kb-accent, #2196f3);
+    background: color-mix(in srgb, var(--kb-accent, #2196f3) 10%, var(--navbar-background-color, #ffffff));
+  }
+}
+
+.assistant-toggle__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #93c5fd;
+  flex-shrink: 0;
+
+  svg.lucide {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.assistant-toggle__label {
+  color: inherit;
+}

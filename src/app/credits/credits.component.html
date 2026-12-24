@@ -1,0 +1,85 @@
+<div class="main-content">
+<div class="credits-page">
+
+  <div class="credits-header">
+    <div>
+      <!-- the page title is in the navbar (with the back arrow): here the plan of the project -->
+      <h1 class="credits-title" *ngIf="store.isCredits && (isTrial || profileName)">
+        <ng-container *ngIf="isTrial; else planName">{{ 'Credits.Billing.trial' | translate }}</ng-container>
+        <ng-template #planName>{{ 'Credits.Plan' | translate }}: {{ profileName }}</ng-template>
+      </h1>
+      <p class="credits-subtitle" *ngIf="store.isCredits && isTrial && store.summary?.trial?.until; else currentPeriod">
+        {{ 'Credits.TrialEnd' | translate }}: {{ store.summary.trial.until | amDateFormat: 'LL' }}
+      </p>
+      <ng-template #currentPeriod>
+        <p class="credits-subtitle" *ngIf="store.isCredits && store.summary?.period">
+          {{ 'Credits.CurrentPeriod' | translate }}:
+          {{ store.summary.period.start | amDateFormat: 'LL' }} – {{ store.summary.period.end | amDateFormat: 'LL' }}
+        </p>
+      </ng-template>
+    </div>
+    <div class="credits-header-actions">
+      <div class="credits-toolbar" *ngIf="store.isCredits">
+        <label class="credits-auto-refresh">
+          <input type="checkbox" [ngModel]="store.autoRefresh" (ngModelChange)="store.setAutoRefresh($event)">
+          {{ 'Credits.AutoRefresh' | translate }}
+        </label>
+        <span class="credits-last-update" *ngIf="store.lastUpdate">
+          {{ 'Credits.LastUpdate' | translate }} {{ store.lastUpdate | amDateFormat: 'LTS' }}
+        </span>
+        <button type="button" class="credits-refresh-btn" (click)="refreshNow()">
+          <i class="material-icons" [class.credits-sync-icon--spin]="syncSpinning" aria-hidden="true">sync</i>
+          {{ 'Credits.Refresh' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="checkoutOutcome === 'success'" class="credits-notice credits-notice--success">
+    {{ 'Credits.CheckoutSuccess' | translate }}
+  </div>
+  <div *ngIf="checkoutOutcome === 'cancel'" class="credits-notice">
+    {{ 'Credits.CheckoutCancel' | translate }}
+  </div>
+
+  <div *ngIf="store.loading" class="credits-state">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <div *ngIf="!store.loading && store.loadError && !store.summary" class="credits-notice credits-notice--error">
+    {{ 'Credits.LoadError' | translate }}
+  </div>
+
+  <!-- Project still on plan quotas -->
+  <div *ngIf="!store.loading && store.summary && !store.isCredits" class="credits-card">
+    <h2 class="credits-card-title">{{ 'Credits.QuotesMetering' | translate }}</h2>
+    <p *ngIf="store.summary.creditsFrom">
+      {{ 'Credits.SwitchScheduled' | translate }} {{ store.summary.creditsFrom | amDateFormat: 'LL' }}
+    </p>
+    <p *ngIf="!store.summary.creditsFrom">{{ 'Credits.NotCreditsProject' | translate }}</p>
+  </div>
+
+  <ng-container *ngIf="!store.loading && store.isCredits">
+
+    <div *ngIf="store.summary.billing?.status === 'payment_failed'" class="credits-notice credits-notice--warning">
+      {{ 'Credits.CourtesyNotice' | translate }} {{ store.summary.billing.courtesyUntil | amDateFormat: 'LLL' }}
+    </div>
+    <div *ngIf="store.summary.billing?.status === 'suspended'" class="credits-notice credits-notice--error">
+      {{ 'Credits.SuspendedNotice' | translate }}
+    </div>
+    <div *ngIf="store.summary.balance.available <= 0 && store.summary.billing?.status !== 'suspended'" class="credits-notice credits-notice--error">
+      {{ 'Credits.ExhaustedNotice' | translate }}
+    </div>
+
+    <nav class="credits-tabs">
+      <a *ngFor="let tab of tabs" class="credits-tab" [routerLink]="store.link(tab.page)" routerLinkActive="credits-tab--active"
+        [routerLinkActiveOptions]="tabMatch" [replaceUrl]="true">
+        {{ tab.label | translate }}
+      </a>
+    </nav>
+
+    <router-outlet></router-outlet>
+
+  </ng-container>
+</div>
+</div>

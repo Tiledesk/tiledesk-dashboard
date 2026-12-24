@@ -124,7 +124,7 @@
 
 
           <div *ngIf="!isLoadingNamespaces" class="sidebar-title kb-sidebar-total">
-            {{'KbPage.TotalContents' | translate }}: {{totalCount}}/{{quotas?.kbs}}
+            {{'KbPage.TotalContents' | translate }}: {{totalCount}}<ng-container *ngIf="!isCreditsMetering">/{{quotas?.kbs}}</ng-container>
           </div>
           
         </div>
@@ -217,23 +217,38 @@
     
                     <div class="buttons-div" *ngIf="selectedTab === 'contents'">
       
+                      <!-- Connected accounts (admins, once an account is connected) -->
+                      <button *ngIf="showAccountsButton" type="button" class="btn btn-blu-gray-outline kb-ms365-accounts-btn"
+                        (click)="presentModalMs365Accounts()">
+                        <span aria-hidden="true" class="material-icons-outlined kb-ms365-accounts-btn__icon">manage_accounts</span>
+                        <span>{{ 'KbPage.ConnectedAccounts' | translate }}</span>
+                        <span class="kb-ms365-accounts-btn__count">{{ ms365ConnectionsCount }}</span>
+                        <span *ngIf="ms365NeedsReconnect" class="kb-ms365-accounts-btn__dot" [attr.aria-label]="'KbPage.Ms365StatusNeedsReconnect' | translate"></span>
+                      </button>
+
                       <!-- Export Button  -->
                       <button *ngIf="PERMISSION_TO_EXPORT_CONTENTS" class="btn btn-blu-gray-outline" matTooltipClass="kb-custom-mat-tooltip"
                         matTooltip="{{'KbPage.ExportContents' | translate }}" #tooltip="matTooltip" matTooltipPosition='below'
                         matTooltipHideDelay="100" (click)="presentDialogExportContents()">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
-                          <path
-                            d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z" />
-                        </svg>      
+                        <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="7 10 12 15 17 10"></polyline>
+                          <line x1="12" x2="12" y1="15" y2="3"></line>
+                        </svg>
                       </button>
       
                       <!-- Import Button -->
                       <button *ngIf="PERMISSION_TO_ADD_CONTENTS" class="btn btn-blu-gray-outline" matTooltipClass="kb-custom-mat-tooltip"
                         matTooltip="{{'KbPage.ImportContents' | translate }}" #tooltip="matTooltip" matTooltipPosition='below'
                         matTooltipHideDelay="100" (click)="presentDialogImportContents()">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px">
-                          <path
-                            d="M440-320v-326L336-542l-56-58 200-200 200 200-56 58-104-104v326h-80ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z" />
+                        <svg class="lucide lucide-upload" xmlns="http://www.w3.org/2000/svg" width="18" height="18"
+                          viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                          stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="17 8 12 3 7 8"></polyline>
+                          <line x1="12" x2="12" y1="3" y2="15"></line>
                         </svg>
                       </button>
       
@@ -251,8 +266,6 @@
                     </div>
                   </div>
       
-                  <!-- In the CDS iframe (?embed) the links to the chatbots and the "create your AI agent" prompt make no sense -->
-                  <ng-container *ngIf="!isEmbedMode">
                   <!-- --------------------------------------- -->
                   <!-- Chatbots that used current KB -->
                   <!-- --------------------------------------- -->
@@ -327,7 +340,6 @@
                       </button>
                     </div>
                   </div>
-                  </ng-container>
 
                   <!-- <div class="kb-stats-cards" *ngIf="selectedNamespace">
                     <div class="kb-stats-card kb-stats-card--clickable" role="button" tabindex="0"
@@ -420,6 +432,8 @@
                     </div>
                   </div>
       
+                  <kb-ms365-connections *ngIf="ms365Available || gdriveAvailable" view="banner" (loaded)="onMs365ConnectionsLoaded($event)" (changed)="onMs365ConnectionsChanged($event)"></kb-ms365-connections>
+
                   <!-- TAB SWITCHER START -->
                     <!-- Vecchio switch a radio (segmented); sostituito da tab come in Domande -->
                   <!--
@@ -460,6 +474,8 @@
                       [selectedNamespaceName]="selectedNamespaceName" [hasAlreadyVisitedKb]="hasAlreadyVisitedKb"
                       [isAvailableRefreshRateFeature]="isAvailableRefreshRateFeature" [t_params]="t_params"
                       [refreshRateIsEnabled]="refreshRateIsEnabled" [payIsVisible]="payIsVisible" [salesEmail]="salesEmail"
+                      [ms365Available]="ms365Available"
+                      [gdriveAvailable]="gdriveAvailable"
                       [project_name]="project_name" [id_project]="id_project"
                       [showKBTableSpinner]="showKBTableSpinner"
                       [currentSortParams]="currentSortParams"
@@ -469,7 +485,7 @@
                       (openBaseModalPreview)="onOpenBaseModalPreview()" (onOpenAddContents)="onOpenAddContent()"
                       (openBaseModalPreviewSettings)="onOpenBaseModalPreviewSettings()"
                       (openAddKnowledgeBaseModal)="openAddKnowledgeBaseModal($event)" (checkStatus)="onCheckStatus($event)"
-                      (runIndexing)="onRunIndexing($event)" (loadPage)="onLoadPage($event)"
+                      (runIndexing)="onRunIndexing($event)" (ms365SyncNow)="onMs365SyncNow($event)" (ms365Reconnected)="onMs365Reconnected($event)" [ms365Accounts]="ms365Accounts" (loadPage)="onLoadPage($event)"
                       (loadByFilter)="onLoadByFilter($event)">
                     </knowledge-base-table>
                   </div>

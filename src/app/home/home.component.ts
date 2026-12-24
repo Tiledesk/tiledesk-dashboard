@@ -23,7 +23,7 @@ import { Chart } from 'chart.js'; /// VISITOR GRAPH FOR THE NEW NOME
 // import * as moment from 'moment';
 import moment from "moment";
 import { FaqKbService } from '../services/faq-kb.service'; // USED FOR COUNT OF BOTS FOR THE NEW HOME
-import { APP_SUMO_PLAN_NAME, avatarPlaceholder, getColorBck, goToCDSVersion, openChatbotEditor, PLAN_NAME, projectDefaultsDashletFiltersOff } from '../utils/util';
+import { APP_SUMO_PLAN_NAME, avatarPlaceholder, getColorBck, openChatbotEditor, PLAN_NAME, projectDefaultsDashletFiltersOff } from '../utils/util';
 import { LoggerService } from '../services/logger/logger.service';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators'
@@ -51,7 +51,8 @@ import { CreateAgentModalComponent, CreateAgentModalResult } from 'app/bots/bots
 import { CreateChatbotModalComponent } from 'app/bots/bots-list/create-chatbot-modal/create-chatbot-modal.component';
 import { ChatbotModalComponent } from 'app/bots/bots-list/chatbot-modal/chatbot-modal.component';
 import { PricingBaseComponent } from 'app/pricing/pricing-base/pricing-base.component';
-import { AgentPromptAttachment, MAX_PROMPT_LENGTH, provisionalAgentName, saveAgentPrompt } from 'app/utils/agent-from-prompt.util';
+import { AgentPromptAttachment, MAX_PROMPT_LENGTH, provisionalAgentName } from 'app/utils/agent-from-prompt.util';
+import { StartAgentBuildError, startAgentBuild, withinChatbotLimit } from 'app/utils/start-agent-build';
 import { hookFirstFlowToDefaultDepartment } from 'app/utils/hook-first-flow-to-default-dept.util';
 import { VibeCoderComponent, VibeCoderStartPayload } from 'app/shared/vibe-coder/vibe-coder.component';
 import {
@@ -60,6 +61,10 @@ import {
 } from 'app/utils/pending-website-prompt.util';
 import { consumePendingBuild, readPendingBuild, rememberLastOpenedProject } from 'app/utils/pending-build.util';
 import { AgentPromptSource, AgentPromptsService } from 'app/services/agent-prompts.service';
+import { isCreditsRefusal } from 'app/utils/metering.util';
+import { AssistantState } from 'app/assistant/assistant-state';
+import { AssistantHostService } from 'app/assistant/assistant-host.service';
+import { AssistantTravel } from 'app/assistant/assistant-travel';
 
 const Swal = require('sweetalert2')
 
@@ -148,6 +153,13 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   private planLimitsBridge: PricingBaseComponent;
 
   @ViewChild('homeVibeCoder') homeVibeCoder?: VibeCoderComponent;
+  /** The hero's box, where the message's travel into the assistant panel starts. */
+  @ViewChild('homeVibeCoderBox') homeVibeCoderBox?: ElementRef<HTMLElement>;
+  /** The dashboard assistant exists here (same condition as its toggle): the box is then its input. */
+  assistantEnabled = false;
+  assistantOpen = false;
+  /** Set in ngOnDestroy: a late answer from the assistant must not touch a Home that is gone. */
+  private homeDestroyed = false;
   @ViewChild('homePickupSection') homePickupSection?: ElementRef<HTMLElement>;
 
   /** VBC hero: down-arrow hint; hidden after user scrolls toward pickup. */
@@ -414,8 +426,13 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
       && !!this.isVisibleKNB;
   }
 
+  /** Credits projects have no consumption quotas (the server refuses, see MeteringService): no quota banner */
+  get isCreditsProject(): boolean {
+    return !!this.planLimitsBridge?.isCreditsMetering;
+  }
+
   get showQuotaBannerDashletToggle(): boolean {
-    return !!this.isVisibleQuoteSection && !!this.PERMISSION_TO_VIEW_QUOTA_USAGE;
+    return !this.isCreditsProject && !!this.isVisibleQuoteSection && !!this.PERMISSION_TO_VIEW_QUOTA_USAGE;
   }
 
   get hasAnyDashletToggle(): boolean {
@@ -474,6 +491,9 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     private dialog: MatDialog,
     private botLocalDbService: BotLocalDbService,
     private agentPromptsService: AgentPromptsService,
+    private assistantState: AssistantState,
+    private assistantHost: AssistantHostService,
+    private assistantTravel: AssistantTravel,
   ) {
     this.planLimitsBridge = new PricingBaseComponent(prjctPlanService, notify);
     const brand = brandService.getBrand();
@@ -488,6 +508,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnInit() {
+    this.listenToAssistant();
     this.consumeOnboardingVibeCoderHandoff();
     this.consumePendingBuildPrompt();
     this.getLoggedUser()
@@ -512,6 +533,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
     this.getUserRole();
     // Same plan → chatBotLimit resolution as bots-list (create / import)
     this.planLimitsBridge.getProjectPlan();
+    // this.getProjectPlan(); 
     // this.getVisitorCounter();
     this.getOSCODE();
     this.checkPromoURL()
@@ -600,6 +622,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
+    this.homeDestroyed = true;
     this.logger.log('[QUOTA-DEBUG][HOME COMP] - CALLING ON DESTROY')
     this.cancelCloseQuotaHelp();
     this.quotaHelpOpen = null;
@@ -3675,12 +3698,78 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
   //     });
   // }
 
+  private listenToAssistant(): void {
+    this.assistantState.enabled$.pipe(takeUntil(this.unsubscribe$)).subscribe(enabled => this.assistantEnabled = enabled);
+    this.assistantState.open$.pipe(takeUntil(this.unsubscribe$)).subscribe(open => this.assistantOpen = open);
+  }
+
+  /** While the assistant panel is open its own field is the input: Home's box and its example chips step aside,
+   *  so there is one input on screen. Closing the panel brings them back. */
+  get heroHiddenByAssistant(): boolean {
+    return this.assistantEnabled && this.assistantOpen;
+  }
+
+  /** The assistant's input sends on Enter, like the chat's own field. */
+  get vibeCoderSubmitOnEnter(): boolean {
+    return this.assistantEnabled;
+  }
+
   onHomeVibeCoderStart(payload: VibeCoderStartPayload): void {
     const normalized = (payload?.prompt || '').trim().slice(0, MAX_PROMPT_LENGTH);
     const attachments = Array.isArray(payload?.attachments) ? payload.attachments : [];
     if (this.vibeCoderBusy) {
       return;
     }
+    // With the assistant here, a message goes to it: it answers, or starts the build itself (start_agent_build,
+    // with the same plan checks). Attachments are not something the chat protocol carries: a message with
+    // files keeps the build path below.
+    if (this.assistantEnabled && normalized && !attachments.length) {
+      this.sendHomePromptToAssistant(normalized);
+      return;
+    }
+    this.startHomeBuild(normalized, attachments);
+  }
+
+  /** The message leaves the box and travels into the assistant panel on the left, which opens; the dashboard
+   *  stays on the right. An adapter that predates prompts (known before anything is sent) keeps the build
+   *  path; any other failure gives the message back to the box, never builds from it. */
+  private sendHomePromptToAssistant(text: string): void {
+    const box = this.homeVibeCoderBox?.nativeElement ?? null;
+    const source = (box?.querySelector('.vibe-coder') as HTMLElement | null) ?? box;
+    const projectId = this.projectId;
+    this.vibeCoderError = null;
+    // Before sending: sendPrompt opens the panel, which hides the box this measures.
+    void this.assistantTravel.play(source, text);
+    this.homeVibeCoder?.setPrompt('');
+    this.assistantHost.sendPrompt(text).then(result => {
+      // Home went away, or it shows another project now: the message is not for this box any more.
+      if (this.homeDestroyed || this.projectId !== projectId || result === 'delivered') {
+        return;
+      }
+      if (result === 'unsupported') {
+        this.logger.log('[HOME] the assistant chat predates prompts; building from the message as before');
+        this.startHomeBuild(text, []);
+        return;
+      }
+      this.giveBackHomePrompt(text);
+    });
+  }
+
+  /** The assistant could not take the message: close its panel so the box shows again, with the message
+   *  in it and the error under it. */
+  private giveBackHomePrompt(text: string): void {
+    if (this.assistantState.open$.value) {
+      this.assistantState.toggle();
+    }
+    this.homeVibeCoder?.setPrompt(text, true);
+    const key = 'AssistantCouldNotTakeMessage';
+    const translated = this.translate.instant(key);
+    this.vibeCoderError = translated && translated !== key
+      ? translated : 'The assistant couldn\'t take your message. Try again.';
+  }
+
+  /** Home's prompt box without the assistant: build an agent from the description. */
+  private startHomeBuild(normalized: string, attachments: AgentPromptAttachment[]): void {
     if (!this.PERMISSION_TO_ADD_FLOWS || this.USER_ROLE === 'agent') {
       this.vibeCoderError = this.translate.instant('NoPermissionToCreateAIAgents');
       return;
@@ -3849,6 +3938,8 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
         },
         error: (err) => {
           this.logger.error('[HOME] create agent from select error', err);
+          // Credits refusal (403 13010-13013): the interceptor already shows the alert
+          if (isCreditsRefusal(err)) { return; }
           this.vibeCoderError = this.translate.instant('CouldNotCreateAIAgent');
         },
       });
@@ -3859,20 +3950,21 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
    * if the plan has a chatbot cap and the project already reached it, open ChatbotModal.
    */
   private assertCanCreateChatbot(): boolean {
+    // Credits metering: the plan chatbot cap does not apply
+    if (this.planLimitsBridge?.isCreditsMetering) {
+      return true;
+    }
+
     const chatBotCount = Array.isArray(this.chatbots) ? this.chatbots.length : 0;
     const chatBotLimit = this.planLimitsBridge?.chatBotLimit;
     this.logger.log('[HOME] assertCanCreateChatbot chatBotCount', chatBotCount, 'chatBotLimit', chatBotLimit);
 
-    if (chatBotLimit || chatBotLimit === 0) {
-      if (chatBotCount < chatBotLimit) {
-        return true;
-      }
-      this.presentDialogReachedChatbotLimit();
-      return false;
-    }
-
     // null = no cap (e.g. Scale trial); undefined = plan not resolved yet → allow
-    return true;
+    if (withinChatbotLimit(chatBotCount, chatBotLimit)) {
+      return true;
+    }
+    this.presentDialogReachedChatbotLimit();
+    return false;
   }
 
   /** Same dialog as bots-list when create / import exceeds the plan chatbot cap. */
@@ -3906,71 +3998,53 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.vibeCoderBusy = true;
     this.vibeCoderError = null;
-    const language = this.translate.currentLang || 'en';
-    const normalizedPrompt = (prompt || '').trim();
     const readyAttachments = Array.isArray(attachments)
       ? attachments.filter((a) => a && a.url && a.name)
       : [];
 
-    this.logger.log('[HOME] Prompt box create agent', chatbotName, 'subtype', subtype, 'hasPrompt', !!normalizedPrompt,
+    this.logger.log('[HOME] Prompt box create agent', chatbotName, 'subtype', subtype, 'hasPrompt', !!(prompt || '').trim(),
       'attachments', readyAttachments.length);
 
-    this.faqKbService.createChatbotFromScratch(chatbotName, 'tilebot', subtype, language)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (faqKb: any) => {
-          if (!faqKb?._id) {
-            this.vibeCoderBusy = false;
-            this.vibeCoderError = this.translate.instant('CouldNotCreateAIAgent');
-            return;
-          }
-          this.botLocalDbService.saveBotsInStorage(faqKb._id, faqKb);
-          hookFirstFlowToDefaultDepartment(
-            this.faqKbService,
-            this.departmentService,
-            faqKb._id,
-            subtype,
-          );
-          // Server answer carries ds_version — openChatbotEditor picks v2 / v3.
-          const openEditor = () => openChatbotEditor(this.router, faqKb, this.projectId, this.appConfigService.getConfig());
-          // Only hand off to CDS vibe coder when the Home box had a prompt (Flussi may omit it).
-          if (!normalizedPrompt) {
-            this.vibeCoderBusy = false;
-            openEditor();
-            return;
-          }
-          saveAgentPrompt({
-            botId: faqKb._id,
-            prompt: normalizedPrompt,
-            language,
-            createdAt: Date.now(),
-            ...(provisionalName ? { provisionalName: faqKb.name || chatbotName } : {}),
-            ...(readyAttachments.length ? { attachments: readyAttachments } : {}),
-          });
-          // The prompt is saved with its agent before leaving the page (the editor opens in the
-          // same tab); the save never fails and has a time limit, so the agent always opens.
-          const source = this.homeVibeCoderSource;
-          const originUrl = this.homeVibeCoderOriginUrl;
-          this.homeVibeCoderSource = 'home';
-          this.homeVibeCoderOriginUrl = null;
-          this.agentPromptsService.save(this.projectId, this.auth.user_bs.value?.token, {
-            id_faq_kb: faqKb._id,
-            text: normalizedPrompt,
-            language,
-            source,
-            origin: originUrl ? { kind: 'web', url: originUrl } : { kind: 'dashboard' },
-            attachments: readyAttachments,
-          }).pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-            this.vibeCoderBusy = false;
-            openEditor();
-          });
-        },
-        error: (error) => {
-          this.logger.error('[HOME] Prompt box create agent error', error);
-          this.vibeCoderBusy = false;
-          this.vibeCoderError = this.translate.instant('SomethingWentWrongCreatingAIAgent');
-        }
-      });
+    startAgentBuild(prompt, {
+      projectId: this.projectId,
+      token: this.auth.user_bs.value?.token,
+      language: this.translate.currentLang || 'en',
+      faqKbService: this.faqKbService,
+      departmentService: this.departmentService,
+      botLocalDbService: this.botLocalDbService,
+      agentPromptsService: this.agentPromptsService,
+      openEditor: (faqKb) => {
+        this.vibeCoderBusy = false;
+        this.openAgentEditor(faqKb);
+      },
+      until$: this.unsubscribe$,
+    }, {
+      chatbotName,
+      subtype,
+      provisionalName,
+      attachments: readyAttachments,
+      promptOrigin: () => {
+        const origin = { source: this.homeVibeCoderSource, originUrl: this.homeVibeCoderOriginUrl };
+        this.homeVibeCoderSource = 'home';
+        this.homeVibeCoderOriginUrl = null;
+        return origin;
+      },
+    }).catch((error) => {
+      this.vibeCoderBusy = false;
+      // Credits refusal (403 13010-13013): the interceptor already shows the alert
+      if (isCreditsRefusal(error instanceof StartAgentBuildError ? error.cause : error)) { return; }
+      if (error instanceof StartAgentBuildError && error.code === 'no_bot') {
+        this.vibeCoderError = this.translate.instant('CouldNotCreateAIAgent');
+        return;
+      }
+      this.logger.error('[HOME] Prompt box create agent error', error instanceof StartAgentBuildError ? error.cause : error);
+      this.vibeCoderError = this.translate.instant('SomethingWentWrongCreatingAIAgent');
+    });
+  }
+
+  /** Server answer carries ds_version — openChatbotEditor picks v2 / v3. */
+  private openAgentEditor(faqKb: any): void {
+    openChatbotEditor(this.router, faqKb, this.projectId, this.appConfigService.getConfig());
   }
 
 }

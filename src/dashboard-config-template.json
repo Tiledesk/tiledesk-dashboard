@@ -8,6 +8,8 @@
   "EXECUTIONS_BASE_URL": "${EXECUTIONS_BASE_URL}",
   "wsUrl": "${WS_URL}",
   "wsUrlRel": "${WS_URL_RELATIVE}",
+  "assistantChatUrl": "${ASSISTANT_CHAT_URL}",
+  "superadminEmail": "${SUPERADMIN_EMAIL}",
   "brandSrc": "${BRAND_SRC}",
   "globalRemoteJSSrc": "${REMOTE_JS_SRC}",
   "chatEngine": "${CHA21_ENGINE}",
@@ -35,6 +37,7 @@
   "analyticsEmbedBase": "${ANALYTICS_EMBED_BASE}",
   "activityExpirationTime": "${ACTIVITY_EXPIRATION_TIME}",
   "defaultTableMaxSizeBytes": "${DEFAULT_TABLE_MAX_SIZE_BYTES}",
+  "kbCrawlMaxSeconds": "${KB_CRAWL_MAX_SECONDS}",
   "defaultRetentionDays": "${DEFAULT_RETENTION_DAYS}",
   "firebase": {
     "apiKey": "${FIREBASE_APIKEY}",

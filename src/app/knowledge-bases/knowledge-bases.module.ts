@@ -9,6 +9,9 @@ import { ModalErrorComponent } from './modals/modal-error/modal-error.component'
 import { ModalGptKeyComponent } from './modals/modal-gpt-key/modal-gpt-key.component';
 import { ModalPageUrlComponent } from './modals/modal-page-url/modal-page-url.component';
 import { ModalPreviewKnowledgeBaseComponent } from './modals/modal-preview-knowledge-base/modal-preview-knowledge-base.component';
+import { KbMs365ConnectionsComponent } from './components/kb-ms365-connections/kb-ms365-connections.component';
+import { ModalMs365ImportComponent } from './modals/modal-ms365-import/modal-ms365-import.component';
+import { ModalMs365AccountsComponent } from './modals/modal-ms365-accounts/modal-ms365-accounts.component';
 import { ModalSiteMapComponent } from './modals/modal-site-map/modal-site-map.component';
 import { ModalTextFileComponent } from './modals/modal-text-file/modal-text-file.component';
 import { ModalUrlsKnowledgeBaseComponent } from './modals/modal-urls-knowledge-base/modal-urls-knowledge-base.component';
@@ -55,6 +58,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { KbScrapeSettingsComponent } from './modals/kb-scrape-settings/kb-scrape-settings.component';
 import { ModalKbScrapeSettingsComponent } from './modals/modal-kb-scrape-settings/modal-kb-scrape-settings.component';
 import { KbScrapeSummaryComponent } from './modals/kb-scrape-summary/kb-scrape-summary.component';
+import { KbPagePickerComponent } from './modals/kb-page-picker/kb-page-picker.component';
 
 const routes: Routes = [
   { path: "", component: KnowledgeBasesComponent},
@@ -67,6 +71,7 @@ const routes: Routes = [
     KnowledgeBasesComponent,
     AddContentMenuComponent,
     KnowledgeBaseTableComponent,
+    KbMs365ConnectionsComponent,
     ModalDeleteKnowledgeBaseComponent,
     ModalDetailKnowledgeBaseComponent,
     ModalErrorComponent,
@@ -77,6 +82,7 @@ const routes: Routes = [
     ModalTextFileComponent,
     ModalFaqsComponent,
     ModalUrlsKnowledgeBaseComponent,
+    KbPagePickerComponent,
     ModalDeleteNamespaceComponent,
     ModalPreviewSettingsComponent,
     ModalAddNamespaceComponent,
@@ -90,7 +96,9 @@ const routes: Routes = [
     ModalConfirmActionComponent,
     KbScrapeSettingsComponent,
     ModalKbScrapeSettingsComponent,
-    KbScrapeSummaryComponent
+    KbScrapeSummaryComponent,
+    ModalMs365ImportComponent,
+    ModalMs365AccountsComponent
   ],
   imports: [
     ClipboardModule,

@@ -288,7 +288,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center;">
             <h4 class="logs-count-title">{{ logs.length }} {{'RequestMsgsPage.Messages' | translate }}</h4>
             <button class="wa-only-icon-btn" (click)="reload('logs')">
-              <span class="material-icons-round button-icon" [class.is-spinning-once]="isReloadingLogs"
+              <span class="material-icons-round button-icon" [class.is-spinning]="showSpinner"
                 style="vertical-align: middle; font-size: 20px;">sync</span>
               <span style="vertical-align: middle; font-weight: 400;">{{'Reload' | translate}}</span>
             </button>

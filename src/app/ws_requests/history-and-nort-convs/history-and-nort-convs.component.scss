@@ -830,6 +830,7 @@ p.member:hover {
   padding-left: 0px;
   padding-right: 0px;
 }
+
 .left-date-picker {
   font-size: 14px;
   // Date range input/placeholder: material-mdc-overrides.scss (.td-date-range-picker*)
@@ -1111,27 +1112,6 @@ p.member:hover {
   display: flex;
   align-items: center;
   gap: 2px;
-}
-
-:host ::ng-deep {
-  .checkbox input[type="checkbox"]:checked + .checkbox-material .check {
-    background: var(--kb-accent) !important;
-    border-color: var(--kb-accent) !important;
-
-    &:before {
-      color: #fff;
-    }
-  }
-
-  .checkbox-wpr input[type="checkbox"].form-check-input {
-    accent-color: var(--kb-accent);
-
-    &:checked,
-    &:indeterminate {
-      background-color: var(--kb-accent) !important;
-      border-color: var(--kb-accent) !important;
-    }
-  }
 }
 
 .export-to-csv-btn {

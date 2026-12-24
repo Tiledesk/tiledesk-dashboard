@@ -1626,7 +1626,7 @@ export class HistoryAndNortConvsComponent extends WsSharedComponent implements O
 
   openChatAtSelectedConversation(requestid: string, requester_fullanme: string) {
     localStorage.setItem('last_project', JSON.stringify(this.current_selected_prjct))
-    this.openChatToTheSelectedConversation(this.CHAT_BASE_URL, requestid, requester_fullanme)
+    this.openChatToTheSelectedConversation(this.CHAT_BASE_URL, requestid, requester_fullanme, this.projectId)
   }
 
 
@@ -2754,7 +2754,9 @@ export class HistoryAndNortConvsComponent extends WsSharedComponent implements O
     this.logger.log('[HISTORY & NORT-CONVS] - onChangeStartDate event', $event);
   }
 
-  clearDateRange() {
+  clearDateRange(event?: MouseEvent): void {
+    event?.stopPropagation();
+    event?.preventDefault();
     this.logger.log('[HISTORY & NORT-CONVS] - CLEAR DATE RANGE');
     this.startDateDefaultValue = null;
     this.endDateDefaultValue = null;

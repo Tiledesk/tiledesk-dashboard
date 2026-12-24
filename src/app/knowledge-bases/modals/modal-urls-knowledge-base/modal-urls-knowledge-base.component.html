@@ -1,312 +1,201 @@
-<div class="m-header" style="margin-bottom: 20px !important;">
-    <h1 mat-dialog-title style="font-family: var(--header-font-family); margin-bottom: 0px !important;">
-        {{ 'KbPage.ImportFromWebsites' | translate }}
-    </h1>
-    <div class="m-top-right-icon">
-        <span *ngIf="!isScrapeSettingsOpen" id="settings" class="material-icons-outlined"
-            matTooltipClass="kb-custom-mat-tooltip"
-            [matTooltip]="'Settings' | translate"
-            matTooltipPosition="below"
-            matTooltipHideDelay="100"
-            (click)="openScrapeSettings()">
-            tune
-        </span>
-        <span *ngIf="isScrapeSettingsOpen" id="settings" class="material-icons-outlined close-ai-settings"
-            matTooltipClass="kb-custom-mat-tooltip"
-            [matTooltip]="'Settings' | translate"
-            matTooltipPosition="below"
-            matTooltipHideDelay="100"
-            (click)="closeScrapeSettingsDialog()">
-            remove
-        </span>
-        <span id="close" class="material-icons-outlined" (click)="onCloseBaseModal()">
-            close
-        </span>
+<!-- Import from websites: same frame as the Microsoft 365 / Google Drive import (header with steps, fixed body, footer). -->
+<div class="wz-header">
+    <div class="wz-header-main">
+        <h1 mat-dialog-title class="wz-title">{{ 'KbPage.ImportFromWebsites' | translate }}</h1>
+        <ol class="wz-steps" [attr.aria-label]="'KbPage.ImportFromWebsites' | translate">
+            <li *ngFor="let s of steps(); let i = index" class="wz-step"
+                [class.wz-step--current]="step === s.id" [class.wz-step--done]="step > s.id"
+                [attr.aria-current]="step === s.id ? 'step' : null">
+                <span class="wz-step-dot">
+                    <span *ngIf="step > s.id" class="material-icons-outlined" aria-hidden="true">check</span>
+                    <span *ngIf="step <= s.id">{{ i + 1 }}</span>
+                </span>
+                {{ s.labelKey | translate }}
+            </li>
+        </ol>
     </div>
+    <button type="button" class="wz-close" (click)="onCloseBaseModal()" [attr.aria-label]="'KbPage.FindPagesClose' | translate">
+        <span aria-hidden="true" class="material-icons-outlined">close</span>
+    </button>
 </div>
 
-<div mat-dialog-content style="font-family: var(--header-font-family);">
+<div mat-dialog-content class="wz-content">
 
-    <div class="info-container" style="margin-bottom: 12px;">
-        <i class="material-icons-outlined info-icon">help_outline</i>
-        <div class="info-text">
-            <!-- <p [innerHTML]="'KbPage.helpUrls' | translate"></p> -->
-            <p [innerHTML]="'HelpsURLsInfoMsg' | translate" style="line-height: 1.3;"></p>
+    <!-- 1 · Website -->
+    <div [hidden]="step !== 1">
+        <div class="wz-card" [class.wz-card--on]="method === 'scan'" (click)="chooseMethod('scan')">
+            <span class="material-icons-outlined wz-card-icon" aria-hidden="true">travel_explore</span>
+            <div class="wz-card-body">
+                <label class="wz-card-title"><input type="radio" name="wz-method" [checked]="method === 'scan'" (change)="chooseMethod('scan')"> {{ 'KbPage.WizardScanTitle' | translate }}</label>
+                <p class="wz-muted wz-small">{{ 'KbPage.WizardScanSub' | translate }}</p>
+                <div *ngIf="method === 'scan'" class="wz-card-extra" (click)="$event.stopPropagation()">
+                    <input class="wz-input" type="url" [(ngModel)]="scanUrl" placeholder="https://example.com"
+                        [attr.aria-label]="'KbPage.WizardScanTitle' | translate" (keydown.enter)="next()">
+                    <button type="button" class="wz-text-btn wz-options-toggle" [attr.aria-expanded]="scanOptionsOpen" (click)="scanOptionsOpen = !scanOptionsOpen">
+                        <span class="material-icons-outlined" aria-hidden="true">tune</span> {{ 'KbPage.WizardScanOptions' | translate }}
+                    </button>
+                    <div *ngIf="scanOptionsOpen" class="wz-options">
+                        <label class="wz-num"><span>{{ 'KbPage.FindPagesMaxPages' | translate }}</span>
+                            <input type="number" min="1" [max]="maxPagesAllowed" [(ngModel)]="maxPages"></label>
+                        <label class="wz-num"><span>{{ 'KbPage.FindPagesDepth' | translate }}</span>
+                            <input type="number" min="0" [max]="maxDepthAllowed" [(ngModel)]="maxDepth" [title]="'KbPage.FindPagesDepthHelp' | translate"></label>
+                        <div class="wz-files" role="group" aria-labelledby="wz-files-label">
+                            <span id="wz-files-label">{{ 'KbPage.FindPagesIncludeFiles' | translate }}</span>
+                            <label class="wz-file" *ngFor="let o of fileOptions">
+                                <input type="checkbox" [checked]="fileOptionIds.has(o.id)" (change)="toggleFileOption(o.id)"> {{ o.labelKey | translate }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="wz-card" [class.wz-card--on]="method === 'sitemap'" (click)="chooseMethod('sitemap')">
+            <span class="material-icons-outlined wz-card-icon" aria-hidden="true">account_tree</span>
+            <div class="wz-card-body">
+                <label class="wz-card-title"><input type="radio" name="wz-method" [checked]="method === 'sitemap'" (change)="chooseMethod('sitemap')"> {{ 'KbPage.WizardSitemapTitle' | translate }}</label>
+                <p class="wz-muted wz-small">{{ 'KbPage.WizardSitemapSub' | translate }}</p>
+                <div *ngIf="method === 'sitemap'" class="wz-card-extra" (click)="$event.stopPropagation()">
+                    <input class="wz-input" type="url" [(ngModel)]="sitemapUrl" placeholder="https://example.com/sitemap.xml"
+                        [attr.aria-label]="'KbPage.WizardSitemapTitle' | translate" (keydown.enter)="next()">
+                </div>
+            </div>
+        </div>
+
+        <div class="wz-card" [class.wz-card--on]="method === 'paste'" (click)="chooseMethod('paste')">
+            <span class="material-icons-outlined wz-card-icon" aria-hidden="true">content_paste</span>
+            <div class="wz-card-body">
+                <label class="wz-card-title"><input type="radio" name="wz-method" [checked]="method === 'paste'" (change)="chooseMethod('paste')"> {{ 'KbPage.WizardPasteTitle' | translate }}</label>
+                <p class="wz-muted wz-small">{{ 'KbPage.WizardPasteSub' | translate }}</p>
+                <div *ngIf="method === 'paste'" class="wz-card-extra" (click)="$event.stopPropagation()">
+                    <textarea class="wz-input wz-textarea" rows="5" [(ngModel)]="pastedText"
+                        [placeholder]="'KbPage.placeholderUrls' | translate" [attr.aria-label]="'KbPage.WizardPasteTitle' | translate"></textarea>
+                    <p *ngIf="ignoredPasted()" class="wz-muted wz-small wz-help">{{ 'KbPage.WizardPasteIgnored' | translate: { n: ignoredPasted() } }}</p>
+                    <p *ngIf="pastedOverLimit()" class="wz-error">{{ 'KbPage.WizardOverLimit' | translate: { n: KB_LIMIT_CONTENT } }}</p>
+                </div>
+            </div>
         </div>
     </div>
 
-     <!-- 
-    Scrape configuration summary: blue/grey chips with popovers, mirrors live the
-    settings the user has applied. Sits at the bottom of the content so it is the
-    last thing the user sees before clicking "Import". -->
-    <app-kb-scrape-summary
-        [config]="scrapeConfig"
-        [isSettingsOpen]="isScrapeSettingsOpen"
-        (openSettings)="openScrapeSettings()"
-        (closeSettings)="closeScrapeSettingsDialog()">
-    </app-kb-scrape-summary>
+    <!-- 2 · Pages (scan and sitemap only) -->
+    <div [hidden]="step !== 2" class="wz-pages">
+        <div *ngIf="loading" class="wz-loading" aria-live="polite">
+            <p class="wz-loading-title">
+                <ng-container *ngIf="method === 'scan'">{{ 'KbPage.WizardScanningSite' | translate: { host: scanHost() } }}</ng-container>
+                <ng-container *ngIf="method === 'sitemap'">{{ 'KbPage.WizardLoadingSitemap' | translate }}</ng-container>
+            </p>
+            <div class="wz-bar"><div></div></div>
+            <p *ngIf="method === 'scan'" class="wz-muted wz-small">
+                <span class="wz-elapsed">{{ 'KbPage.WizardElapsed' | translate: { t: elapsedLabel() } }}</span>
+                · {{ scanningText().key | translate: scanningText().params }}
+            </p>
+        </div>
+        <div *ngIf="!loading && (errorKey || errorText)" class="wz-notice wz-notice--error" role="alert">
+            <span class="material-icons-outlined" aria-hidden="true">error_outline</span>
+            <span class="wz-notice-text">{{ errorText || (errorKey | translate) }}</span>
+        </div>
+        <ng-container *ngIf="!loading && items.length">
+            <p *ngIf="truncated" class="wz-muted wz-small wz-truncated">{{ 'KbPage.FindPagesTruncated' | translate: { n: items.length } }}</p>
+            <app-kb-page-picker [items]="items" [(selected)]="selected"></app-kb-page-picker>
+        </ng-container>
+    </div>
 
+    <!-- 3 · Import settings (same fields and order as the Microsoft 365 / Google Drive sync settings) -->
+    <div [hidden]="step !== 3">
+        <div class="wz-summary">
+            <p class="wz-label">{{ 'KbPage.WizardSummaryCount' | translate: { n: selected.size } }}</p>
+            <ul class="wz-summary-list">
+                <li *ngFor="let i of summaryItems()">
+                    <span class="material-icons-outlined wz-summary-icon" [class.wz-summary-icon--file]="i.type" aria-hidden="true">{{ i.type ? 'description' : 'language' }}</span>
+                    <span class="wz-ellipsis">{{ i.title || i.url }}</span>
+                    <span *ngIf="i.type" class="wz-badge">{{ i.type | uppercase }}</span>
+                </li>
+                <li *ngIf="selected.size > summaryItems().length" class="wz-muted">{{ 'KbPage.WizardAndMore' | translate: { n: selected.size - summaryItems().length } }}</li>
+            </ul>
+        </div>
 
-    <!--
-        Replaced by the inline link "Add URLs from a sitemap" + toggleable
-        mini-panel below (see `.urls-label-row` and `*ngIf="sitemapInputOpen"`).
-        The accordion was visually heavy and competed with the URL textarea
-        for attention; the link variant keeps the same fetch flow but in a
-        leaner layout. Kept here commented for archaeological reference.
-    -->
-    <!--
-    <mat-accordion>
-        <mat-expansion-panel [(expanded)]="sitemapImportPanelExpanded"
-            class="html-tags--expansion-panel" style="margin-bottom: 8px;">
-            <mat-expansion-panel-header class="disable_ripple">
-                <mat-panel-title> {{'ImportURLsFromSitemap' | translate}} </mat-panel-title>
-            </mat-expansion-panel-header>
-            <div class="expansion-panel-content">
-                <div class="expansion-panel-wpr-input-btn" style=" padding: 0px 10px 10px 15px; display: flex;">
-                    <mat-form-field class="chip-list" appearance="outline" style="width: 95%; font-size: 13px;">
-                        <input matInput type="url" [(ngModel)]="siteMap">
-                    </mat-form-field>
+        <ng-container *ngIf="selectedPageCount()">
+            <ng-container *ngIf="payIsVisible">
+                <div class="refresh-rate-upgrade-plan" *ngIf="isAvailableRefreshRateFeature === false">
+                    <button class="btn btn--get-feature-no-boxshadow pull-right" style="margin-bottom: 0px;" (click)="goToPricing()"
+                        matTooltipClass="custom-mat-tooltip" matTooltip="{{'FeatureAvailableFromThe'| translate: t_params}}"
+                        matTooltipPosition='above' matTooltipHideDelay="100">
+                        <span class="material-icons-outlined get--feature-upgrade-plan-icon" aria-hidden="true">upgrade</span>
+                        <span>{{ 'Pricing.UpgradePlan' | translate }}</span>
+                    </button>
+                </div>
+                <div *ngIf="isAvailableRefreshRateFeature === true && !refreshRateIsEnabled" class="contact-sales-to-enable-feature">
+                    {{'ThisFeatureIsInBeta' | translate}}.
+                    <div class="contact-sales-to-enable-feature-link" (click)="contacUsViaEmail()">{{'ContactUsToEnableIt' | translate}}</div>
+                </div>
+            </ng-container>
 
-                    <button class="fetch-button" (click)="fetchSiteMap()">
-                        {{'Fetch' | translate }}
+            <div class="wz-field">
+                <label class="wz-label" for="wz-refresh-rate">{{ 'KbPage.RefreshRate' | translate }}</label>
+                <select id="wz-refresh-rate" class="wz-select" [(ngModel)]="selectedRefreshRate"
+                    [disabled]="!isAvailableRefreshRateFeature || !refreshRateIsEnabled">
+                    <option *ngFor="let r of refresh_rate" [value]="r.value">{{ r.name | translate }}</option>
+                </select>
+                <p class="wz-muted wz-small wz-help">{{ (selectedFileCount() ? 'KbPage.WizardRefreshHelpFiles' : 'KbPage.WizardRefreshHelp') | translate }}</p>
+            </div>
+
+            <div class="wz-field">
+                <span class="wz-label">{{ 'KbPage.WizardExtraction' | translate }}</span>
+                <div class="wz-extraction">
+                    <app-kb-scrape-summary
+                        [config]="scrapeConfig"
+                        [isSettingsOpen]="isScrapeSettingsOpen"
+                        (openSettings)="openScrapeSettings()"
+                        (closeSettings)="closeScrapeSettingsDialog()">
+                    </app-kb-scrape-summary>
+                    <button type="button" class="wz-text-btn" [attr.aria-expanded]="isScrapeSettingsOpen"
+                        (click)="isScrapeSettingsOpen ? closeScrapeSettingsDialog() : openScrapeSettings()">
+                        {{ 'KbPage.WizardChange' | translate }}
                     </button>
                 </div>
             </div>
-        </mat-expansion-panel>
-    </mat-accordion>
-    -->
-
-    <div class="form-container" style="margin-bottom: 8px;">
-        <!-- <form [formGroup]="kbForm"> -->
-        <div class="input-container" style="margin-bottom: 6px;">
-            <!-- Label row: title on the left, "Add URLs from a sitemap" link on
-                 the right. Uses flex with wrap so on narrow viewports / long
-                 translations the link drops onto its own row instead of
-                 overlapping the title. -->
-            <div class="urls-label-row">
-                <span class="textarea-label">{{ 'KbPage.titleTextareaUrls' | translate }}</span>
-                <!-- "Add URLs from a sitemap" link: trigger of the sitemap fetch
-                     popover (CDK overlay anchored to this anchor). Click toggles
-                     `sitemapInputOpen`; the popover renders the URL input + Fetch
-                     + ✕ button (see ng-template below). -->
-                <a class="urls-label-row__link"
-                    #sitemapTrigger="cdkOverlayOrigin"
-                    cdkOverlayOrigin
-                    (click)="toggleSitemapInput()">
-                    {{ 'KbPage.AddUrlsFromSitemap' | translate }}
-                </a>
-            </div>
-            <textarea type="text" class="custom-textarea" [ngClass]="{'invalid':errorLimit }" [(ngModel)]="listOfUrls"
-                placeholder="{{'KbPage.placeholderUrls' | translate}}" (input)="onChangeInput($event)"
-                rows="4" style="margin-top: 3px;"></textarea>
-            <!-- [class.invalid]="(kbForm.controls.content.errors?.pattern || kbForm.controls.content.errors?.required) && kbForm.controls.content.touched" -->
-            <!-- <span class="input-label" style="font-size: 12px; font-weight: normal;">{{ 'KbPage.infoUrls' | translate }}</span> -->
-            <div *ngIf="!errorLimit" class="input-label input-label-on-bottom" style="margin-top: -3px;"> 
-                {{'KbPage.YouCanAddKBUrlsLimit' | translate }} {{KB_LIMIT_CONTENT}}
-            </div>
-            <!-- <span *ngIf="!errorLimit" class="input-label">{{countSitemap}} {{ 'KbPage.LabelSitemapList' | translate }}</span> -->
-            <div *ngIf="errorLimit" class="input-label-error" style="margin-top: -3px;">
-                {{ 'KbPage.InfoSitemapList' | translate }} {{KB_LIMIT_CONTENT}}
-            </div>
-
-            <!-- Sitemap fetch popover: anchored to the "Add URLs from a sitemap"
-                 link (cdkOverlayOrigin = #sitemapTrigger). Opens on click of the
-                 link (toggleSitemapInput) and closes via:
-                   - the in-popover ✕ button (closeSitemapInput),
-                   - clicking the transparent backdrop,
-                   - pressing Esc inside the input,
-                   - or auto-hide on a successful `fetchSiteMap()` (which also
-                     clears `siteMap`). On error / empty result the popover stays
-                     open so the user can correct the URL without re-opening. -->
-            <ng-template
-                cdk-connected-overlay
-                [cdkConnectedOverlayOrigin]="sitemapTrigger"
-                [cdkConnectedOverlayOpen]="sitemapInputOpen"
-                [cdkConnectedOverlayPositions]="sitemapPopoverPositions"
-                [cdkConnectedOverlayHasBackdrop]="true"
-                cdkConnectedOverlayBackdropClass="cdk-overlay-transparent-backdrop"
-                (backdropClick)="closeSitemapInput()"
-                (attach)="onSitemapPopoverAttach()"
-                (detach)="sitemapInputOpen = false">
-                <div class="sitemap-popover" (keydown.escape)="closeSitemapInput()">
-                    <div class="sitemap-popover__row">
-                        <mat-form-field appearance="outline" style="flex: 1 1 auto; font-size: 13px;">
-                            <input matInput type="url" [(ngModel)]="siteMap"
-                                #sitemapUrlInput
-                                placeholder="https://example.com/sitemap.xml"
-                                (input)="onSitemapUrlInput()"
-                                (keydown.enter)="fetchSiteMap()">
-                        </mat-form-field>
-                        <button class="fetch-button"
-                            [disabled]="sitemapFetchInProgress"
-                            (click)="fetchSiteMap()">
-                            {{ 'Fetch' | translate }}
-                        </button>
-                        <button class="sitemap-popover__close"
-                            type="button"
-                            aria-label="Close"
-                            (click)="closeSitemapInput()">
-                            <mat-icon>close</mat-icon>
-                        </button>
-                    </div>
-                    <p *ngIf="sitemapFetchError"
-                        class="sitemap-popover__error"
-                        role="alert">
-                        {{ sitemapFetchError }}
-                    </p>
-                </div>
-            </ng-template>
-        </div>
-        <!-- </form> -->
-    </div>
-    
-    <!-- ----------------------------------------------- -->
-    <!-- Refresh rate - How often will the URL(s) sync -->
-    <!-- ----------------------------------------------- -->
-    <div class="refresh-rate-wpr">
-        <div class="refresh-rate-select">
-            <!-- Refresh-rate help popover: same hover-popover pattern
-                 and styling as kb-tags below (CDK overlay + .cdk-popover).
-                 The label itself acts as the trigger; the legacy help_outline
-                 icon + mat-tooltip combo has been removed for a cleaner UI. -->
-            <span class="input-label" style="white-space: nowrap;"
-                #refreshRateHelpTrigger="cdkOverlayOrigin"
-                cdkOverlayOrigin
-                (mouseenter)="openRefreshRateHelp()"
-                (mouseleave)="scheduleCloseRefreshRateHelp()">
-                {{'KbPage.RefreshRate' | translate}}
-            </span>
-            <ng-template
-                cdk-connected-overlay
-                [cdkConnectedOverlayOrigin]="refreshRateHelpTrigger"
-                [cdkConnectedOverlayOpen]="isRefreshRateHelpOpen"
-                [cdkConnectedOverlayPositions]="positions"
-                [cdkConnectedOverlayHasBackdrop]="false"
-                (detach)="isRefreshRateHelpOpen = false">
-                <div class="cdk-popover"
-                    (mouseenter)="cancelCloseRefreshRateHelp()"
-                    (mouseleave)="scheduleCloseRefreshRateHelp()">
-                    <div class="cdk-popover-arrow"></div>
-                    <div class="cdk-popover-content">
-                        {{'KbPage.URLsSyncFrequency' | translate}}
-                    </div>
-                </div>
-            </ng-template>
-            <div class="scrape-types-select-wpr" style="font-size: 14px;margin-top: 6px;"> 
-                <ng-select class="scrape-types-select" style="min-width: 200px;margin-top: -4px; max-width: 250px;"
-                    appendTo="body"
-                    [items]="refresh_rate | selectOptionsTranslate" 
-                    bindLabel="name" bindValue="value" 
-                    placeholder="Refresh rate"
-                    [clearable]="false" [searchable]="false" 
-                    [(ngModel)]="selectedRefreshRate"
-                    (change)="onSelectRefreshRate(selectedRefreshRate)" 
-                    [disabled]="(!isAvailableRefreshRateFeature || !refreshRateIsEnabled)" >
-                </ng-select>
-            </div>
-
-            <!-- <span class="input-label input-label-on-bottom">
-                {{'KbPage.URLsSyncFrequency' | translate}}
-            </span> -->
-        </div>
-
-        <ng-container *ngIf="payIsVisible">
-            <div class="refresh-rate-upgrade-plan">
-                <button class="btn btn--get-feature-no-boxshadow pull-right" style="margin-bottom: -23px;"
-                    *ngIf="isAvailableRefreshRateFeature === false" (click)="goToPricing()"
-                    matTooltipClass="custom-mat-tooltip" matTooltip="{{'FeatureAvailableFromThe'| translate: t_params}}"
-                    #tooltip="matTooltip" matTooltipPosition='above' matTooltipHideDelay="100">
-                    <span class="material-icons-outlined get--feature-upgrade-plan-icon">
-                        upgrade
-                    </span>
-                    <span>
-                        {{ 'Pricing.UpgradePlan' | translate }}
-                    </span>
-                </button>
-            </div>
         </ng-container>
 
-        <ng-container *ngIf="payIsVisible">
-            <div  *ngIf="isAvailableRefreshRateFeature === true && !refreshRateIsEnabled">
-                <div class="contact-sales-to-enable-feature"> 
-                    {{'ThisFeatureIsInBeta' | translate}}.
-                    <div class="contact-sales-to-enable-feature-link" (click)="contacUsViaEmail()"> 
-                        {{'ContactUsToEnableIt' | translate}}
-                    </div> 
-                </div>
+        <div class="wz-field kb-tags-section">
+            <label class="wz-label" for="kb-tags">{{ 'KbPage.WizardTags' | translate }}</label>
+            <input id="kb-tags" class="adds-kb-input wz-input" name="kb-tags" type="text" autocomplete="off"
+                [placeholder]="'AddsTagsAndPressEnter' | translate" [(ngModel)]="kbTag" (keyup.enter)="addsKbTag(kbTag)">
+            <div class="kb-tags-container" #kbTagsContainer [ngStyle]="{'height':tagContainerElementHeight }">
+                <span *ngFor="let kbtag of kbTagsArray" aria-label="tag" class="kb-tags-btn-wpr">
+                    <p weight="400" class="kb-tag">{{kbtag}}</p>
+                    <button aria-label="Delete {{kbtag}} tag" type="button" class="delete-kb-tag-btn" (click)="removeKbTag(kbtag)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" class="remove-tag-icon"
+                            style="min-width: 12px; min-height: 12px;margin-right: 0px;">
+                            <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path>
+                            <path d="M0 0h24v24H0z" fill="none"></path>
+                        </svg>
+                    </button>
+                </span>
             </div>
-        </ng-container>
-    </div>
-
-    <!-- ----------------------------------------------- -->
-    <!-- KB Tags - optional metadata for retrieval; placed after refresh rate so primary -->
-    <!-- inputs (URLs, sync frequency) come first and tagging is the final step.         -->
-    <!-- ----------------------------------------------- -->
-    <div class="form-container kb-tags-section" style="margin-top: 12px; margin-bottom: 6px;">
-        <div class="kb-tags-input-wpr" style="display: flex; vertical-align: middle;">
-            <input id="kb-tags" class="adds-kb-input" name="kb-tags"
-                [placeholder]="('AddsTagsAndPressEnter' | translate)" type="text"
-                [(ngModel)]="kbTag" autocomplete="off" (keyup.enter)="addsKbTag(kbTag)"
-                [appAutoWidthInput]="('AddsTagsAndPressEnter' | translate)" [minWidth]="150" [padding]="15"
-                #trigger="cdkOverlayOrigin"
-                cdkOverlayOrigin
-                (mouseenter)="open()"
-                (mouseleave)="scheduleClose()">
         </div>
 
-        <ng-template
-            cdk-connected-overlay
-            [cdkConnectedOverlayOrigin]="trigger"
-            [cdkConnectedOverlayOpen]="isOpen"
-            [cdkConnectedOverlayPositions]="positions"
-            [cdkConnectedOverlayHasBackdrop]="false"
-            (detach)="isOpen = false">
-            <div class="cdk-popover"
-                (mouseenter)="cancelClose()"
-                (mouseleave)="scheduleClose()">
-
-                <div class="cdk-popover-arrow"></div>
-
-                <div class="cdk-popover-content">
-                    {{'AssignOneOrMoreTagsToThisContent' | translate}}
-                </div>
-
-                <div *ngIf="hideHelpLink" class="cdk-learn-more"
-                    (click)="goToKbTagsDoc()">
-                    {{ 'LearnMore' | translate }}
-                </div>
-
-            </div>
-        </ng-template>
-
-        <div class="kb-tags-container" #kbTagsContainer [ngStyle]="{'height':tagContainerElementHeight }">
-            <span *ngFor="let kbtag of kbTagsArray" aria-label="tag" class="kb-tags-btn-wpr">
-                <p weight="400" class="kb-tag">{{kbtag}}</p>
-                <button aria-label="Delete {{kbtag}} tag" type="button" class="delete-kb-tag-btn" (click)="removeKbTag(kbtag)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24"
-                        class="remove-tag-icon" style="min-width: 12px; min-height: 12px;margin-right: 0px;">
-                        <path
-                            d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z">
-                        </path>
-                        <path d="M0 0h24v24H0z" fill="none"></path>
-                    </svg>
-                </button>
-            </span>
+        <div class="wz-notice">
+            <span aria-hidden="true" class="material-icons-outlined">info</span>
+            <span class="wz-notice-text">{{ 'KbPage.WizardAgentNote' | translate }}</span>
         </div>
     </div>
-
-
 </div>
 
-
-<div mat-dialog-actions style="justify-content: center; margin-bottom: 0px;">
-    <!-- <button class="mat-dialog-close-btn" mat-button (click)="onCloseBaseModal()">
-        {{ "Cancel" | translate }}
-    </button> -->
-    <button
-        [disabled]="buttonDisabled || listOfUrls.length === 0 || (!scrapeConfig.automaticContentExtraction && scrapeConfig.extract_tags.length === 0)"
-        class="mat-dialog-ok-btn" mat-button (click)="onSaveKnowledgeBase()">
-        {{ 'KbPage.Import' | translate }} {{countSitemap}} URL
-
+<div mat-dialog-actions class="wz-actions">
+    <div class="wz-actions-left">
+        <ng-container *ngIf="step === 2 && !loading && items.length">
+            <span>{{ 'KbPage.WizardSelected' | translate: { n: selected.size, p: selectedPageCount(), f: selectedFileCount() } }}</span>
+            <button *ngIf="selected.size" type="button" class="wz-text-btn" (click)="clearSelection()">{{ 'KbPage.FindPagesClear' | translate }}</button>
+            <span *ngIf="overLimit()" class="wz-error wz-small">{{ 'KbPage.WizardOverLimit' | translate: { n: KB_LIMIT_CONTENT } }}</span>
+        </ng-container>
+    </div>
+    <button *ngIf="step === 1" class="mat-dialog-close-btn" mat-button (click)="onCloseBaseModal()">{{ 'Cancel' | translate }}</button>
+    <button *ngIf="step > 1" class="mat-dialog-close-btn" mat-button (click)="back()">{{ 'KbPage.WizardBack' | translate }}</button>
+    <button class="mat-dialog-ok-btn" mat-button [disabled]="!canContinue()" (click)="next()">
+        <ng-container *ngIf="step === 1 && method === 'scan'">{{ 'KbPage.FindPagesScan' | translate }}</ng-container>
+        <ng-container *ngIf="step === 1 && method === 'sitemap'">{{ 'KbPage.WizardLoadSitemap' | translate }}</ng-container>
+        <ng-container *ngIf="step === 1 && method === 'paste'">{{ 'KbPage.WizardContinue' | translate }}</ng-container>
+        <ng-container *ngIf="step === 2">{{ 'KbPage.WizardContinue' | translate }}</ng-container>
+        <ng-container *ngIf="step === 3">{{ 'KbPage.ImportItems' | translate: { n: selected.size } }}</ng-container>
     </button>
 </div>

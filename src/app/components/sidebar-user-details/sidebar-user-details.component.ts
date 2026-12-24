@@ -102,7 +102,7 @@ export class SidebarUserDetailsComponent implements OnInit {
   selectedProjectForStatus: ProjectUser | null = null;
   public openDropdownProjects: boolean = false
   public openStatusDropdownProjectId: string | null = null
-  statusDropdownPosition = { top: 0, left: 0 };
+  statusDropdownPosition = { top: 0, left: 0, arrowTop: 17 };
   public isVisibleMPA = false;
   private userDetailsMutationObserver: MutationObserver | null = null;
   private statusDropdownCloseTimeout: any = null;
@@ -595,7 +595,9 @@ export class SidebarUserDetailsComponent implements OnInit {
     //   this.logger..log('[SIDEBAR-USER-DETAILS] clickout event.target)', event.target)
     //  this.logger..log('[SIDEBAR-USER-DETAILS] clickout event.target.id)', event.target.id)
     //  this.logger..log('[SIDEBAR-USER-DETAILS] clickout event.target.className)', event.target.classList)
-    const clicked_element_id = event.target.id
+    const target = event.target as HTMLElement;
+    const clicked_element_id = target.id || '';
+    const isSidebarUserTrigger = target.closest?.('#sidebaravatar-img-wpr, .sb-user-footer') != null;
     if (this.eRef.nativeElement.contains(event.target)) {
       this.logger.log('[SIDEBAR-USER-DETAILS] clicked inside')
     } else {
@@ -605,7 +607,7 @@ export class SidebarUserDetailsComponent implements OnInit {
       this.logger.log('[SIDEBAR-USER-DETAILS] HAS_CLICKED_OPEN_USER_DETAIL ', this.HAS_CLICKED_OPEN_USER_DETAIL)
       // && (!event.target.classList.contains('ng-option'))
       // clicked_element_id !== 'a0da04ac7772' && 
-      if (!clicked_element_id.startsWith("sidebaravatar") && (!event.target.classList.contains('ng-option'))) {
+      if (!isSidebarUserTrigger && !clicked_element_id.startsWith("sidebaravatar") && (!target.classList?.contains('ng-option'))) {
         this.closeUserDetailSidePanel();
         // }
         this.logger.log('[SIDEBAR-USER-DETAILS] clicked outside')
@@ -824,9 +826,15 @@ export class SidebarUserDetailsComponent implements OnInit {
     const projectId = prjct?.id_project?._id;
     const el = event.currentTarget as HTMLElement;
     const rect = el.getBoundingClientRect();
+    const popoverHeight = TEAMMATE_STATUS.length * 36 + 12;
+    const maxTop = Math.max(8, window.innerHeight - popoverHeight - 8);
+    const top = Math.min(Math.max(8, rect.top), maxTop);
+    // The arrow follows the hovered row even when the popover is shifted to stay in the viewport.
+    const rowCenter = rect.top + rect.height / 2 - top;
     this.statusDropdownPosition = {
-      top: rect.top,
-      left: rect.right + 10
+      top,
+      left: rect.right + 10,
+      arrowTop: Math.min(Math.max(16, rowCenter), popoverHeight - 16)
     };
     this.selectedProjectForStatus = prjct;
     this.openStatusDropdownProjectId = projectId;

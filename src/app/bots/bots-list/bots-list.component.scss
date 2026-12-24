@@ -543,10 +543,11 @@ input[type="checkbox"]:disabled {
 /* *********************************************** */
 .add---content-cards-wpr {
   width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 350px));
-    gap: 20px;
-    justify-content: center;
+  display: grid;
+  // Single empty-state card: a bit wider than the old 350px twin layout
+  grid-template-columns: repeat(auto-fit, minmax(440px, 440px));
+  gap: 0;
+  justify-content: center;
 }
 
 .add---content-card-wpr {
@@ -559,6 +560,7 @@ input[type="checkbox"]:disabled {
   cursor: pointer;
   min-height: 200px;
   pointer-events: auto;
+  overflow: hidden;
   color: var(--kb-text);
   transition: box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -567,32 +569,30 @@ input[type="checkbox"]:disabled {
   background: url('../../../assets/img/ai-agent.svg');
   padding: 20px;
   background-repeat: no-repeat;
-    background-size: contain;
-    background-attachment: fixed;
-    background-position: 236px 5px;
-    height: 140px;
+  background-size: 160px;
+  background-position: right -48px top 14px;
+  height: 200px;
 }
 
 .add---content-card-content.automations {
   background: url('../../../assets/img/automation.svg');
   padding: 20px;
   background-repeat: no-repeat;
-    background-size: contain;
-    background-attachment: fixed;
-    background-position: 236px 5px;
-    height: 140px;
+  background-size: 160px;
+  background-position: right -48px top 14px;
+  height: 200px;
 }
 
 .add---content-card-content-subtitle {
   margin-top: 0;
   margin-bottom: 0;
   font-weight: 400;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 18px;
   letter-spacing: -.01em;
   color: #647491;
   text-align: left;
-  max-width: 200px;
+  max-width: 300px;
 }
 
 .add---content-card-wpr:hover {
@@ -652,7 +652,8 @@ input[type="checkbox"]:disabled {
   color: var(--text-primary) !important;
 
   svg {
-    fill: var(--text-primary);
+    stroke: var(--text-primary);
+    fill: none;
   }
 
   &:hover:not(:disabled) {
@@ -1209,8 +1210,8 @@ input[type="checkbox"]:disabled {
 .dropdown-menu .dropdown-item:hover,
 .dropdown-menu .dropdown-item:focus,
 .dropdown-menu .dropdown-item:active {
-  background-color: var(--navbar-menu-hover-background) !important;
-  color: var(--kb-accent);
+  background-color: var(--dropdown-menu-hover-color, #f8f9fa) !important;
+  color: var(--blue-20, #3ea9f5);
   box-shadow: unset;
 }
 

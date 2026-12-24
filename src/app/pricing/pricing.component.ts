@@ -58,6 +58,13 @@ enum ANNUAL_PRICE_PER_MONTH {
 }
 
 
+/** Pro plan credits pack shown in the selector of the pricing page (credits projects) */
+export interface CreditsPack {
+  credits: number;
+  price: number;
+  url: string;
+}
+
 @Component({
   selector: 'appdashboard-pricing',
   templateUrl: './pricing.component.html',
@@ -149,6 +156,11 @@ export class PricingComponent implements OnInit, OnDestroy {
   info_modal_has_been_displayed = false;
   subscription_id: string;
   subscription: Subscription;
+  /** The project is metered in credits: the pricing page shows Pro and Custom, not Business */
+  isCreditsMetering = false;
+  /** Custom card on credits projects: what Custom adds on top of Pro (GL-7) */
+  planCreditsCustomFeatures: Array<string> = ['Smart Assignment', 'Custom roles', 'Retention Policy'];
+  private creditsMeteringSubscription: Subscription;
 
   STRIPE_LIVE_PK: string;
 
@@ -158,7 +170,10 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   TILEDESK_V2 = true;
 
+  /** Quota plans (Starter, Pro, Business): false = live links */
   public TEST_PAYMENT_LINKS = false;
+  /** Credits plans: true = test links (daily renewal); the live links are still empty */
+  public TEST_CREDITS_PAYMENT_LINKS = true;
 
   DISPLAY_BTN_PLAN_LIVE_20_CENTSXUNIT_PROD: boolean = false;
   DISPLAY_BTN_PLAN_TEST_3_EURXUNIT_PRE: boolean = false;
@@ -181,6 +196,16 @@ export class PricingComponent implements OnInit, OnDestroy {
   PAYMENT_LINK_MONTLY_PLAN_EE: string;
   PAYMENT_LINK_ANNUALLY_PLAN_EE: string;
   PAYMENT_LINK_ANNUALLY_PLAN_E: string;
+
+  // Credits plan link (projects with metering 'credits'): one Stripe link per Pro pack, Custom goes through Contact Sales
+  PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E: string;
+  PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E: string;
+  PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E: string;
+  creditsPacks: Array<CreditsPack> = [];
+  selectedCreditsPackIndex = 0;
+  creditsPackMenuOpen = false;
+  /** Currency shown next to the credits pack price: the currency is not decided yet */
+  currencySymbol = '€';
 
   user: any;
   USER_ROLE: any;
@@ -239,6 +264,10 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // this.auth.checkRoleForCurrentProjectAndRedirectAdminAndAgent(); // redirect admin and agent -- only owner has access to payment
+    // Credits projects: Business is not offered, Custom takes its place
+    this.creditsMeteringSubscription = this.prjctPlanService.meteringService.isCredits$.subscribe((isCredits: boolean) => {
+      this.isCreditsMetering = isCredits;
+    });
     this.getCurrentProject();
     this.selectedPlanName = 'pro'
     this.getBaseUrl()
@@ -394,6 +423,9 @@ export class PricingComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+    if (this.creditsMeteringSubscription) {
+      this.creditsMeteringSubscription.unsubscribe();
+    }
     this.manageWidget("hide")
     this.removelaunchJsScript()
   }
@@ -607,6 +639,67 @@ export class PricingComponent implements OnInit, OnDestroy {
       this.PAYMENT_LINK_ANNUALLY_PLAN_E = "https://buy.stripe.com/6oE14cb4qbNgcCs00U"; // Pro Annually - "https://buy.stripe.com/3cs9AI6Oa9F8gSI3cx"; // "https://buy.stripe.com/3cs6owfkGeZseKAaEU"; // Premium Annually
       this.PAYMENT_LINK_MONTLY_PLAN_EE =  "https://buy.stripe.com/eVaaEMfkG8B4eKAbJD"; // Business Montly - // 'https://buy.stripe.com/14kfZ6a0mcRk31S3cK';
       this.PAYMENT_LINK_ANNUALLY_PLAN_EE = "https://buy.stripe.com/aEU7sA5K6bNg1XO6pk" // Business Annually 'https://buy.stripe.com/9AQ28gfkG7x0eKA3cL'; 
+    }
+
+    this.setCreditsPaymentLinks();
+  }
+
+  /**
+   * Payment links of the credits plans (projects with metering 'credits'),
+   * separated from the quota plan links above. Test or live depending on TEST_CREDITS_PAYMENT_LINKS,
+   * independent from TEST_PAYMENT_LINKS of the quota plans.
+   * TODO: fill in the live Stripe payment links of the credits plans (empty until then)
+   */
+  setCreditsPaymentLinks() {
+    if (this.TEST_CREDITS_PAYMENT_LINKS === true) {
+      // Credits plans - TEST (daily renewal, like the other test plans)
+      this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E = "https://buy.stripe.com/test_aFa8wO8va4Kh4zYdg777O0K";   // PRO credits 5000 - 50 EUR - TEST
+      this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E = "https://buy.stripe.com/test_aFabJ05iY90x8Qe8ZR77O0L";  // PRO credits 10000 - 100 EUR - TEST
+      this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E = "https://buy.stripe.com/test_3cI7sKaDidgNeaya3V77O0M";  // PRO credits 25000 - 200 EUR - TEST
+    } else {
+      // Credits plans - LIVE (links to be provided)
+      this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E = "";    // PRO credits 5000 - 50 EUR - LIVE
+      this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E = "";   // PRO credits 10000 - 100 EUR - LIVE
+      this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E = "";   // PRO credits 25000 - 200 EUR - LIVE
+    }
+
+    // Packs shown in the selector of the Pro card
+    this.creditsPacks = [
+      { credits: 5000, price: 50, url: this.PAYMENT_LINK_CREDITS_5000_MONTLY_PLAN_E },
+      { credits: 10000, price: 100, url: this.PAYMENT_LINK_CREDITS_10000_MONTLY_PLAN_E },
+      { credits: 25000, price: 200, url: this.PAYMENT_LINK_CREDITS_25000_MONTLY_PLAN_E }
+    ];
+    this.selectedCreditsPackIndex = 0;
+  }
+
+  toggleCreditsPackMenu() {
+    this.creditsPackMenuOpen = !this.creditsPackMenuOpen;
+  }
+
+  selectCreditsPack(index: number) {
+    this.selectedCreditsPackIndex = Number(index);
+    this.creditsPackMenuOpen = false;
+  }
+
+  get selectedCreditsPack(): CreditsPack {
+    return this.creditsPacks[this.selectedCreditsPackIndex];
+  }
+
+  openPaymentLinkCreditsPack() {
+    if (this.USER_ROLE === 'owner') {
+      const pack = this.selectedCreditsPack;
+      if (!pack || !pack.url) {
+        this.logger.log('[PRICING] credits pack without payment link')
+        return;
+      }
+      this.logger.log('[PRICING] PRO credits pack ', pack.credits)
+      const url = `${pack.url}?prefilled_email=${this.currentUserEmail}&client_reference_id=${this.clientReferenceIdForPlanE}&locale=${this.browser_lang}`;
+      window.open(url, '_self');
+
+      this.trackGoToCheckout(PLAN_NAME.E, 'credits_' + pack.credits)
+
+    } else {
+      this.presentModalAgentCannotManageAvancedSettings()
     }
   }
 
@@ -1352,12 +1445,4 @@ export class PricingComponent implements OnInit, OnDestroy {
     });
 
   }
-
-
-
-
-
-
-
-
 }

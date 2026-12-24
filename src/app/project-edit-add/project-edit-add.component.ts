@@ -8,6 +8,8 @@ import { Location } from '@angular/common';
 import { AuthService } from '../core/auth.service';
 import { Project } from '../models/project-model';
 import { ProjectPlanService } from '../services/project-plan.service';
+import { MeteringService } from '../services/metering.service';
+import { CreditsService } from '../services/credits.service';
 import { NotifyService } from '../core/notify.service';
 import { Subscription } from 'rxjs'
 import { TranslateService } from '@ngx-translate/core';
@@ -118,6 +120,11 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
 
   displayContactUsModal = 'none';
   subscription: Subscription;
+  // Credits metering: the seats count is shown without the plan limit (the server refuses the invite when needed)
+  isCredits = false;
+  creditsSubscription: Subscription;
+  // Credits trial end date (trial.until of the credits account): the credits trial is not the project trial
+  creditsTrialUntil: string | null = null;
 
   subscriptionCanceledSuccessfully: string;
   subscriptionCanceledError: string;
@@ -368,6 +375,8 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     private _location: Location,
     private auth: AuthService,
     private prjctPlanService: ProjectPlanService,
+    private meteringService: MeteringService,
+    private creditsService: CreditsService,
     private notify: NotifyService,
     private usersService: UsersService,
     private translate: TranslateService,
@@ -408,6 +417,10 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.getBrowserVersion()
     this.getCurrentUrlAndSwitchView();
     this.getProjectPlan();
+    this.creditsSubscription = this.meteringService.isCredits$.subscribe((isCredits: boolean) => {
+      this.isCredits = isCredits;
+    });
+    this.listenToCredits();
     this.listenCancelSubscription();
     this.translateStrings()
     this.getProjectId();
@@ -911,6 +924,9 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     if (this.subscription) {
       this.subscription.unsubscribe();
     }
+    if (this.creditsSubscription) {
+      this.creditsSubscription.unsubscribe();
+    }
 
     if (this.routerSubscription) {
       this.routerSubscription.unsubscribe();
@@ -921,6 +937,17 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.unsubscribe$.complete();
   }
 
+
+  /** Credits of the current project: the trial end date of the subscription status */
+  listenToCredits() {
+    this.creditsService.credits$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((credits) => {
+        this.creditsTrialUntil = credits && credits.projectId === this.projectId
+          ? credits.summary?.trial?.until || null
+          : null;
+      });
+  }
 
   getCurrentProject() {
     // this.project = this.auth.project_bs.value;
@@ -934,6 +961,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
           // this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT project', this.project);
           this.projectId = project._id;
           this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT projectId ', this.projectId);
+          this.creditsService.watch(project._id);
           this.projectName = project.name;
           this.logger.log('[PRJCT-EDIT-ADD] GET CURRENT PROJECT projectName ', this.projectName);
 
@@ -2057,7 +2085,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability trialExpired ', trialExpired);
     this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability projectProfileType ', projectProfileType);
     this.isAvailableRetention = true;
-     this.retention_t_params = { 'plan_name': PLAN_NAME.EE }
+     this.retention_t_params = { 'plan_name': PLAN_NAME.F }
      if (projectProfileType === 'free') {
       if (trialExpired === false) {
         // Trial active
@@ -2120,7 +2148,7 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
 
           // Business (ex Team) sub active: custom retention days, like Custom
         } else if (profileName === PLAN_NAME.EE) {
-          this.isAvailableRetention = true;
+          this.isAvailableRetention = false;
           this.logger.log('[PRJCT-EDIT-ADD] managePlanRetentionAvailability  isAvailableRetention', this.isAvailableRetention, '  profileName  ', profileName, 'trialExpired ', trialExpired, 'projectProfileType ', projectProfileType, 'isActiveSubscription ', isActiveSubscription)
 
           // Custom sub active
@@ -2179,6 +2207,34 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     this.applyRetentionSelectionFromProjectAndPlan();
   }
 
+  /** Rebuild ng-select items from plan restrictions; does not reset the user selection. */
+  private syncRetentionItemsForPlan(): void {
+    const restricted = this.isAvailableRetention === false;
+    this.messages_retention_items = this.messages_retention.map((item) => ({
+      name: item.name,
+      value: item.value,
+      disabled: restricted && item.value !== 30,
+    }));
+
+    if (!restricted) {
+      const customDays = this.getCustomRetentionDaysToShow();
+      if (customDays !== null) {
+        this.messages_retention_items = [
+          ...this.messages_retention_items,
+          {
+            name: this.buildCustomRetentionLabel(customDays),
+            value: customDays,
+            disabled: false,
+          },
+        ];
+      }
+    }
+
+    if (restricted) {
+      this.selectedRetention = 30;
+    }
+  }
+
   /**
    * Restricted plan (`isAvailableRetention = false`): only 1 month (30) and 3 months (90)
    * are selectable. Other periods stay disabled (upsell unchanged).
@@ -2215,6 +2271,39 @@ export class ProjectEditAddComponent implements OnInit, OnDestroy, AfterViewInit
     } else {
       this.selectedRetention = fallbackDefaultDays;
     }
+
+    const allowedRetentionValues = new Set(this.messages_retention.map((item) => item.value));
+    if (!allowedRetentionValues.has(this.selectedRetention)) {
+      if (this.isPositiveCustomRetentionDays(this.selectedRetention)) {
+        // Custom API value: ensure the extra option exists, keep selection.
+        this.syncRetentionItemsForPlan();
+      } else {
+        this.selectedRetention = fallbackDefaultDays;
+      }
+    }
+  }
+
+  /** Days from server/selection that are not in the fixed select list. */
+  private getCustomRetentionDaysToShow(): number | null {
+    const candidate =
+      this.retentionDaysLoadedFromServer && this.pendingRetentionSelection !== null
+        ? this.pendingRetentionSelection
+        : this.selectedRetention;
+    if (!this.isPositiveCustomRetentionDays(candidate)) {
+      return null;
+    }
+    const standardValues = new Set(this.messages_retention.map((item) => item.value));
+    return standardValues.has(candidate) ? null : candidate;
+  }
+
+  private isPositiveCustomRetentionDays(value: number): boolean {
+    return Number.isFinite(value) && value > 0;
+  }
+
+  /** e.g. "15 days (Custom)" / "15 giorni (Custom)" */
+  private buildCustomRetentionLabel(days: number): string {
+    const unitKey = days === 1 ? 'RetentionDay' : 'RetentionDays';
+    return `${days} ${this.translate.instant(unitKey)} (${this.translate.instant('RetentionCustom')})`;
   }
 
   getProjectPlan() {

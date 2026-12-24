@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Injector } from '@angular/core';
 import {
   HttpRequest,
   HttpHandler,
@@ -10,6 +10,8 @@ import {
 import { Observable, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { HttpStatsService } from '../http-stats.service';
+import { MeteringService } from '../metering.service';
+import { getCreditsErrorCode } from 'app/utils/metering.util';
 
 interface EndpointStats {
   count: number;
@@ -23,8 +25,11 @@ export class LogRequestsInterceptor implements HttpInterceptor {
 
   private stats: Record<string, EndpointStats> = {};
 
+  // MeteringService is read lazily: it depends on TranslateService, which loads the translations
+  // with HttpClient, which needs this interceptor
   constructor(
     private httpStats: HttpStatsService,
+    private injector: Injector,
   ) {
    
   }
@@ -106,12 +111,17 @@ export class LogRequestsInterceptor implements HttpInterceptor {
           //     }
           //   );
           // } 
-      
+
+        const creditsCode = getCreditsErrorCode(error);
+        if (creditsCode) {
+          this.injector.get(MeteringService).presentCreditsRefused(creditsCode);
+        }
         return throwError(error);
       })
     );
     
   }
+
   /** Metodo per leggere le statistiche da un servizio o componente */
   getStats(): Record<string, EndpointStats> {
     return this.stats;

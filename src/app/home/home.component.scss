@@ -2988,6 +2988,11 @@ img {
 
 /* VBC: anchor = top of .vibe-coder input shell (rounded box in DevTools) */
 
+// The assistant panel is open: its field is the input. Hidden, not removed (the draft stays).
+.home-vibe-hero.home-vibe-hero--assistant-open {
+  display: none;
+}
+
 .home-vibe-hero {
   position: relative;
   display: flex;
@@ -3142,6 +3147,39 @@ img {
   }
 }
 
+/* Vibe home: pickup follows the 340px band under the input shell */
+.home-pickup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 40px;
+  padding-top: 0;
+}
+
+.home-pickup-section__title {
+  margin: 0;
+  color: #334155;
+  font-family: var(--header-font-family, inherit);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.home-pickup-section home-pickup-flow {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
 .home-vibe-coder__heading {
   display: flex;
   flex-direction: column;
@@ -3155,7 +3193,7 @@ img {
 .home-vibe-coder__title {
   color: var(--home-vbc-text);
   font-family: var(--header-font-family, inherit);
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 500;
   line-height: 1.3;
   text-align: center;
@@ -4191,7 +4229,7 @@ img {
     border: 1px solid var(--home-vbc-border);
     border-radius: 12px;
     background: var(--home-vbc-surface);
-    box-shadow: none;
+    box-shadow: 0 1px 3px #1018281a, 0 1px 2px #1018280f;
     outline: none;
 
     &:focus-within {

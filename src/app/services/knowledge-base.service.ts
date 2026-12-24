@@ -5,13 +5,14 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { LoggerService } from './logger/logger.service';
 import { AnalyticsEmbedService } from './analytics-embed.service';
 import { KB } from 'app/models/kbsettings-model';
-import { BehaviorSubject, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 import {
   lastNDaysChartRange,
   previousNDaysChartRange,
   resolveProjectTimezone,
 } from 'app/utils/project-timezone.util';
+import { CrawlDiscoverResult, CrawlFileType } from 'app/knowledge-bases/modals/kb-find-pages/kb-find-pages.util';
 
 
 
@@ -241,6 +242,19 @@ export class KnowledgeBaseService {
     this.logger.log("[KNOWLEDGE BASE SERVICE] - importSitemap ", url);
     this.logger.log("[KNOWLEDGE BASE SERVICE] - importSitemap ", body);
     return this.httpClient.post(url, JSON.stringify(body), httpOptions);
+  }
+
+  /** Lists the web pages (and linked files of `fileTypes`) of a site through the server's crawl scan; can take minutes. */
+  discoverPages(source: string, maxPages: number, maxSeconds: number, maxDepth: number, fileTypes: CrawlFileType[]): Observable<CrawlDiscoverResult> {
+    const httpOptions = {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json',
+        'Authorization': this.TOKEN
+      })
+    }
+    const url = this.SERVER_BASE_PATH + this.project_id + "/kb/crawl/discover";
+    const body = { source, max_pages: maxPages, max_seconds: maxSeconds, max_depth: maxDepth, crawl_file_types: fileTypes };
+    return this.httpClient.post<CrawlDiscoverResult>(url, body, httpOptions);
   }
 
   addKb(body: any) {

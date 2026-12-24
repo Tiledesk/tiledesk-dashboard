@@ -50,6 +50,7 @@ import { PERMISSIONS } from 'app/utils/permissions.constants';
 import { RolesService } from 'app/services/roles.service';
 import { NavigationService } from 'app/services/navigation.service';
 import { isRequestVisibleToAgent } from 'app/utils/request-visibility.util';
+import { CreditsService, CreditsSummary } from 'app/services/credits.service';
 import { ExecutionsService } from 'app/services/executions.service';
 import { canViewExecutions } from 'app/bots/executions/executions.models';
 import { isExecutionDetailPath, monitorNavbarTitle } from 'app/bots/executions/monitor-tabs/monitor-title';
@@ -72,6 +73,12 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
   URL_UNDERSTANDING_DEFAULT_ROLES = URL_understanding_default_roles
   // used to unsuscribe from behaviour subject
   private unsubscribe$: Subject<any> = new Subject<any>();
+  /**
+   * Ends only with the navbar. goToCreateProject() completes unsubscribe$ while the navbar stays alive
+   * (it is not destroyed when the user goes to create a project), so the credits subscription cannot use it:
+   * the chip would keep the credits of the previous project.
+   */
+  private creditsUnsubscribe$: Subject<void> = new Subject<void>();
 
   // tparams = brand;
   tparams: any;
@@ -250,6 +257,59 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
   endSlot: string;
   /** Data fine periodo quota da POST /quotes (`slot.endDate`), formattata per il menu usage. */
   quotaResetEndDateLabel: string | null = null;
+  /** Credits of the project when it is metered in credits: replaces the quotas in the usage menu */
+  credits: CreditsSummary | null = null;
+
+  /** Name of the plan from the project profile (Pro, Custom, ...), shown in the badge of the credits panel */
+  creditsPlanName: string | null = null;
+
+  /** Colour group of the plan badge in the credits panel: same colours as the plan badges of the home */
+  get creditsPlanTone(): string | null {
+    if (this.creditsIsTrial) {
+      return 'trial';
+    }
+    switch (this.creditsPlanName) {
+      case PLAN_NAME.A:
+      case PLAN_NAME.D:
+        return 'green';
+      case PLAN_NAME.B:
+      case PLAN_NAME.E:
+        return 'cyan';
+      case PLAN_NAME.C:
+      case PLAN_NAME.F:
+        return 'purple';
+      case PLAN_NAME.EE:
+        return 'blue';
+      default:
+        return null;
+    }
+  }
+
+  /** Trial (or trial ended): the date of the panel is the end of the trial, not the renewal of the period */
+  get creditsIsTrial(): boolean {
+    const status = this.credits?.billing?.status;
+    return status === 'trial' || status === 'trial_ended';
+  }
+
+  /** Percentage (0-100) of the included credits left in the period: shown in the ring of the credits panel */
+  get creditsIncludedPercent(): number {
+    return Math.round(this.creditsIncludedRatio * 100);
+  }
+
+  /** stroke-dasharray of the ring of the credits panel (circle with r = 40) */
+  get creditsRingDash(): string {
+    const circumference = 2 * Math.PI * 40;
+    return (circumference * this.creditsIncludedRatio) + ' ' + circumference;
+  }
+
+  private get creditsIncludedRatio(): number {
+    const included = this.credits?.balance?.included;
+    const total = this.credits?.includedCredits;
+    if (!total || !included || included <= 0) {
+      return 0;
+    }
+    return Math.min(1, included / total);
+  }
 
   newChangelogCount: boolean;
   // lastSeen: number = 0; // Replace with actual last seen timestamp (e.g., from user preferences)
@@ -303,6 +363,7 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     public rolesService: RolesService,
     private navSvc: NavigationService,
     private sanitizer: DomSanitizer,
+    private creditsService: CreditsService,
     private executionsService: ExecutionsService
   ) {
 
@@ -390,6 +451,7 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     // this.listenToWSRequestsDataCallBack()
 
     this.listenToHomeRequestQuotes();
+    this.listenToCredits();
     this.listenToProjectUser()
     this.getPageTitle()
      this.listenSidebarIsOpened()
@@ -460,7 +522,8 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
           this.currentTitle = 'WhatsAppBroadcasts';
         } else if (callingPage === 'new-broadcast') {
           this.currentTitle = 'NewBroadcast';
-
+        } else if (callingPage === 'credits') {
+          this.currentTitle = 'Credits.Title';
         } else {
           // Fallback: usa il callingPage stesso
           this.currentTitle = callingPage;
@@ -482,7 +545,12 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     }
 
     // Controlla i percorsi specifici in ordine di priorità
-    if (cleanUrl.indexOf('/home') !== -1) {
+    if (/\/project\/[^\/]+\/credits(\/|$)/.test(cleanUrl)) {
+      this.currentTitle = 'Credits.Title';
+      // back arrow: CreditsComponent listens to NavigationService.onBack()
+      this.currentIcon = this.getSanitizedKeyboardArrowLeft();
+    }
+    else if (cleanUrl.indexOf('/home') !== -1) {
       this.currentTitle = 'Home';
     } 
     else if (cleanUrl.indexOf('/knowledge-bases') !== -1) {
@@ -812,6 +880,8 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     this.subscription.unsubscribe();
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
+    this.creditsUnsubscribe$.next();
+    this.creditsUnsubscribe$.complete();
   }
 
   listenToProjectUser() {
@@ -901,6 +971,18 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     });
   }
 
+  listenToCredits() {
+    this.creditsService.credits$
+      .pipe(takeUntil(this.creditsUnsubscribe$))
+      .subscribe((credits) => {
+        this.credits = credits && credits.projectId === this.projectId ? credits.summary : null;
+      });
+  }
+
+  goToCredits() {
+    this.router.navigate(['/project', this.projectId, 'credits']);
+  }
+
 
   listenSoundPreference() {
     this.wsRequestsService.hasChangedSoundPreference$
@@ -931,6 +1013,7 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
 
           this.projectId = project._id;
           this.projectName = project.name;
+          this.creditsService.watch(project._id);
           // this.OPERATING_HOURS_ACTIVE = this.project.operatingHours
           // this.getProjectQuotes();
           // this.getQuotasCount()
@@ -1069,6 +1152,9 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
       this.logger.log("[NAVBAR] getAllQuotes response: ", resp)
       this.logger.log("[NAVBAR] project_limits: ", project_limits)
       this.logger.log("[NAVBAR] resp.quotes: ", resp.quotes)
+      if (resp && resp.credits !== undefined) {
+        this.creditsService.publish(projectId, resp.credits);
+      }
       // this.quotaResetEndDateLabel = this.formatQuotaSlotEndDate(resp?.slot?.endDate);
       if(resp?.slot?.endDate) {
         this.quotaResetEndDateLabel = resp?.slot?.endDate
@@ -1944,6 +2030,7 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
       if (projectProfileData) {
 
         this.prjct_trial_expired = projectProfileData.trial_expired;
+        this.creditsPlanName = projectProfileData.profile_name || null;
         this.prjc_trial_days_left = projectProfileData.trial_days_left;
         if (this.prjct_trial_expired === false) {
           this.prjc_trial_days_left_percentage = (this.prjc_trial_days_left * 100) / 14;
@@ -2059,7 +2146,11 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
         // && this.subscription_is_active === false
         if (this.prjct_profile_type === 'payment') {
           // this.notify._displayContactUsModal(true, 'upgrade_plan');
-          this.presentModalIncreaseMonltlResource()
+          if (this.credits) {
+            this.presentModalChangePlan()
+          } else {
+            this.presentModalIncreaseMonltlResource()
+          }
 
         }
         else {
@@ -2075,6 +2166,23 @@ export class NavbarComponent extends PricingBaseComponent implements OnInit, Aft
     }
   }
 
+
+  /** Credits project on a paid plan: the plan change goes through the same demo booking page of the pricing */
+  presentModalChangePlan() {
+    Swal.fire({
+      title: this.translate.instant('Pricing.UpgradePlan'),
+      text: this.translate.instant('ContactUsToChangeYourPlan'),
+      icon: "info",
+      showCloseButton: true,
+      showCancelButton: false,
+      confirmButtonText: this.translate.instant('BookADemo'),
+      focusConfirm: false,
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.open('https://meetings-eu1.hubspot.com/jovana-ugrinic?uuid=38bcd2c0-6393-4cf2-bca0-c7b01a0a1d7e', '_blank');
+      }
+    });
+  }
 
   presentModalIncreaseMonltlResource() {
     Swal.fire({

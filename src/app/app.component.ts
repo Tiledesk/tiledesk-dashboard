@@ -32,6 +32,7 @@ import { LoggerService } from './services/logger/logger.service';
 import { NotifyService } from './core/notify.service';
 import { MaterialDesignInitService } from './core/material-design-init.service';
 import { avatarPlaceholder, freePlanLimitDate, getColorBck } from './utils/util';
+import { isCreditsMetering } from './utils/metering.util';
 import { LocalDbService } from './services/users-local-db.service';
 import { ProjectService } from './services/project.service';
 import { HttpClient } from '@angular/common/http';
@@ -667,7 +668,8 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
             this.logger.log('[APP-COMPONENT] REDIRECT TO PRICING - projectCreationDate > dateLimit ')
 
 
-            if (project.profile.type === 'free' && project.trialExpired === true) {
+            // Credits projects: no redirect to pricing on trial expired (the server refuses the operations)
+            if (!isCreditsMetering(project) && project.profile.type === 'free' && project.trialExpired === true) {
                 if (role === 'owner') {
 
                     this.router.navigate(['project/' + project._id + '/pricing/te']);
@@ -993,7 +995,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
         );
     }
 
-       /** Google Analytics only on panel.tiledesk.com (not aruba / other hosts). */
+    /** Google Analytics only on panel.tiledesk.com (not aruba / other hosts). */
     private initGoogleAnalyticsForHost(): void {
         if (this.isPanelTiledeskHost()) {
             this.loadGoogleAnalytics();
@@ -1081,20 +1083,19 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
     getPAYValue() {
         this.public_Key = this.appConfigService.getConfig().t2y12PruGU9wUtEGzBJfolMIgK;
 
-        let parts = this.public_Key.split('-');
+        let parts = (this.public_Key || '').split('-');
         // this.logger.log('[BOTS-SIDEBAR] getAppConfig  parts ', parts);
 
         let pay = parts.find((part) => part.startsWith('PAY'));
         this.logger.log('[APP-COMPONENT] pay ', pay);
+        // PAY key missing: treated as disabled (no TypeError)
+        if (!pay) {
+            return false
+        }
         let payParts = pay.split(':');
         this.logger.log('[APP-COMPONENT] payParts ', payParts);
         let payValue = payParts[1]
-        this.logger.log('[APP-COMPONENT] payParts ', payParts);
-        if (payValue === 'T') {
-            return true
-        } else if (payValue === 'F') {
-            return false
-        }
+        return payValue === 'T'
 
     }
 
@@ -1126,7 +1127,12 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
             this.logger.log('% »»» WebSocketJs WF - APP-COMPONENT - LoggedUser ', user);
 
             this.logger.log('% »»» WebSocketJs WF - APP-COMPONENT - isActivePAY ', isActivePAY);
-            if (user && isActivePAY) {
+                
+                if (user && isActivePAY) {
+                    this.stripeLoader.loadStripe().catch((err) => {
+                    this.logger.error('[APP-COMPONENT] Stripe.js preload failed', err);
+                });
+
 
                 this.stripeLoader.loadStripe().catch((err) => {
                     this.logger.error('[APP-COMPONENT] Stripe.js preload failed', err);
@@ -1416,7 +1422,7 @@ export class AppComponent implements OnInit, AfterViewInit, OnDestroy {
                     elemSidebarWrapper.style.height = "100vh";
                 } else {
                     // elemSidebarWrapper.style.height = "calc(100vh - 44px)";
-                    elemSidebarWrapper.style.height = "calc(100vh - 60px)";
+                    elemSidebarWrapper.style.height = "calc(100vh - 50px)";
 
 
                 }

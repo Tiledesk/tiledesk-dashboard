@@ -153,6 +153,7 @@ import { CnpIsMobileComponent } from './create-new-project/cnp-is-mobile/cnp-is-
 import { CnpTemplatesComponent } from './create-new-project/cnp-templates/cnp-templates.component';
 import { OnboardingWelcomeComponent } from './create-new-project/onboarding-welcome/onboarding-welcome.component';
 import { BuildFromWebsiteComponent } from './create-new-project/build-from-website/build-from-website.component';
+import { SsoAppComponent } from './sso-app/sso-app.component';
 import { RoleGuard } from './core/role.guard';
 import { UnauthorizedToUpgradeComponent } from './auth/unauthorized-to-upgrade/unauthorized-to-upgrade.component';
 import { MaintenancePageComponent } from './auth/maintenance-page/maintenance-page.component';
@@ -420,6 +421,13 @@ export const appRoutes: Routes = [
     pathMatch: 'full',
     loadChildren: () => import('app/analytics-new/analytics-new.module').then(m => m.AnalyticsNewModule),
     canActivate: [AuthGuard, ProjectProfileGuard]
+  },
+
+  // Credits and costs: also for the projects on plan quotas, which see when their switch is scheduled
+  {
+    path: 'project/:projectid/credits',
+    loadChildren: () => import('app/credits/credits.module').then(m => m.CreditsModule),
+    canActivate: [AuthGuard]
   },
 
   // { path: 'project/:projectid/messages-analytics', component: MessagesComponent, canActivate: [AuthGuard] }, // doesn't works
@@ -990,6 +998,14 @@ export const appRoutes: Routes = [
     canActivate: [AuthGuard, ProjectProfileGuard],
   },
   // { path: 'project/:projectid/hours', component: HoursComponent, canActivate: [AuthGuard, ProjectProfileGuard] }, // now lazy
+
+  // Calendar (Calendo): calendars, hours, visit types, Google Calendar link
+  {
+    path: 'project/:projectid/calendar',
+    loadChildren: () => import('app/calendar-settings/calendar-settings.module').then(m => m.CalendarSettingsModule),
+    canActivate: [AuthGuard, RoleGuard],
+    data: [{ roles: ['owner', 'admin'] }]
+  },
 
   // Working hours demo page
   {
@@ -1603,7 +1619,13 @@ export const appRoutes: Routes = [
 
   // Prompt from website: /build?prompt=... (no AuthGuard; prompt saved before login redirect)
   { path: 'build', component: BuildFromWebsiteComponent },
+  // Single sign-on for the apps on their own domain (Calendo): /sso/calendo?progetto=&state=&code_challenge=&return_to=
+  // (no AuthGuard: the request is saved before the login redirect, see app-sso.util)
+  { path: 'sso/:app', component: SsoAppComponent },
   { path: 'onboarding', component: OnboardingWelcomeComponent, canActivate: [AuthGuard] }, // wizard
+  // Prompt written on the website: /build?prompt=... -> saved, then the last project's Home with the
+  // vibe coder field filled. No AuthGuard: the prompt has to be saved before any redirect to the login.
+  { path: 'build', component: BuildFromWebsiteComponent },
   { path: 'create-new-project', component: OnboardingContentComponent, canActivate: [AuthGuard] }, // wizard 
   { path: 'project/:projectid/onboarding-widget', component: OnboardingWidgetComponent, canActivate: [AuthGuard] },
   { path: 'project/:projectid/desktop-access/:botid', component: CnpIsMobileComponent, canActivate: [AuthGuard] }, // wizard 
@@ -1647,20 +1669,20 @@ export const appRoutes: Routes = [
    * if change wsrequest search for all occurrence - 
    * remember that in the navbar component wsrequest is used for the link from the in app-notification to the request's messages */
 
-  { path: 'chat', component: ChatComponent, canActivate: [AuthGuard] },
-  { path: 'project/:projectid/chat', component: ChatComponent, canActivate: [AuthGuard] },
+  // { path: 'chat', component: ChatComponent, canActivate: [AuthGuard] },
+  // { path: 'project/:projectid/chat', component: ChatComponent, canActivate: [AuthGuard] },
 
 
     
   // Conversation detail iframe
-  // { path: 'conversation-detail', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'conversation-detail/:IDConv', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'conversation-detail/:IDConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'conversation-detail/:IDConv/:FullNameConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'project/:projectid/conversation-detail', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'project/:projectid/conversation-detail/:IDConv', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'project/:projectid/conversation-detail/:IDConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
-  // { path: 'project/:projectid/conversation-detail/:IDConv/:FullNameConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'conversation-detail', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'conversation-detail/:IDConv', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'conversation-detail/:IDConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'conversation-detail/:IDConv/:FullNameConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'project/:projectid/conversation-detail', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'project/:projectid/conversation-detail/:IDConv', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'project/:projectid/conversation-detail/:IDConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
+  { path: 'project/:projectid/conversation-detail/:IDConv/:FullNameConv/:Convtype', component: ConversationDetailIframeComponent, canActivate: [AuthGuard] },
 
 
 
