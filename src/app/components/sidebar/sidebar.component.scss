@@ -1807,7 +1807,7 @@ div.item-active a span svg.lucide *,
     min-width: 0;
     height: 32px;
     padding: 0 10px 0 4px;
-    border: 1px solid var(--sidebar-project-pill-border, rgba(0, 0, 0, 0.08));
+    border: none;
     border-radius: 8px;
     background-color: transparent;
     color: var(--sidebar-color, var(--sidebar-icon-color));
